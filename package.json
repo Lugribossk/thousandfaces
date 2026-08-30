@@ -1,0 +1,55 @@
+{
+    "name": "thousandfaces",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">= 24.18.0",
+        "npm": ">= 11.16.0"
+    },
+    "devEngines": {
+        "runtime": {
+            "name": "node",
+            "version": ">= 24.18.0"
+        },
+        "packageManager": {
+            "name": "npm",
+            "version": ">= 11.16.0"
+        }
+    },
+    "volta": {
+        "node": "24.18.0",
+        "npm": "11.16.0"
+    },
+    "scripts": {
+        "check": "npm run check:ts && npm run check:lint && npm run check:format",
+        "check:ts": "tsc --noEmit",
+        "check:lint": "oxlint --max-warnings=0 src test",
+        "check:format": "oxfmt --check \"{src,test}/**/*.{ts,tsx}\"",
+        "fix": "npm run fix:lint && npm run fix:format",
+        "fix:lint": "oxlint --fix src test",
+        "fix:format": "oxfmt --write \"{src,test}/**/*.{ts,tsx}\"",
+        "dev": "bun --hot src/main.tsx",
+        "build": "bun build --compile src/main.tsx --outfile target/dist",
+        "test": "vitest",
+        "generate": "npm run generate --workspaces --if-present"
+    },
+    "dependencies": {
+        "@gpuix/react": "0.6.0",
+        "kysely": "0.29.5",
+        "react": "19.2.8"
+    },
+    "devDependencies": {
+        "@types/bun": "1.4.0",
+        "@types/react": "19.2.18",
+        "kysely-codegen": "0.20.0",
+        "oxfmt": "0.65.0",
+        "oxlint": "1.80.0",
+        "oxlint-tsgolint": "7.0.2001",
+        "typescript": "6.0.3",
+        "vitest": "4.1.11"
+    },
+    "allowScripts": {
+        "fsevents@2.3.3": true
+    }
+}

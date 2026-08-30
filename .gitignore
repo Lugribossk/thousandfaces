@@ -1,0 +1,11 @@
+.idea
+*.iml
+target
+node_modules
+npm-debug.log
+localhost*.pem
+.env.local
+.env.*.local
+*.sqlite*
+.agents/skills
+.claude/skills
