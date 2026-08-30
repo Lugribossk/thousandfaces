@@ -32,7 +32,7 @@
         "dev": "bun --hot src/main.tsx",
         "build": "bun build --compile src/main.tsx --outfile target/dist",
         "test": "vitest",
-        "generate": "npm run generate --workspaces --if-present"
+        "generate:kysely": "node src/db/codegen.ts && oxfmt --write src/db/schema.ts"
     },
     "dependencies": {
         "@gpuix/react": "0.6.0",
