@@ -35,7 +35,10 @@
         "generate:kysely": "node src/db/codegen.ts && oxfmt --write src/db/schema.ts"
     },
     "dependencies": {
+        "@earendil-works/pi-ai": "0.84.4",
         "@gpuix/react": "0.6.0",
+        "date-fns": "4.4.0",
+        "es-toolkit": "1.52.0",
         "kysely": "0.29.5",
         "react": "19.2.8"
     },
@@ -50,6 +53,8 @@
         "vitest": "4.1.11"
     },
     "allowScripts": {
-        "fsevents@2.3.3": true
+        "@google/genai": false,
+        "fsevents@2.3.3": true,
+        "protobufjs@7.6.6": true
     }
 }

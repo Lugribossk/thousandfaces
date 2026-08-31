@@ -19,6 +19,7 @@
         "noImplicitReturns": true,
         "noImplicitThis": true,
         "noUncheckedSideEffectImports": true,
+        "outDir": "./target/tsc",
         "resolveJsonModule": true,
         "skipLibCheck": true,
         "sourceMap": true,

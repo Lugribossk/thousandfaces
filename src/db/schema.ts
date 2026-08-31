@@ -9,11 +9,52 @@ export type Generated<T> =
     T extends ColumnType<infer S, infer I, infer U> ? ColumnType<S, I | undefined, U> : ColumnType<T, T | undefined, T>;
 
 export type Character = {
+    avatarImageId: string;
     createdAt: Generated<string>;
     id: Generated<string>;
     name: string;
+    prompt: string;
+};
+
+export type Conversation = {
+    characterId: string;
+    createdAt: Generated<string>;
+    id: Generated<string>;
+    name: string;
+    prompt: string;
+};
+
+export type Image = {
+    createdAt: Generated<string>;
+    data: Buffer;
+    height: number;
+    id: Generated<string>;
+    mimeType: string;
+    width: number;
+};
+
+export type Memory = {
+    content: string;
+    createdAt: Generated<string>;
+    id: Generated<string>;
+    sourceMessageId: string | null;
+};
+
+export type Message = {
+    completedAt: string | null;
+    content: string | null;
+    conversationId: string;
+    createdAt: Generated<string>;
+    id: Generated<string>;
+    parentId: string | null;
+    role: "assistant" | "user";
+    thinking: string | null;
 };
 
 export type DB = {
     character: Character;
+    conversation: Conversation;
+    image: Image;
+    memory: Memory;
+    message: Message;
 };
