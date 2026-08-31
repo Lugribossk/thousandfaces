@@ -9,7 +9,7 @@
         "isolatedModules": true,
         "jsx": "react-jsx",
         "jsxImportSource": "@gpuix/react",
-        "lib": ["es2024"],
+        "lib": ["es2024", "esnext.disposable"],
         "module": "esnext",
         "moduleDetection": "force",
         "moduleResolution": "bundler",

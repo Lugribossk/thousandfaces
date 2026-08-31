@@ -124,6 +124,56 @@ class NodeSqliteDialect implements Dialect {
     }
 }
 
+class TransactionScope implements Disposable {
+    private static counter = 0;
+
+    private readonly sqlite: DatabaseSync;
+    // The savepoint name for a nested scope, or undefined for a top-level BEGIN.
+    private readonly savepoint: string | undefined;
+    private done = false;
+
+    constructor(sqlite: DatabaseSync) {
+        this.sqlite = sqlite;
+        if (sqlite.isTransaction) {
+            this.savepoint = `sp_${TransactionScope.counter++}`;
+            sqlite.exec(`SAVEPOINT ${this.savepoint}`);
+        } else {
+            this.savepoint = undefined;
+            sqlite.exec("BEGIN");
+        }
+    }
+
+    commit(): void {
+        if (this.done) {
+            return;
+        }
+        // Set only after the statement succeeds: if COMMIT throws, the scope is
+        // still considered open so dispose() can roll back.
+        this.sqlite.exec(this.savepoint === undefined ? "COMMIT" : `RELEASE ${this.savepoint}`);
+        this.done = true;
+    }
+
+    [Symbol.dispose](): void {
+        if (this.done) {
+            return;
+        }
+        this.done = true;
+        if (this.savepoint === undefined) {
+            // A failed COMMIT may have already ended the transaction; only roll
+            // back if one is still active, so we don't throw a secondary error
+            // that would mask the original via SuppressedError.
+            if (this.sqlite.isTransaction) {
+                this.sqlite.exec("ROLLBACK");
+            }
+        } else {
+            // ROLLBACK TO reverts the work but leaves the savepoint on the stack,
+            // so release it as well to fully unwind this scope.
+            this.sqlite.exec(`ROLLBACK TO ${this.savepoint}`);
+            this.sqlite.exec(`RELEASE ${this.savepoint}`);
+        }
+    }
+}
+
 export class DatabaseWrapper {
     private readonly kysely: Kysely<DB>;
     private readonly camel: CamelCasePluginSync;
@@ -145,7 +195,6 @@ export class DatabaseWrapper {
 
     tx<F extends (...params: any[]) => unknown>(fn: F): (...params: Parameters<F>) => ReturnType<F> {
         // node:sqlite has no transaction() helper like better-sqlite3/bun:sqlite.
-        // TODO Nested transactions via savepoints.
         return (...params: Parameters<F>): ReturnType<F> => {
             this.sqlite.exec("BEGIN");
             try {
@@ -157,6 +206,19 @@ export class DatabaseWrapper {
                 throw e;
             }
         };
+    }
+
+    /**
+     * A scoped transaction for use with `using`. Begins immediately and, on scope exit, rolls back unless `commit()` was called first:
+     * ```ts
+     * using tx = db.transaction();
+     * db.run(...);
+     * tx.commit();
+     * ```
+     * Nested scopes use savepoints, so an inner rollback does not discard the outer transaction.
+     */
+    transaction(): TransactionScope {
+        return new TransactionScope(this.sqlite);
     }
 
     protected executeQuery(compiledQuery: CompiledQuery) {
@@ -219,6 +281,10 @@ export class DatabaseWrapper {
             return new DeleteResult(result.numAffectedRows ?? BigInt(0)) as any;
         }
         throw new Error("Unknown query type");
+    }
+
+    close() {
+        this.sqlite.close();
     }
 
     withTimings() {

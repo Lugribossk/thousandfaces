@@ -1,8 +1,10 @@
 import {dlopen, FFIType} from "bun:ffi";
+import path from "node:path";
+import {parseArgs} from "node:util";
 
 import {render} from "@gpuix/react";
 
-import {createDb, migrateDb} from "./db/db.ts";
+import {createDb, type DatabaseWrapper, migrateDb} from "./db/db.ts";
 
 if (process.platform === "win32") {
     const user32 = dlopen("user32.dll", {
@@ -12,8 +14,28 @@ if (process.platform === "win32") {
     user32.symbols.SetProcessDpiAwarenessContext(-4);
 }
 
-const db = createDb("target/db.sqlite");
-await migrateDb(db.query);
+const {values} = parseArgs({
+    // A compiled executable's argv is [exe, ...args]; in dev it is [bun, script, ...args].
+    args: process.argv.slice(Bun.isStandaloneExecutable ? 1 : 2),
+    options: {db: {type: "string"}},
+    allowPositionals: true
+});
+
+// Cache the database connection on globalThis so it survives `bun --hot` reloads instead of opening (and leaking) a new one each time.
+// This does have the annoying sideeffect of needing a full application restart to pick up changes to the DatabaseWrapper class.
+if (!(globalThis as any).__db) {
+    const dbPath =
+        values.db ??
+        (Bun.isStandaloneExecutable ? path.join(path.dirname(process.execPath), "db.sqlite") : "target/db.sqlite");
+
+    const db = createDb(dbPath);
+    await migrateDb(db.query);
+    (globalThis as any).__db = db;
+
+    process.on("exit", () => db.close());
+}
+
+const db = (globalThis as any).__db as DatabaseWrapper;
 
 const App = () => {
     return <text>hello world</text>;
