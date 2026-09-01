@@ -3,7 +3,8 @@ import {cloneElement, isValidElement, type ReactNode} from "react";
 
 import {LoadingIndicator} from "./LoadingIndicator.tsx";
 import type {IconProps} from "./icons/createIcon.tsx";
-import {type Theme, useTheme} from "./theme.ts";
+import {useTheme} from "./theme/ThemeProvider.tsx";
+import type {Theme} from "./theme/theme.ts";
 
 export type ButtonVariant = "contained" | "outlined" | "text";
 
@@ -11,22 +12,30 @@ const variantStyles = (
     theme: Theme
 ): Record<ButtonVariant, {root: StyleDesc; hover: StyleDesc; active: StyleDesc; contentColor: string}> => ({
     contained: {
-        root: {backgroundColor: theme.colors.primary},
-        hover: {backgroundColor: theme.colors.primaryHover},
-        active: {backgroundColor: theme.colors.primaryActive},
-        contentColor: theme.colors.primaryContrast
+        root: {backgroundColor: theme.palette.primary.main},
+        hover: {backgroundColor: theme.palette.primary.dark},
+        active: {backgroundColor: theme.palette.primary.dark},
+        contentColor: theme.palette.primary.contrastText
     },
     outlined: {
-        root: {borderWidth: 1, borderColor: theme.colors.primary},
-        hover: {backgroundColor: theme.colors.surfaceHover},
-        active: {backgroundColor: theme.colors.surfaceActive},
-        contentColor: theme.colors.primary
+        // Padding shrinks by the border width so it is the same height as the other variants.
+        root: {
+            borderWidth: 1,
+            borderColor: theme.palette.primary.main,
+            paddingTop: theme.spacing(1) - 1,
+            paddingRight: theme.spacing(2) - 1,
+            paddingBottom: theme.spacing(1) - 1,
+            paddingLeft: theme.spacing(2) - 1
+        },
+        hover: {backgroundColor: theme.palette.action.hover},
+        active: {backgroundColor: theme.palette.action.focus},
+        contentColor: theme.palette.primary.main
     },
     text: {
         root: {},
-        hover: {backgroundColor: theme.colors.surfaceHover},
-        active: {backgroundColor: theme.colors.surfaceActive},
-        contentColor: theme.colors.primary
+        hover: {backgroundColor: theme.palette.action.hover},
+        active: {backgroundColor: theme.palette.action.focus},
+        contentColor: theme.palette.primary.main
     }
 });
 
@@ -34,17 +43,11 @@ export type ButtonProps = {
     children: ReactNode;
     onClick?: () => void;
     variant?: ButtonVariant;
-    /** Icon shown before the label. */
     startIcon?: ReactNode;
-    /** Icon shown after the label. */
     endIcon?: ReactNode;
-    /** Ignores clicks and mutes the styling. */
     disabled?: boolean;
-    /** Shows a loading indicator instead of the children, and ignores clicks. */
     loading?: boolean;
-    /** Extra styles merged on top of the button's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation. */
     testId?: string;
 };
 
@@ -65,7 +68,7 @@ export const Button = ({
     // Tint icons to match the label unless they set their own color.
     const renderIcon = (icon: ReactNode) =>
         isValidElement<IconProps>(icon) && icon.props.color === undefined
-            ? cloneElement(icon, {color: variantStyle.contentColor})
+            ? cloneElement(icon, {color: variantStyle.contentColor, size: 18})
             : icon;
 
     let stateStyle: StyleDesc = {
@@ -74,7 +77,7 @@ export const Button = ({
         active: variantStyle.active
     };
     if (disabled) {
-        stateStyle = {opacity: 0.5, cursor: "not-allowed"};
+        stateStyle = {opacity: theme.palette.action.disabledOpacity, cursor: "default"};
     } else if (loading) {
         stateStyle = {cursor: "default"};
     }
@@ -90,7 +93,7 @@ export const Button = ({
                 justifyContent: "center",
                 ...theme.padding(1, 2),
                 gap: theme.spacing(1),
-                borderRadius: theme.radius,
+                borderRadius: theme.shape.borderRadius,
                 userSelect: "none",
                 ...variantStyle.root,
                 ...stateStyle,
@@ -102,12 +105,18 @@ export const Button = ({
                 <LoadingIndicator
                     size={8}
                     color={variantStyle.contentColor}
-                    style={{flexGrow: 0, height: theme.typography.body.lineHeight}}
+                    style={{flexGrow: 0, height: theme.typography.button.lineHeight}}
                 />
             ) : (
                 <>
                     {renderIcon(startIcon)}
-                    <text style={{...theme.typography.body, fontWeight: 500, color: variantStyle.contentColor}}>
+                    <text
+                        style={{
+                            fontFamily: theme.typography.fontFamily,
+                            ...theme.typography.button,
+                            color: variantStyle.contentColor
+                        }}
+                    >
                         {children}
                     </text>
                     {renderIcon(endIcon)}

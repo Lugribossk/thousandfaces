@@ -1,8 +1,13 @@
+import {useState} from "react";
 import {describe, expect, it, vi} from "vitest";
 
-import {Dialog, DialogContent} from "../../src/ui/Dialog";
+import {Button} from "../../src/ui/Button";
+import {Dialog, DialogContent, DialogProvider} from "../../src/ui/Dialog";
 
 import {render} from "./utils";
+
+/** Lets the effect that hands a Dialog to its DialogProvider commit. */
+const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
 describe("Dialog", () => {
     it("shows the title and closes from the close button", async () => {
@@ -18,6 +23,71 @@ describe("Dialog", () => {
         await app.getByTestId("dialog-close").click();
 
         expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("covers the whole window when nested under a DialogProvider", async () => {
+        const onClose = vi.fn();
+        const {app, renderer} = await render(
+            <DialogProvider>
+                <div style={{display: "flex", flexDirection: "column", width: "100%", height: "100%"}}>
+                    <div style={{height: 150}} />
+                    <div style={{display: "flex", marginLeft: 100}}>
+                        <Dialog testId="dialog" title="Nested" onClose={onClose}>
+                            <DialogContent>content here</DialogContent>
+                        </Dialog>
+                    </div>
+                </div>
+            </DialogProvider>
+        );
+        await tick();
+        renderer.flush();
+
+        const panel = renderer.findByTestId("dialog");
+        const windowSize = renderer.getWindowSize();
+        // The backdrop is the panel's parent and should cover the window, not the offset parent.
+        expect(renderer.getElementBounds(panel!.parentId!)).toEqual([0, 0, windowSize.width, windowSize.height]);
+
+        await app.getByTestId("dialog-close").click();
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the page visible while open and after closing", async () => {
+        const Page = () => {
+            const [open, setOpen] = useState(false);
+
+            return (
+                <div style={{display: "flex", flexDirection: "column", width: "100%", height: "100%"}}>
+                    <Button testId="open" onClick={() => setOpen(true)}>
+                        Open
+                    </Button>
+                    {open && (
+                        <Dialog testId="dialog" title="Hello" onClose={() => setOpen(false)}>
+                            <DialogContent>content here</DialogContent>
+                        </Dialog>
+                    )}
+                </div>
+            );
+        };
+        const {app, renderer} = await render(
+            <DialogProvider>
+                <Page />
+            </DialogProvider>
+        );
+
+        await app.getByTestId("open").click();
+        await tick();
+        renderer.flush();
+
+        expect(renderer.findByTestId("dialog")).toBeDefined();
+        expect(renderer.findByText("Open")).toBeDefined();
+
+        await app.getByTestId("dialog-close").click();
+        await tick();
+        renderer.flush();
+
+        expect(renderer.findByTestId("dialog")).toBeUndefined();
+        expect(renderer.findByText("Open")).toBeDefined();
     });
 
     it("closes when clicking outside the panel", async () => {

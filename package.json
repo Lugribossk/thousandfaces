@@ -38,6 +38,7 @@
     "dependencies": {
         "@earendil-works/pi-ai": "0.84.4",
         "@gpuix/react": "0.6.0",
+        "@mui/material": "9.4.0",
         "date-fns": "4.4.0",
         "es-toolkit": "1.52.0",
         "kysely": "0.29.5",

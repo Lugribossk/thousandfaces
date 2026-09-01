@@ -1,3 +1,4 @@
+import type {ReactNode} from "react";
 import {describe, expect, it, vi} from "vitest";
 
 import {Button} from "../../src/ui/Button";
@@ -29,6 +30,39 @@ describe("Button", () => {
         await app.getByTestId("save").click();
 
         expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it("renders every variant at the same height", async () => {
+        // A button's own bounds exclude its border, so measure a snug wrapper around each one.
+        const wrap = (button: ReactNode, testId: string) => (
+            <div testId={testId} style={{display: "flex", flexDirection: "column"}}>
+                {button}
+            </div>
+        );
+        const {app} = await render(
+            <div style={{display: "flex", flexDirection: "row", alignItems: "flex-start"}}>
+                {wrap(<Button onClick={() => {}}>Contained</Button>, "contained")}
+                {wrap(
+                    <Button variant="outlined" onClick={() => {}}>
+                        Outlined
+                    </Button>,
+                    "outlined"
+                )}
+                {wrap(
+                    <Button variant="text" onClick={() => {}}>
+                        Text
+                    </Button>,
+                    "text"
+                )}
+            </div>
+        );
+
+        const contained = await app.getByTestId("contained").bounds();
+        const outlined = await app.getByTestId("outlined").bounds();
+        const text = await app.getByTestId("text").bounds();
+
+        expect(outlined.height).toBe(contained.height);
+        expect(text.height).toBe(contained.height);
     });
 
     it("hides the label and ignores clicks while loading", async () => {

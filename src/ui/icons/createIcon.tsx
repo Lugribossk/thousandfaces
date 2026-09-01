@@ -1,22 +1,18 @@
 import type {StyleDesc} from "@gpuix/react";
 import {type FunctionComponent, memo} from "react";
 
-import {useTheme} from "../theme.ts";
+import {useTheme} from "../theme/ThemeProvider.tsx";
 
 export type IconProps = {
-    /** Width and height in pixels. */
     size?: number;
-    /** Overrides the theme text color. */
     color?: string;
-    /** Extra styles merged on top of the icon's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation. Defaults to the icon's name, e.g. "SearchIcon". */
     testId?: string;
 };
 
 /** Creates an icon component from raw svg markup. Used by the generated Icons.tsx. */
 export const createIcon = (name: string, source: string): FunctionComponent<IconProps> => {
-    const Icon = ({size = 16, color, style, testId}: IconProps) => {
+    const Icon = ({size = 24, color, style, testId}: IconProps) => {
         const theme = useTheme();
 
         // gpuix draws svgs as one monochrome shape tinted by color; without a color it does not paint at all.
@@ -24,7 +20,7 @@ export const createIcon = (name: string, source: string): FunctionComponent<Icon
             <svg
                 source={source}
                 testId={testId ?? `${name}Icon`}
-                style={{width: size, height: size, color: color ?? theme.colors.text, ...style}}
+                style={{width: size, height: size, color: color ?? theme.palette.text.primary, ...style}}
             />
         );
     };

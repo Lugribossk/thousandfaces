@@ -3,35 +3,24 @@ import {cloneElement, isValidElement, type ReactNode} from "react";
 
 import {Typography} from "./Typography.tsx";
 import type {IconProps} from "./icons/createIcon.tsx";
-import {useTheme} from "./theme.ts";
+import {useTheme} from "./theme/ThemeProvider.tsx";
 
 export type TextFieldProps = {
     value: string;
     onChange: (value: string) => void;
-    /** Caption shown above the field. */
     label?: string;
     placeholder?: string;
-    /** Caption shown below the field, colored by error. */
     helperText?: string;
-    /** Paints the field border and helperText in the error color. */
     error?: boolean;
-    /** Icon shown inside the field before the text. */
     startIcon?: ReactNode;
-    /** Icon shown inside the field after the text. */
     endIcon?: ReactNode;
-    /** Renders a growing textarea instead of a single-line input. */
     multiline?: boolean;
-    /** Rows the textarea starts at. Only applies with multiline. */
     minRows?: number;
-    /** Rows the textarea grows to before scrolling. Only applies with multiline. */
     maxRows?: number;
     /** Called when Enter is pressed (Shift+Enter inserts a newline in multiline). */
     onSubmit?: () => void;
-    /** Rejects edits and mutes the styling. */
     disabled?: boolean;
-    /** Extra styles merged on top of the root's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation, on the editor element itself. */
     testId?: string;
 };
 
@@ -57,7 +46,7 @@ export const TextField = ({
     // Tint icons like placeholders unless they set their own color.
     const renderIcon = (icon: ReactNode) =>
         isValidElement<IconProps>(icon) && icon.props.color === undefined
-            ? cloneElement(icon, {color: theme.colors.textMuted})
+            ? cloneElement(icon, {color: theme.palette.text.secondary})
             : icon;
 
     const editorProps = {
@@ -67,8 +56,13 @@ export const TextField = ({
         testId,
         onChange: (event: {value?: string}) => onChange(event.value ?? ""),
         onSubmit,
-        theme: {caret: theme.colors.primary},
-        style: {...theme.typography.body, color: theme.colors.text, flexGrow: 1}
+        theme: {appearance: theme.palette.mode, caret: theme.palette.primary.main},
+        style: {
+            fontFamily: theme.typography.fontFamily,
+            ...theme.typography.body,
+            color: theme.palette.text.primary,
+            flexGrow: 1
+        }
     };
 
     return (
@@ -82,11 +76,11 @@ export const TextField = ({
                     alignItems: multiline ? "flex-start" : "center",
                     gap: theme.spacing(1),
                     ...theme.padding(1),
-                    backgroundColor: theme.colors.background,
+                    backgroundColor: theme.palette.background.default,
                     borderWidth: 1,
-                    borderColor: error ? theme.severity.error.main : theme.colors.border,
-                    borderRadius: theme.radius,
-                    ...(disabled ? {opacity: 0.5} : {})
+                    borderColor: error ? theme.palette.error.main : theme.palette.divider,
+                    borderRadius: theme.shape.borderRadius,
+                    ...(disabled ? {opacity: theme.palette.action.disabledOpacity} : {})
                 }}
             >
                 {renderIcon(startIcon)}
@@ -98,7 +92,7 @@ export const TextField = ({
                 {renderIcon(endIcon)}
             </div>
             {helperText !== undefined && (
-                <Typography variant="caption" color={error ? theme.severity.error.main : undefined}>
+                <Typography variant="caption" color={error ? theme.palette.error.main : undefined}>
                     {helperText}
                 </Typography>
             )}

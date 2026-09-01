@@ -2,35 +2,31 @@ import type {StyleDesc} from "@gpuix/react";
 import type {ReactNode} from "react";
 
 import {LoadingIndicator} from "./LoadingIndicator.tsx";
-import {useTheme} from "./theme.ts";
+import {useTheme} from "./theme/ThemeProvider.tsx";
 
 export type IconButtonProps = {
     /** The icon to show, from Icons.tsx. */
     children: ReactNode;
     onClick?: () => void;
-    /** Ignores clicks and mutes the styling. */
     disabled?: boolean;
-    /** Shows a loading indicator instead of the icon, and ignores clicks. */
     loading?: boolean;
-    /** Extra styles merged on top of the button's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation. */
     testId?: string;
 };
 
 // The default size of the icons in Icons.tsx, so the button keeps its size while loading.
-const iconSize = 16;
+const iconSize = 24;
 
 export const IconButton = ({children, onClick, disabled = false, loading = false, style, testId}: IconButtonProps) => {
     const theme = useTheme();
 
     let stateStyle: StyleDesc = {
         cursor: "pointer",
-        hover: {backgroundColor: theme.colors.surfaceHover},
-        active: {backgroundColor: theme.colors.surfaceActive}
+        hover: {backgroundColor: theme.palette.action.hover},
+        active: {backgroundColor: theme.palette.action.focus}
     };
     if (disabled) {
-        stateStyle = {opacity: 0.5, cursor: "not-allowed"};
+        stateStyle = {opacity: theme.palette.action.disabledOpacity, cursor: "default"};
     } else if (loading) {
         stateStyle = {cursor: "default"};
     }
@@ -55,7 +51,7 @@ export const IconButton = ({children, onClick, disabled = false, loading = false
             {loading ? (
                 <LoadingIndicator
                     size={4}
-                    color={theme.colors.text}
+                    color={theme.palette.text.primary}
                     style={{flexGrow: 0, gap: 2, width: iconSize, height: iconSize}}
                 />
             ) : (

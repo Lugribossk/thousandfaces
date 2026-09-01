@@ -1,7 +1,7 @@
 import {motion, type StyleDesc} from "@gpuix/react";
 import {useEffect, useState} from "react";
 
-import {useTheme} from "./theme.ts";
+import {useTheme} from "./theme/ThemeProvider.tsx";
 
 const dots = [0, 1, 2];
 const pulseSeconds = 0.35;
@@ -11,11 +11,8 @@ const cycleMs = (pulseSeconds + staggerSeconds * (dots.length - 1)) * 1000;
 export type LoadingIndicatorProps = {
     /** Diameter of each dot in pixels. */
     size?: number;
-    /** Overrides the theme primary color. */
     color?: string;
-    /** Extra styles merged on top of the indicator's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation. */
     testId?: string;
 };
 
@@ -56,7 +53,7 @@ export const LoadingIndicator = ({size = 10, color, style, testId}: LoadingIndic
                         width: size,
                         height: size,
                         borderRadius: 999,
-                        backgroundColor: color ?? theme.colors.primary
+                        backgroundColor: color ?? theme.palette.primary.main
                     }}
                 />
             ))}

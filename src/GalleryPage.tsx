@@ -12,8 +12,18 @@ import {MenuItem, Select} from "./ui/Select";
 import {Stack} from "./ui/Stack";
 import {TextField} from "./ui/TextField";
 import {Typography} from "./ui/Typography";
-import {BookIcon, HammerIcon, PaletteIcon, PlusIcon, SearchIcon, SettingsIcon, Trash2Icon} from "./ui/icons/Icons";
-import {useTheme} from "./ui/theme";
+import {
+    BookIcon,
+    HammerIcon,
+    MoonIcon,
+    PaletteIcon,
+    PlusIcon,
+    SearchIcon,
+    SettingsIcon,
+    SunIcon,
+    Trash2Icon
+} from "./ui/icons/Icons";
+import {useColorScheme, useTheme} from "./ui/theme/ThemeProvider.tsx";
 
 const lorem =
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
@@ -57,6 +67,16 @@ const GalleryCheckboxes = () => {
     );
 };
 
+const GalleryColorScheme = () => {
+    const {mode, setMode} = useColorScheme();
+
+    return (
+        <IconButton onClick={() => setMode(mode === "dark" ? "light" : "dark")} testId="color-scheme">
+            {mode === "dark" ? <SunIcon /> : <MoonIcon />}
+        </IconButton>
+    );
+};
+
 const GalleryDialog = () => {
     const [open, setOpen] = useState(false);
 
@@ -90,12 +110,17 @@ export const GalleryPage = () => {
                 flexDirection: "column",
                 width: "100%",
                 height: "100%",
-                backgroundColor: theme.colors.background,
+                backgroundColor: theme.palette.background.default,
                 overflowY: "scroll"
             }}
         >
             <Stack spacing={3} style={{padding: theme.spacing(3)}}>
-                <Typography variant="h1">UI Gallery</Typography>
+                <Stack direction="row" spacing={2} style={{alignItems: "center"}}>
+                    <Typography variant="h1" style={{flexGrow: 1}}>
+                        UI Gallery
+                    </Typography>
+                    <GalleryColorScheme />
+                </Stack>
 
                 <Section title="Button">
                     <Stack direction="row" spacing={1}>
@@ -152,9 +177,9 @@ export const GalleryPage = () => {
                         <BookIcon />
                         <BookIcon size={24} />
                         <BookIcon size={32} />
-                        <PaletteIcon color={theme.colors.primary} />
-                        <PaletteIcon color={theme.severity.success.main} />
-                        <PaletteIcon color={theme.severity.error.main} />
+                        <PaletteIcon color={theme.palette.primary.main} />
+                        <PaletteIcon color={theme.palette.success.main} />
+                        <PaletteIcon color={theme.palette.error.main} />
                     </Stack>
                 </Section>
 
@@ -182,9 +207,7 @@ export const GalleryPage = () => {
                         <Alert severity="success">{lorem}</Alert>
                         <Alert severity="info">{lorem}</Alert>
                         <Alert severity="warning">{lorem}</Alert>
-                        <Alert severity="error" onClose={() => {}}>
-                            {lorem}
-                        </Alert>
+                        <Alert severity="error">{lorem}</Alert>
                     </Stack>
                 </Section>
 
@@ -225,7 +248,7 @@ export const GalleryPage = () => {
                             width: 200,
                             height: 100,
                             borderWidth: 1,
-                            borderColor: theme.colors.border
+                            borderColor: theme.palette.divider
                         }}
                     >
                         <LoadingIndicator />

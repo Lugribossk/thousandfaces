@@ -1,15 +1,13 @@
 import type {StyleDesc} from "@gpuix/react";
 import type {ReactNode} from "react";
 
-import {useTheme} from "./theme.ts";
+import {useTheme} from "./theme/ThemeProvider.tsx";
 
 export type PaperProps = {
     children: ReactNode;
     /** Fires on clicks outside the paper, for click-outside-to-close overlays. */
     onMouseDownOutside?: () => void;
-    /** Extra styles merged on top of the paper's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation. */
     testId?: string;
 };
 
@@ -24,10 +22,10 @@ export const Paper = ({children, onMouseDownOutside, style, testId}: PaperProps)
             style={{
                 display: "flex",
                 flexDirection: "column",
-                backgroundColor: theme.colors.surface,
+                backgroundColor: theme.palette.background.paper,
                 borderWidth: 1,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radius,
+                borderColor: theme.palette.divider,
+                borderRadius: theme.shape.borderRadius,
                 // Clip children to the rounded corners.
                 overflow: "hidden",
                 ...style

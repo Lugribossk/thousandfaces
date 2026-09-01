@@ -4,13 +4,11 @@ import type {ReactNode} from "react";
 import {Divider} from "./Divider.tsx";
 import {Paper} from "./Paper.tsx";
 import {Typography} from "./Typography.tsx";
-import {useTheme} from "./theme.ts";
+import {useTheme} from "./theme/ThemeProvider.tsx";
 
 type SectionProps = {
     children: ReactNode;
-    /** Extra styles merged on top of the section's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation. */
     testId?: string;
 };
 
@@ -30,9 +28,7 @@ export type CardHeaderProps = {
     subheader?: ReactNode;
     /** Shown at the trailing edge, e.g. an IconButton. */
     action?: ReactNode;
-    /** Extra styles merged on top of the header's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation. */
     testId?: string;
 };
 

@@ -1,16 +1,14 @@
 import type {StyleDesc} from "@gpuix/react";
 import type {ReactNode} from "react";
 
-import {type TypographyVariant, useTheme} from "./theme.ts";
+import {useTheme} from "./theme/ThemeProvider.tsx";
+import type {TypographyVariant} from "./theme/theme.ts";
 
 export type TypographyProps = {
     children: ReactNode;
     variant?: TypographyVariant;
-    /** Overrides the variant's text color. */
     color?: string;
-    /** Extra styles merged on top of the variant's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation. */
     testId?: string;
 };
 
@@ -19,10 +17,13 @@ export const Typography = ({children, variant = "body", color, style, testId}: T
     const variantStyle = theme.typography[variant];
 
     // gpuix text does not inherit color and defaults to black, so always set an explicit color.
-    const textColor = color ?? variantStyle.color ?? theme.colors.text;
+    const textColor = color ?? variantStyle.color ?? theme.palette.text.primary;
 
     return (
-        <text testId={testId} style={{...variantStyle, color: textColor, ...style}}>
+        <text
+            testId={testId}
+            style={{fontFamily: theme.typography.fontFamily, ...variantStyle, color: textColor, ...style}}
+        >
             {children}
         </text>
     );

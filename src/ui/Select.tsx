@@ -4,22 +4,17 @@ import {Children, isValidElement, type ReactNode} from "react";
 
 import {Typography} from "./Typography.tsx";
 import {ChevronDownIcon} from "./icons/Icons.tsx";
-import {type Theme, useTheme} from "./theme.ts";
+import {useTheme} from "./theme/ThemeProvider.tsx";
+import type {Theme} from "./theme/theme.ts";
 
 export type SelectProps = {
     value: string;
     onChange: (value: string) => void;
-    /** The MenuItem options to pick between. */
     children: ReactNode;
-    /** Caption shown above the field. */
     label?: string;
-    /** Shown in the field while nothing is selected. */
     placeholder?: string;
-    /** Ignores clicks and mutes the styling. */
     disabled?: boolean;
-    /** Extra styles merged on top of the root's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation, on the field itself. */
     testId?: string;
 };
 
@@ -49,18 +44,20 @@ export const Select = ({
                         justifyContent: "space-between",
                         gap: theme.spacing(1),
                         ...theme.padding(1),
-                        backgroundColor: theme.colors.background,
+                        backgroundColor: theme.palette.background.default,
                         borderWidth: 1,
-                        borderColor: state.open ? theme.colors.primary : theme.colors.border,
-                        borderRadius: theme.radius,
+                        borderColor: state.open ? theme.palette.primary.main : theme.palette.divider,
+                        borderRadius: theme.shape.borderRadius,
                         userSelect: "none",
-                        ...(state.disabled ? {opacity: 0.5, cursor: "not-allowed"} : {cursor: "pointer"})
+                        ...(state.disabled
+                            ? {opacity: theme.palette.action.disabledOpacity, cursor: "not-allowed"}
+                            : {cursor: "pointer"})
                     })}
                 >
                     <SelectPrimitive.Value
-                        placeholder={<Typography color={theme.colors.textMuted}>{placeholder}</Typography>}
+                        placeholder={<Typography color={theme.palette.text.secondary}>{placeholder}</Typography>}
                     />
-                    <ChevronDownIcon color={theme.colors.textMuted} />
+                    <ChevronDownIcon color={theme.palette.text.secondary} />
                 </SelectPrimitive.Trigger>
                 <SelectPrimitive.Content
                     sideOffset={theme.spacing(0.5)}
@@ -70,10 +67,10 @@ export const Select = ({
                         overflowY: "scroll",
                         ...theme.padding(0.5),
                         // Opaque, as gpuix overlays must be.
-                        backgroundColor: theme.colors.surface,
+                        backgroundColor: theme.palette.background.paper,
                         borderWidth: 1,
-                        borderColor: theme.colors.border,
-                        borderRadius: theme.radius
+                        borderColor: theme.palette.divider,
+                        borderRadius: theme.shape.borderRadius
                     }}
                 >
                     {Children.map(children, child =>
@@ -88,13 +85,9 @@ export const Select = ({
 };
 
 export type MenuItemProps = {
-    /** The Select value this option stands for. */
     value: string;
-    /** A string renders as body Typography; pass a node to take over. */
     children: ReactNode;
-    /** Skipped by keyboard navigation and ignores clicks. */
     disabled?: boolean;
-    /** Stable locator id for automation. */
     testId?: string;
 };
 
@@ -114,18 +107,18 @@ const toItemElement = (theme: Theme, {value, children, disabled = false, testId}
         disabled={disabled}
         testId={testId}
         style={state => {
-            let backgroundColor = theme.colors.surface;
+            let backgroundColor = theme.palette.background.paper;
             if (state.highlighted) {
-                backgroundColor = theme.colors.surfaceHover;
+                backgroundColor = theme.palette.action.hover;
             } else if (state.selected) {
-                backgroundColor = theme.colors.selected;
+                backgroundColor = theme.palette.action.selected;
             }
             return {
                 ...theme.padding(1),
                 borderRadius: theme.spacing(0.5),
                 backgroundColor,
                 userSelect: "none",
-                ...(state.disabled ? {opacity: 0.5} : {cursor: "pointer"})
+                ...(state.disabled ? {opacity: theme.palette.action.disabledOpacity} : {cursor: "pointer"})
             };
         }}
     >

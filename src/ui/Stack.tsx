@@ -1,17 +1,13 @@
 import type {StyleDesc} from "@gpuix/react";
 import type {ReactNode} from "react";
 
-import {useTheme} from "./theme.ts";
+import {useTheme} from "./theme/ThemeProvider.tsx";
 
 export type StackProps = {
     children: ReactNode;
-    /** Layout direction, vertical by default like Mui. */
     direction?: "column" | "row";
-    /** Gap between children in theme spacing units. */
     spacing?: number;
-    /** Extra styles merged on top of the stack's own. */
     style?: StyleDesc;
-    /** Stable locator id for automation. */
     testId?: string;
 };
 
