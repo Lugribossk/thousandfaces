@@ -24,5 +24,5 @@ await generate({
     }
 });
 
-execSync(`npx --no-install oxlint --fix ${outFile}`);
-execSync(`npx --no-install oxfmt --write ${outFile}`);
+execSync(`npx --no-install oxlint --fix "${outFile}"`, {stdio: "inherit"});
+execSync(`npx --no-install oxfmt --write "${outFile}"`, {stdio: "inherit"});

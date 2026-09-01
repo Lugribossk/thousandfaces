@@ -31,8 +31,9 @@
         "fix:format": "oxfmt --write \"{src,test}/**/*.{ts,tsx}\"",
         "dev": "bun --hot src/main.tsx",
         "build": "bun build --compile src/main.tsx --outfile target/dist",
-        "test": "vitest",
-        "generate:kysely": "node src/db/codegen.ts && oxfmt --write src/db/schema.ts"
+        "test": "vitest run",
+        "generate:icons": "node src/ui/icons/generateIcons.ts",
+        "generate:kysely": "node src/db/codegen.ts"
     },
     "dependencies": {
         "@earendil-works/pi-ai": "0.84.4",
@@ -40,6 +41,7 @@
         "date-fns": "4.4.0",
         "es-toolkit": "1.52.0",
         "kysely": "0.29.5",
+        "lucide-static": "1.37.0",
         "react": "19.2.8"
     },
     "devDependencies": {

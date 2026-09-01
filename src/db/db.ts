@@ -5,24 +5,30 @@ import {DatabaseSync, type SQLInputValue} from "node:sqlite";
 import url from "node:url";
 
 import {
+    AliasNode,
     CamelCasePlugin,
     CompiledQuery,
     type DatabaseConnection,
     DeleteQueryBuilder,
+    DeleteQueryNode,
     DeleteResult,
     type Dialect,
     type Driver,
     type FunctionModule,
     InsertQueryBuilder,
+    InsertQueryNode,
     InsertResult,
     Kysely,
+    type OperationNode,
     type QueryResult,
     type SelectQueryBuilder,
     type Simplify,
     SqliteAdapter,
     SqliteIntrospector,
     SqliteQueryCompiler,
+    TableNode,
     UpdateQueryBuilder,
+    UpdateQueryNode,
     UpdateResult
 } from "kysely";
 import {FileMigrationProvider, Migrator} from "kysely/migration";
@@ -174,22 +180,102 @@ class TransactionScope implements Disposable {
     }
 }
 
-export class DatabaseWrapper {
-    private readonly kysely: Kysely<DB>;
+const nodeTableName = (node: OperationNode | undefined): string | undefined => {
+    if (!node) {
+        return undefined;
+    }
+    if (TableNode.is(node)) {
+        return node.table.identifier.name;
+    }
+    if (AliasNode.is(node)) {
+        return nodeTableName(node.node);
+    }
+    return undefined;
+};
+
+/**
+ * The tables written to by an insert/update/delete query.
+ *
+ * Only sees the tables named in the query itself: tables mutated indirectly via ON DELETE/UPDATE
+ * CASCADE foreign keys or triggers are not included, so their subscribers will not be notified.
+ * If the schema gains such constraints, either extend this with a map of dependent tables
+ * or call tableChanges.notify() manually after the mutation.
+ */
+const mutatedTables = (node: OperationNode): string[] => {
+    const tables: (string | undefined)[] = [];
+    if (InsertQueryNode.is(node)) {
+        tables.push(nodeTableName(node.into));
+    } else if (UpdateQueryNode.is(node)) {
+        tables.push(nodeTableName(node.table));
+    } else if (DeleteQueryNode.is(node)) {
+        tables.push(...node.from.froms.map(nodeTableName));
+    }
+    return tables.filter(t => t !== undefined);
+};
+
+export class TableChangeEmitter {
+    private readonly listeners = new Map<string, Set<() => void>>();
+    private readonly versions = new Map<string, number>();
+
+    subscribe(tables: readonly (keyof DB)[], listener: () => void): () => void {
+        for (const table of tables) {
+            let set = this.listeners.get(table);
+            if (!set) {
+                set = new Set();
+                this.listeners.set(table, set);
+            }
+            set.add(listener);
+        }
+        return () => {
+            for (const table of tables) {
+                this.listeners.get(table)?.delete(listener);
+            }
+        };
+    }
+
+    /** Monotonically increasing counter covering the given tables, usable as a useSyncExternalStore snapshot. */
+    version(tables: readonly (keyof DB)[]): number {
+        let sum = 0;
+        for (const table of tables) {
+            sum += this.versions.get(table) ?? 0;
+        }
+        return sum;
+    }
+
+    notify(tables: readonly string[]) {
+        // Deduplicate so a listener subscribed to multiple affected tables only fires once.
+        const toCall = new Set<() => void>();
+        for (const table of tables) {
+            this.versions.set(table, (this.versions.get(table) ?? 0) + 1);
+            this.listeners.get(table)?.forEach(listener => toCall.add(listener));
+        }
+        toCall.forEach(listener => listener());
+    }
+}
+
+export class DatabaseWrapper<Schema = DB> {
+    private readonly kysely: Kysely<Schema>;
     private readonly camel: CamelCasePluginSync;
     readonly sqlite: DatabaseSync;
+    readonly tableChanges: TableChangeEmitter;
 
-    constructor(kysely: Kysely<DB>, sqlite: DatabaseSync, camel: CamelCasePluginSync) {
+    constructor(
+        kysely: Kysely<Schema>,
+        sqlite: DatabaseSync,
+        camel: CamelCasePluginSync,
+        tableChanges = new TableChangeEmitter()
+    ) {
         this.kysely = kysely;
         this.camel = camel;
         this.sqlite = sqlite;
+        this.tableChanges = tableChanges;
     }
 
-    get query(): Kysely<DB> {
+    get query(): Kysely<Schema> {
         return this.kysely;
     }
 
-    get fn(): FunctionModule<DB, keyof DB> {
+    get fn(): FunctionModule<Schema, keyof Schema> {
         return this.kysely.fn;
     }
 
@@ -256,6 +342,14 @@ export class DatabaseWrapper {
     run<A, B extends keyof A, C, D extends keyof A>(
         query: InsertQueryBuilder<A, B, C> | DeleteQueryBuilder<A, B, C> | UpdateQueryBuilder<A, B, D, C>
     ): Simplify<C> {
+        const result = this.runQuery(query);
+        this.tableChanges.notify(mutatedTables(query.toOperationNode()));
+        return result;
+    }
+
+    private runQuery<A, B extends keyof A, C, D extends keyof A>(
+        query: InsertQueryBuilder<A, B, C> | DeleteQueryBuilder<A, B, C> | UpdateQueryBuilder<A, B, D, C>
+    ): Simplify<C> {
         if (query instanceof InsertQueryBuilder) {
             const compiledQuery = query.compile();
             const result = this.executeQuery(compiledQuery);
@@ -288,7 +382,7 @@ export class DatabaseWrapper {
     }
 
     withTimings() {
-        return new TimingDatabaseWrapper(this.kysely, this.sqlite, this.camel);
+        return new TimingDatabaseWrapper(this.kysely, this.sqlite, this.camel, this.tableChanges);
     }
 }
 
@@ -347,11 +441,16 @@ export const migrateDb = async (kysely: Kysely<DB>) => {
     }
 };
 
-export class TimingDatabaseWrapper extends DatabaseWrapper {
+export class TimingDatabaseWrapper<Schema = DB> extends DatabaseWrapper<Schema> {
     private timeSpent: number;
 
-    constructor(kysely: Kysely<DB>, sqlite: DatabaseSync, camel: CamelCasePluginSync) {
-        super(kysely, sqlite, camel);
+    constructor(
+        kysely: Kysely<Schema>,
+        sqlite: DatabaseSync,
+        camel: CamelCasePluginSync,
+        tableChanges?: TableChangeEmitter
+    ) {
+        super(kysely, sqlite, camel, tableChanges);
         this.timeSpent = 0;
     }
 

@@ -4,7 +4,10 @@ import {parseArgs} from "node:util";
 
 import {render} from "@gpuix/react";
 
+import {Application} from "./Application";
+import {DbContextProvider} from "./db/DbContext";
 import {createDb, type DatabaseWrapper, migrateDb} from "./db/db.ts";
+import {HotReloadEventBridge, hotReloadOnEvent} from "./ui/hotReload";
 
 if (process.platform === "win32") {
     const user32 = dlopen("user32.dll", {
@@ -37,12 +40,21 @@ if (!(globalThis as any).__db) {
 
 const db = (globalThis as any).__db as DatabaseWrapper;
 
-const App = () => {
-    return <text>hello world</text>;
+const Main = () => {
+    return (
+        <DbContextProvider value={db}>
+            <Application />
+            <HotReloadEventBridge />
+        </DbContextProvider>
+    );
 };
 
-render(<App />, {
+render(<Main />, {
     title: "hello world",
     width: 800,
-    height: 600
+    height: 600,
+    // Agents drive the app with GPUIX_BACKGROUND=1 so the window does not steal focus.
+    focus: process.env.GPUIX_BACKGROUND !== "1",
+    // Keep events working across bun --hot reloads, see hotReload.tsx.
+    onEvent: hotReloadOnEvent
 });
