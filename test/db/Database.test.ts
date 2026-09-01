@@ -1,139 +1,14 @@
 import {InsertResult} from "kysely";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
-import {createDb, type DatabaseWrapper, migrateDb, TableChangeEmitter} from "../../src/db/db.ts";
+import {createDatabase, type Database, migrateDatabase} from "../../src/db/Database.ts";
 
-describe("TableChangeEmitter", () => {
-    let emitter: TableChangeEmitter;
-
-    beforeEach(() => {
-        emitter = new TableChangeEmitter();
-    });
-
-    it("notifies a subscriber when its table changes", () => {
-        const listener = vi.fn();
-        emitter.subscribe(["character"], listener);
-
-        emitter.notify(["character"]);
-
-        expect(listener).toHaveBeenCalledTimes(1);
-    });
-
-    it("does not notify a subscriber of other tables", () => {
-        const listener = vi.fn();
-        emitter.subscribe(["character"], listener);
-
-        emitter.notify(["somethingElse"]);
-
-        expect(listener).not.toHaveBeenCalled();
-    });
-
-    it("notifies a subscriber only once when several of its tables change together", () => {
-        const listener = vi.fn();
-        emitter.subscribe(["character"], listener);
-
-        emitter.notify(["character", "character"]);
-
-        expect(listener).toHaveBeenCalledTimes(1);
-    });
-
-    it("stops notifying after unsubscribing", () => {
-        const listener = vi.fn();
-        const unsubscribe = emitter.subscribe(["character"], listener);
-
-        unsubscribe();
-        emitter.notify(["character"]);
-
-        expect(listener).not.toHaveBeenCalled();
-    });
-
-    it("increments the version of changed tables", () => {
-        expect(emitter.version(["character"])).toBe(0);
-
-        emitter.notify(["character"]);
-        expect(emitter.version(["character"])).toBe(1);
-
-        emitter.notify(["somethingElse"]);
-        expect(emitter.version(["character"])).toBe(1);
-
-        emitter.notify(["character"]);
-        expect(emitter.version(["character"])).toBe(2);
-    });
-});
-
-describe("TransactionScope transaction()", () => {
-    let db: DatabaseWrapper;
-    const count = (): number => (db.sqlite.prepare("SELECT count(*) AS n FROM t").get() as {n: number}).n;
-
-    beforeEach(() => {
-        db = createDb(":memory:");
-        db.sqlite.exec("CREATE TABLE t (id INTEGER PRIMARY KEY)");
-    });
-
-    it("commits when commit() is called", () => {
-        {
-            using tx = db.transaction();
-            db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
-            tx.commit();
-        }
-        expect(count()).toBe(1);
-        expect(db.sqlite.isTransaction).toBe(false);
-    });
-
-    it("rolls back when commit() is not called", () => {
-        {
-            using _tx = db.transaction();
-            db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
-        }
-        expect(count()).toBe(0);
-        expect(db.sqlite.isTransaction).toBe(false);
-    });
-
-    it("rolls back when the block throws", () => {
-        expect(() => {
-            using _tx = db.transaction();
-            db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
-            throw new Error("boom");
-        }).toThrow("boom");
-        expect(count()).toBe(0);
-        expect(db.sqlite.isTransaction).toBe(false);
-    });
-
-    it("nested scope uses a savepoint: inner rollback keeps outer work", () => {
-        {
-            using outer = db.transaction();
-            db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
-            {
-                using _inner = db.transaction();
-                db.sqlite.exec("INSERT INTO t (id) VALUES (2)");
-                // no commit → inner rolls back to its savepoint
-            }
-            outer.commit();
-        }
-        expect(count()).toBe(1);
-        expect(db.sqlite.isTransaction).toBe(false);
-    });
-
-    it("nested scope commits release into the outer transaction", () => {
-        {
-            using outer = db.transaction();
-            {
-                using inner = db.transaction();
-                db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
-                inner.commit();
-            }
-            outer.commit();
-        }
-        expect(count()).toBe(1);
-    });
-});
-
-describe("DatabaseWrapper", () => {
-    let db: DatabaseWrapper;
+describe("Database", () => {
+    let db: Database;
 
     beforeEach(async () => {
-        db = createDb(":memory:");
-        await migrateDb(db.query);
+        db = createDatabase(":memory:");
+        await migrateDatabase(db);
     });
 
     const insertAvatar = () =>
@@ -239,6 +114,73 @@ describe("DatabaseWrapper", () => {
 
             expect(listener).toHaveBeenCalledTimes(1);
             expect(timed.getTimeSpent()).toBeGreaterThan(0);
+        });
+    });
+
+    describe("transaction()", () => {
+        let db: Database;
+        const count = (): number => (db.sqlite.prepare("SELECT count(*) AS n FROM t").get() as {n: number}).n;
+
+        beforeEach(() => {
+            db = createDatabase(":memory:");
+            db.sqlite.exec("CREATE TABLE t (id INTEGER PRIMARY KEY)");
+        });
+
+        it("commits when commit() is called", () => {
+            {
+                using tx = db.transaction();
+                db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+                tx.commit();
+            }
+            expect(count()).toBe(1);
+            expect(db.sqlite.isTransaction).toBe(false);
+        });
+
+        it("rolls back when commit() is not called", () => {
+            {
+                using _tx = db.transaction();
+                db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+            }
+            expect(count()).toBe(0);
+            expect(db.sqlite.isTransaction).toBe(false);
+        });
+
+        it("rolls back when the block throws", () => {
+            expect(() => {
+                using _tx = db.transaction();
+                db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+                throw new Error("boom");
+            }).toThrow("boom");
+            expect(count()).toBe(0);
+            expect(db.sqlite.isTransaction).toBe(false);
+        });
+
+        it("nested scope uses a savepoint: inner rollback keeps outer work", () => {
+            {
+                using outer = db.transaction();
+                db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+                {
+                    using _inner = db.transaction();
+                    db.sqlite.exec("INSERT INTO t (id) VALUES (2)");
+                    // no commit → inner rolls back to its savepoint
+                }
+                outer.commit();
+            }
+            expect(count()).toBe(1);
+            expect(db.sqlite.isTransaction).toBe(false);
+        });
+
+        it("nested scope commits release into the outer transaction", () => {
+            {
+                using outer = db.transaction();
+                {
+                    using inner = db.transaction();
+                    db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+                    inner.commit();
+                }
+                outer.commit();
+            }
+            expect(count()).toBe(1);
         });
     });
 });

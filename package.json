@@ -30,10 +30,10 @@
         "fix:lint": "oxlint --fix src test",
         "fix:format": "oxfmt --write \"{src,test}/**/*.{ts,tsx}\"",
         "dev": "bun --hot src/main.tsx",
-        "build": "bun build --compile src/main.tsx --outfile target/dist",
+        "build": "bun src/build.ts",
         "test": "vitest run",
         "generate:icons": "node src/ui/icons/generateIcons.ts",
-        "generate:kysely": "node src/db/codegen.ts"
+        "generate:schema": "node src/db/generateSchema.ts"
     },
     "dependencies": {
         "@earendil-works/pi-ai": "0.84.4",
@@ -43,7 +43,8 @@
         "es-toolkit": "1.52.0",
         "kysely": "0.29.5",
         "lucide-static": "1.37.0",
-        "react": "19.2.8"
+        "react": "19.2.8",
+        "wouter": "3.10.0"
     },
     "devDependencies": {
         "@types/bun": "1.4.0",

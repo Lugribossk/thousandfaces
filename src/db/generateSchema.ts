@@ -3,12 +3,12 @@ import path from "node:path";
 
 import {generate, SqliteDialect} from "kysely-codegen";
 
-import {createDb, migrateDb} from "./db.ts";
+import {createDatabase, migrateDatabase} from "./Database.ts";
 
 // This file has to be run with Node rather than Bun since Bun fails to import kysely-codegen.
 
-const db = createDb(":memory:");
-await migrateDb(db.query);
+const db = createDatabase(":memory:");
+await migrateDatabase(db);
 
 const outFile = path.join(import.meta.dirname, "schema.ts");
 

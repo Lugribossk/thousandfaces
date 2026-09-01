@@ -4,8 +4,8 @@ import {parseArgs} from "node:util";
 import {render} from "@gpuix/react";
 
 import {Application} from "./Application";
+import {createDatabase, type Database, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/DatabaseProvider.ts";
-import {createDb, type DatabaseWrapper, migrateDb} from "./db/db.ts";
 import {DialogProvider} from "./ui/Dialog.tsx";
 import {TooltipProvider} from "./ui/Tooltip.tsx";
 import {ThemeProvider} from "./ui/theme/ThemeProvider.tsx";
@@ -19,20 +19,20 @@ const {values} = parseArgs({
 });
 
 // Cache the database connection on globalThis so it survives `bun --hot` reloads instead of opening (and leaking) a new one each time.
-// This does have the annoying sideeffect of needing a full application restart to pick up changes to the DatabaseWrapper class.
+// This does have the annoying sideeffect of needing a full application restart to pick up changes to the Database class.
 if (!(globalThis as any).__db) {
     const dbPath =
         values.db ??
         (Bun.isStandaloneExecutable ? path.join(path.dirname(process.execPath), "db.sqlite") : "target/db.sqlite");
 
-    const db = createDb(dbPath);
-    await migrateDb(db.query);
+    const db = createDatabase(dbPath);
+    await migrateDatabase(db);
     (globalThis as any).__db = db;
 
     process.on("exit", () => db.close());
 }
 
-const db = (globalThis as any).__db as DatabaseWrapper;
+const db = (globalThis as any).__db as Database;
 
 const Main = () => {
     return (

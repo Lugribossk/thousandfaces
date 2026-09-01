@@ -1,19 +1,19 @@
 import {createContext, useContext, useMemo, useSyncExternalStore} from "react";
 
-import type {DatabaseWrapper} from "./db";
+import type {Database} from "./Database.ts";
 import type {DB} from "./schema";
 
-const DatabaseContext = createContext<DatabaseWrapper | null>(null);
+const DatabaseContext = createContext<Database | null>(null);
 
 export const DatabaseProvider = DatabaseContext.Provider;
 
 /**
  * Returns the database, typed so that only the given tables can be queried.
  *
- * The component re-renders whenever a mutation is run (through any DatabaseWrapper.run())
+ * The component re-renders whenever a mutation is run (through any Database.run())
  * against one of the given tables, so its queries re-execute against fresh data.
  */
-export const useDb = <T extends keyof DB>(...tables: T[]): DatabaseWrapper<Pick<DB, T>> => {
+export const useDb = <T extends keyof DB>(...tables: T[]): Database<Pick<DB, T>> => {
     const db = useContext(DatabaseContext);
     if (!db) {
         throw new Error("useDb() requires a DbContext.Provider");
