@@ -4,7 +4,7 @@ Since it uses gpuix that means there's a single Bun/Node process that both does 
 
 gpuix documentation: https://raw.githubusercontent.com/remorses/gpuix/refs/heads/main/README.md
 
-gpuix is still early and a bit buggy. If something doesn't work as expected that is likely why. E.g. it's currently not possible to click elements in a live app with automation.
+gpuix is still early and a bit buggy. If something doesn't work as expected that is likely why. Known gpuix quirks and workarounds are collected in [gpuix-quirks.md](gpuix-quirks.md).
 
 ## Database
 
@@ -18,12 +18,14 @@ Sqlite via a wrapper for Kysely that makes queries synchronous. This means it ca
 
 Gpuix only ships primitive building blocks so we have to build our own simple UI component library. It's modeled after Mui with the components, props and theme system. But is also deliberately only a small subset and with divergences to make it simpler to use.
 
-UI components can be unit tested when it makes sense to do so, see the existing tests for how. Keep tests focused on functionality and not styling. One test file per source file.
+UI components can be unit tested when it makes sense to do so, see the existing tests for how. Keep tests focused on functionality and not styling.
 
 
 ## Other
 
-- Keep comments short and straightforward. Don't mention how code used to be, or the discussion that led to it.
+- When adding unit tests put them in one test file per source file.
+- Keep comments short and straightforward. Don't just restate the variable name with more text. Don't mention how code used to be, or the discussion that led to it. Put units like seconds in the name itself, not a comment.
+- The project uses 120 character lines for code, use the same for multiline comments.
 - Only export variables that are actually used in other files.
 - Put temporary files in the target folder.
-
+- Save findings about library usage, bugs and similar in files in the project .claude folder rather than memory.

@@ -64,7 +64,7 @@ export const Dialog = ({title, onClose, children, style, testId}: DialogProps) =
 
     const dialog = (
         // Not an <anchored> overlay: a deferred layer paints an opaque #1A1A1A fill across its
-        // entire bounds (hiding the page behind the backdrop wash), and mounting a non-deferred
+        // entire bounds (hiding the page behind the backdrop), and mounting a non-deferred
         // one from a click's commit panics native gpuix ("cannot update GpuixView while it is
         // already being updated"). A fixed div paints in the main pass where alpha blends, at
         // the cost that it must be rendered late in the tree and below any virtual-list.
@@ -78,8 +78,8 @@ export const Dialog = ({title, onClose, children, style, testId}: DialogProps) =
                 justifyContent: "center",
                 width: windowSize.width,
                 height: windowSize.height,
-                // A wash over the page like Mui's Backdrop, which is not themed either.
-                backgroundColor: alpha(theme.palette.common.black, 0.25),
+                // A translucent backdrop over the page like Mui's Backdrop, which is not themed either.
+                backgroundColor: alpha(theme.palette.common.black, 0.75),
                 // Swallow the wheel so scrollers behind the dialog do not scroll.
                 pointerEvents: "auto"
             }}

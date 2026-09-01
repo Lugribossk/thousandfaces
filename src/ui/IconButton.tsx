@@ -2,9 +2,10 @@ import type {StyleDesc} from "@gpuix/react";
 import type {ReactNode} from "react";
 
 import {LoadingIndicator} from "./LoadingIndicator.tsx";
+import type {HostProps} from "./gpuix.ts";
 import {useTheme} from "./theme/ThemeProvider.tsx";
 
-export type IconButtonProps = {
+export type IconButtonProps = HostProps & {
     /** The icon to show, from Icons.tsx. */
     children: ReactNode;
     onClick?: () => void;
@@ -17,7 +18,15 @@ export type IconButtonProps = {
 // The default size of the icons in Icons.tsx, so the button keeps its size while loading.
 const iconSize = 24;
 
-export const IconButton = ({children, onClick, disabled = false, loading = false, style, testId}: IconButtonProps) => {
+export const IconButton = ({
+    children,
+    onClick,
+    disabled = false,
+    loading = false,
+    style,
+    testId,
+    ...hostProps
+}: IconButtonProps) => {
     const theme = useTheme();
 
     let stateStyle: StyleDesc = {
@@ -33,6 +42,7 @@ export const IconButton = ({children, onClick, disabled = false, loading = false
 
     return (
         <div
+            {...hostProps}
             onClick={disabled || loading ? undefined : onClick}
             testId={testId}
             style={{
@@ -41,7 +51,6 @@ export const IconButton = ({children, onClick, disabled = false, loading = false
                 alignItems: "center",
                 justifyContent: "center",
                 ...theme.padding(1),
-                // Circular like Mui.
                 borderRadius: 999,
                 userSelect: "none",
                 ...stateStyle,

@@ -34,8 +34,12 @@ export const Checkbox = ({value, onChange, label, disabled = false, style, testI
                 borderRadius: theme.shape.borderRadius,
                 userSelect: "none",
                 ...(disabled
-                    ? {opacity: theme.palette.action.disabledOpacity, cursor: "not-allowed"}
-                    : {cursor: "pointer", hover: {backgroundColor: theme.palette.action.hover}}),
+                    ? {opacity: theme.palette.action.disabledOpacity, cursor: "default"}
+                    : {
+                          cursor: "pointer",
+                          hover: {backgroundColor: theme.palette.action.hover},
+                          active: {backgroundColor: theme.palette.action.focus}
+                      }),
                 ...style
             }}
         >

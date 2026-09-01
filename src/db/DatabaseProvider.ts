@@ -3,9 +3,9 @@ import {createContext, useContext, useMemo, useSyncExternalStore} from "react";
 import type {DatabaseWrapper} from "./db";
 import type {DB} from "./schema";
 
-const DbContext = createContext<DatabaseWrapper | null>(null);
+const DatabaseContext = createContext<DatabaseWrapper | null>(null);
 
-export const DbContextProvider = DbContext.Provider;
+export const DatabaseProvider = DatabaseContext.Provider;
 
 /**
  * Returns the database, typed so that only the given tables can be queried.
@@ -14,7 +14,7 @@ export const DbContextProvider = DbContext.Provider;
  * against one of the given tables, so its queries re-execute against fresh data.
  */
 export const useDb = <T extends keyof DB>(...tables: T[]): DatabaseWrapper<Pick<DB, T>> => {
-    const db = useContext(DbContext);
+    const db = useContext(DatabaseContext);
     if (!db) {
         throw new Error("useDb() requires a DbContext.Provider");
     }

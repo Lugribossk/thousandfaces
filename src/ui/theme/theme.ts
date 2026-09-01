@@ -1,4 +1,5 @@
 import type {StyleDesc} from "@gpuix/react";
+import type {JSX} from "@gpuix/react/jsx-runtime";
 import {cloneDeep, merge} from "es-toolkit";
 
 // Shaped like Mui's theme (palette, spacing, shape, typography) so the naming is familiar.
@@ -38,11 +39,11 @@ export type Palette = Record<"primary" | Severity, PaletteColor> & {
     /** Borders around surfaces and the Divider color. */
     divider: string;
     action: {
-        /** Hover wash on top of otherwise unpainted surfaces, like IconButton. */
+        /** Translucent hover background for otherwise unpainted controls, like IconButton. */
         hover: string;
         /** Background of the selected item in a Select or list. */
         selected: string;
-        /** Wash on a pressed control. */
+        /** Translucent background of a pressed control. */
         focus: string;
         /** Opacity of a disabled control. */
         disabledOpacity: number;
@@ -97,6 +98,12 @@ export const alpha = (color: string, opacity: number): string => {
     return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${opacity})`;
 };
 
+/** The given color darkened by coefficient (0 to 1, where 1 is black), like Mui's darken(). */
+export const darken = (color: string, coefficient: number): string => {
+    const rgb = parseRgb(color).map(channel => Math.round(channel * (1 - coefficient)));
+    return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+};
+
 const parseRgb = (color: string): [number, number, number] => {
     if (color.startsWith("#")) {
         const hex = color.length === 4 ? color.slice(1).replace(/./g, "$&$&") : color.slice(1);
@@ -135,7 +142,7 @@ export const darkPalette: Palette = {
     action: {
         hover: "rgba(255, 255, 255, 0.08)",
         selected: "rgba(59, 130, 246, 0.18)",
-        focus: "rgba(255, 255, 255, 0.14)",
+        focus: "rgba(255, 255, 255, 0.2)",
         disabledOpacity: 0.5
     }
 };
@@ -160,7 +167,7 @@ export const lightPalette: Palette = {
     action: {
         hover: "rgba(0, 0, 0, 0.05)",
         selected: "rgba(37, 99, 235, 0.12)",
-        focus: "rgba(0, 0, 0, 0.1)",
+        focus: "rgba(0, 0, 0, 0.14)",
         disabledOpacity: 0.5
     }
 };
@@ -216,6 +223,24 @@ export const createTheme = (options: ThemeOptions = {}): Theme => {
         typography: merge(typography, options.typography ?? {})
     };
 };
+
+/** The theme object used by gpuix's native text elements (input, textarea, code, markdown, diff). */
+type NativeTheme = NonNullable<JSX.IntrinsicElements["input"]["theme"]>;
+
+export const toNativeTheme = (theme: Theme): NativeTheme => ({
+    appearance: theme.palette.mode,
+    bg: theme.palette.background.default,
+    border: theme.palette.divider,
+    text: theme.palette.text.primary,
+    textMuted: theme.palette.text.secondary,
+    accent: theme.palette.primary.main,
+    caret: theme.palette.primary.main,
+    fontSans: theme.typography.fontFamily,
+    metrics: {
+        mdTextSize: theme.typography.body.fontSize,
+        mdLineHeight: theme.typography.body.lineHeight
+    }
+});
 
 export const defaultThemes: Record<ColorSchemeMode, Theme> = {
     dark: createTheme(),

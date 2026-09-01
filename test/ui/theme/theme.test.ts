@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {alpha, createTheme, darkPalette, lightPalette} from "../../../src/ui/theme/theme.ts";
+import {alpha, createTheme, darken, darkPalette, lightPalette} from "../../../src/ui/theme/theme.ts";
 
 describe("alpha", () => {
     it("sets the alpha channel on every supported color format", () => {
@@ -12,6 +12,14 @@ describe("alpha", () => {
 
     it("rejects unsupported formats", () => {
         expect(() => alpha("red", 0.5)).toThrow();
+    });
+});
+
+describe("darken", () => {
+    it("scales every channel towards black", () => {
+        expect(darken("#ff8000", 0.5)).toBe("rgb(128, 64, 0)");
+        expect(darken("rgb(10, 20, 30)", 0)).toBe("rgb(10, 20, 30)");
+        expect(darken("#ffffff", 1)).toBe("rgb(0, 0, 0)");
     });
 });
 

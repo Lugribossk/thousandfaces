@@ -1,6 +1,7 @@
 import {describe, expect, it, vi} from "vitest";
 
-import {MenuItem, Select} from "../../src/ui/Select";
+import {MenuItem} from "../../src/ui/Menu";
+import {Select} from "../../src/ui/Select";
 
 import {render} from "./utils";
 

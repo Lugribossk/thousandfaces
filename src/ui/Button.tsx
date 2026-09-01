@@ -2,26 +2,30 @@ import type {StyleDesc} from "@gpuix/react";
 import {cloneElement, isValidElement, type ReactNode} from "react";
 
 import {LoadingIndicator} from "./LoadingIndicator.tsx";
+import type {HostProps} from "./gpuix.ts";
 import type {IconProps} from "./icons/createIcon.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
-import type {Theme} from "./theme/theme.ts";
+import {darken, type PaletteColor, type Severity, type Theme} from "./theme/theme.ts";
 
 export type ButtonVariant = "contained" | "outlined" | "text";
 
+export type ButtonColor = "primary" | Severity;
+
 const variantStyles = (
-    theme: Theme
+    theme: Theme,
+    color: PaletteColor
 ): Record<ButtonVariant, {root: StyleDesc; hover: StyleDesc; active: StyleDesc; contentColor: string}> => ({
     contained: {
-        root: {backgroundColor: theme.palette.primary.main},
-        hover: {backgroundColor: theme.palette.primary.dark},
-        active: {backgroundColor: theme.palette.primary.dark},
-        contentColor: theme.palette.primary.contrastText
+        root: {backgroundColor: color.main},
+        hover: {backgroundColor: color.dark},
+        active: {backgroundColor: darken(color.dark, 0.2)},
+        contentColor: color.contrastText
     },
     outlined: {
         // Padding shrinks by the border width so it is the same height as the other variants.
         root: {
             borderWidth: 1,
-            borderColor: theme.palette.primary.main,
+            borderColor: color.main,
             paddingTop: theme.spacing(1) - 1,
             paddingRight: theme.spacing(2) - 1,
             paddingBottom: theme.spacing(1) - 1,
@@ -29,20 +33,21 @@ const variantStyles = (
         },
         hover: {backgroundColor: theme.palette.action.hover},
         active: {backgroundColor: theme.palette.action.focus},
-        contentColor: theme.palette.primary.main
+        contentColor: color.main
     },
     text: {
         root: {},
         hover: {backgroundColor: theme.palette.action.hover},
         active: {backgroundColor: theme.palette.action.focus},
-        contentColor: theme.palette.primary.main
+        contentColor: color.main
     }
 });
 
-export type ButtonProps = {
+export type ButtonProps = HostProps & {
     children: ReactNode;
     onClick?: () => void;
     variant?: ButtonVariant;
+    color?: ButtonColor;
     startIcon?: ReactNode;
     endIcon?: ReactNode;
     disabled?: boolean;
@@ -55,15 +60,17 @@ export const Button = ({
     children,
     onClick,
     variant = "contained",
+    color = "primary",
     startIcon,
     endIcon,
     disabled = false,
     loading = false,
     style,
-    testId
+    testId,
+    ...hostProps
 }: ButtonProps) => {
     const theme = useTheme();
-    const variantStyle = variantStyles(theme)[variant];
+    const variantStyle = variantStyles(theme, theme.palette[color])[variant];
 
     // Tint icons to match the label unless they set their own color.
     const renderIcon = (icon: ReactNode) =>
@@ -84,6 +91,7 @@ export const Button = ({
 
     return (
         <div
+            {...hostProps}
             onClick={disabled || loading ? undefined : onClick}
             testId={testId}
             style={{
