@@ -1,4 +1,3 @@
-import type {StyleDesc} from "@gpuix/react";
 import * as SelectPrimitive from "@gpuix/react/select";
 import {Children, isValidElement, type ReactNode} from "react";
 
@@ -6,6 +5,7 @@ import {MenuItem, type MenuItemProps, menuListStyle, toItemElement} from "./Menu
 import {Typography} from "./Typography.tsx";
 import {ChevronDownIcon} from "./icons/Icons.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "./theme/sx.ts";
 
 export type SelectProps = {
     value: string;
@@ -14,11 +14,11 @@ export type SelectProps = {
     label?: string;
     placeholder?: string;
     disabled?: boolean;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
-/** Picks between its MenuItem children. No typing/filtering; that will be a Combobox. */
+/** Picks between its MenuItem children. */
 export const Select = ({
     value,
     onChange,
@@ -32,27 +32,29 @@ export const Select = ({
     const theme = useTheme();
 
     return (
-        <div style={{display: "flex", flexDirection: "column", gap: theme.spacing(0.5), ...style}}>
+        <div style={resolveSx(theme, {display: "flex", flexDirection: "column", gap: 0.5, ...style})}>
             {label !== undefined && <Typography variant="caption">{label}</Typography>}
             <SelectPrimitive.Root value={value} onValueChange={onChange} disabled={disabled}>
                 <SelectPrimitive.Trigger
                     testId={testId}
-                    style={state => ({
-                        display: "flex",
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: theme.spacing(1),
-                        ...theme.padding(1),
-                        backgroundColor: theme.palette.background.default,
-                        borderWidth: 1,
-                        borderColor: state.open ? theme.palette.primary.main : theme.palette.divider,
-                        borderRadius: theme.shape.borderRadius,
-                        userSelect: "none",
-                        ...(state.disabled
-                            ? {opacity: theme.palette.action.disabledOpacity, cursor: "not-allowed"}
-                            : {cursor: "pointer"})
-                    })}
+                    style={state =>
+                        resolveSx(theme, {
+                            display: "flex",
+                            flexDirection: "row",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 1,
+                            p: 1,
+                            bgcolor: "background.default",
+                            borderWidth: 1,
+                            borderColor: state.open ? "primary.main" : "divider",
+                            borderRadius: theme.shape.borderRadius,
+                            userSelect: "none",
+                            ...(state.disabled
+                                ? {opacity: theme.palette.action.disabledOpacity, cursor: "not-allowed"}
+                                : {cursor: "pointer"})
+                        })
+                    }
                 >
                     <SelectPrimitive.Value
                         placeholder={<Typography color={theme.palette.text.secondary}>{placeholder}</Typography>}

@@ -1,10 +1,10 @@
-import type {StyleDesc} from "@gpuix/react";
 import {cloneElement, isValidElement, type ReactNode, useState} from "react";
 
 import {Typography} from "./Typography.tsx";
 import type {IconProps} from "./icons/createIcon.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
-import {type Theme, toNativeTheme} from "./theme/theme.ts";
+import {type Color, resolveSx, type Sx} from "./theme/sx.ts";
+import {toNativeTheme} from "./theme/theme.ts";
 
 export type TextFieldProps = {
     value: string;
@@ -23,15 +23,15 @@ export type TextFieldProps = {
     disabled?: boolean;
     autoFocus?: boolean;
     fullWidth?: boolean;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
-const borderColor = (theme: Theme, {error, focused}: {error: boolean; focused: boolean}) => {
+const borderColor = ({error, focused}: {error: boolean; focused: boolean}): Color => {
     if (error) {
-        return theme.palette.error.main;
+        return "error.main";
     }
-    return focused ? theme.palette.primary.main : theme.palette.divider;
+    return focused ? "primary.main" : "divider";
 };
 
 export const TextField = ({
@@ -83,30 +83,31 @@ export const TextField = ({
 
     return (
         <div
-            style={{
+            style={resolveSx(theme, {
                 display: "flex",
                 flexDirection: "column",
-                gap: theme.spacing(0.5),
+                gap: 0.5,
                 ...(fullWidth ? {width: "100%"} : {}),
                 ...style
-            }}
+            })}
         >
             {label !== undefined && <Typography variant="caption">{label}</Typography>}
             <div
-                style={{
+                style={resolveSx(theme, {
                     display: "flex",
                     flexDirection: "row",
                     // Top-align icons with the first row of a multiline field instead of floating mid-paragraph.
                     alignItems: multiline ? "flex-start" : "center",
-                    gap: theme.spacing(1),
+                    gap: 1,
                     // Wider at the sides, like Mui, so an icon sits as far from the side border as from the top and bottom.
-                    ...theme.padding(1, 1.5),
-                    backgroundColor: theme.palette.background.default,
+                    py: 1,
+                    px: 1.5,
+                    bgcolor: "background.default",
                     borderWidth: 1,
-                    borderColor: borderColor(theme, {error, focused}),
+                    borderColor: borderColor({error, focused}),
                     borderRadius: theme.shape.borderRadius,
                     ...(disabled ? {opacity: theme.palette.action.disabledOpacity} : {})
-                }}
+                })}
             >
                 {renderIcon(startIcon)}
                 {multiline ? (
@@ -117,7 +118,7 @@ export const TextField = ({
                 {renderIcon(endIcon)}
             </div>
             {helperText !== undefined && (
-                <Typography variant="caption" color={error ? theme.palette.error.main : undefined}>
+                <Typography variant="caption" color={error ? "error.main" : undefined}>
                     {helperText}
                 </Typography>
             )}

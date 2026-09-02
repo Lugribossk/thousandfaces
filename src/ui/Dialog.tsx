@@ -1,4 +1,4 @@
-import {type StyleDesc, useWindowSize} from "@gpuix/react";
+import {useWindowSize} from "@gpuix/react";
 import {createContext, Fragment, type ReactNode, useContext, useEffect, useId, useMemo, useState} from "react";
 
 import {IconButton} from "./IconButton.tsx";
@@ -6,6 +6,7 @@ import {Paper} from "./Paper.tsx";
 import {Typography} from "./Typography.tsx";
 import {XIcon} from "./icons/Icons.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "./theme/sx.ts";
 import {alpha} from "./theme/theme.ts";
 
 type DialogHost = {
@@ -52,7 +53,7 @@ export type DialogProps = {
     title: string;
     onClose: () => void;
     children: ReactNode;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -95,13 +96,15 @@ export const Dialog = ({title, onClose, children, style, testId}: DialogProps) =
                 }}
             >
                 <div
-                    style={{
+                    style={resolveSx(theme, {
                         display: "flex",
                         flexDirection: "row",
                         alignItems: "center",
-                        gap: theme.spacing(1),
-                        ...theme.padding(2, 2, 1)
-                    }}
+                        gap: 1,
+                        pt: 2,
+                        px: 2,
+                        pb: 1
+                    })}
                 >
                     <Typography variant="h3" style={{flexGrow: 1}}>
                         {title}
@@ -128,7 +131,7 @@ export const Dialog = ({title, onClose, children, style, testId}: DialogProps) =
 
 type SectionProps = {
     children: ReactNode;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -138,7 +141,10 @@ export const DialogContent = ({children, style, testId}: DialogContentProps) => 
     const theme = useTheme();
 
     return (
-        <div testId={testId} style={{display: "flex", flexDirection: "column", ...theme.padding(1, 2, 2), ...style}}>
+        <div
+            testId={testId}
+            style={resolveSx(theme, {display: "flex", flexDirection: "column", pt: 1, px: 2, pb: 2, ...style})}
+        >
             {children}
         </div>
     );
@@ -152,15 +158,15 @@ export const DialogActions = ({children, style, testId}: DialogActionsProps) => 
     return (
         <div
             testId={testId}
-            style={{
+            style={resolveSx(theme, {
                 display: "flex",
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "flex-end",
-                gap: theme.spacing(1),
-                ...theme.padding(1),
+                gap: 1,
+                p: 1,
                 ...style
-            }}
+            })}
         >
             {children}
         </div>

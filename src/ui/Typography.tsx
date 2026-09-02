@@ -1,14 +1,14 @@
-import type {StyleDesc} from "@gpuix/react";
 import type {ReactNode} from "react";
 
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {type Color, resolveSx, type Sx} from "./theme/sx.ts";
 import type {TypographyVariant} from "./theme/theme.ts";
 
 export type TypographyProps = {
     children: ReactNode;
     variant?: TypographyVariant;
-    color?: string;
-    style?: StyleDesc;
+    color?: Color;
+    style?: Sx;
     testId?: string;
 };
 
@@ -22,7 +22,12 @@ export const Typography = ({children, variant = "body", color, style, testId}: T
     return (
         <text
             testId={testId}
-            style={{fontFamily: theme.typography.fontFamily, ...variantStyle, color: textColor, ...style}}
+            style={resolveSx(theme, {
+                fontFamily: theme.typography.fontFamily,
+                ...variantStyle,
+                color: textColor,
+                ...style
+            })}
         >
             {children}
         </text>

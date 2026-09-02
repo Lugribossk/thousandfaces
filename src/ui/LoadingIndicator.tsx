@@ -1,7 +1,8 @@
-import {motion, type StyleDesc} from "@gpuix/react";
+import {motion} from "@gpuix/react";
 import {useEffect, useState} from "react";
 
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "./theme/sx.ts";
 
 const dots = [0, 1, 2];
 const pulseSeconds = 0.35;
@@ -12,7 +13,7 @@ export type LoadingIndicatorProps = {
     /** Diameter of each dot in pixels. */
     size?: number;
     color?: string;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -34,14 +35,14 @@ export const LoadingIndicator = ({size = 10, color, style, testId}: LoadingIndic
     return (
         <div
             testId={testId}
-            style={{
+            style={resolveSx(theme, {
                 display: "flex",
                 flexGrow: 1,
                 alignItems: "center",
                 justifyContent: "center",
-                gap: theme.spacing(1),
+                gap: 1,
                 ...style
-            }}
+            })}
         >
             {dots.map(dot => (
                 <motion.div

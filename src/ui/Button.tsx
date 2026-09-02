@@ -6,6 +6,7 @@ import {LoadingIndicator} from "./LoadingIndicator.tsx";
 import type {HostProps} from "./gpuix.ts";
 import type {IconProps} from "./icons/createIcon.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "./theme/sx.ts";
 import {darken, type PaletteColor, type Severity, type Theme} from "./theme/theme.ts";
 
 export type ButtonVariant = "contained" | "outlined" | "text";
@@ -54,7 +55,7 @@ export type ButtonProps = HostProps & {
     endIcon?: ReactNode;
     disabled?: boolean;
     loading?: boolean;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -99,7 +100,7 @@ const PlainButton = ({
             ? cloneElement(icon, {color: variantStyle.contentColor, size: 18})
             : icon;
 
-    let stateStyle: StyleDesc = {
+    let stateStyle: Sx = {
         cursor: "pointer",
         hover: variantStyle.hover,
         active: variantStyle.active
@@ -115,19 +116,20 @@ const PlainButton = ({
             {...hostProps}
             onClick={disabled || loading ? undefined : onClick}
             testId={testId}
-            style={{
+            style={resolveSx(theme, {
                 display: "flex",
                 alignSelf: "flex-start",
                 alignItems: "center",
                 justifyContent: "center",
-                ...theme.padding(1, 2),
-                gap: theme.spacing(1),
+                py: 1,
+                px: 2,
+                gap: 1,
                 borderRadius: theme.shape.borderRadius,
                 userSelect: "none",
                 ...variantStyle.root,
                 ...stateStyle,
                 ...style
-            }}
+            })}
         >
             {loading ? (
                 // Match the label's line height so the button does not change size.

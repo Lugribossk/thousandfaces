@@ -1,9 +1,9 @@
-import type {StyleDesc} from "@gpuix/react";
 import type {ReactNode} from "react";
 
 import {Typography} from "./Typography.tsx";
 import {CheckIcon} from "./icons/Icons.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "./theme/sx.ts";
 
 export type CheckboxProps = {
     value: boolean;
@@ -11,7 +11,7 @@ export type CheckboxProps = {
     /** A string renders as body Typography; pass a node to take over. The whole row toggles. */
     label?: ReactNode;
     disabled?: boolean;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -24,24 +24,20 @@ export const Checkbox = ({value, onChange, label, disabled = false, style, testI
         <div
             onClick={disabled ? undefined : () => onChange(!value)}
             testId={testId}
-            style={{
+            style={resolveSx(theme, {
                 display: "flex",
                 flexDirection: "row",
                 alignItems: "center",
                 alignSelf: "flex-start",
-                gap: theme.spacing(1),
-                ...theme.padding(0.5),
+                gap: 1,
+                p: 0.5,
                 borderRadius: theme.shape.borderRadius,
                 userSelect: "none",
                 ...(disabled
                     ? {opacity: theme.palette.action.disabledOpacity, cursor: "default"}
-                    : {
-                          cursor: "pointer",
-                          hover: {backgroundColor: theme.palette.action.hover},
-                          active: {backgroundColor: theme.palette.action.focus}
-                      }),
+                    : {cursor: "pointer", hover: {bgcolor: "action.hover"}, active: {bgcolor: "action.focus"}}),
                 ...style
-            }}
+            })}
         >
             <div
                 style={{

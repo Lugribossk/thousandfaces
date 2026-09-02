@@ -1,9 +1,9 @@
-import type {StyleDesc} from "@gpuix/react";
 import type {ReactNode} from "react";
 
 import {LoadingIndicator} from "./LoadingIndicator.tsx";
 import type {HostProps} from "./gpuix.ts";
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "./theme/sx.ts";
 
 export type IconButtonProps = HostProps & {
     /** The icon to show, from Icons.tsx. */
@@ -11,7 +11,7 @@ export type IconButtonProps = HostProps & {
     onClick?: () => void;
     disabled?: boolean;
     loading?: boolean;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -29,10 +29,10 @@ export const IconButton = ({
 }: IconButtonProps) => {
     const theme = useTheme();
 
-    let stateStyle: StyleDesc = {
+    let stateStyle: Sx = {
         cursor: "pointer",
-        hover: {backgroundColor: theme.palette.action.hover},
-        active: {backgroundColor: theme.palette.action.focus}
+        hover: {bgcolor: "action.hover"},
+        active: {bgcolor: "action.focus"}
     };
     if (disabled) {
         stateStyle = {opacity: theme.palette.action.disabledOpacity, cursor: "default"};
@@ -45,17 +45,17 @@ export const IconButton = ({
             {...hostProps}
             onClick={disabled || loading ? undefined : onClick}
             testId={testId}
-            style={{
+            style={resolveSx(theme, {
                 display: "flex",
                 alignSelf: "flex-start",
                 alignItems: "center",
                 justifyContent: "center",
-                ...theme.padding(1),
+                p: 1,
                 borderRadius: 999,
                 userSelect: "none",
                 ...stateStyle,
                 ...style
-            }}
+            })}
         >
             {loading ? (
                 <LoadingIndicator

@@ -1,4 +1,3 @@
-import type {StyleDesc} from "@gpuix/react";
 import type {FunctionComponent, ReactNode} from "react";
 
 import {IconButton} from "./IconButton.tsx";
@@ -7,6 +6,7 @@ import {Typography} from "./Typography.tsx";
 import {CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, XIcon} from "./icons/Icons.tsx";
 import type {IconProps} from "./icons/createIcon.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import type {Sx} from "./theme/sx.ts";
 import {alpha, type Severity} from "./theme/theme.ts";
 
 const icons: Record<Severity, FunctionComponent<IconProps>> = {
@@ -21,7 +21,7 @@ export type AlertProps = {
     children: ReactNode;
     severity?: Severity;
     onClose?: () => void;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -36,8 +36,9 @@ export const Alert = ({children, severity = "info", onClose, style, testId}: Ale
             style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: theme.spacing(1),
-                ...theme.padding(1, 2),
+                gap: 1,
+                py: 1,
+                px: 2,
                 // Tinted surface and border, like Mui's standard variant.
                 backgroundColor: alpha(color, 0.12),
                 borderColor: alpha(color, 0.35),

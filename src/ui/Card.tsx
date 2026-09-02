@@ -1,14 +1,14 @@
-import type {StyleDesc} from "@gpuix/react";
 import type {ReactNode} from "react";
 
 import {Divider} from "./Divider.tsx";
 import {Paper} from "./Paper.tsx";
 import {Typography} from "./Typography.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "./theme/sx.ts";
 
 type SectionProps = {
     children: ReactNode;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -28,7 +28,7 @@ export type CardHeaderProps = {
     subheader?: ReactNode;
     /** Shown at the trailing edge, e.g. an IconButton. */
     action?: ReactNode;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -39,14 +39,16 @@ export const CardHeader = ({title, subheader, action, style, testId}: CardHeader
         <>
             <div
                 testId={testId}
-                style={{
+                style={resolveSx(theme, {
                     display: "flex",
                     flexDirection: "row",
                     alignItems: "center",
-                    gap: theme.spacing(1),
-                    ...theme.padding(2, 2, 1),
+                    gap: 1,
+                    pt: 2,
+                    px: 2,
+                    pb: 1,
                     ...style
-                }}
+                })}
             >
                 <div style={{display: "flex", flexDirection: "column", flexGrow: 1}}>
                     {typeof title === "string" ? <Typography variant="h3">{title}</Typography> : title}
@@ -65,7 +67,10 @@ export const CardContent = ({children, style, testId}: CardContentProps) => {
     const theme = useTheme();
 
     return (
-        <div testId={testId} style={{display: "flex", flexDirection: "column", ...theme.padding(1, 2, 2), ...style}}>
+        <div
+            testId={testId}
+            style={resolveSx(theme, {display: "flex", flexDirection: "column", pt: 1, px: 2, pb: 2, ...style})}
+        >
             {children}
         </div>
     );
@@ -79,14 +84,14 @@ export const CardActions = ({children, style, testId}: CardActionsProps) => {
     return (
         <div
             testId={testId}
-            style={{
+            style={resolveSx(theme, {
                 display: "flex",
                 flexDirection: "row",
                 alignItems: "center",
-                gap: theme.spacing(1),
-                ...theme.padding(1),
+                gap: 1,
+                p: 1,
                 ...style
-            }}
+            })}
         >
             {children}
         </div>

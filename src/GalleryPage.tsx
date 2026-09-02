@@ -1,6 +1,7 @@
 import {type ReactNode, useState} from "react";
 
 import {Alert} from "./ui/Alert";
+import {Box} from "./ui/Box";
 import {Button} from "./ui/Button";
 import {Card, CardActions, CardContent, CardHeader} from "./ui/Card";
 import {Checkbox} from "./ui/Checkbox";
@@ -28,7 +29,7 @@ import {
     SunIcon,
     Trash2Icon
 } from "./ui/icons/Icons";
-import {useColorScheme, useTheme} from "./ui/theme/ThemeProvider.tsx";
+import {useColorScheme} from "./ui/theme/ThemeProvider.tsx";
 
 const lorem =
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
@@ -106,20 +107,10 @@ const GalleryDialog = () => {
 };
 
 export const GalleryPage = () => {
-    const theme = useTheme();
-
     return (
-        <div
-            style={{
-                display: "flex",
-                flexDirection: "column",
-                width: "100%",
-                height: "100%",
-                backgroundColor: theme.palette.background.default
-            }}
-        >
+        <Box style={{width: "100%", height: "100%", bgcolor: "background.default"}}>
             <ScrollArea>
-                <Stack spacing={3} style={{padding: theme.spacing(3)}}>
+                <Stack spacing={3} style={{p: 3}}>
                     <Stack direction="row" spacing={2} style={{alignItems: "center"}}>
                         <Typography variant="h1" style={{flexGrow: 1}}>
                             UI Gallery
@@ -195,9 +186,9 @@ export const GalleryPage = () => {
                             <BookIcon />
                             <BookIcon size={24} />
                             <BookIcon size={32} />
-                            <PaletteIcon color={theme.palette.primary.main} />
-                            <PaletteIcon color={theme.palette.success.main} />
-                            <PaletteIcon color={theme.palette.error.main} />
+                            <PaletteIcon color="primary.main" />
+                            <PaletteIcon color="success.main" />
+                            <PaletteIcon color="error.main" />
                         </Stack>
                     </Section>
 
@@ -274,25 +265,25 @@ export const GalleryPage = () => {
                     </Section>
 
                     <Section title="Divider">
-                        <div style={{display: "flex", flexDirection: "column", width: 300, gap: theme.spacing(1)}}>
+                        <Box style={{width: 300, gap: 1}}>
                             <Typography>Above</Typography>
                             <Divider />
                             <Typography>Below</Typography>
-                        </div>
+                        </Box>
                     </Section>
 
                     <Section title="Loading indicator">
-                        <div
+                        <Box
                             style={{
-                                display: "flex",
+                                flexDirection: "row",
                                 width: 200,
                                 height: 100,
                                 borderWidth: 1,
-                                borderColor: theme.palette.divider
+                                borderColor: "divider"
                             }}
                         >
                             <LoadingIndicator />
-                        </div>
+                        </Box>
                     </Section>
 
                     <Section title="Dialog">
@@ -300,6 +291,6 @@ export const GalleryPage = () => {
                     </Section>
                 </Stack>
             </ScrollArea>
-        </div>
+        </Box>
     );
 };

@@ -3,6 +3,7 @@ import type {ReactElement, ReactNode} from "react";
 
 import {Typography} from "./Typography.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {resolveSx} from "./theme/sx.ts";
 
 export type TooltipProps = {
     title: string;
@@ -26,11 +27,12 @@ export const Tooltip = ({title, children, side = "bottom", testId}: TooltipProps
                 side={side}
                 sideOffset={theme.spacing(0.5)}
                 testId={testId}
-                style={{
-                    ...theme.padding(0.5, 1),
-                    backgroundColor: theme.palette.text.primary,
+                style={resolveSx(theme, {
+                    py: 0.5,
+                    px: 1,
+                    bgcolor: "text.primary",
                     borderRadius: theme.shape.borderRadius
-                }}
+                })}
             >
                 <Typography variant="caption" color={theme.palette.background.default}>
                     {title}

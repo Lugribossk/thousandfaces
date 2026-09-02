@@ -1,12 +1,12 @@
-import type {StyleDesc} from "@gpuix/react";
 import {type FunctionComponent, memo} from "react";
 
 import {useTheme} from "../theme/ThemeProvider.tsx";
+import {type Color, resolveSx, type Sx} from "../theme/sx.ts";
 
 export type IconProps = {
     size?: number;
-    color?: string;
-    style?: StyleDesc;
+    color?: Color;
+    style?: Sx;
     testId?: string;
 };
 
@@ -20,7 +20,7 @@ export const createIcon = (name: string, source: string): FunctionComponent<Icon
             <svg
                 source={source}
                 testId={testId ?? `${name}Icon`}
-                style={{width: size, height: size, color: color ?? theme.palette.text.primary, ...style}}
+                style={resolveSx(theme, {width: size, height: size, color: color ?? "text.primary", ...style})}
             />
         );
     };

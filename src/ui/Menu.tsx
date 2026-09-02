@@ -3,6 +3,7 @@ import {Children, isValidElement, type ReactElement, type ReactNode} from "react
 
 import {Typography} from "./Typography.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {type Color, resolveSx} from "./theme/sx.ts";
 import type {Theme} from "./theme/theme.ts";
 
 export type MenuProps = {
@@ -79,19 +80,19 @@ export const toItemElement = (theme: Theme, value: string, {children, disabled =
         disabled={disabled}
         testId={testId}
         style={state => {
-            let backgroundColor = theme.palette.background.paper;
+            let bgcolor: Color = "background.paper";
             if (state.highlighted) {
-                backgroundColor = theme.palette.action.hover;
+                bgcolor = "action.hover";
             } else if (state.selected) {
-                backgroundColor = theme.palette.action.selected;
+                bgcolor = "action.selected";
             }
-            return {
-                ...theme.padding(1),
+            return resolveSx(theme, {
+                p: 1,
                 borderRadius: theme.spacing(0.5),
-                backgroundColor,
+                bgcolor,
                 userSelect: "none",
                 ...(state.disabled ? {opacity: theme.palette.action.disabledOpacity} : {cursor: "pointer"})
-            };
+            });
         }}
     >
         {typeof children === "string" ? <Typography>{children}</Typography> : children}
@@ -99,14 +100,15 @@ export const toItemElement = (theme: Theme, value: string, {children, disabled =
 );
 
 /** The style of the floating list of items shared by Menu and Select. */
-export const menuListStyle = (theme: Theme) => ({
-    minWidth: 160,
-    maxHeight: 320,
-    overflowY: "scroll" as const,
-    ...theme.padding(0.5),
-    // Opaque, as gpuix overlays must be.
-    backgroundColor: theme.palette.background.paper,
-    borderWidth: 1,
-    borderColor: theme.palette.divider,
-    borderRadius: theme.shape.borderRadius
-});
+export const menuListStyle = (theme: Theme) =>
+    resolveSx(theme, {
+        minWidth: 160,
+        maxHeight: 320,
+        overflowY: "scroll",
+        p: 0.5,
+        // Opaque, as gpuix overlays must be.
+        bgcolor: "background.paper",
+        borderWidth: 1,
+        borderColor: "divider",
+        borderRadius: theme.shape.borderRadius
+    });

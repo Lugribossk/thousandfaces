@@ -5,7 +5,7 @@ import {cloneDeep, merge} from "es-toolkit";
 // Shaped like Mui's theme (palette, spacing, shape, typography) so the naming is familiar.
 // Deliberate divergences, for gpuix styles that only take numbers:
 // - spacing(n) returns a pixel number instead of a "8px" string, and only takes a single argument.
-// - padding(...) returns the per-side style properties instead of a CSS shorthand string.
+// - The sx shorthands (see sx.ts) are resolved by every component's style prop; there is no separate sx prop.
 // Light/dark mode swaps the palette through createTheme() instead of Mui's colorSchemes/CSS variables.
 
 export type Severity = "success" | "info" | "warning" | "error";
@@ -64,14 +64,6 @@ export type Theme = {
     palette: Palette;
     /** Pixel size of the given number of spacing units, of 8px each. */
     spacing: (units: number) => number;
-    /**
-     * Padding styles from spacing units, expanding like the CSS shorthand:
-     * (all) | (vertical, horizontal) | (top, horizontal, bottom) | (top, right, bottom, left).
-     * Spread the result into a style object: {...theme.padding(1, 2)}.
-     */
-    padding: (
-        ...units: [number] | [number, number] | [number, number, number] | [number, number, number, number]
-    ) => StyleDesc;
     shape: {
         /** Corner radius of components like buttons, in pixels. */
         borderRadius: number;
@@ -210,15 +202,6 @@ export const createTheme = (options: ThemeOptions = {}): Theme => {
     return {
         palette: palette,
         spacing: spacing,
-        padding: (...units) => {
-            const [top, right = top, bottom = top, left = right] = units;
-            return {
-                paddingTop: spacing(top),
-                paddingRight: spacing(right),
-                paddingBottom: spacing(bottom),
-                paddingLeft: spacing(left)
-            };
-        },
         shape: merge(shape, options.shape ?? {}),
         typography: merge(typography, options.typography ?? {})
     };

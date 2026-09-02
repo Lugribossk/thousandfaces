@@ -2,13 +2,14 @@ import {motion, type PublicInstance, type StyleDesc, useGpuixRequired, useWindow
 import {type ReactNode, useEffect, useRef, useState} from "react";
 
 import {useTheme} from "./theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "./theme/sx.ts";
 import {alpha} from "./theme/theme.ts";
 
 export type ScrollAreaProps = {
     children: ReactNode;
     /** The color behind the content, which the edge fades blend into. Defaults to the window background. */
     fadeColor?: string;
-    style?: StyleDesc;
+    style?: Sx;
     testId?: string;
 };
 
@@ -101,14 +102,14 @@ export const ScrollArea = ({children, fadeColor, style, testId}: ScrollAreaProps
     return (
         <div
             testId={testId}
-            style={{
+            style={resolveSx(theme, {
                 display: "flex",
                 flexDirection: "column",
                 position: "relative",
                 flexGrow: 1,
                 minHeight: 0,
                 ...style
-            }}
+            })}
         >
             <div
                 ref={ref}
