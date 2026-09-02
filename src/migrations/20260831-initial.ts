@@ -27,10 +27,11 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
             .addColumn("name", "text", col => col.notNull())
             .addColumn("prompt", "text", col => col.notNull())
-            .addColumn("avatar_image_id", "text", col => col.notNull())
+            .addColumn("first_message", "text", col => col.notNull())
+            .addColumn("avatar_image_id", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("character_image_fk", ["avatar_image_id"], "image", ["id"], fk =>
-                fk.onDelete("restrict")
+                fk.onDelete("set null")
             )
             .modifyEnd(end)
             .execute();

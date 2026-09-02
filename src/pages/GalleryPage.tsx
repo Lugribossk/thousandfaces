@@ -1,23 +1,25 @@
 import {type ReactNode, useState} from "react";
+import {useLocation} from "wouter";
 
-import {Alert} from "./ui/Alert";
-import {Box} from "./ui/Box";
-import {Button} from "./ui/Button";
-import {Card, CardActions, CardContent, CardHeader} from "./ui/Card";
-import {Checkbox} from "./ui/Checkbox";
-import {Dialog, DialogActions, DialogContent} from "./ui/Dialog";
-import {Divider} from "./ui/Divider";
-import {DropdownButton} from "./ui/DropdownButton";
-import {IconButton} from "./ui/IconButton";
-import {LoadingIndicator} from "./ui/LoadingIndicator";
-import {MenuItem} from "./ui/Menu";
-import {ScrollArea} from "./ui/ScrollArea";
-import {Select} from "./ui/Select";
-import {Stack} from "./ui/Stack";
-import {TextField} from "./ui/TextField";
-import {Tooltip} from "./ui/Tooltip";
-import {Typography} from "./ui/Typography";
+import {Alert} from "../ui/Alert";
+import {Box} from "../ui/Box";
+import {Button} from "../ui/Button";
+import {Card, CardActions, CardContent, CardHeader} from "../ui/Card";
+import {Checkbox} from "../ui/Checkbox";
+import {Dialog, DialogActions, DialogContent} from "../ui/Dialog";
+import {Divider} from "../ui/Divider";
+import {DropdownButton} from "../ui/DropdownButton";
+import {IconButton} from "../ui/IconButton";
+import {LoadingIndicator} from "../ui/LoadingIndicator";
+import {MenuItem} from "../ui/Menu";
+import {ScrollArea} from "../ui/ScrollArea";
+import {Select} from "../ui/Select";
+import {Stack} from "../ui/Stack";
+import {TextField} from "../ui/TextField";
+import {Tooltip} from "../ui/Tooltip";
+import {Typography} from "../ui/Typography";
 import {
+    ArrowLeftIcon,
     BookIcon,
     HammerIcon,
     MoonIcon,
@@ -28,8 +30,8 @@ import {
     SettingsIcon,
     SunIcon,
     Trash2Icon
-} from "./ui/icons/Icons";
-import {useColorScheme} from "./ui/theme/ThemeProvider.tsx";
+} from "../ui/icons/Icons";
+import {useColorScheme} from "../ui/theme/ThemeProvider.tsx";
 
 const lorem =
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
@@ -107,10 +109,15 @@ const GalleryDialog = () => {
 };
 
 export const GalleryPage = () => {
+    const [, navigate] = useLocation();
+
     return (
         <ScrollArea>
             <Stack spacing={3} style={{p: 3}}>
                 <Stack direction="row" spacing={2} style={{alignItems: "center"}}>
+                    <IconButton onClick={() => navigate("/")}>
+                        <ArrowLeftIcon />
+                    </IconButton>
                     <Typography variant="h1" style={{flexGrow: 1}}>
                         UI Gallery
                     </Typography>

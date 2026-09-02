@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from "vitest";
 
 import {ThemeProvider, useColorScheme, useTheme} from "../../../src/ui/theme/ThemeProvider.tsx";
-import {render} from "../utils.tsx";
+import {render} from "../../utils.tsx";
 
 /** Shows the current mode and switches to light when clicked. */
 const ModeProbe = () => {

@@ -53,6 +53,7 @@ export const LoadingIndicator = ({size = 10, color, style, testId}: LoadingIndic
                     style={{
                         width: size,
                         height: size,
+                        flexShrink: 0,
                         borderRadius: 999,
                         backgroundColor: color ?? theme.palette.primary.main
                     }}

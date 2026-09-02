@@ -2,8 +2,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
 import {SuspenseBoundary} from "../../src/ui/SuspenseBoundary";
 import {Typography} from "../../src/ui/Typography";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 const Throws = ({message}: {message: string}): never => {
     throw new Error(message);

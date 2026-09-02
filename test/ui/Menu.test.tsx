@@ -3,8 +3,7 @@ import {describe, expect, it, vi} from "vitest";
 import {IconButton} from "../../src/ui/IconButton";
 import {Menu, MenuItem} from "../../src/ui/Menu";
 import {MoreVerticalIcon} from "../../src/ui/icons/Icons";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 describe("Menu", () => {
     it("opens from its trigger and fires the picked item's onClick", async () => {

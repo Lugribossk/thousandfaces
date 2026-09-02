@@ -3,8 +3,7 @@ import {describe, expect, it, vi} from "vitest";
 import {DropdownButton} from "../../src/ui/DropdownButton";
 import {MenuItem} from "../../src/ui/Menu";
 import {SettingsIcon} from "../../src/ui/icons/Icons";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 describe("DropdownButton", () => {
     it("shows its label and picks an item", async () => {

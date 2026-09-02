@@ -33,7 +33,8 @@ const isProduction = process.env.NODE_ENV === "production";
 const {values} = parseArgs({
     // A compiled executable's argv is [exe, ...args]; in dev it is [bun, script, ...args].
     args: process.argv.slice(isProduction ? 1 : 2),
-    options: {db: {type: "string"}},
+    // --path opens the app at a route, so screenshots of inner screens do not need clicking through.
+    options: {db: {type: "string"}, path: {type: "string"}},
     allowPositionals: true
 });
 
@@ -50,7 +51,9 @@ const db: Database = await keepAcrossReloads("db", async () => {
 });
 
 // Kept so the current screen survives reloads too.
-const location: AppLocation = keepAcrossReloads("location", () => memoryLocation({path: "/", record: true}));
+const location: AppLocation = keepAcrossReloads("location", () =>
+    memoryLocation({path: values.path ?? "/", record: true})
+);
 
 const Main = () => {
     return (
@@ -68,7 +71,7 @@ const Main = () => {
 };
 
 render(<Main />, {
-    title: "Hello World",
+    title: "Thousand Faces",
     width: 800,
     height: 600,
     // Agents drive the app with GPUIX_BACKGROUND=1 so the window does not steal focus.

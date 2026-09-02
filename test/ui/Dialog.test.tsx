@@ -3,8 +3,7 @@ import {describe, expect, it, vi} from "vitest";
 
 import {Button} from "../../src/ui/Button";
 import {Dialog, DialogContent, DialogProvider} from "../../src/ui/Dialog";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 /** Lets the effect that hands a Dialog to its DialogProvider commit. */
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));

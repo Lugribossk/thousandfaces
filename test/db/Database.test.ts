@@ -2,13 +2,13 @@ import {InsertResult} from "kysely";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
 import {createDatabase, type Database, migrateDatabase} from "../../src/db/Database.ts";
+import {createTestDatabase} from "../utils.tsx";
 
 describe("Database", () => {
     let db: Database;
 
     beforeEach(async () => {
-        db = createDatabase(":memory:");
-        await migrateDatabase(db);
+        db = await createTestDatabase();
     });
 
     const insertAvatar = () =>
@@ -19,7 +19,12 @@ describe("Database", () => {
                 .returning("id")
         ).id;
 
-    const characterValues = (name: string) => ({name, prompt: "A hero.", avatarImageId: insertAvatar()});
+    const characterValues = (name: string) => ({
+        name,
+        prompt: "A hero.",
+        firstMessage: "Greetings.",
+        avatarImageId: insertAvatar()
+    });
 
     const insertCharacter = (name: string) =>
         db.run(db.query.insertInto("character").values(characterValues(name)).returning(["id", "name", "createdAt"]));

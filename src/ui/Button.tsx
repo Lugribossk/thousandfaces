@@ -1,12 +1,10 @@
 import type {StyleDesc} from "@gpuix/react";
 import {cloneElement, isValidElement, type ReactNode} from "react";
-import {useLocation} from "wouter";
 
+import {ButtonBase, type ButtonBaseProps} from "./ButtonBase.tsx";
 import {LoadingIndicator} from "./LoadingIndicator.tsx";
-import type {HostProps} from "./gpuix.ts";
 import type {IconProps} from "./icons/createIcon.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
-import {resolveSx, type Sx} from "./theme/sx.ts";
 import {darken, type PaletteColor, type Severity, type Theme} from "./theme/theme.ts";
 
 export type ButtonVariant = "contained" | "outlined" | "text";
@@ -45,51 +43,22 @@ const variantStyles = (
     }
 });
 
-export type ButtonProps = HostProps & {
-    children: ReactNode;
-    onClick?: () => void;
-    href?: string;
+export type ButtonProps = Omit<ButtonBaseProps, "hover" | "active"> & {
     variant?: ButtonVariant;
     color?: ButtonColor;
     startIcon?: ReactNode;
     endIcon?: ReactNode;
-    disabled?: boolean;
-    loading?: boolean;
-    style?: Sx;
-    testId?: string;
 };
 
-export const Button = (props: ButtonProps) =>
-    props.href === undefined ? <PlainButton {...props} /> : <LinkButton {...props} href={props.href} />;
-
-/** Button with an href. Split out since the router hook needs a Router, which a plain button should not require. */
-const LinkButton = ({href, onClick, ...props}: ButtonProps & {href: string}) => {
-    const [, navigate] = useLocation();
-
-    return (
-        <Button
-            {...props}
-            onClick={() => {
-                onClick?.();
-                navigate(href);
-            }}
-        />
-    );
-};
-
-const PlainButton = ({
+export const Button = ({
     children,
-    onClick,
     variant = "contained",
     color = "primary",
     startIcon,
     endIcon,
-    disabled = false,
     loading = false,
     style,
-    testId,
-    href: _href,
-    ...hostProps
+    ...baseProps
 }: ButtonProps) => {
     const theme = useTheme();
     const variantStyle = variantStyles(theme, theme.palette[color])[variant];
@@ -100,45 +69,32 @@ const PlainButton = ({
             ? cloneElement(icon, {color: variantStyle.contentColor, size: 18})
             : icon;
 
-    let stateStyle: Sx = {
-        cursor: "pointer",
-        hover: variantStyle.hover,
-        active: variantStyle.active
-    };
-    if (disabled) {
-        stateStyle = {opacity: theme.palette.action.disabledOpacity, cursor: "default"};
-    } else if (loading) {
-        stateStyle = {cursor: "default"};
-    }
-
     return (
-        <div
-            {...hostProps}
-            onClick={disabled || loading ? undefined : onClick}
-            testId={testId}
-            style={resolveSx(theme, {
-                display: "flex",
+        <ButtonBase
+            {...baseProps}
+            loading={loading}
+            hover={variantStyle.hover}
+            active={variantStyle.active}
+            style={{
                 alignSelf: "flex-start",
-                alignItems: "center",
                 justifyContent: "center",
                 py: 1,
                 px: 2,
                 gap: 1,
                 borderRadius: theme.shape.borderRadius,
-                userSelect: "none",
                 ...variantStyle.root,
-                ...stateStyle,
                 ...style
-            })}
+            }}
         >
-            {loading ? (
+            {loading && (
                 // Match the label's line height so the button does not change size.
                 <LoadingIndicator
                     size={8}
                     color={variantStyle.contentColor}
                     style={{flexGrow: 0, height: theme.typography.button.lineHeight}}
                 />
-            ) : (
+            )}
+            {!loading && (
                 <>
                     {renderIcon(startIcon)}
                     <text
@@ -153,6 +109,6 @@ const PlainButton = ({
                     {renderIcon(endIcon)}
                 </>
             )}
-        </div>
+        </ButtonBase>
     );
 };

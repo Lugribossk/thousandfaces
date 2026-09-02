@@ -54,7 +54,8 @@ export const TextField = ({
     testId
 }: TextFieldProps) => {
     const theme = useTheme();
-    const [focused, setFocused] = useState(false);
+    // gpuix fires no focus event for autoFocus, so start out focused in that case.
+    const [focused, setFocused] = useState(autoFocus);
 
     // Tint icons like placeholders unless they set their own color, and size them like Button's.
     const renderIcon = (icon: ReactNode) =>

@@ -2,8 +2,7 @@ import {describe, expect, it, vi} from "vitest";
 
 import {MenuItem} from "../../src/ui/Menu";
 import {Select} from "../../src/ui/Select";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 describe("Select", () => {
     it("picks a MenuItem and reports its value", async () => {

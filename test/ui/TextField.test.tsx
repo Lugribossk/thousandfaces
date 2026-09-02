@@ -1,8 +1,7 @@
 import {describe, expect, it, vi} from "vitest";
 
 import {TextField} from "../../src/ui/TextField";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 describe("TextField", () => {
     it("reports typed text through onChange", async () => {

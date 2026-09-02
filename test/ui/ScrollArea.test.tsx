@@ -1,8 +1,7 @@
 import {describe, expect, it} from "vitest";
 
 import {ScrollArea} from "../../src/ui/ScrollArea";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 const rows = (count: number) =>
     Array.from({length: count}, (_, i) => (

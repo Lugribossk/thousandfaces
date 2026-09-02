@@ -1,8 +1,7 @@
 import {describe, expect, it, vi} from "vitest";
 
 import {Alert} from "../../src/ui/Alert";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 const longText =
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";

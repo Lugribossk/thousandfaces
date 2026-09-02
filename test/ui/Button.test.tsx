@@ -4,8 +4,7 @@ import {Router} from "wouter";
 import {memoryLocation} from "wouter/memory-location";
 
 import {Button} from "../../src/ui/Button";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 describe("Button", () => {
     it("fires onClick when clicked", async () => {

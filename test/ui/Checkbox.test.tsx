@@ -1,8 +1,7 @@
 import {describe, expect, it, vi} from "vitest";
 
 import {Checkbox} from "../../src/ui/Checkbox";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 describe("Checkbox", () => {
     it("reports the toggled value when clicked", async () => {

@@ -1,8 +1,7 @@
 import {describe, expect, it} from "vitest";
 
 import {Tooltip, TooltipProvider} from "../../src/ui/Tooltip";
-
-import {render} from "./utils";
+import {render} from "../utils";
 
 describe("Tooltip", () => {
     it("shows the title while hovering the child", async () => {
