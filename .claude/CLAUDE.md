@@ -6,7 +6,7 @@ Since it uses gpuix that means there's a single Bun/Node process that both does 
 
 - gpuix documentation: https://raw.githubusercontent.com/remorses/gpuix/refs/heads/main/README.md
 - gpuix is still early and a bit buggy. If something doesn't work as expected that is likely why. Known gpuix quirks and workarounds are collected in [gpuix-quirks.md](gpuix-quirks.md).
-- Node.js/Bun usage is a bit of a mixed mess. Try to keep Bun-only api usage to a minimum if possible.
+- Node.js/Bun usage is a bit of a mixed mess. Avoid Bun-only apis so the project can run with both for now .
 
 ## Database
 
@@ -21,7 +21,7 @@ Sqlite via a wrapper for Kysely that makes queries synchronous. This means it ca
 
 ## UI components
 
-Gpuix only ships primitive building blocks so we have to build our own simple UI component library. It's modeled after Mui with the components, props and theme system. But is also deliberately only a small subset and with divergences to make it simpler to use. @mui/material is a dependency solely in case you need to check something in the Mui types.
+Gpuix only ships primitive building blocks so we have to build our own simple UI component library. It's modeled after Mui with the components, props and theme system. But is also deliberately only a small subset and with divergences to make it simpler to use.
 
 UI components can be unit tested when it makes sense to do so, see the existing tests for how. Keep tests focused on functionality and not styling.
 
@@ -32,5 +32,6 @@ UI components can be unit tested when it makes sense to do so, see the existing 
 - Keep comments short and straightforward. Don't just restate the variable name with more text. Don't mention how code used to be, or the discussion that led to it. Put units like seconds in the name itself, not a comment.
 - The project uses 120 character lines for code, use the same for multiline comments.
 - Only export variables that are actually used in other files.
+- After changing Typescript files, you can automatically fix minor issues with `npm run fix` and then afterwards verify changes with `npm run check` (Typescript, Oxlint, Oxfmt).
 - Put temporary files in the `target` folder.
 - Save findings about library usage, bugs and similar in files in the project `.claude` folder rather than memory.

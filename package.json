@@ -25,10 +25,10 @@
         "check": "npm run check:ts && npm run check:lint && npm run check:format",
         "check:ts": "tsc --noEmit",
         "check:lint": "oxlint --max-warnings=0 src test",
-        "check:format": "oxfmt --check \"{src,test}/**/*.{ts,tsx}\"",
+        "check:format": "oxfmt --check src test",
         "fix": "npm run fix:lint && npm run fix:format",
         "fix:lint": "oxlint --fix src test",
-        "fix:format": "oxfmt --write \"{src,test}/**/*.{ts,tsx}\"",
+        "fix:format": "oxfmt --write src test",
         "dev": "bun --hot src/main.tsx",
         "build": "bun src/build.ts",
         "test": "vitest run",
@@ -38,7 +38,7 @@
     "dependencies": {
         "@earendil-works/pi-ai": "0.84.4",
         "@gpuix/react": "0.7.0",
-        "@mui/material": "9.4.0",
+        "@logtape/logtape": "2.3.2",
         "date-fns": "4.4.0",
         "es-toolkit": "1.52.0",
         "kysely": "0.29.5",
@@ -53,11 +53,13 @@
         "oxfmt": "0.65.0",
         "oxlint": "1.80.0",
         "oxlint-tsgolint": "7.0.2001",
+        "tsx": "4.23.13",
         "typescript": "6.0.3",
         "vitest": "4.1.11"
     },
     "allowScripts": {
         "@google/genai": false,
+        "esbuild@0.28.2": true,
         "fsevents@2.3.3": true,
         "protobufjs@7.6.6": true
     }

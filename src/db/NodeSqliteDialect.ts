@@ -13,7 +13,11 @@ import {
     SqliteQueryCompiler
 } from "kysely";
 
+import {getLogger} from "../logging.ts";
+
 import type {DB} from "./schema.ts";
+
+const sqlLog = getLogger("sql");
 
 export class CamelCasePluginSync extends CamelCasePlugin {
     transformRowsSync(rows: unknown[]): any[] {
@@ -25,7 +29,7 @@ export const executeCompiledQuery = (sqlite: DatabaseSync, compiledQuery: Compil
     const stmt = sqlite.prepare(compiledQuery.sql);
     const parameters = compiledQuery.parameters as SQLInputValue[];
 
-    // console.log(compiledQuery.sql, compiledQuery.parameters)
+    sqlLog.debug("{sql} {parameters}", {sql: compiledQuery.sql, parameters});
     if (stmt.columns().length > 0) {
         return {
             rows: stmt.all(...parameters)

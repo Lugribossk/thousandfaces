@@ -24,6 +24,7 @@ import {
 } from "kysely";
 import {Migrator} from "kysely/migration";
 
+import {getLogger} from "../logging.ts";
 import {migrations} from "../migrations/migrations.ts";
 
 import {
@@ -34,6 +35,8 @@ import {
     TransactionScope
 } from "./NodeSqliteDialect.ts";
 import type {DB} from "./schema.ts";
+
+const log = getLogger("db");
 
 export class Database<Schema = DB> {
     private readonly kysely: Kysely<Schema>;
@@ -177,7 +180,15 @@ export const createDatabase = (filename: string): Database => {
     const kysely = new Kysely<DB>({
         dialect: new NodeSqliteDialect(sqlite),
         plugins: [camel],
-        log: ["error"]
+        log: event => {
+            if (event.level === "error") {
+                log.error("Query failed: {sql} {parameters} {error}", {
+                    sql: event.query.sql,
+                    parameters: event.query.parameters,
+                    error: event.error
+                });
+            }
+        }
     });
 
     // https://sqlite.org/pragma.html
@@ -208,11 +219,11 @@ export const migrateDatabase = async (db: Database) => {
     }
 
     if (!result.results) {
-        throw new Error();
+        throw new Error("Error running migrations");
     } else if (result.results.length === 0) {
-        console.log("No database migrations to apply.");
+        log.info("No database migrations to apply.");
     } else {
-        console.log(`Database migrations applied: ${result.results.map(r => r.migrationName).join(", ")}`);
+        log.info("Database migrations applied: {names}", {names: result.results.map(r => r.migrationName).join(", ")});
     }
 };
 

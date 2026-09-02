@@ -8,14 +8,31 @@ import {Application, type AppLocation} from "./Application";
 import {createDatabase, type Database, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/DatabaseProvider.ts";
 import {keepAcrossReloads} from "./keepAcrossReloads.ts";
+import {configureLogging, getLogger} from "./logging.ts";
 import {DialogProvider} from "./ui/Dialog.tsx";
 import {TooltipProvider} from "./ui/Tooltip.tsx";
 import {ThemeProvider} from "./ui/theme/ThemeProvider.tsx";
 import {HotReloadEventBridge, hotReloadOnEvent} from "./ui/theme/hotReload.tsx";
 
+configureLogging();
+
+keepAcrossReloads("errorHandlers", () => {
+    const log = getLogger();
+    process.on("uncaughtException", error => {
+        log.fatal("Uncaught exception: {error}", {error});
+        process.exit(1);
+    });
+    process.on("unhandledRejection", error => {
+        log.fatal("Unhandled promise rejection: {error}", {error});
+        process.exit(1);
+    });
+});
+
+const isProduction = process.env.NODE_ENV === "production";
+
 const {values} = parseArgs({
     // A compiled executable's argv is [exe, ...args]; in dev it is [bun, script, ...args].
-    args: process.argv.slice(Bun.isStandaloneExecutable ? 1 : 2),
+    args: process.argv.slice(isProduction ? 1 : 2),
     options: {db: {type: "string"}},
     allowPositionals: true
 });
@@ -23,8 +40,7 @@ const {values} = parseArgs({
 // Kept across reloads so the connection is not reopened (and leaked) each time.
 const db: Database = await keepAcrossReloads("db", async () => {
     const dbPath =
-        values.db ??
-        (Bun.isStandaloneExecutable ? path.join(path.dirname(process.execPath), "db.sqlite") : "target/db.sqlite");
+        values.db ?? (isProduction ? path.join(path.dirname(process.execPath), "db.sqlite") : "target/db.sqlite");
 
     const db = createDatabase(dbPath);
     await migrateDatabase(db);
@@ -57,6 +73,7 @@ render(<Main />, {
     height: 600,
     // Agents drive the app with GPUIX_BACKGROUND=1 so the window does not steal focus.
     focus: process.env.GPUIX_BACKGROUND !== "1",
+    show: process.env.GPUIX_BACKGROUND !== "1",
     // Keep events working across bun --hot reloads, see hotReload.tsx.
     onEvent: hotReloadOnEvent
 });
