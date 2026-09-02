@@ -72,8 +72,8 @@ render(<Main />, {
     width: 800,
     height: 600,
     // Agents drive the app with GPUIX_BACKGROUND=1 so the window does not steal focus.
+    // It can't also be shown: false since that prevents element queries and taking screenshots.
     focus: process.env.GPUIX_BACKGROUND !== "1",
-    show: process.env.GPUIX_BACKGROUND !== "1",
     // Keep events working across bun --hot reloads, see hotReload.tsx.
     onEvent: hotReloadOnEvent
 });

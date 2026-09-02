@@ -25,12 +25,16 @@ Gpuix only ships primitive building blocks so we have to build our own simple UI
 
 UI components can be unit tested when it makes sense to do so, see the existing tests for how. Keep tests focused on functionality and not styling.
 
+## Comments
+- Keep comments short and straightforward.
+- Comments must add useful non-obvious information or context. Don't just restate the variable name or its type with more text.
+- Don't comment how code used to be, or the discussion that led to it.
+- Put units like seconds in the variable name itself, not a comment.
+- The project uses 120 character length lines for code, use the same for multiline comments.
 
 ## Other
 
 - When adding unit tests put them in one test file per source file.
-- Keep comments short and straightforward. Don't just restate the variable name with more text. Don't mention how code used to be, or the discussion that led to it. Put units like seconds in the name itself, not a comment.
-- The project uses 120 character lines for code, use the same for multiline comments.
 - Only export variables that are actually used in other files.
 - After changing Typescript files, you can automatically fix minor issues with `npm run fix` and then afterwards verify changes with `npm run check` (Typescript, Oxlint, Oxfmt).
 - Put temporary files in the `target` folder.

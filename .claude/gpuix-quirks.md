@@ -22,6 +22,7 @@ Non-obvious gpuix behaviors verified by measurement or probing, last checked aga
 ## Events and testing
 
 - `onFocus`/`onBlur` on inputs work in the real window but never fire in the headless test renderer or through automation (click, fill, autoFocus), so focus styling cannot be unit tested. Tooltip `hover()` does work headlessly.
+- A window rendered with `show: false` never paints, so automation screenshots and element queries time out ("waiting for the automation bounds query"). Keep the window shown and use `focus: false` to stay in the background.
 - Automation `click()` on a live window (`launch()`) panics native gpuix with "cannot update GpuixView while it is already being updated". Screenshots without clicks work. Use headless `createTestRoot` tests for interaction.
 - `motion.div` takes no `testId`; wrap it in a plain div when a test needs to find it.
 - Clicks do not bubble past a filled element: a child with a `backgroundColor` swallows the click, so a primitive Trigger wrapping a contained Button never opens (unfilled children like IconButton happen to work). Use the primitive's `asChild` instead, which needs the child component to spread `HostProps` (`../src/ui/gpuix.ts`) onto its root, as Button and IconButton do.
