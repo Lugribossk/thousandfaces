@@ -1,5 +1,6 @@
 import type {StyleDesc} from "@gpuix/react";
 import {cloneElement, isValidElement, type ReactNode} from "react";
+import {useLocation} from "wouter";
 
 import {LoadingIndicator} from "./LoadingIndicator.tsx";
 import type {HostProps} from "./gpuix.ts";
@@ -46,6 +47,7 @@ const variantStyles = (
 export type ButtonProps = HostProps & {
     children: ReactNode;
     onClick?: () => void;
+    href?: string;
     variant?: ButtonVariant;
     color?: ButtonColor;
     startIcon?: ReactNode;
@@ -56,7 +58,25 @@ export type ButtonProps = HostProps & {
     testId?: string;
 };
 
-export const Button = ({
+export const Button = (props: ButtonProps) =>
+    props.href === undefined ? <PlainButton {...props} /> : <LinkButton {...props} href={props.href} />;
+
+/** Button with an href. Split out since the router hook needs a Router, which a plain button should not require. */
+const LinkButton = ({href, onClick, ...props}: ButtonProps & {href: string}) => {
+    const [, navigate] = useLocation();
+
+    return (
+        <Button
+            {...props}
+            onClick={() => {
+                onClick?.();
+                navigate(href);
+            }}
+        />
+    );
+};
+
+const PlainButton = ({
     children,
     onClick,
     variant = "contained",
@@ -67,6 +87,7 @@ export const Button = ({
     loading = false,
     style,
     testId,
+    href: _href,
     ...hostProps
 }: ButtonProps) => {
     const theme = useTheme();

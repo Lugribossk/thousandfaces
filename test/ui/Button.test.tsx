@@ -1,5 +1,7 @@
 import type {ReactNode} from "react";
 import {describe, expect, it, vi} from "vitest";
+import {Router} from "wouter";
+import {memoryLocation} from "wouter/memory-location";
 
 import {Button} from "../../src/ui/Button";
 
@@ -63,6 +65,21 @@ describe("Button", () => {
 
         expect(outlined.height).toBe(contained.height);
         expect(text.height).toBe(contained.height);
+    });
+
+    it("navigates to its href when clicked", async () => {
+        const location = memoryLocation({path: "/", record: true});
+        const {app} = await render(
+            <Router hook={location.hook}>
+                <Button href="/settings" testId="settings">
+                    Settings
+                </Button>
+            </Router>
+        );
+
+        await app.getByTestId("settings").click();
+
+        expect(location.history.at(-1)).toBe("/settings");
     });
 
     it("hides the label and ignores clicks while loading", async () => {

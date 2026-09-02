@@ -64,9 +64,8 @@ export type MenuItemProps = {
 };
 
 /**
- * An entry in a Menu or Select. Must be a direct child of one: the gpuix select primitives
- * only recognize their own Item elements (by element type), so the parent transforms
- * MenuItem elements into those and this component never itself renders.
+ * An entry in a Menu or Select. Must be a direct child of one: the gpuix select primitives only recognize their own Item
+ * elements (by element type), so the parent transforms MenuItem elements into those and this component never itself renders.
  */
 export const MenuItem = (_props: MenuItemProps): never => {
     throw new Error("MenuItem must be a direct child of a Menu or Select");

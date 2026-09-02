@@ -2,10 +2,12 @@ import path from "node:path";
 import {parseArgs} from "node:util";
 
 import {render} from "@gpuix/react";
+import {memoryLocation} from "wouter/memory-location";
 
-import {Application} from "./Application";
+import {Application, type AppLocation} from "./Application";
 import {createDatabase, type Database, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/DatabaseProvider.ts";
+import {keepAcrossReloads} from "./keepAcrossReloads.ts";
 import {DialogProvider} from "./ui/Dialog.tsx";
 import {TooltipProvider} from "./ui/Tooltip.tsx";
 import {ThemeProvider} from "./ui/theme/ThemeProvider.tsx";
@@ -18,21 +20,21 @@ const {values} = parseArgs({
     allowPositionals: true
 });
 
-// Cache the database connection on globalThis so it survives `bun --hot` reloads instead of opening (and leaking) a new one each time.
-// This does have the annoying sideeffect of needing a full application restart to pick up changes to the Database class.
-if (!(globalThis as any).__db) {
+// Kept across reloads so the connection is not reopened (and leaked) each time.
+const db: Database = await keepAcrossReloads("db", async () => {
     const dbPath =
         values.db ??
         (Bun.isStandaloneExecutable ? path.join(path.dirname(process.execPath), "db.sqlite") : "target/db.sqlite");
 
     const db = createDatabase(dbPath);
     await migrateDatabase(db);
-    (globalThis as any).__db = db;
 
     process.on("exit", () => db.close());
-}
+    return db;
+});
 
-const db = (globalThis as any).__db as Database;
+// Kept so the current screen survives reloads too.
+const location: AppLocation = keepAcrossReloads("location", () => memoryLocation({path: "/", record: true}));
 
 const Main = () => {
     return (
@@ -40,7 +42,7 @@ const Main = () => {
             <ThemeProvider>
                 <TooltipProvider>
                     <DialogProvider>
-                        <Application />
+                        <Application location={location} />
                         <HotReloadEventBridge />
                     </DialogProvider>
                 </TooltipProvider>
@@ -50,7 +52,7 @@ const Main = () => {
 };
 
 render(<Main />, {
-    title: "hello world",
+    title: "Hello World",
     width: 800,
     height: 600,
     // Agents drive the app with GPUIX_BACKGROUND=1 so the window does not steal focus.
