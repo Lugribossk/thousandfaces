@@ -139,7 +139,7 @@ export class TransactionScope implements Disposable {
         }
         // Set only after the statement succeeds: if COMMIT throws, the scope is
         // still considered open so dispose() can roll back.
-        this.sqlite.exec(this.savepoint === undefined ? "COMMIT" : `RELEASE ${this.savepoint}`);
+        this.sqlite.exec(this.savepoint ? `RELEASE ${this.savepoint}` : "COMMIT");
         this.done = true;
     }
 
@@ -148,7 +148,7 @@ export class TransactionScope implements Disposable {
             return;
         }
         this.done = true;
-        if (this.savepoint === undefined) {
+        if (!this.savepoint) {
             // A failed COMMIT may have already ended the transaction; only roll
             // back if one is still active, so we don't throw a secondary error
             // that would mask the original via SuppressedError.

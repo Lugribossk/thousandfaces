@@ -1,11 +1,11 @@
 import * as SelectPrimitive from "@gpuix/react/select";
 import {Children, isValidElement, type ReactNode} from "react";
 
-import {MenuItem, type MenuItemProps, menuListStyle, toItemElement} from "./Menu.tsx";
-import {Typography} from "./Typography.tsx";
-import {ChevronDownIcon} from "./icons/Icons.tsx";
-import {useTheme} from "./theme/ThemeProvider.tsx";
-import {resolveSx, type Sx} from "./theme/sx.ts";
+import {MenuItem, type MenuItemProps, menuListStyle, toItemElement} from "../Menu.tsx";
+import {Typography} from "../Typography.tsx";
+import {ChevronDownIcon} from "../icons/Icons.tsx";
+import {useTheme} from "../theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "../theme/sx.ts";
 
 export type SelectProps = {
     value: string;
@@ -33,7 +33,7 @@ export const Select = ({
 
     return (
         <div style={resolveSx(theme, {display: "flex", flexDirection: "column", gap: 0.5, ...style})}>
-            {label !== undefined && <Typography variant="caption">{label}</Typography>}
+            {label && <Typography variant="caption">{label}</Typography>}
             <SelectPrimitive.Root value={value} onValueChange={onChange} disabled={disabled}>
                 <SelectPrimitive.Trigger
                     testId={testId}

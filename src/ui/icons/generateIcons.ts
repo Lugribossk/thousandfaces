@@ -34,7 +34,7 @@ for (const file of fs.readdirSync(iconsDir).filter(file => file.endsWith(".svg")
     svg = svg.replace(/\s+/g, " ").replaceAll("> <", "><").trim();
 
     const existing = icons.get(name);
-    if (existing !== undefined && existing !== svg) {
+    if (existing && existing !== svg) {
         throw new Error(`Name collision with different content: ${file} also maps to ${name}Icon`);
     }
     icons.set(name, svg);

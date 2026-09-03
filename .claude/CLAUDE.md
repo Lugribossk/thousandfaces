@@ -31,8 +31,14 @@ Sqlite via a wrapper for Kysely that makes queries synchronous. This means it ca
 Gpuix only ships primitive building blocks so we have to build our own simple UI component library. It's modeled after Mui with the components, props and theme system. But is also deliberately only a small subset and with divergences to make it simpler to use.
 
 - UI components can be unit tested when it makes sense to do so, see the existing tests for how. Keep tests focused on functionality and not styling.
-- Don't use the ternary operator to render either one component or another, write out the condition for both branches.
 - It's fine to just write out queries in components and handlers, they don't have to be extracted into helpers immediately. Duplication is fine too.
+- Forms with a submit step (dialogs, the new conversation screen) use `useForm` from `src/ui/form/useForm.ts`: spread `form.field("name")` onto inputs and `form.submitButton` onto the button. Pages that save on every change write to the database directly instead.
+
+
+## Code style
+- In conditions, prefer `x` and `!x` over `x !== undefined` and `x === undefined` for objects, arrays, functions, and strings we control that are never empty (ids, names, paths, messages). Keep the explicit comparison for numbers, user-entered strings where empty is a value, and wherever `null` and `undefined` mean different things.
+- Don't use the ternary operator to render either one component or another, write out the condition for both branches.
+- Only export variables that are actually used in other files.
 
 
 ## Comments
@@ -54,6 +60,5 @@ Gpuix only ships primitive building blocks so we have to build our own simple UI
 - Npm scripts have been configured to produce less verbose output when run by an AI agent.
 - When adding unit tests put them in one test file per source file.
 - Only add tests for infrastructure that will stay stable, not for features that are obviously heavily changing.
-- Only export variables that are actually used in other files.
 - Put temporary files in a subfolder in the `target` folder.
 - Save findings about library usage, bugs and similar in files in the project `.claude` folder rather than memory.

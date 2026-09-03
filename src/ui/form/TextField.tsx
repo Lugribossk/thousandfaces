@@ -1,10 +1,10 @@
 import {cloneElement, isValidElement, type ReactNode, useState} from "react";
 
-import {Typography} from "./Typography.tsx";
-import type {IconProps} from "./icons/createIcon.tsx";
-import {useTheme} from "./theme/ThemeProvider.tsx";
-import {type Color, resolveSx, type Sx} from "./theme/sx.ts";
-import {toNativeTheme} from "./theme/theme.ts";
+import {Typography} from "../Typography.tsx";
+import type {IconProps} from "../icons/createIcon.tsx";
+import {useTheme} from "../theme/ThemeProvider.tsx";
+import {type Color, resolveSx, type Sx} from "../theme/sx.ts";
+import {toNativeTheme} from "../theme/theme.ts";
 
 export type TextFieldProps = {
     value: string;
@@ -59,7 +59,7 @@ export const TextField = ({
 
     // Tint icons like placeholders unless they set their own color, and size them like Button's.
     const renderIcon = (icon: ReactNode) =>
-        isValidElement<IconProps>(icon) && icon.props.color === undefined
+        isValidElement<IconProps>(icon) && !icon.props.color
             ? cloneElement(icon, {color: theme.palette.text.secondary, size: 18})
             : icon;
 
@@ -92,7 +92,7 @@ export const TextField = ({
                 ...style
             })}
         >
-            {label !== undefined && <Typography variant="caption">{label}</Typography>}
+            {label && <Typography variant="caption">{label}</Typography>}
             <div
                 style={resolveSx(theme, {
                     display: "flex",
@@ -118,7 +118,7 @@ export const TextField = ({
                 )}
                 {renderIcon(endIcon)}
             </div>
-            {helperText !== undefined && (
+            {helperText && (
                 <Typography variant="caption" color={error ? "error.main" : undefined}>
                     {helperText}
                 </Typography>

@@ -11,9 +11,7 @@ import {Box} from "./ui/Box";
 import {ErrorBoundary} from "./ui/ErrorBoundary.tsx";
 import {LoadingIndicator} from "./ui/LoadingIndicator.tsx";
 
-export type AppLocation = Pick<ReturnType<typeof memoryLocation>, "hook" | "searchHook">;
-
-export const Application = ({location}: {location: AppLocation}) => (
+export const Application = ({location}: {location: ReturnType<typeof memoryLocation>}) => (
     <Box style={{width: "100%", height: "100%", bgcolor: "background.default"}}>
         <ErrorBoundary>
             <Suspense fallback={<LoadingIndicator />}>

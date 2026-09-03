@@ -1,7 +1,7 @@
 import type {ReactNode} from "react";
 
-import {ButtonBase, type ButtonBaseProps} from "./ButtonBase.tsx";
 import {Typography} from "./Typography.tsx";
+import {ButtonBase, type ButtonBaseProps} from "./button/ButtonBase.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
 import {resolveSx, type Sx} from "./theme/sx.ts";
 

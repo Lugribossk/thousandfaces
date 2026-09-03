@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from "vitest";
 
-import {Checkbox} from "../../src/ui/Checkbox";
+import {Checkbox} from "../../src/ui/form/Checkbox.tsx";
 import {render} from "../utils";
 
 describe("Checkbox", () => {

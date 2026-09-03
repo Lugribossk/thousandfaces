@@ -1,11 +1,12 @@
 import type {StyleDesc} from "@gpuix/react";
 import {cloneElement, isValidElement, type ReactNode} from "react";
 
+import {LoadingIndicator} from "../LoadingIndicator.tsx";
+import type {IconProps} from "../icons/createIcon.tsx";
+import {useTheme} from "../theme/ThemeProvider.tsx";
+import {darken, type PaletteColor, type Severity, type Theme} from "../theme/theme.ts";
+
 import {ButtonBase, type ButtonBaseProps} from "./ButtonBase.tsx";
-import {LoadingIndicator} from "./LoadingIndicator.tsx";
-import type {IconProps} from "./icons/createIcon.tsx";
-import {useTheme} from "./theme/ThemeProvider.tsx";
-import {darken, type PaletteColor, type Severity, type Theme} from "./theme/theme.ts";
 
 export type ButtonVariant = "contained" | "outlined" | "text";
 
@@ -65,7 +66,7 @@ export const Button = ({
 
     // Tint icons to match the label unless they set their own color.
     const renderIcon = (icon: ReactNode) =>
-        isValidElement<IconProps>(icon) && icon.props.color === undefined
+        isValidElement<IconProps>(icon) && !icon.props.color
             ? cloneElement(icon, {color: variantStyle.contentColor, size: 18})
             : icon;
 

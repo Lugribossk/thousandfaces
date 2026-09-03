@@ -1,9 +1,10 @@
 import type {ReactNode} from "react";
 
+import {Menu, type MenuProps} from "../Menu.tsx";
+import {ChevronDownIcon} from "../icons/Icons.tsx";
+
 import {Button, type ButtonColor, type ButtonVariant} from "./Button.tsx";
 import {IconButton} from "./IconButton.tsx";
-import {Menu, type MenuProps} from "./Menu.tsx";
-import {ChevronDownIcon} from "./icons/Icons.tsx";
 
 type Common = Pick<MenuProps, "children" | "disabled" | "side" | "align" | "testId">;
 

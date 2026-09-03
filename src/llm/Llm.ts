@@ -1,7 +1,7 @@
 import {type Context, createModels, type Message as LlmMessage} from "@earendil-works/pi-ai";
-import {type Selectable, sql} from "kysely";
+import type {Selectable} from "kysely";
 
-import {parseDbTimestamp} from "../data/timestamps.ts";
+import {dbNow, parseDbTimestamp} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
 import type {Connection, Conversation, DB, Message} from "../db/schema.ts";
 import {getLogger} from "../logging.ts";
@@ -55,7 +55,7 @@ export class Llm {
         const result = this.db.run(
             this.db.query
                 .updateTable("message")
-                .set({error: "Interrupted by the app closing.", completedAt: sql<string>`datetime('subsec')`})
+                .set({error: "Interrupted by the app closing.", completedAt: dbNow})
                 .where("completedAt", "is", null)
         );
         if (result.numUpdatedRows > 0) {
@@ -225,7 +225,7 @@ export class Llm {
                     thinking: thinking || null,
                     model: model ?? null,
                     error: error ?? null,
-                    completedAt: sql<string>`datetime('subsec')`
+                    completedAt: dbNow
                 })
                 .where("id", "=", messageId)
         );

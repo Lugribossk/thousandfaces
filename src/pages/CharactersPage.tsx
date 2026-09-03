@@ -4,14 +4,14 @@ import {useLocation, useParams} from "wouter";
 import {formatDbTimestamp} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {Box} from "../ui/Box.tsx";
-import {Button} from "../ui/Button.tsx";
 import {Divider} from "../ui/Divider.tsx";
-import {IconButton} from "../ui/IconButton.tsx";
 import {List, ListItemButton} from "../ui/List.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {Tooltip} from "../ui/Tooltip.tsx";
 import {Typography} from "../ui/Typography.tsx";
+import {Button} from "../ui/button/Button.tsx";
+import {IconButton} from "../ui/button/IconButton.tsx";
 import {MessageSquareIcon, PaletteIcon, PencilIcon, PlusIcon, SettingsIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
@@ -155,8 +155,8 @@ export const CharactersPage = () => {
         <Box style={{flexDirection: "row", flexGrow: 1, minHeight: 0}}>
             <CharacterList selectedId={characterId} />
             <Box style={{flexGrow: 1, minWidth: 0}}>
-                {characterId === undefined && <Empty>Select a character to see its conversations.</Empty>}
-                {characterId !== undefined && <ConversationList characterId={characterId} />}
+                {!characterId && <Empty>Select a character to see its conversations.</Empty>}
+                {characterId && <ConversationList characterId={characterId} />}
             </Box>
         </Box>
     );

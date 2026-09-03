@@ -1,10 +1,10 @@
 import {useWindowSize} from "@gpuix/react";
 import {createContext, Fragment, type ReactNode, useContext, useEffect, useId, useMemo, useState} from "react";
 
-import {IconButton} from "./IconButton.tsx";
 import {Paper} from "./Paper.tsx";
 import {ScrollArea} from "./ScrollArea.tsx";
 import {Typography} from "./Typography.tsx";
+import {IconButton} from "./button/IconButton.tsx";
 import {XIcon} from "./icons/Icons.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
 import {resolveSx, type Sx} from "./theme/sx.ts";

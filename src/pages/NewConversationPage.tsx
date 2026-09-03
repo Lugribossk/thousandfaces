@@ -1,20 +1,21 @@
-import {sql} from "kysely";
 import {Suspense, use, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
+import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {matchModelProfile} from "../llm/modelProfiles.ts";
 import {Alert} from "../ui/Alert.tsx";
 import {Box} from "../ui/Box.tsx";
-import {Button} from "../ui/Button.tsx";
 import {Divider} from "../ui/Divider.tsx";
-import {IconButton} from "../ui/IconButton.tsx";
 import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
-import {TextField} from "../ui/TextField.tsx";
 import {Typography} from "../ui/Typography.tsx";
+import {Button} from "../ui/button/Button.tsx";
+import {IconButton} from "../ui/button/IconButton.tsx";
+import {TextField} from "../ui/form/TextField.tsx";
+import {useForm} from "../ui/form/useForm.ts";
 import {ArrowLeftIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
@@ -67,13 +68,21 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
 
     const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll());
-    const profile = active.modelId === undefined ? undefined : matchModelProfile(profiles, active.modelId);
+    const profile = active.modelId ? matchModelProfile(profiles, active.modelId) : undefined;
 
-    const [systemPrompt, setSystemPrompt] = useState(profile?.prompt ?? "");
-    const [characterPrompt, setCharacterPrompt] = useState(character.prompt);
-    const [firstMessage, setFirstMessage] = useState(character.firstMessage);
+    // The composer's text is not a field, so it arrives as an override when submitting.
+    const form = useForm({
+        initialValues: {
+            systemPrompt: profile?.prompt ?? "",
+            characterPrompt: character.prompt,
+            firstMessage: character.firstMessage,
+            message: ""
+        },
+        onSubmit: ({systemPrompt, characterPrompt, firstMessage, message}) =>
+            start(systemPrompt, characterPrompt, firstMessage, message)
+    });
 
-    const start = (content: string) => {
+    const start = (systemPrompt: string, characterPrompt: string, firstMessage: string, content: string) => {
         const prompt = [systemPrompt, characterPrompt]
             .map(part => part.trim())
             .filter(part => part !== "")
@@ -107,7 +116,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                         conversationId: id,
                         role: "assistant",
                         content: firstMessage.trim(),
-                        completedAt: sql<string>`datetime('subsec')`
+                        completedAt: dbNow
                     })
                     .returning("id")
             ).id;
@@ -120,7 +129,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     role: "user",
                     parentId,
                     content,
-                    completedAt: sql<string>`datetime('subsec')`
+                    completedAt: dbNow
                 })
                 .returning("id")
         );
@@ -134,7 +143,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
         <>
             <ScrollArea>
                 <Stack spacing={2} style={{p: 2}}>
-                    {active.error !== undefined && (
+                    {active.error && (
                         <Alert severity="error" testId="active-model-error">
                             <Typography color="error.main" style={{flexGrow: 1}}>
                                 {active.error}
@@ -144,49 +153,49 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                             </Button>
                         </Alert>
                     )}
-                    {active.error === undefined && (
+                    {active.connection && active.modelId && (
                         <Typography variant="caption" testId="active-model">
                             {`${active.connection.name} · ${active.modelId} · ${profile?.name ?? "No profile"}`}
                         </Typography>
                     )}
                     <TextField
                         label="System prompt"
-                        helperText={
-                            profile === undefined ? "No model profile matched." : `From the ${profile.name} profile.`
-                        }
-                        value={systemPrompt}
-                        onChange={setSystemPrompt}
+                        helperText={profile ? `From the ${profile.name} profile.` : "No model profile matched."}
                         multiline
                         minRows={2}
                         maxRows={8}
                         fullWidth
                         testId="system-prompt"
+                        {...form.field("systemPrompt")}
                     />
                     <TextField
                         label="Character prompt"
-                        value={characterPrompt}
-                        onChange={setCharacterPrompt}
                         multiline
                         minRows={2}
                         maxRows={8}
                         fullWidth
                         testId="character-prompt"
+                        {...form.field("characterPrompt")}
                     />
                     <TextField
                         label="First message"
                         helperText="Opens the conversation as the character. Leave empty to speak first."
-                        value={firstMessage}
-                        onChange={setFirstMessage}
                         multiline
                         minRows={2}
                         maxRows={6}
                         fullWidth
                         testId="first-message"
+                        {...form.field("firstMessage")}
                     />
+                    {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
                 </Stack>
             </ScrollArea>
             <Divider />
-            <Composer onSend={start} disabled={llm.generation !== undefined} placeholder="Write the first message" />
+            <Composer
+                onSend={message => void form.submit({message})}
+                disabled={llm.generation !== undefined || form.submitting}
+                placeholder="Write the first message"
+            />
         </>
     );
 };

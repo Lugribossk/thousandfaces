@@ -1,8 +1,8 @@
 import type {FunctionComponent, ReactNode} from "react";
 
-import {IconButton} from "./IconButton.tsx";
 import {Paper} from "./Paper.tsx";
 import {Typography} from "./Typography.tsx";
+import {IconButton} from "./button/IconButton.tsx";
 import {CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, XIcon} from "./icons/Icons.tsx";
 import type {IconProps} from "./icons/createIcon.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";

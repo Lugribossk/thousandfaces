@@ -3,7 +3,7 @@ import {describe, expect, it, vi} from "vitest";
 import {Router} from "wouter";
 import {memoryLocation} from "wouter/memory-location";
 
-import {Button} from "../../src/ui/Button";
+import {Button} from "../../src/ui/button/Button.tsx";
 import {render} from "../utils";
 
 describe("Button", () => {

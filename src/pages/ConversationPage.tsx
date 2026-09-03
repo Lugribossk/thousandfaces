@@ -1,17 +1,18 @@
-import {type Selectable, sql} from "kysely";
+import type {Selectable} from "kysely";
 import {useLocation, useParams} from "wouter";
 
+import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Message} from "../db/schema.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {Box} from "../ui/Box.tsx";
 import {Divider} from "../ui/Divider.tsx";
-import {IconButton} from "../ui/IconButton.tsx";
 import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
 import {Paper} from "../ui/Paper.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {Typography} from "../ui/Typography.tsx";
+import {IconButton} from "../ui/button/IconButton.tsx";
 import {ArrowLeftIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
@@ -66,7 +67,7 @@ const ConversationComposer = ({conversationId, parentId}: {conversationId: strin
         const {id} = db.run(
             db.query
                 .insertInto("message")
-                .values({conversationId, role: "user", parentId, content, completedAt: sql<string>`datetime('subsec')`})
+                .values({conversationId, role: "user", parentId, content, completedAt: dbNow})
                 .returning("id")
         );
         void llm.reply(id);
@@ -95,7 +96,7 @@ const chainOrder = (messages: Selectable<Message>[]): Selectable<Message>[] => {
 
     const ordered: Selectable<Message>[] = [];
     let parentId: string | null = null;
-    for (let children = childrenOf.get(parentId); children !== undefined; children = childrenOf.get(parentId)) {
+    for (let children = childrenOf.get(parentId); children; children = childrenOf.get(parentId)) {
         const next = children.at(-1)!;
         ordered.push(next);
         parentId = next.id;

@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from "vitest";
 
 import {MenuItem} from "../../src/ui/Menu";
-import {Select} from "../../src/ui/Select";
+import {Select} from "../../src/ui/form/Select.tsx";
 import {render} from "../utils";
 
 describe("Select", () => {

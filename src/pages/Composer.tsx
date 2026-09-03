@@ -1,9 +1,9 @@
 import {useState} from "react";
 
-import {IconButton} from "../ui/IconButton.tsx";
 import {Stack} from "../ui/Stack.tsx";
-import {TextField} from "../ui/TextField.tsx";
 import {Tooltip} from "../ui/Tooltip.tsx";
+import {IconButton} from "../ui/button/IconButton.tsx";
+import {TextField} from "../ui/form/TextField.tsx";
 import {SendIcon, SquareIcon} from "../ui/icons/Icons.tsx";
 
 export type ComposerProps = {
@@ -41,14 +41,14 @@ export const Composer = ({onSend, disabled = false, placeholder = "Write a messa
                 style={{flexGrow: 1}}
                 testId="composer"
             />
-            {onStop !== undefined && (
+            {onStop && (
                 <Tooltip title="Stop generating">
                     <IconButton onClick={onStop} testId="stop">
                         <SquareIcon />
                     </IconButton>
                 </Tooltip>
             )}
-            {onStop === undefined && (
+            {!onStop && (
                 <Tooltip title="Enter to send, shift-enter to insert a new line">
                     <IconButton onClick={send} disabled={draft.trim() === "" || disabled} testId="send">
                         <SendIcon />

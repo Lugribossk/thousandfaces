@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from "vitest";
 
-import {DropdownButton} from "../../src/ui/DropdownButton";
 import {MenuItem} from "../../src/ui/Menu";
+import {DropdownButton} from "../../src/ui/button/DropdownButton.tsx";
 import {SettingsIcon} from "../../src/ui/icons/Icons";
 import {render} from "../utils";
 

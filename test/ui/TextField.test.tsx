@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from "vitest";
 
-import {TextField} from "../../src/ui/TextField";
+import {TextField} from "../../src/ui/form/TextField.tsx";
 import {render} from "../utils";
 
 describe("TextField", () => {

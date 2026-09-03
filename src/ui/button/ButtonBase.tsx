@@ -1,9 +1,9 @@
 import type {ReactNode} from "react";
 import {useLocation} from "wouter";
 
-import type {HostProps} from "./gpuix.ts";
-import {useTheme} from "./theme/ThemeProvider.tsx";
-import {resolveSx, type Sx} from "./theme/sx.ts";
+import type {HostProps} from "../gpuix.ts";
+import {useTheme} from "../theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "../theme/sx.ts";
 
 export type ButtonBaseProps = HostProps & {
     children: ReactNode;
@@ -22,7 +22,7 @@ export type ButtonBaseProps = HostProps & {
  * pressed styles, and href navigation. Spreads HostProps onto its div so it works as an asChild trigger.
  */
 export const ButtonBase = (props: ButtonBaseProps) => {
-    if (props.href === undefined) {
+    if (!props.href) {
         return <PlainButtonBase {...props} />;
     }
     return <LinkButtonBase {...props} href={props.href} />;

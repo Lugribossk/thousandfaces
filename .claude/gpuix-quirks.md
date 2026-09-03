@@ -23,7 +23,7 @@ Non-obvious gpuix behaviors verified by measurement or probing, last checked aga
 ## Events and testing
 
 - `onFocus`/`onBlur` on inputs work in the real window but never fire in the headless test renderer or through automation (click, fill, autoFocus), so focus styling cannot be unit tested. Tooltip `hover()` does work headlessly.
-- `autoFocus` focuses the input without firing `onFocus`, also in the real window. `src/ui/TextField.tsx` initializes its focused state from `autoFocus` to compensate.
+- `autoFocus` focuses the input without firing `onFocus`, also in the real window. `../src/ui/form/TextField.tsx` initializes its focused state from `autoFocus` to compensate.
 - A window rendered with `show: false` never paints, so automation screenshots and element queries time out ("waiting for the automation bounds query"). Keep the window shown and use `focus: false` to stay in the background.
 - Automation `click()` on a live window (`launch()`) kills the GPUI UI thread ("The GPUI UI thread stopped during the GPUI UI command"). Screenshots without clicks work. Use headless `createTestRoot` tests for interaction.
 - Live-window keystrokes do work: `app.call("keystrokes", {keys: "g"})` reaches the render() `onKeyDown` option and React state updates made from it (like navigating) do not crash. The automation protocol has no evaluate/custom method, so keys are the only live input channel besides launching with `--path`.

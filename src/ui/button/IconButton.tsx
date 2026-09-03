@@ -1,6 +1,7 @@
+import {LoadingIndicator} from "../LoadingIndicator.tsx";
+import {useTheme} from "../theme/ThemeProvider.tsx";
+
 import {ButtonBase, type ButtonBaseProps} from "./ButtonBase.tsx";
-import {LoadingIndicator} from "./LoadingIndicator.tsx";
-import {useTheme} from "./theme/ThemeProvider.tsx";
 
 export type IconButtonProps = Omit<ButtonBaseProps, "hover" | "active">;
 

@@ -3,21 +3,21 @@ import {useLocation} from "wouter";
 
 import {Alert} from "../ui/Alert";
 import {Box} from "../ui/Box";
-import {Button} from "../ui/Button";
 import {Card, CardActions, CardContent, CardHeader} from "../ui/Card";
-import {Checkbox} from "../ui/Checkbox";
 import {Dialog, DialogActions, DialogContent} from "../ui/Dialog";
 import {Divider} from "../ui/Divider";
-import {DropdownButton} from "../ui/DropdownButton";
-import {IconButton} from "../ui/IconButton";
 import {LoadingIndicator} from "../ui/LoadingIndicator";
 import {MenuItem} from "../ui/Menu";
 import {ScrollArea} from "../ui/ScrollArea";
-import {Select} from "../ui/Select";
 import {Stack} from "../ui/Stack";
-import {TextField} from "../ui/TextField";
 import {Tooltip} from "../ui/Tooltip";
 import {Typography} from "../ui/Typography";
+import {Button} from "../ui/button/Button.tsx";
+import {DropdownButton} from "../ui/button/DropdownButton.tsx";
+import {IconButton} from "../ui/button/IconButton.tsx";
+import {Checkbox} from "../ui/form/Checkbox.tsx";
+import {Select} from "../ui/form/Select.tsx";
+import {TextField} from "../ui/form/TextField.tsx";
 import {
     ArrowLeftIcon,
     BookIcon,

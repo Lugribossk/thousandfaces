@@ -1,9 +1,9 @@
 import type {ReactNode} from "react";
 
-import {Typography} from "./Typography.tsx";
-import {CheckIcon} from "./icons/Icons.tsx";
-import {useTheme} from "./theme/ThemeProvider.tsx";
-import {resolveSx, type Sx} from "./theme/sx.ts";
+import {Typography} from "../Typography.tsx";
+import {CheckIcon} from "../icons/Icons.tsx";
+import {useTheme} from "../theme/ThemeProvider.tsx";
+import {resolveSx, type Sx} from "../theme/sx.ts";
 
 export type CheckboxProps = {
     value: boolean;

@@ -3,6 +3,7 @@ import path from "node:path";
 
 import {type Insertable, sql} from "kysely";
 
+import {dbNow} from "../src/data/timestamps.ts";
 import {createDatabase, type Database, migrateDatabase} from "../src/db/Database.ts";
 import type {Message} from "../src/db/schema.ts";
 
@@ -102,7 +103,7 @@ export const seed = (db: Database): void => {
                     conversationId: seedIds.conversation,
                     parentId,
                     createdAt: sql<string>`datetime('now', ${`-${secondsAgo} seconds`}, 'subsec')`,
-                    completedAt: sql<string>`datetime('subsec')`,
+                    completedAt: dbNow,
                     ...values
                 })
                 .returning("id")
@@ -149,7 +150,7 @@ export const seed = (db: Database): void => {
             conversationId: seedIds.emptyConversation,
             role: "assistant",
             content: "Greetings, traveler. Have you come to hear of the Gorgon?",
-            completedAt: sql<string>`datetime('subsec')`
+            completedAt: dbNow
         })
     );
 

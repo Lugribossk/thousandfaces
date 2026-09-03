@@ -1,8 +1,8 @@
 import {useState} from "react";
 import {describe, expect, it, vi} from "vitest";
 
-import {Button} from "../../src/ui/Button";
 import {Dialog, DialogActions, DialogContent, DialogProvider} from "../../src/ui/Dialog";
+import {Button} from "../../src/ui/button/Button.tsx";
 import {render} from "../utils";
 
 /** Lets the effect that hands a Dialog to its DialogProvider commit. */

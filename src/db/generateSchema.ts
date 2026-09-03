@@ -74,7 +74,7 @@ const addComments = (source: string): string => {
             throw new Error(`No generated type for table "${table}" to comment.`);
         }
         let target = typeLine;
-        if (column !== undefined) {
+        if (column) {
             target = lines.findIndex((line, index) => index > typeLine && line.trimStart().startsWith(`${column}:`));
             const typeEnd = lines.findIndex((line, index) => index > typeLine && line.startsWith("};"));
             if (target === -1 || target > typeEnd) {

@@ -1,4 +1,8 @@
 import {format} from "date-fns";
+import {sql} from "kysely";
+
+/** The current time as SQLite writes timestamp columns, for setting e.g. completedAt in a query. */
+export const dbNow = sql<string>`datetime('subsec')`;
 
 /** Parses a timestamp column value, which SQLite's datetime() writes as UTC without a zone marker. */
 export const parseDbTimestamp = (value: string): Date => new Date(`${value.replace(" ", "T")}Z`);

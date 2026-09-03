@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from "vitest";
 
-import {IconButton} from "../../src/ui/IconButton";
 import {Menu, MenuItem} from "../../src/ui/Menu";
+import {IconButton} from "../../src/ui/button/IconButton.tsx";
 import {MoreVerticalIcon} from "../../src/ui/icons/Icons";
 import {render} from "../utils";
 

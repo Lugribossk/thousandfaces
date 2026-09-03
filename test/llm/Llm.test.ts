@@ -1,7 +1,7 @@
 import {fauxAssistantMessage, fauxProvider, fauxText, fauxThinking} from "@earendil-works/pi-ai";
-import {sql} from "kysely";
 import {beforeEach, describe, expect, it} from "vitest";
 
+import {dbNow} from "../../src/data/timestamps.ts";
 import type {Database} from "../../src/db/Database.ts";
 import type {Message} from "../../src/db/schema.ts";
 import {Llm} from "../../src/llm/Llm.ts";
@@ -30,7 +30,7 @@ describe("Llm", () => {
         db.run(
             db.query
                 .insertInto("message")
-                .values({conversationId, role, content, parentId, completedAt: sql<string>`datetime('subsec')`})
+                .values({conversationId, role, content, parentId, completedAt: dbNow})
                 .returning("id")
         ).id;
 

@@ -25,7 +25,7 @@ export const StoredImage = ({imageId, width, height, fit = "cover", align = "cen
     const db = useDb("image");
 
     let image = encodedImages.get(imageId);
-    if (image === undefined) {
+    if (!image) {
         const row = db.findOne(
             db.query.selectFrom("image").select(["mimeType", "width", "height", "data"]).where("id", "=", imageId)
         );
