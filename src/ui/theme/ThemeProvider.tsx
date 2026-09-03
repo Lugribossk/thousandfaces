@@ -1,4 +1,4 @@
-import {createContext, type ReactNode, useContext, useMemo, useState} from "react";
+import {createContext, type ReactNode, useContext, useMemo} from "react";
 
 import {type ColorSchemeMode, defaultThemes, type Theme} from "./theme.ts";
 
@@ -6,6 +6,7 @@ const ThemeContext = createContext<Theme>(defaultThemes.dark);
 
 type ColorScheme = {
     mode: ColorSchemeMode;
+    /** Asks the owner of the ThemeProvider to switch mode. Does nothing if it does not listen. */
     setMode: (mode: ColorSchemeMode) => void;
 };
 
@@ -15,31 +16,15 @@ export type ThemeProviderProps = {
     children: ReactNode;
     /** The theme per mode, defaulting to defaultThemes. */
     themes?: Record<ColorSchemeMode, Theme>;
-    /** Controls the mode from the outside, together with onModeChange. Leave out to keep the mode internally. */
     mode?: ColorSchemeMode;
+    /** Called when something below asks to switch through useColorScheme(). The owner decides whether mode follows. */
     onModeChange?: (mode: ColorSchemeMode) => void;
-    defaultMode?: ColorSchemeMode;
 };
 
-/** Wrap the app in this to pick the light or dark theme; useColorScheme() switches between them. */
-export const ThemeProvider = ({
-    children,
-    themes = defaultThemes,
-    mode: controlledMode,
-    onModeChange,
-    defaultMode = "dark"
-}: ThemeProviderProps) => {
-    const [internalMode, setInternalMode] = useState(defaultMode);
-    const mode = controlledMode ?? internalMode;
-
+/** Wrap the app in this to pick the light or dark theme. The mode is owned by whoever renders it, e.g. a setting. */
+export const ThemeProvider = ({children, themes = defaultThemes, mode = "dark", onModeChange}: ThemeProviderProps) => {
     const colorScheme = useMemo<ColorScheme>(
-        () => ({
-            mode,
-            setMode: next => {
-                setInternalMode(next);
-                onModeChange?.(next);
-            }
-        }),
+        () => ({mode, setMode: next => onModeChange?.(next)}),
         [mode, onModeChange]
     );
 

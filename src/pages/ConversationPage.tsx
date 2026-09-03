@@ -1,10 +1,9 @@
-import type {Selectable} from "kysely";
-import {useState} from "react";
+import {type Selectable, sql} from "kysely";
 import {useLocation, useParams} from "wouter";
 
-import {sendMessage} from "../data/conversations.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
-import type {Conversation, Message} from "../db/schema.ts";
+import type {Message} from "../db/schema.ts";
+import {useLlm} from "../llm/LlmProvider.ts";
 import {Box} from "../ui/Box.tsx";
 import {Divider} from "../ui/Divider.tsx";
 import {IconButton} from "../ui/IconButton.tsx";
@@ -12,104 +11,95 @@ import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
 import {Paper} from "../ui/Paper.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
-import {TextField} from "../ui/TextField.tsx";
-import {Tooltip} from "../ui/Tooltip.tsx";
 import {Typography} from "../ui/Typography.tsx";
-import {ArrowLeftIcon, SendIcon} from "../ui/icons/Icons.tsx";
+import {ArrowLeftIcon} from "../ui/icons/Icons.tsx";
 
-const Bubble = ({role, children, testId}: {role: Message["role"]; children: React.ReactNode; testId?: string}) => {
-    const fromUser = role === "user";
+import {Composer} from "./Composer.tsx";
+
+const MessageBubble = ({message}: {message: Selectable<Message>}) => {
+    const fromUser = message.role === "user";
+    const pending = message.completedAt === null;
+    // Nothing to show yet while the model is still thinking or connecting.
+    const empty = message.content === null && message.thinking === null;
 
     return (
         <Paper
-            testId={testId}
+            testId={`message-${message.role}`}
             style={{
                 alignSelf: fromUser ? "flex-end" : "flex-start",
                 maxWidth: "75%",
                 py: 1,
                 px: 1.5,
+                gap: 0.5,
                 ...(fromUser ? {bgcolor: "primary.main", borderColor: "primary.main"} : {})
             }}
         >
-            {children}
+            {message.thinking !== null && (
+                <Typography variant="caption" color="text.secondary" testId="message-thinking">
+                    {message.thinking}
+                </Typography>
+            )}
+            {message.content !== null && (
+                <Typography color={fromUser ? "primary.contrastText" : undefined}>{message.content}</Typography>
+            )}
+            {pending && empty && <LoadingIndicator size={6} style={{height: 20}} testId="reply-pending" />}
+            {message.error !== null && (
+                <Typography variant="caption" color="error.main" testId="message-error">
+                    {message.error}
+                </Typography>
+            )}
         </Paper>
     );
 };
 
-const MessageBubble = ({message}: {message: Selectable<Message>}) => (
-    <Bubble role={message.role} testId={`message-${message.role}`}>
-        <Typography color={message.role === "user" ? "primary.contrastText" : undefined}>
-            {message.content ?? ""}
-        </Typography>
-    </Bubble>
-);
+const ConversationComposer = ({conversationId, parentId}: {conversationId: string; parentId: string | null}) => {
+    const db = useDb("message");
+    const llm = useLlm();
 
-/** Shown in place of the reply that is being generated. */
-const PendingBubble = () => (
-    <Bubble role="assistant" testId="reply-pending">
-        <LoadingIndicator size={6} style={{height: 20}} />
-    </Bubble>
-);
+    // Only one reply is generated at a time, also across conversations.
+    const busy = llm.generation !== undefined;
+    const generatingHere = llm.generation?.conversationId === conversationId;
 
-/** The conversation prompt, editable until the user has sent a message. */
-const PromptEditor = ({conversation}: {conversation: Selectable<Conversation>}) => {
-    const db = useDb("conversation");
-
-    return (
-        <>
-            <TextField
-                label="Prompt"
-                helperText="Can be tweaked until you send the first message."
-                value={conversation.prompt}
-                onChange={prompt =>
-                    db.run(db.query.updateTable("conversation").set({prompt}).where("id", "=", conversation.id))
-                }
-                multiline
-                minRows={2}
-                maxRows={8}
-                fullWidth
-                style={{px: 2, py: 1.5}}
-                testId="conversation-prompt"
-            />
-            <Divider />
-        </>
-    );
-};
-
-const Composer = ({conversationId, disabled}: {conversationId: string; disabled: boolean}) => {
-    const db = useDb("character", "conversation", "message");
-    const [draft, setDraft] = useState("");
-
-    const send = () => {
-        const content = draft.trim();
-        if (content === "" || disabled) {
-            return;
-        }
-        sendMessage(db, conversationId, content);
-        setDraft("");
+    /** Adds the message as a reply to the end of the chain and starts generating the answer. */
+    const send = (content: string) => {
+        const {id} = db.run(
+            db.query
+                .insertInto("message")
+                .values({conversationId, role: "user", parentId, content, completedAt: sql<string>`datetime('subsec')`})
+                .returning("id")
+        );
+        void llm.reply(id);
     };
 
     return (
-        <Stack direction="row" spacing={1} style={{alignItems: "flex-end", p: 2}}>
-            <TextField
-                placeholder="Write a message"
-                value={draft}
-                onChange={setDraft}
-                onSubmit={send}
-                multiline
-                minRows={1}
-                maxRows={6}
-                autoFocus
-                style={{flexGrow: 1}}
-                testId="composer"
-            />
-            <Tooltip title="Enter to send, shift-enter to insert a new line">
-                <IconButton onClick={send} disabled={draft.trim() === "" || disabled} testId="send">
-                    <SendIcon />
-                </IconButton>
-            </Tooltip>
-        </Stack>
+        <Composer
+            onSend={send}
+            disabled={busy}
+            placeholder={busy && !generatingHere ? "A reply is being generated elsewhere" : undefined}
+            onStop={generatingHere ? () => llm.stop() : undefined}
+        />
     );
+};
+
+/**
+ * Orders messages by following the parent chain from the root, since several are inserted within the same millisecond
+ * when a conversation starts and timestamps alone cannot tell them apart. Where a message has several children, the
+ * newest branch is followed.
+ */
+const chainOrder = (messages: Selectable<Message>[]): Selectable<Message>[] => {
+    const childrenOf = new Map<string | null, Selectable<Message>[]>();
+    for (const message of messages) {
+        childrenOf.set(message.parentId, [...(childrenOf.get(message.parentId) ?? []), message]);
+    }
+
+    const ordered: Selectable<Message>[] = [];
+    let parentId: string | null = null;
+    for (let children = childrenOf.get(parentId); children !== undefined; children = childrenOf.get(parentId)) {
+        const next = children.at(-1)!;
+        ordered.push(next);
+        parentId = next.id;
+    }
+    return ordered;
 };
 
 export const ConversationPage = () => {
@@ -125,14 +115,11 @@ export const ConversationPage = () => {
             .select("character.name as characterName")
             .where("conversation.id", "=", conversationId)
     );
-    const messages = db.findAll(
-        db.query.selectFrom("message").selectAll().where("conversationId", "=", conversationId).orderBy("createdAt")
+    const messages = chainOrder(
+        db.findAll(
+            db.query.selectFrom("message").selectAll().where("conversationId", "=", conversationId).orderBy("createdAt")
+        )
     );
-    // The reply to the user's last message is still on its way.
-    const replyPending = messages.at(-1)?.role === "user";
-    // The prompt is only editable before the user has written anything.
-    const promptEditable = !messages.some(message => message.role === "user");
-
     return (
         <Box style={{flexGrow: 1, minHeight: 0}}>
             <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1.5}}>
@@ -147,17 +134,15 @@ export const ConversationPage = () => {
                 </Box>
             </Stack>
             <Divider />
-            {promptEditable && <PromptEditor conversation={conversation} />}
             <ScrollArea>
                 <Stack spacing={1.5} style={{p: 2}}>
                     {messages.map(message => (
                         <MessageBubble key={message.id} message={message} />
                     ))}
-                    {replyPending && <PendingBubble />}
                 </Stack>
             </ScrollArea>
             <Divider />
-            <Composer conversationId={conversationId} disabled={replyPending} />
+            <ConversationComposer conversationId={conversationId} parentId={messages.at(-1)?.id ?? null} />
         </Box>
     );
 };

@@ -1,4 +1,5 @@
 import {execSync} from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 
 import {generate, SqliteDialect} from "kysely-codegen";
@@ -6,6 +7,85 @@ import {generate, SqliteDialect} from "kysely-codegen";
 import {createDatabase, migrateDatabase} from "./Database.ts";
 
 // This file has to be run with Node rather than Bun since Bun fails to import kysely-codegen.
+
+/**
+ * Documentation for tables and columns, added to the generated types as JSDoc so it shows up in the IDE wherever they are
+ * used. SQLite has no comments of its own. Keys are the camelCase table name, optionally followed by a column.
+ */
+const comments: Record<string, string> = {
+    conversation:
+        "Everything that steers a conversation is copied into it when it starts and frozen from then on, so the rest of the schema is only read at that point.",
+    "conversation.prompt":
+        "The full system prompt as sent to the model, composed from the model profile and character prompts.",
+    "conversation.temperature": "Sampling temperature, null for the provider's default.",
+    "conversation.samplingParams":
+        "JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k.",
+    connection:
+        "An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider.",
+    "connection.baseUrl": "The server URL without the /v1 API path.",
+    "connection.model": "Null means whatever the server has loaded, for providers that can tell us.",
+    "connection.thinking":
+        "Whether to ask the model to think before replying, for providers that support turning it on and off.",
+    modelProfile:
+        "Defaults for a family of models, picked by matching the pattern against the model id when a conversation starts.",
+    "modelProfile.pattern":
+        'Case-insensitive glob over the model id, e.g. "gemma-4*". The longest matching pattern wins.',
+    setting: "Global settings as a single row with id 1, so each setting is a typed column.",
+    "setting.colorScheme": "Which of the UI themes to use.",
+    "message.parentId":
+        "The message this one replies to. The chain of parents is the conversation as the model sees it.",
+    "message.thinking": "The model's reasoning before the reply, when the provider returns it separately.",
+    "message.error": "Set when generation failed or was stopped. A reply can have both partial content and an error.",
+    "message.connectionId": "The connection that generated the reply.",
+    "message.model": "The model the connection reported using for the reply.",
+    "message.completedAt": "Null while the reply is still being generated.",
+    memory: "Facts the character has picked up from conversations, to be recalled later."
+};
+
+const maxLineLength = 120;
+
+/** Wraps the comment into a JSDoc block at the given indentation, keeping within the project's line length. */
+const toJsDoc = (comment: string, indent: string): string[] => {
+    const words = comment.split(" ");
+    const lines: string[] = [];
+    let line = "";
+    for (const word of words) {
+        if (line !== "" && `${indent} * ${line} ${word}`.length > maxLineLength) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = line === "" ? word : `${line} ${word}`;
+        }
+    }
+    lines.push(line);
+    if (lines.length === 1 && `${indent}/** ${lines[0]} */`.length <= maxLineLength) {
+        return [`${indent}/** ${lines[0]} */`];
+    }
+    return [`${indent}/**`, ...lines.map(l => `${indent} * ${l}`), `${indent} */`];
+};
+
+const addComments = (source: string): string => {
+    const lines = source.split("\n");
+    for (const [key, comment] of Object.entries(comments)) {
+        const [table, column] = key.split(".");
+        const typeName = table!.charAt(0).toUpperCase() + table!.slice(1);
+        const typeLine = lines.findIndex(line => line.startsWith(`export type ${typeName} = {`));
+        if (typeLine === -1) {
+            throw new Error(`No generated type for table "${table}" to comment.`);
+        }
+        let target = typeLine;
+        if (column !== undefined) {
+            target = lines.findIndex((line, index) => index > typeLine && line.trimStart().startsWith(`${column}:`));
+            const typeEnd = lines.findIndex((line, index) => index > typeLine && line.startsWith("};"));
+            if (target === -1 || target > typeEnd) {
+                throw new Error(`No generated column "${key}" to comment.`);
+            }
+        }
+        const indent = lines[target]!.match(/^\s*/)![0];
+        lines.splice(target, 0, ...toJsDoc(comment, indent));
+    }
+    return lines.join("\n");
+};
 
 const db = createDatabase(":memory:");
 await migrateDatabase(db);
@@ -19,10 +99,18 @@ await generate({
     outFile: outFile,
     overrides: {
         columns: {
-            "message.role": "'assistant' | 'user'"
+            "message.role": "'assistant' | 'user'",
+            "connection.provider": "'llamacpp' | 'openai' | 'anthropic' | 'faux'",
+            // SQLite has no boolean type; strict tables store them as 0/1 integers.
+            "connection.thinking": "Generated<0 | 1>",
+            // Override keys use the database column names, unlike the comments below.
+            "setting.color_scheme": "Generated<'light' | 'dark'>"
         }
     }
 });
 
 execSync(`npx --no-install oxlint --fix "${outFile}"`, {stdio: "inherit"});
+execSync(`npx --no-install oxfmt --write "${outFile}"`, {stdio: "inherit"});
+// After formatting so the lines the comments attach to have their final shape.
+fs.writeFileSync(outFile, addComments(fs.readFileSync(outFile, "utf8")));
 execSync(`npx --no-install oxfmt --write "${outFile}"`, {stdio: "inherit"});

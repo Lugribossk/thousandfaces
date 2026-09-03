@@ -31,7 +31,7 @@ export const createTestDatabase = async (): Promise<Database> => {
 
 export const TestProviders = ({db, children}: {db: Database; children: ReactNode}) => (
     <DatabaseProvider value={db}>
-        <ThemeProvider>
+        <ThemeProvider mode="dark">
             <TooltipProvider>
                 <DialogProvider>{children}</DialogProvider>
             </TooltipProvider>

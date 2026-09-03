@@ -5,13 +5,15 @@ import {render} from "@gpuix/react";
 import {memoryLocation} from "wouter/memory-location";
 
 import {Application, type AppLocation} from "./Application";
+import {SettingsThemeProvider} from "./SettingsThemeProvider.tsx";
 import {createDatabase, type Database, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/DatabaseProvider.ts";
 import {keepAcrossReloads} from "./keepAcrossReloads.ts";
+import {Llm} from "./llm/Llm.ts";
+import {LlmProvider} from "./llm/LlmProvider.ts";
 import {configureLogging, getLogger} from "./logging.ts";
 import {DialogProvider} from "./ui/Dialog.tsx";
 import {TooltipProvider} from "./ui/Tooltip.tsx";
-import {ThemeProvider} from "./ui/theme/ThemeProvider.tsx";
 import {HotReloadEventBridge, hotReloadOnEvent} from "./ui/theme/hotReload.tsx";
 
 configureLogging();
@@ -50,6 +52,13 @@ const db: Database = await keepAcrossReloads("db", async () => {
     return db;
 });
 
+// Kept so a reply being generated is not orphaned by a reload.
+const llm: Llm = keepAcrossReloads("llm", () => {
+    const llm = new Llm(db);
+    llm.recoverInterrupted();
+    return llm;
+});
+
 // Kept so the current screen survives reloads too.
 const location: AppLocation = keepAcrossReloads("location", () =>
     memoryLocation({path: values.path ?? "/", record: true})
@@ -58,14 +67,16 @@ const location: AppLocation = keepAcrossReloads("location", () =>
 const Main = () => {
     return (
         <DatabaseProvider value={db}>
-            <ThemeProvider>
-                <TooltipProvider>
-                    <DialogProvider>
-                        <Application location={location} />
-                        <HotReloadEventBridge />
-                    </DialogProvider>
-                </TooltipProvider>
-            </ThemeProvider>
+            <LlmProvider value={llm}>
+                <SettingsThemeProvider>
+                    <TooltipProvider>
+                        <DialogProvider>
+                            <Application location={location} />
+                            <HotReloadEventBridge />
+                        </DialogProvider>
+                    </TooltipProvider>
+                </SettingsThemeProvider>
+            </LlmProvider>
         </DatabaseProvider>
     );
 };

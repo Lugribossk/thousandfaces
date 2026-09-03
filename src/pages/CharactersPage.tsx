@@ -1,4 +1,3 @@
-import {sql} from "kysely";
 import {useState} from "react";
 import {useLocation, useParams} from "wouter";
 
@@ -13,7 +12,7 @@ import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {Tooltip} from "../ui/Tooltip.tsx";
 import {Typography} from "../ui/Typography.tsx";
-import {MessageSquareIcon, PaletteIcon, PlusIcon, UserIcon} from "../ui/icons/Icons.tsx";
+import {MessageSquareIcon, PaletteIcon, PlusIcon, SettingsIcon, UserIcon} from "../ui/icons/Icons.tsx";
 
 import {CharacterDialog} from "./CharacterDialog.tsx";
 
@@ -47,6 +46,11 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                 <Tooltip title="UI gallery">
                     <IconButton onClick={() => navigate("/gallery")}>
                         <PaletteIcon />
+                    </IconButton>
+                </Tooltip>
+                <Tooltip title="Settings">
+                    <IconButton onClick={() => navigate("/settings")} testId="settings">
+                        <SettingsIcon />
                     </IconButton>
                 </Tooltip>
                 <Tooltip title="New character">
@@ -91,39 +95,14 @@ const ConversationList = ({characterId}: {characterId: string}) => {
             .orderBy("createdAt", "desc")
     );
 
-    const handleNewConversation = () => {
-        const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
-
-        using tx = db.transaction();
-        const {count} = db.findUnique(
-            db.query
-                .selectFrom("conversation")
-                .select(eb => eb.fn.countAll<number>().as("count"))
-                .where("characterId", "=", characterId)
-        );
-        const {id} = db.run(
-            db.query
-                .insertInto("conversation")
-                .values({characterId, name: `Conversation ${count + 1}`, prompt: character.prompt})
-                .returning("id")
-        );
-        db.run(
-            db.query.insertInto("message").values({
-                conversationId: id,
-                role: "assistant",
-                content: character.firstMessage,
-                completedAt: sql<string>`datetime('subsec')`
-            })
-        );
-        tx.commit();
-
-        navigate(`/conversations/${id}`);
-    };
-
     return (
         <>
             <PageHeader title={character.name}>
-                <Button startIcon={<PlusIcon />} onClick={handleNewConversation} testId="new-conversation">
+                <Button
+                    startIcon={<PlusIcon />}
+                    onClick={() => navigate(`/characters/${characterId}/new`)}
+                    testId="new-conversation"
+                >
                     New conversation
                 </Button>
             </PageHeader>

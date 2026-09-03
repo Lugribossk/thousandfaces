@@ -32,6 +32,7 @@
         "dev": "bun --hot src/main.tsx",
         "build": "bun src/build.ts",
         "test": "vitest run",
+        "screenshot": "bun test/screenshot.ts",
         "generate:icons": "node src/ui/icons/generateIcons.ts",
         "generate:schema": "node src/db/generateSchema.ts"
     },

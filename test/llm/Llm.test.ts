@@ -1,0 +1,188 @@
+import {fauxAssistantMessage, fauxProvider, fauxText, fauxThinking} from "@earendil-works/pi-ai";
+import {sql} from "kysely";
+import {beforeEach, describe, expect, it} from "vitest";
+
+import type {Database} from "../../src/db/Database.ts";
+import type {Message} from "../../src/db/schema.ts";
+import {Llm} from "../../src/llm/Llm.ts";
+import type {ResolveModel} from "../../src/llm/connections.ts";
+import {createTestDatabase} from "../utils.tsx";
+
+describe("Llm", () => {
+    let db: Database;
+    let conversationId: string;
+    // Fast enough for tests while still streaming in several deltas.
+    const faux = fauxProvider({tokensPerSecond: 2000});
+    const resolveFaux: ResolveModel = async () => ({provider: faux.provider, model: faux.getModel()});
+
+    const replies = () =>
+        db.findAll(
+            db.query
+                .selectFrom("message")
+                .selectAll()
+                .where("conversationId", "=", conversationId)
+                .where("role", "=", "assistant")
+                .where("completedAt", "is not", null)
+                .orderBy("createdAt")
+        );
+
+    const insertMessage = (role: Message["role"], content: string, parentId: string | null = null) =>
+        db.run(
+            db.query
+                .insertInto("message")
+                .values({conversationId, role, content, parentId, completedAt: sql<string>`datetime('subsec')`})
+                .returning("id")
+        ).id;
+
+    beforeEach(async () => {
+        db = await createTestDatabase();
+        const {id: characterId} = db.run(
+            db.query
+                .insertInto("character")
+                .values({name: "Perseus", prompt: "A hero.", firstMessage: "Greetings."})
+                .returning("id")
+        );
+        conversationId = db.run(
+            db.query
+                .insertInto("conversation")
+                .values({characterId, name: "Conversation 1", prompt: "You are Perseus."})
+                .returning("id")
+        ).id;
+        // The migration seeds the llama.cpp connection as active, which the injected resolver ignores anyway.
+        faux.setResponses([]);
+    });
+
+    it("streams the reply into a message row and completes it", async () => {
+        const userId = insertMessage("user", "Hello");
+        faux.setResponses([fauxAssistantMessage([fauxThinking("Greet back."), fauxText("Hello there, traveler.")])]);
+        const llm = new Llm(db, resolveFaux);
+
+        const generation = llm.reply(userId);
+        expect(llm.generation?.conversationId).toBe(conversationId);
+        const pending = db.findUnique(
+            db.query.selectFrom("message").selectAll().where("id", "=", llm.generation!.messageId)
+        );
+        expect(pending).toMatchObject({role: "assistant", parentId: userId, content: null, completedAt: null});
+
+        await generation;
+
+        expect(llm.generation).toBeUndefined();
+        const [reply] = replies();
+        expect(reply).toMatchObject({
+            content: "Hello there, traveler.",
+            thinking: "Greet back.",
+            error: null,
+            model: faux.getModel().id
+        });
+    });
+
+    it("sends the prompt and the parent chain as context", async () => {
+        const first = insertMessage("user", "One");
+        const second = insertMessage("assistant", "Two", first);
+        const third = insertMessage("user", "Three", second);
+        // Not part of the chain, so it must be left out.
+        insertMessage("user", "Other branch", first);
+        faux.setResponses([
+            context => {
+                const texts = context.messages.map(message =>
+                    typeof message.content === "string"
+                        ? message.content
+                        : message.content.map(block => (block.type === "text" ? block.text : "")).join("")
+                );
+                return fauxAssistantMessage(`${context.systemPrompt}|${texts.join(",")}`);
+            }
+        ]);
+
+        await new Llm(db, resolveFaux).reply(third);
+
+        // Looked up by parent since the seeded reply may share its millisecond timestamp with the generated one.
+        const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", third));
+        expect(reply.content).toBe("You are Perseus.|One,Two,Three");
+    });
+
+    it("sends the conversation's temperature and sampling parameters", async () => {
+        db.run(
+            db.query
+                .updateTable("conversation")
+                .set({temperature: 0.3, samplingParams: '{"top_k": 5}'})
+                .where("id", "=", conversationId)
+        );
+        const userId = insertMessage("user", "Hello");
+        faux.setResponses([
+            (_context, options) =>
+                fauxAssistantMessage(`${options?.temperature}|${JSON.stringify(options?.samplingParams)}`)
+        ]);
+
+        await new Llm(db, resolveFaux).reply(userId);
+
+        expect(replies()[0].content).toBe('0.3|{"top_k":5}');
+    });
+
+    it("fails the reply when the sampling parameters are not valid JSON", async () => {
+        db.run(db.query.updateTable("conversation").set({samplingParams: "top_k=5"}).where("id", "=", conversationId));
+        const userId = insertMessage("user", "Hello");
+
+        await new Llm(db, resolveFaux).reply(userId);
+
+        expect(replies()[0].error).toContain("not valid JSON");
+    });
+
+    it("rejects a second generation while one is running", async () => {
+        const userId = insertMessage("user", "Hello");
+        faux.setResponses([fauxAssistantMessage("Hi")]);
+        const llm = new Llm(db, resolveFaux);
+
+        const generation = llm.reply(userId);
+        await expect(llm.reply(userId)).rejects.toThrow("already being generated");
+        await generation;
+
+        expect(replies()).toHaveLength(1);
+    });
+
+    it("keeps the partial reply and marks it stopped when aborted", async () => {
+        const userId = insertMessage("user", "Tell me a long story");
+        const story = "Once upon a time ".repeat(200);
+        faux.setResponses([fauxAssistantMessage(fauxText(story))]);
+        const llm = new Llm(db, resolveFaux);
+
+        const generation = llm.reply(userId);
+        await new Promise(resolve => setTimeout(resolve, 50));
+        llm.stop();
+        await generation;
+
+        const [reply] = replies();
+        expect(reply.error).toBe("Stopped.");
+        expect(reply.content?.length ?? 0).toBeLessThan(story.length);
+    });
+
+    it("records provider errors on the reply", async () => {
+        const userId = insertMessage("user", "Hello");
+        const failing: ResolveModel = async () => {
+            throw new Error("Connection refused");
+        };
+
+        await new Llm(db, failing).reply(userId);
+
+        expect(replies()).toHaveLength(1);
+        expect(replies()[0]).toMatchObject({content: null, error: "Connection refused"});
+    });
+
+    it("fails when there is no active connection", async () => {
+        db.run(db.query.updateTable("setting").set({activeConnectionId: null}).where("id", "=", 1));
+        const userId = insertMessage("user", "Hello");
+
+        await new Llm(db, resolveFaux).reply(userId);
+
+        expect(replies()[0].error).toContain("No active connection");
+    });
+
+    it("marks replies left unfinished by a previous run as failed", () => {
+        db.run(db.query.insertInto("message").values({conversationId, role: "assistant", content: "Half a re"}));
+
+        new Llm(db, resolveFaux).recoverInterrupted();
+
+        const [reply] = replies();
+        expect(reply.content).toBe("Half a re");
+        expect(reply.error).toContain("Interrupted");
+    });
+});

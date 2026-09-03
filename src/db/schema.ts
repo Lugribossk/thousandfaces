@@ -17,12 +17,36 @@ export type Character = {
     prompt: string;
 };
 
+/** An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider. */
+export type Connection = {
+    apiKey: string | null;
+    /** The server URL without the /v1 API path. */
+    baseUrl: string | null;
+    createdAt: Generated<string>;
+    id: Generated<string>;
+    /** Null means whatever the server has loaded, for providers that can tell us. */
+    model: string | null;
+    name: string;
+    provider: "llamacpp" | "openai" | "anthropic" | "faux";
+    /** Whether to ask the model to think before replying, for providers that support turning it on and off. */
+    thinking: Generated<0 | 1>;
+};
+
+/**
+ * Everything that steers a conversation is copied into it when it starts and frozen from then on, so the rest of the
+ * schema is only read at that point.
+ */
 export type Conversation = {
     characterId: string;
     createdAt: Generated<string>;
     id: Generated<string>;
     name: string;
+    /** The full system prompt as sent to the model, composed from the model profile and character prompts. */
     prompt: string;
+    /** JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k. */
+    samplingParams: string | null;
+    /** Sampling temperature, null for the provider's default. */
+    temperature: number | null;
 };
 
 export type Image = {
@@ -34,6 +58,7 @@ export type Image = {
     width: number;
 };
 
+/** Facts the character has picked up from conversations, to be recalled later. */
 export type Memory = {
     content: string;
     createdAt: Generated<string>;
@@ -42,20 +67,52 @@ export type Memory = {
 };
 
 export type Message = {
+    /** Null while the reply is still being generated. */
     completedAt: string | null;
+    /** The connection that generated the reply. */
+    connectionId: string | null;
     content: string | null;
     conversationId: string;
     createdAt: Generated<string>;
+    /** Set when generation failed or was stopped. A reply can have both partial content and an error. */
+    error: string | null;
     id: Generated<string>;
+    /** The model the connection reported using for the reply. */
+    model: string | null;
+    /** The message this one replies to. The chain of parents is the conversation as the model sees it. */
     parentId: string | null;
     role: "assistant" | "user";
+    /** The model's reasoning before the reply, when the provider returns it separately. */
     thinking: string | null;
+};
+
+/** Defaults for a family of models, picked by matching the pattern against the model id when a conversation starts. */
+export type ModelProfile = {
+    createdAt: Generated<string>;
+    id: Generated<string>;
+    name: string;
+    /** Case-insensitive glob over the model id, e.g. "gemma-4*". The longest matching pattern wins. */
+    pattern: string;
+    prompt: string;
+    samplingParams: string | null;
+    temperature: number | null;
+};
+
+/** Global settings as a single row with id 1, so each setting is a typed column. */
+export type Setting = {
+    activeConnectionId: string | null;
+    /** Which of the UI themes to use. */
+    colorScheme: Generated<"light" | "dark">;
+    id: Generated<number>;
 };
 
 export type DB = {
     character: Character;
+    connection: Connection;
     conversation: Conversation;
     image: Image;
     memory: Memory;
     message: Message;
+    modelProfile: ModelProfile;
+    setting: Setting;
 };

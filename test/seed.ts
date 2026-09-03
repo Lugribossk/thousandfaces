@@ -1,0 +1,164 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import {type Insertable, sql} from "kysely";
+
+import {createDatabase, type Database, migrateDatabase} from "../src/db/Database.ts";
+import type {Message} from "../src/db/schema.ts";
+
+/**
+ * Fixed ids of seeded rows, so screenshots and end-to-end tests can address them in routes. Everything else is looked up
+ * or generated.
+ */
+export const seedIds = {
+    perseus: "00000000-0000-4000-8000-000000000001",
+    theseus: "00000000-0000-4000-8000-000000000002",
+    ariadne: "00000000-0000-4000-8000-000000000003",
+    /** A conversation with Perseus going through every message state, ending in an unfinished reply. */
+    conversation: "00000000-0000-4000-8000-000000000101",
+    /** A conversation with Perseus where only the greeting exists. */
+    emptyConversation: "00000000-0000-4000-8000-000000000102"
+};
+
+/**
+ * Fills a migrated database with data covering the states the UI has to handle, including ones the app cannot produce on
+ * demand, like failed and pending replies. Rows are inserted directly on purpose: the seed must never depend on app code.
+ * The dummy connection is made active so nothing here needs a real model.
+ */
+export const seed = (db: Database): void => {
+    using tx = db.transaction();
+
+    db.run(
+        db.query.insertInto("character").values([
+            {
+                id: seedIds.perseus,
+                name: "Perseus",
+                prompt: "You are Perseus, slayer of Medusa, speaking in a heroic but weary tone.",
+                firstMessage: "Greetings, traveler. Have you come to hear of the Gorgon?"
+            },
+            {id: seedIds.theseus, name: "Theseus", prompt: "You are Theseus.", firstMessage: "Hail."},
+            {
+                id: seedIds.ariadne,
+                name: "Ariadne of Crete, keeper of the thread and daughter of Minos",
+                prompt: "You are Ariadne.",
+                firstMessage: "Follow the thread."
+            }
+        ])
+    );
+
+    const {id: dummyConnectionId} = db.findUnique(
+        db.query.selectFrom("connection").select("id").where("provider", "=", "faux")
+    );
+    db.run(
+        db.query
+            .insertInto("connection")
+            .values({name: "Anthropic", provider: "anthropic", model: "claude-sonnet-4-5", thinking: 1})
+    );
+    db.run(db.query.updateTable("setting").set({activeConnectionId: dummyConnectionId}).where("id", "=", 1));
+
+    db.run(
+        db.query.insertInto("conversation").values([
+            {
+                id: seedIds.conversation,
+                characterId: seedIds.perseus,
+                name: "Conversation 1",
+                prompt: "You are taking part in a roleplay.\n\nYou are Perseus, slayer of Medusa.",
+                temperature: 1.0,
+                samplingParams: '{"top_k": 64, "top_p": 0.95}',
+                createdAt: minutesAgo(30)
+            },
+            {
+                id: seedIds.emptyConversation,
+                characterId: seedIds.perseus,
+                name: "Conversation 2",
+                prompt: "You are Perseus, slayer of Medusa.",
+                createdAt: minutesAgo(5)
+            }
+        ])
+    );
+
+    // A chain through every message state, spaced out in time and linked through parentId.
+    let parentId: string | null = null;
+    const addMessage = (values: Omit<Insertable<Message>, "conversationId" | "parentId">, secondsAgo: number) => {
+        parentId = db.run(
+            db.query
+                .insertInto("message")
+                .values({
+                    conversationId: seedIds.conversation,
+                    parentId,
+                    createdAt: sql<string>`datetime('now', ${`-${secondsAgo} seconds`}, 'subsec')`,
+                    completedAt: sql<string>`datetime('subsec')`,
+                    ...values
+                })
+                .returning("id")
+        ).id;
+    };
+    addMessage({role: "assistant", content: "Greetings, traveler. Have you come to hear of the Gorgon?"}, 60);
+    addMessage(
+        {
+            role: "user",
+            content:
+                "Tell me about the Gorgon. What did it feel like to look upon her only through the polished shield, and how did you keep your hand steady?"
+        },
+        50
+    );
+    addMessage(
+        {
+            role: "assistant",
+            thinking: "The traveler wants the tale told plainly, without boasting.",
+            content: "Through the bronze she was only a shape, a shimmer of scales. My hand shook. I let it.",
+            model: "gemma-4-12b",
+            connectionId: dummyConnectionId
+        },
+        40
+    );
+    addMessage({role: "user", content: "And of Andromeda?"}, 30);
+    addMessage({role: "assistant", error: "Connection refused", connectionId: dummyConnectionId}, 25);
+    addMessage({role: "user", content: "Try again."}, 20);
+    addMessage(
+        {
+            role: "assistant",
+            content: "She was chained to the rock when I",
+            error: "Interrupted by the app closing.",
+            connectionId: dummyConnectionId
+        },
+        15
+    );
+    addMessage({role: "user", content: "Go on."}, 10);
+    // Still streaming as far as the database knows. The app marks it as interrupted when it starts, so this shows as
+    // pending only in headless tests; a truly pending reply needs a generation in flight.
+    addMessage({role: "assistant", completedAt: null, connectionId: dummyConnectionId}, 5);
+
+    db.run(
+        db.query.insertInto("message").values({
+            conversationId: seedIds.emptyConversation,
+            role: "assistant",
+            content: "Greetings, traveler. Have you come to hear of the Gorgon?",
+            completedAt: sql<string>`datetime('subsec')`
+        })
+    );
+
+    tx.commit();
+};
+
+const minutesAgo = (minutes: number) => sql<string>`datetime('now', ${`-${minutes} minutes`}, 'subsec')`;
+
+/** Where seeded databases and screenshots taken against them end up. */
+export const seedOutputDir = path.resolve("target", "seeded");
+
+/**
+ * Creates a fresh, migrated and seeded database file under target/seeded/ and returns its path, for launching the app
+ * against with --db. Each call gets its own file so runs do not interfere.
+ */
+export const createSeededDatabaseFile = async (): Promise<string> => {
+    const file = path.join(seedOutputDir, `db-${Date.now()}-${process.pid}.sqlite`);
+    for (const suffix of ["", "-wal", "-shm"]) {
+        fs.rmSync(file + suffix, {force: true});
+    }
+    // createDatabase makes the folder.
+    const db = createDatabase(file);
+    await migrateDatabase(db);
+    seed(db);
+    db.close();
+    return file;
+};

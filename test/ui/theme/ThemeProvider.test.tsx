@@ -3,7 +3,7 @@ import {describe, expect, it, vi} from "vitest";
 import {ThemeProvider, useColorScheme, useTheme} from "../../../src/ui/theme/ThemeProvider.tsx";
 import {render} from "../../utils.tsx";
 
-/** Shows the current mode and switches to light when clicked. */
+/** Shows the current mode and asks for light when clicked. */
 const ModeProbe = () => {
     const theme = useTheme();
     const {mode, setMode} = useColorScheme();
@@ -16,21 +16,17 @@ const ModeProbe = () => {
 };
 
 describe("ThemeProvider", () => {
-    it("defaults to dark and switches theme through useColorScheme", async () => {
-        const {app, renderer} = await render(
-            <ThemeProvider>
+    it("provides the theme for the given mode", async () => {
+        const {renderer} = await render(
+            <ThemeProvider mode="light">
                 <ModeProbe />
             </ThemeProvider>
         );
 
-        expect(renderer.findByText("dark dark")).toBeDefined();
-
-        await app.getByTestId("probe").click();
-
         expect(renderer.findByText("light light")).toBeDefined();
     });
 
-    it("leaves a controlled mode to the owner", async () => {
+    it("reports mode switches to the owner without changing on its own", async () => {
         const onModeChange = vi.fn();
         const {app, renderer} = await render(
             <ThemeProvider mode="dark" onModeChange={onModeChange}>
