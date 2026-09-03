@@ -6,6 +6,8 @@ import {type Insertable, sql} from "kysely";
 import {createDatabase, type Database, migrateDatabase} from "../src/db/Database.ts";
 import type {Message} from "../src/db/schema.ts";
 
+import {createPng} from "./testImages.ts";
+
 /**
  * Fixed ids of seeded rows, so screenshots and end-to-end tests can address them in routes. Everything else is looked up
  * or generated.
@@ -28,13 +30,26 @@ export const seedIds = {
 export const seed = (db: Database): void => {
     using tx = db.transaction();
 
+    const {id: perseusImageId} = db.run(
+        db.query
+            .insertInto("image")
+            // Portrait with an orange top half over a dark bottom, so a top-aligned avatar shows as orange.
+            .values({
+                mimeType: "image/png",
+                width: 64,
+                height: 128,
+                data: createPng(64, 128, {color: y => (y < 64 ? [0xb4, 0x53, 0x09] : [0x1e, 0x29, 0x3b])})
+            })
+            .returning("id")
+    );
     db.run(
         db.query.insertInto("character").values([
             {
                 id: seedIds.perseus,
                 name: "Perseus",
                 prompt: "You are Perseus, slayer of Medusa, speaking in a heroic but weary tone.",
-                firstMessage: "Greetings, traveler. Have you come to hear of the Gorgon?"
+                firstMessage: "Greetings, traveler. Have you come to hear of the Gorgon?",
+                avatarImageId: perseusImageId
             },
             {id: seedIds.theseus, name: "Theseus", prompt: "You are Theseus.", firstMessage: "Hail."},
             {

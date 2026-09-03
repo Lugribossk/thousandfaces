@@ -12,3 +12,13 @@ export const keepAcrossReloads = <T>(key: string, create: () => T): T => {
     }
     return store.get(key) as T;
 };
+
+/**
+ * Recreates the value on every reload, handing it the previous one to carry state over from. For values that close over
+ * module instances, like anything holding React hooks, which must not outlive the module graph that created them.
+ */
+export const recreateOnReload = <T>(key: string, create: (previous: T | undefined) => T): T => {
+    const value = create(store.get(key) as T | undefined);
+    store.set(key, value);
+    return value;
+};

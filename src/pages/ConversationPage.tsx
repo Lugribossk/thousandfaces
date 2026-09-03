@@ -14,6 +14,7 @@ import {Stack} from "../ui/Stack.tsx";
 import {Typography} from "../ui/Typography.tsx";
 import {ArrowLeftIcon} from "../ui/icons/Icons.tsx";
 
+import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
 
 const MessageBubble = ({message}: {message: Selectable<Message>}) => {
@@ -112,7 +113,7 @@ export const ConversationPage = () => {
             .selectFrom("conversation")
             .innerJoin("character", "character.id", "conversation.characterId")
             .selectAll("conversation")
-            .select("character.name as characterName")
+            .select(["character.name as characterName", "character.avatarImageId as characterAvatarImageId"])
             .where("conversation.id", "=", conversationId)
     );
     const messages = chainOrder(
@@ -126,6 +127,7 @@ export const ConversationPage = () => {
                 <IconButton onClick={() => navigate(`/characters/${conversation.characterId}`)} testId="back">
                     <ArrowLeftIcon />
                 </IconButton>
+                <Avatar imageId={conversation.characterAvatarImageId} name={conversation.characterName} />
                 <Box style={{flexGrow: 1, minWidth: 0}}>
                     <Typography variant="h3" style={{whiteSpace: "nowrap", textOverflow: "ellipsis"}}>
                         {conversation.name}

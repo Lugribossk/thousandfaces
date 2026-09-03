@@ -1,5 +1,5 @@
 import {sql} from "kysely";
-import {use, useState} from "react";
+import {Suspense, use, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {useDb} from "../db/DatabaseProvider.ts";
@@ -10,12 +10,14 @@ import {Box} from "../ui/Box.tsx";
 import {Button} from "../ui/Button.tsx";
 import {Divider} from "../ui/Divider.tsx";
 import {IconButton} from "../ui/IconButton.tsx";
+import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {TextField} from "../ui/TextField.tsx";
 import {Typography} from "../ui/Typography.tsx";
 import {ArrowLeftIcon} from "../ui/icons/Icons.tsx";
 
+import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
 
 /**
@@ -24,6 +26,33 @@ import {Composer} from "./Composer.tsx";
  */
 export const NewConversationPage = () => {
     const {characterId} = useParams<{characterId: string}>();
+    const db = useDb("character");
+    const [, navigate] = useLocation();
+
+    const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
+
+    return (
+        <Box style={{flexGrow: 1, minHeight: 0}}>
+            <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1.5}}>
+                <IconButton onClick={() => navigate(`/characters/${characterId}`)} testId="back">
+                    <ArrowLeftIcon />
+                </IconButton>
+                <Avatar imageId={character.avatarImageId} name={character.name} />
+                <Box style={{flexGrow: 1, minWidth: 0}}>
+                    <Typography variant="h3">New conversation</Typography>
+                    <Typography variant="caption">{character.name}</Typography>
+                </Box>
+            </Stack>
+            <Divider />
+            {/* Only the form waits for the model, so the header stays put while it loads. Errors go to the app's boundary. */}
+            <Suspense fallback={<LoadingIndicator />}>
+                <NewConversationForm characterId={characterId} />
+            </Suspense>
+        </Box>
+    );
+};
+
+const NewConversationForm = ({characterId}: {characterId: string}) => {
     const db = useDb("character", "conversation", "message", "modelProfile");
     const llm = useLlm();
     const [, navigate] = useLocation();
@@ -102,22 +131,7 @@ export const NewConversationPage = () => {
     };
 
     return (
-        <Box style={{flexGrow: 1, minHeight: 0}}>
-            <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1.5}}>
-                <IconButton onClick={() => navigate(`/characters/${characterId}`)} testId="back">
-                    <ArrowLeftIcon />
-                </IconButton>
-                <Box style={{flexGrow: 1, minWidth: 0}}>
-                    <Typography variant="h3">New conversation</Typography>
-                    <Typography variant="caption">{character.name}</Typography>
-                </Box>
-                {active.error === undefined && (
-                    <Typography variant="caption" testId="active-model">
-                        {`${active.connection.name} · ${active.modelId} · ${profile?.name ?? "No profile"}`}
-                    </Typography>
-                )}
-            </Stack>
-            <Divider />
+        <>
             <ScrollArea>
                 <Stack spacing={2} style={{p: 2}}>
                     {active.error !== undefined && (
@@ -129,6 +143,11 @@ export const NewConversationPage = () => {
                                 Retry
                             </Button>
                         </Alert>
+                    )}
+                    {active.error === undefined && (
+                        <Typography variant="caption" testId="active-model">
+                            {`${active.connection.name} · ${active.modelId} · ${profile?.name ?? "No profile"}`}
+                        </Typography>
                     )}
                     <TextField
                         label="System prompt"
@@ -168,6 +187,6 @@ export const NewConversationPage = () => {
             </ScrollArea>
             <Divider />
             <Composer onSend={start} disabled={llm.generation !== undefined} placeholder="Write the first message" />
-        </Box>
+        </>
     );
 };

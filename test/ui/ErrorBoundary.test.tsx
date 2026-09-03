@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
-import {SuspenseBoundary} from "../../src/ui/SuspenseBoundary";
+import {ErrorBoundary} from "../../src/ui/ErrorBoundary";
 import {Typography} from "../../src/ui/Typography";
 import {render} from "../utils";
 
@@ -8,7 +8,7 @@ const Throws = ({message}: {message: string}): never => {
     throw new Error(message);
 };
 
-describe("SuspenseBoundary", () => {
+describe("ErrorBoundary", () => {
     beforeEach(() => {
         // React reports caught errors to console.error, which is just noise here.
         vi.spyOn(console, "error").mockImplementation(() => {});
@@ -20,9 +20,9 @@ describe("SuspenseBoundary", () => {
 
     it("renders the children when nothing fails", async () => {
         const {renderer} = await render(
-            <SuspenseBoundary>
+            <ErrorBoundary>
                 <Typography>All good</Typography>
-            </SuspenseBoundary>
+            </ErrorBoundary>
         );
 
         expect(renderer.findByText("All good")).toBeDefined();
@@ -30,9 +30,9 @@ describe("SuspenseBoundary", () => {
 
     it("shows the error message when a child throws", async () => {
         const {renderer} = await render(
-            <SuspenseBoundary>
+            <ErrorBoundary>
                 <Throws message="Kaboom" />
-            </SuspenseBoundary>
+            </ErrorBoundary>
         );
 
         expect(renderer.findByText("Kaboom")).toBeDefined();

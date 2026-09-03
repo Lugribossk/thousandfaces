@@ -12,14 +12,24 @@ import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {Tooltip} from "../ui/Tooltip.tsx";
 import {Typography} from "../ui/Typography.tsx";
-import {MessageSquareIcon, PaletteIcon, PlusIcon, SettingsIcon, UserIcon} from "../ui/icons/Icons.tsx";
+import {MessageSquareIcon, PaletteIcon, PencilIcon, PlusIcon, SettingsIcon} from "../ui/icons/Icons.tsx";
 
+import {Avatar} from "./Avatar.tsx";
 import {CharacterDialog} from "./CharacterDialog.tsx";
 
 const sidebarWidth = 280;
 
-const PageHeader = ({title, children}: {title: string; children?: React.ReactNode}) => (
+const PageHeader = ({
+    title,
+    avatar,
+    children
+}: {
+    title: string;
+    avatar?: React.ReactNode;
+    children?: React.ReactNode;
+}) => (
     <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1.5}}>
+        {avatar}
         <Typography variant="h2" style={{flexGrow: 1, whiteSpace: "nowrap", textOverflow: "ellipsis"}}>
             {title}
         </Typography>
@@ -67,7 +77,7 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                         {characters.map(character => (
                             <ListItemButton
                                 key={character.id}
-                                icon={<UserIcon />}
+                                icon={<Avatar imageId={character.avatarImageId} name={character.name} size={24} />}
                                 selected={character.id === selectedId}
                                 href={`/characters/${character.id}`}
                             >
@@ -85,6 +95,7 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
 const ConversationList = ({characterId}: {characterId: string}) => {
     const db = useDb("character", "conversation", "message");
     const [, navigate] = useLocation();
+    const [editing, setEditing] = useState(false);
 
     const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
     const conversations = db.findAll(
@@ -97,7 +108,15 @@ const ConversationList = ({characterId}: {characterId: string}) => {
 
     return (
         <>
-            <PageHeader title={character.name}>
+            <PageHeader
+                title={character.name}
+                avatar={<Avatar imageId={character.avatarImageId} name={character.name} testId="character-avatar" />}
+            >
+                <Tooltip title="Edit character">
+                    <IconButton onClick={() => setEditing(true)} testId="edit-character">
+                        <PencilIcon />
+                    </IconButton>
+                </Tooltip>
                 <Button
                     startIcon={<PlusIcon />}
                     onClick={() => navigate(`/characters/${characterId}/new`)}
@@ -124,6 +143,7 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                     </List>
                 </ScrollArea>
             )}
+            {editing && <CharacterDialog character={character} onClose={() => setEditing(false)} />}
         </>
     );
 };

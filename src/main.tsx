@@ -4,11 +4,11 @@ import {parseArgs} from "node:util";
 import {render} from "@gpuix/react";
 import {memoryLocation} from "wouter/memory-location";
 
-import {Application, type AppLocation} from "./Application";
+import {Application} from "./Application";
 import {SettingsThemeProvider} from "./SettingsThemeProvider.tsx";
 import {createDatabase, type Database, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/DatabaseProvider.ts";
-import {keepAcrossReloads} from "./keepAcrossReloads.ts";
+import {recreateOnReload, keepAcrossReloads} from "./keepAcrossReloads.ts";
 import {Llm} from "./llm/Llm.ts";
 import {LlmProvider} from "./llm/LlmProvider.ts";
 import {configureLogging, getLogger} from "./logging.ts";
@@ -59,9 +59,10 @@ const llm: Llm = keepAcrossReloads("llm", () => {
     return llm;
 });
 
-// Kept so the current screen survives reloads too.
-const location: AppLocation = keepAcrossReloads("location", () =>
-    memoryLocation({path: values.path ?? "/", record: true})
+// Recreated on reload from the previous one's current path, so the screen survives but the hooks inside belong to the
+// current React copy. Keeping the object itself makes every render fail with "Invalid hook call" after a reload.
+const location = recreateOnReload("location", (previous: ReturnType<typeof memoryLocation> | undefined) =>
+    memoryLocation({path: previous?.history.at(-1) ?? values.path ?? "/", record: true})
 );
 
 const Main = () => {

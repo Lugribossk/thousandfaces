@@ -13,6 +13,9 @@ export type ScrollAreaProps = {
     testId?: string;
 };
 
+type RendererWithBounds = {getElementBounds?: (elementId: number) => number[] | null};
+const withBounds = (renderer: unknown): RendererWithBounds => renderer as RendererWithBounds;
+
 const fadeHeight = 24;
 const thumbWidth = 6;
 const thumbInset = 2;
@@ -36,24 +39,30 @@ export const ScrollArea = ({children, fadeColor, style, testId}: ScrollAreaProps
     const [thumbVisible, setThumbVisible] = useState(true);
     const idleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+    const contentRef = useRef<PublicInstance>(null);
+
     const readOffset = (id: number) => -(renderer.getScrollOffset?.(id)?.[1] ?? 0);
 
     /**
-     * There is no API for the content height, but scrollTo clamps: scrolling to the end, reading the offset and scrolling
-     * back gives the maximum. Right after a React commit both land in the same frame so nothing shows, but during a wheel
-     * gesture a frame is already in flight and the jump gets painted, so this must not run from the scroll handler.
+     * The maximum offset is the content height beyond the viewport, both read from layout bounds. Bounds are not on the
+     * NativeRenderer type but the native renderer has them (the automation client uses them). Scrolling to the end and
+     * back to find the maximum was the alternative, but that jump gets painted when a frame is already in flight, e.g.
+     * when mounting from a click, and flashed the far end of the page.
      */
     const measure = () => {
         const id = ref.current?.id;
-        if (id === undefined) {
+        const contentId = contentRef.current?.id;
+        if (id === undefined || contentId === undefined) {
             return;
         }
-        const current = readOffset(id);
-        renderer.scrollTo?.(id, 0, -1e7);
-        const max = readOffset(id);
-        renderer.scrollTo?.(id, 0, -current);
+        const viewport = withBounds(renderer).getElementBounds?.(id);
+        const content = withBounds(renderer).getElementBounds?.(contentId);
+        if (!viewport || !content) {
+            return;
+        }
+        const max = Math.max(0, Math.round(content[3]! - viewport[3]!));
         setMaxOffset(max);
-        setOffset(Math.min(current, max));
+        setOffset(Math.min(readOffset(id), max));
     };
 
     // Re-measure whenever the content or the viewport may have changed size.
@@ -116,7 +125,10 @@ export const ScrollArea = ({children, fadeColor, style, testId}: ScrollAreaProps
                 onScroll={onScroll}
                 style={{display: "flex", flexDirection: "column", flexGrow: 1, minHeight: 0, overflowY: "scroll"}}
             >
-                {children}
+                {/* Wrapped so the content height can be measured; flexShrink 0 keeps it at its natural height. */}
+                <div ref={contentRef} style={{display: "flex", flexDirection: "column", flexShrink: 0}}>
+                    {children}
+                </div>
             </div>
             {offset > 0 && <div testId={testId && `${testId}-fade-top`} style={fade("top")} />}
             {offset < maxOffset && <div testId={testId && `${testId}-fade-bottom`} style={fade("bottom")} />}

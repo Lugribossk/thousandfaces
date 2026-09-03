@@ -2,7 +2,7 @@ import {useState} from "react";
 import {describe, expect, it, vi} from "vitest";
 
 import {Button} from "../../src/ui/Button";
-import {Dialog, DialogContent, DialogProvider} from "../../src/ui/Dialog";
+import {Dialog, DialogActions, DialogContent, DialogProvider} from "../../src/ui/Dialog";
 import {render} from "../utils";
 
 /** Lets the effect that hands a Dialog to its DialogProvider commit. */
@@ -89,6 +89,25 @@ describe("Dialog", () => {
         expect(renderer.findByText("Open")).toBeDefined();
     });
 
+    it("keeps the actions inside the window when the content is too tall", async () => {
+        const {renderer} = await render(
+            <Dialog testId="dialog" title="Tall" onClose={() => {}}>
+                <DialogContent>
+                    <div style={{height: 3000}} />
+                </DialogContent>
+                <DialogActions testId="actions">
+                    <Button onClick={() => {}}>Save</Button>
+                </DialogActions>
+            </Dialog>
+        );
+        renderer.flush();
+
+        const windowSize = renderer.getWindowSize();
+        const [, top, , height] = renderer.getElementBounds(renderer.findByTestId("actions")!.id)!;
+        expect(top! + height!).toBeLessThanOrEqual(windowSize.height);
+        expect(renderer.findByText("Save")).toBeDefined();
+    });
+
     it("closes when clicking outside the panel", async () => {
         const onClose = vi.fn();
         const {app} = await render(
@@ -101,5 +120,18 @@ describe("Dialog", () => {
         await app.mouse.click({x: 5, y: 5});
 
         expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("stays open on backdrop clicks with disableBackdropClose", async () => {
+        const onClose = vi.fn();
+        const {app} = await render(
+            <Dialog title="Edit character" onClose={onClose} disableBackdropClose>
+                <DialogContent>content here</DialogContent>
+            </Dialog>
+        );
+
+        await app.mouse.click({x: 5, y: 5});
+
+        expect(onClose).not.toHaveBeenCalled();
     });
 });

@@ -14,7 +14,8 @@ Non-obvious gpuix behaviors verified by measurement or probing, last checked aga
 ## Scrolling
 
 - No scrollbar is painted for `overflow: scroll`, and there is no content-height API. `src/ui/ScrollArea.tsx` adds edge fades and a thumb.
-- `renderer.scrollTo(id, 0, -1e7)` clamps and `getScrollOffset` returns the clamped value synchronously, so scroll-to-end-and-back measures the max offset. This is only invisible right after a React commit (in an effect). From the `onScroll` handler it flashes the far end of the page because a frame is already in flight.
+- The native renderer has `getElementBounds(id)` at runtime even though `NativeRenderer` does not declare it (the automation client calls it). Bounds are current right after a commit, so content height minus viewport height measures the scrollable range without touching the scroll position.
+- `renderer.scrollTo(id, 0, -1e7)` clamps and `getScrollOffset` returns the clamped value synchronously, so scroll-to-end-and-back also measures the max offset, but the jump gets painted whenever a frame is already in flight, e.g. mounting from a click or inside `onScroll`. Prefer the bounds.
 - `getScrollOffset` is already fresh inside `onScroll`.
 - Wheel delta sign follows the pointer: negative deltaY scrolls down. Automation `locator.wheel(0, -200)` scrolls down.
 - Only one element may scroll in a hierarchy; nested scrollers steal each other's wheel.
@@ -28,6 +29,19 @@ Non-obvious gpuix behaviors verified by measurement or probing, last checked aga
 - Live-window keystrokes do work: `app.call("keystrokes", {keys: "g"})` reaches the render() `onKeyDown` option and React state updates made from it (like navigating) do not crash. The automation protocol has no evaluate/custom method, so keys are the only live input channel besides launching with `--path`.
 - `motion.div` takes no `testId`; wrap it in a plain div when a test needs to find it.
 - Clicks do not bubble past a filled element: a child with a `backgroundColor` swallows the click, so a primitive Trigger wrapping a contained Button never opens (unfilled children like IconButton happen to work). Use the primitive's `asChild` instead, which needs the child component to spread `HostProps` (`../src/ui/gpuix.ts`) onto its root, as Button and IconButton do.
+
+## Images and files
+
+- `<img src>` accepts `data:` URLs with base64 PNG and JPEG, so images stored as blobs can be shown without temp files. See `src/images/StoredImage.tsx`, which caches the encoded URL per image id.
+- `overflow: "hidden"` clips children to the parent's rectangle only; the parent's `borderRadius` is not part of the clip (GPUI content masks are rectangular). A round image needs `borderRadius` on the `<img>` itself.
+- `<img objectFit="cover">` always centers and there is no object-position. A top-aligned crop works with a rectangular clipping parent and an explicitly sized `objectFit="fill"` image (see `src/images/StoredImage.tsx`), but only for rectangular shapes; a round one would need the pixels cropped beforehand.
+- Downscaled images look poor: textures are sampled bilinearly without mipmaps, so a large photo drawn at avatar size aliases. Not fixable from the app side except by storing a pre-downscaled thumbnail (needs an image decoder, none in the project yet). Left as is for now.
+- `<svg source>` is rendered as a monochrome mask tinted with the text color, like an icon. Embedded `<image>` elements and fills come out as flat color, so it cannot show raster images.
+- There is no file picker or drag and drop. `src/images/pickImage.ts` runs a WinForms `OpenFileDialog` through PowerShell, owned by our window via the process's `MainWindowHandle` so it behaves like a native modal dialog.
+
+## Hot reload
+
+- `bun --hot` re-evaluates the whole module graph, React included, and gpuix remounts a fresh tree. Anything kept on `globalThis` across reloads must therefore not hold React hooks or components: wouter's `memoryLocation()` closes over the old React copy's `useSyncExternalStore`, and keeping it made every render after a reload fail with "Invalid hook call". Use `recreateOnReload` in `src/keepAcrossReloads.ts` to rebuild such values from the previous one's state. Plain data holders like the database and `Llm` are fine to keep.
 
 ## Types and fonts
 

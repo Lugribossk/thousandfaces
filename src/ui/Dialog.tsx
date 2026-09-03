@@ -3,6 +3,7 @@ import {createContext, Fragment, type ReactNode, useContext, useEffect, useId, u
 
 import {IconButton} from "./IconButton.tsx";
 import {Paper} from "./Paper.tsx";
+import {ScrollArea} from "./ScrollArea.tsx";
 import {Typography} from "./Typography.tsx";
 import {XIcon} from "./icons/Icons.tsx";
 import {useTheme} from "./theme/ThemeProvider.tsx";
@@ -53,11 +54,13 @@ export type DialogProps = {
     title: string;
     onClose: () => void;
     children: ReactNode;
+    /** Keep the dialog open when the backdrop is clicked, for dialogs with edits that would be lost. */
+    disableBackdropClose?: boolean;
     style?: Sx;
     testId?: string;
 };
 
-export const Dialog = ({title, onClose, children, style, testId}: DialogProps) => {
+export const Dialog = ({title, onClose, children, disableBackdropClose = false, style, testId}: DialogProps) => {
     const theme = useTheme();
     const windowSize = useWindowSize();
     const host = useContext(DialogHostContext);
@@ -87,7 +90,7 @@ export const Dialog = ({title, onClose, children, style, testId}: DialogProps) =
         >
             <Paper
                 testId={testId}
-                onMouseDownOutside={onClose}
+                onMouseDownOutside={disableBackdropClose ? undefined : onClose}
                 style={{
                     minWidth: 320,
                     maxWidth: windowSize.width - theme.spacing(6),
@@ -137,16 +140,19 @@ type SectionProps = {
 
 export type DialogContentProps = SectionProps;
 
+/** The body of a Dialog. Scrolls when the content is taller than the window allows, so the actions stay reachable. */
 export const DialogContent = ({children, style, testId}: DialogContentProps) => {
     const theme = useTheme();
 
     return (
-        <div
-            testId={testId}
-            style={resolveSx(theme, {display: "flex", flexDirection: "column", pt: 1, px: 2, pb: 2, ...style})}
-        >
-            {children}
-        </div>
+        <ScrollArea fadeColor={theme.palette.background.paper} style={{flexGrow: 0}}>
+            <div
+                testId={testId}
+                style={resolveSx(theme, {display: "flex", flexDirection: "column", pt: 1, px: 2, pb: 2, ...style})}
+            >
+                {children}
+            </div>
+        </ScrollArea>
     );
 };
 
