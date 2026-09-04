@@ -9,9 +9,9 @@ import {Alert} from "../ui/Alert.tsx";
 import {Box} from "../ui/Box.tsx";
 import {Divider} from "../ui/Divider.tsx";
 import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {Typography} from "../ui/Typography.tsx";
+import {VirtualList} from "../ui/VirtualList.tsx";
 import {Button} from "../ui/button/Button.tsx";
 import {IconButton} from "../ui/button/IconButton.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
@@ -182,97 +182,90 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
 
     return (
         <>
-            <ScrollArea>
-                <Stack spacing={2} style={{p: 2}}>
-                    {active.error && (
-                        <Alert severity="error" testId="active-model-error">
-                            <Typography color="error.main" style={{flexGrow: 1}}>
-                                {active.error}
-                            </Typography>
-                            <Button variant="text" color="error" onClick={retry}>
-                                Retry
-                            </Button>
-                        </Alert>
-                    )}
-                    <TextField
-                        label="System prompt"
-                        helperText={profile ? `From the ${profile.name} profile.` : "No model profile matched."}
-                        multiline
-                        minRows={2}
-                        maxRows={8}
-                        fullWidth
-                        testId="system-prompt"
-                        {...form.field("systemPrompt")}
-                    />
-                    <TextField
-                        label="Character prompt"
-                        multiline
-                        minRows={2}
-                        maxRows={8}
-                        fullWidth
-                        testId="character-prompt"
-                        {...form.field("characterPrompt")}
-                    />
-                    <TextField
-                        label="Scenario"
-                        multiline
-                        minRows={1}
-                        maxRows={6}
-                        fullWidth
-                        testId="scenario"
-                        {...form.field("scenario")}
-                    />
-                    <TextField
-                        label="Example dialogue"
-                        multiline
-                        minRows={1}
-                        maxRows={8}
-                        fullWidth
-                        testId="examples"
-                        {...form.field("examples")}
-                    />
-                    <Stack spacing={0.5}>
-                        <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
-                            <Typography variant="caption" style={{flexGrow: 1}}>
-                                Greeting
-                            </Typography>
-                            {greetings.length > 1 && (
-                                <>
-                                    <IconButton
-                                        onClick={() => pickGreeting(greetingIndex - 1)}
-                                        disabled={greetingIndex === 0}
-                                        style={{p: 0.5}}
-                                        testId="previous-greeting"
-                                    >
-                                        <ChevronLeftIcon size={16} />
-                                    </IconButton>
-                                    <Typography variant="caption" testId="greeting-position">
-                                        {`${greetingIndex + 1} / ${greetings.length}`}
-                                    </Typography>
-                                    <IconButton
-                                        onClick={() => pickGreeting(greetingIndex + 1)}
-                                        disabled={greetingIndex === greetings.length - 1}
-                                        style={{p: 0.5}}
-                                        testId="next-greeting"
-                                    >
-                                        <ChevronRightIcon size={16} />
-                                    </IconButton>
-                                </>
-                            )}
-                        </Stack>
-                        <TextField
-                            helperText="Opens the conversation as the character. Leave empty to speak first."
-                            multiline
-                            minRows={2}
-                            maxRows={6}
-                            fullWidth
-                            testId="greeting"
-                            {...form.field("greeting")}
-                        />
+            <VirtualList spacing={2} padding={2} testId="new-conversation-form">
+                {active.error && (
+                    <Alert severity="error" testId="active-model-error">
+                        <Typography color="error.main" style={{flexGrow: 1}}>
+                            {active.error}
+                        </Typography>
+                        <Button variant="text" color="error" onClick={retry}>
+                            Retry
+                        </Button>
+                    </Alert>
+                )}
+                <TextField
+                    label="System prompt"
+                    helperText={profile ? `From the ${profile.name} profile.` : "No model profile matched."}
+                    multiline
+                    minRows={2}
+                    fullWidth
+                    testId="system-prompt"
+                    {...form.field("systemPrompt")}
+                />
+                <TextField
+                    label="Character prompt"
+                    multiline
+                    minRows={2}
+                    fullWidth
+                    testId="character-prompt"
+                    {...form.field("characterPrompt")}
+                />
+                <TextField
+                    label="Scenario"
+                    multiline
+                    minRows={1}
+                    fullWidth
+                    testId="scenario"
+                    {...form.field("scenario")}
+                />
+                <TextField
+                    label="Example dialogue"
+                    multiline
+                    minRows={1}
+                    fullWidth
+                    testId="examples"
+                    {...form.field("examples")}
+                />
+                <Stack spacing={0.5}>
+                    <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
+                        <Typography variant="caption" style={{flexGrow: 1}}>
+                            Greeting
+                        </Typography>
+                        {greetings.length > 1 && (
+                            <>
+                                <IconButton
+                                    onClick={() => pickGreeting(greetingIndex - 1)}
+                                    disabled={greetingIndex === 0}
+                                    style={{p: 0.5}}
+                                    testId="previous-greeting"
+                                >
+                                    <ChevronLeftIcon size={16} />
+                                </IconButton>
+                                <Typography variant="caption" testId="greeting-position">
+                                    {`${greetingIndex + 1} / ${greetings.length}`}
+                                </Typography>
+                                <IconButton
+                                    onClick={() => pickGreeting(greetingIndex + 1)}
+                                    disabled={greetingIndex === greetings.length - 1}
+                                    style={{p: 0.5}}
+                                    testId="next-greeting"
+                                >
+                                    <ChevronRightIcon size={16} />
+                                </IconButton>
+                            </>
+                        )}
                     </Stack>
-                    {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
+                    <TextField
+                        helperText="Opens the conversation as the character. Leave empty to speak first."
+                        multiline
+                        minRows={2}
+                        fullWidth
+                        testId="greeting"
+                        {...form.field("greeting")}
+                    />
                 </Stack>
-            </ScrollArea>
+                {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
+            </VirtualList>
             <Divider />
             <Composer
                 onSend={message => void form.submit({message})}

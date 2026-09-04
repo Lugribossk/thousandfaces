@@ -8,10 +8,10 @@ import {Dialog, DialogActions, DialogContent} from "../ui/Dialog";
 import {Divider} from "../ui/Divider";
 import {LoadingIndicator} from "../ui/LoadingIndicator";
 import {MenuItem} from "../ui/Menu";
-import {ScrollArea} from "../ui/ScrollArea";
 import {Stack} from "../ui/Stack";
 import {Tooltip} from "../ui/Tooltip";
 import {Typography} from "../ui/Typography";
+import {VirtualList} from "../ui/VirtualList";
 import {Button} from "../ui/button/Button.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {IconButton} from "../ui/button/IconButton.tsx";
@@ -112,190 +112,188 @@ export const GalleryPage = () => {
     const [, navigate] = useLocation();
 
     return (
-        <ScrollArea>
-            <Stack spacing={3} style={{p: 3}}>
-                <Stack direction="row" spacing={2} style={{alignItems: "center"}}>
-                    <IconButton onClick={() => navigate("/")}>
-                        <ArrowLeftIcon />
-                    </IconButton>
-                    <Typography variant="h1" style={{flexGrow: 1}}>
-                        UI Gallery
-                    </Typography>
-                    <GalleryColorScheme />
-                </Stack>
-
-                <Section title="Button">
-                    <Stack direction="row" spacing={1}>
-                        <Button onClick={() => {}}>Contained</Button>
-                        <Button variant="outlined" onClick={() => {}}>
-                            Outlined
-                        </Button>
-                        <Button variant="text" onClick={() => {}}>
-                            Text
-                        </Button>
-                    </Stack>
-                    <Stack direction="row" spacing={1}>
-                        <Button startIcon={<HammerIcon />} onClick={() => {}}>
-                            With icon
-                        </Button>
-                        <Button endIcon={<Trash2Icon />} onClick={() => {}}>
-                            After
-                        </Button>
-                        <Button disabled onClick={() => {}}>
-                            Disabled
-                        </Button>
-                        <Button loading onClick={() => {}}>
-                            Loading
-                        </Button>
-                    </Stack>
-                    <Stack direction="row" spacing={1}>
-                        <Button color="error" startIcon={<Trash2Icon />} onClick={() => {}}>
-                            Delete
-                        </Button>
-                        <Button color="error" variant="outlined" onClick={() => {}}>
-                            Delete
-                        </Button>
-                        <Button color="success" variant="text" onClick={() => {}}>
-                            Save
-                        </Button>
-                    </Stack>
-                </Section>
-
-                <Section title="Icon button">
-                    <Stack direction="row" spacing={1}>
-                        <Tooltip title="Search">
-                            <IconButton onClick={() => {}}>
-                                <SearchIcon />
-                            </IconButton>
-                        </Tooltip>
-                        <IconButton onClick={() => {}} disabled>
-                            <SettingsIcon />
-                        </IconButton>
-                        <IconButton onClick={() => {}} loading>
-                            <SettingsIcon />
-                        </IconButton>
-                    </Stack>
-                </Section>
-
-                <Section title="Typography">
-                    <Stack>
-                        <Typography variant="h1">h1 lorem ipsum</Typography>
-                        <Typography variant="h2">h2 lorem ipsum</Typography>
-                        <Typography variant="h3">h3 lorem ipsum</Typography>
-                        <Typography>body {lorem}</Typography>
-                        <Typography variant="caption">caption {lorem}</Typography>
-                    </Stack>
-                </Section>
-
-                <Section title="Icon">
-                    <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
-                        <BookIcon />
-                        <BookIcon size={24} />
-                        <BookIcon size={32} />
-                        <PaletteIcon color="primary.main" />
-                        <PaletteIcon color="success.main" />
-                        <PaletteIcon color="error.main" />
-                    </Stack>
-                </Section>
-
-                <Section title="Text field">
-                    <Stack spacing={1} style={{minWidth: 320}}>
-                        <GalleryTextField label="Label" placeholder="Placeholder" />
-                        <GalleryTextField label="With icon" startIcon={<SearchIcon />} />
-                        <GalleryTextField label="With help" helperText={lorem} />
-                        <GalleryTextField label="With error" error helperText="Oh noes" />
-                        <GalleryTextField label="Disabled" disabled />
-                        <GalleryTextField label="Multiline" multiline maxRows={6} />
-                        <GalleryTextField label="Full width" fullWidth />
-                    </Stack>
-                </Section>
-
-                <Section title="Select">
-                    <GallerySelect />
-                </Section>
-
-                <Section title="Menu">
-                    <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
-                        <DropdownButton label="Actions">
-                            <MenuItem onClick={() => {}}>Rename</MenuItem>
-                            <MenuItem onClick={() => {}}>Duplicate</MenuItem>
-                            <MenuItem onClick={() => {}} disabled>
-                                Archive
-                            </MenuItem>
-                            <MenuItem onClick={() => {}}>Delete</MenuItem>
-                        </DropdownButton>
-                        <DropdownButton label="Outlined" variant="outlined">
-                            <MenuItem onClick={() => {}}>One</MenuItem>
-                            <MenuItem onClick={() => {}}>Two</MenuItem>
-                        </DropdownButton>
-                        <DropdownButton icon={<MoreVerticalIcon />} align="end">
-                            <MenuItem onClick={() => {}}>Right-aligned</MenuItem>
-                            <MenuItem onClick={() => {}}>Delete</MenuItem>
-                        </DropdownButton>
-                    </Stack>
-                </Section>
-
-                <Section title="Checkbox">
-                    <GalleryCheckboxes />
-                </Section>
-
-                <Section title="Alert">
-                    <Stack spacing={1}>
-                        <Alert severity="success">{lorem}</Alert>
-                        <Alert severity="info">{lorem}</Alert>
-                        <Alert severity="warning">{lorem}</Alert>
-                        <Alert severity="error">{lorem}</Alert>
-                    </Stack>
-                </Section>
-
-                <Section title="Card">
-                    <Card style={{maxWidth: 400}}>
-                        <CardHeader
-                            title="Headline"
-                            subheader="Subheader"
-                            action={
-                                <IconButton onClick={() => {}}>
-                                    <PlusIcon />
-                                </IconButton>
-                            }
-                        />
-                        <CardContent>
-                            <Typography>{lorem}</Typography>
-                        </CardContent>
-                        <CardActions>
-                            <Button variant="text" onClick={() => {}}>
-                                Do stuff
-                            </Button>
-                        </CardActions>
-                    </Card>
-                </Section>
-
-                <Section title="Divider">
-                    <Box style={{width: 300, gap: 1}}>
-                        <Typography>Above</Typography>
-                        <Divider />
-                        <Typography>Below</Typography>
-                    </Box>
-                </Section>
-
-                <Section title="Loading indicator">
-                    <Box
-                        style={{
-                            flexDirection: "row",
-                            width: 200,
-                            height: 100,
-                            borderWidth: 1,
-                            borderColor: "divider"
-                        }}
-                    >
-                        <LoadingIndicator />
-                    </Box>
-                </Section>
-
-                <Section title="Dialog">
-                    <GalleryDialog />
-                </Section>
+        <VirtualList spacing={3} padding={3}>
+            <Stack direction="row" spacing={2} style={{alignItems: "center"}}>
+                <IconButton onClick={() => navigate("/")}>
+                    <ArrowLeftIcon />
+                </IconButton>
+                <Typography variant="h1" style={{flexGrow: 1}}>
+                    UI Gallery
+                </Typography>
+                <GalleryColorScheme />
             </Stack>
-        </ScrollArea>
+
+            <Section title="Button">
+                <Stack direction="row" spacing={1}>
+                    <Button onClick={() => {}}>Contained</Button>
+                    <Button variant="outlined" onClick={() => {}}>
+                        Outlined
+                    </Button>
+                    <Button variant="text" onClick={() => {}}>
+                        Text
+                    </Button>
+                </Stack>
+                <Stack direction="row" spacing={1}>
+                    <Button startIcon={<HammerIcon />} onClick={() => {}}>
+                        With icon
+                    </Button>
+                    <Button endIcon={<Trash2Icon />} onClick={() => {}}>
+                        After
+                    </Button>
+                    <Button disabled onClick={() => {}}>
+                        Disabled
+                    </Button>
+                    <Button loading onClick={() => {}}>
+                        Loading
+                    </Button>
+                </Stack>
+                <Stack direction="row" spacing={1}>
+                    <Button color="error" startIcon={<Trash2Icon />} onClick={() => {}}>
+                        Delete
+                    </Button>
+                    <Button color="error" variant="outlined" onClick={() => {}}>
+                        Delete
+                    </Button>
+                    <Button color="success" variant="text" onClick={() => {}}>
+                        Save
+                    </Button>
+                </Stack>
+            </Section>
+
+            <Section title="Icon button">
+                <Stack direction="row" spacing={1}>
+                    <Tooltip title="Search">
+                        <IconButton onClick={() => {}}>
+                            <SearchIcon />
+                        </IconButton>
+                    </Tooltip>
+                    <IconButton onClick={() => {}} disabled>
+                        <SettingsIcon />
+                    </IconButton>
+                    <IconButton onClick={() => {}} loading>
+                        <SettingsIcon />
+                    </IconButton>
+                </Stack>
+            </Section>
+
+            <Section title="Typography">
+                <Stack>
+                    <Typography variant="h1">h1 lorem ipsum</Typography>
+                    <Typography variant="h2">h2 lorem ipsum</Typography>
+                    <Typography variant="h3">h3 lorem ipsum</Typography>
+                    <Typography>body {lorem}</Typography>
+                    <Typography variant="caption">caption {lorem}</Typography>
+                </Stack>
+            </Section>
+
+            <Section title="Icon">
+                <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
+                    <BookIcon />
+                    <BookIcon size={24} />
+                    <BookIcon size={32} />
+                    <PaletteIcon color="primary.main" />
+                    <PaletteIcon color="success.main" />
+                    <PaletteIcon color="error.main" />
+                </Stack>
+            </Section>
+
+            <Section title="Text field">
+                <Stack spacing={1} style={{minWidth: 320}}>
+                    <GalleryTextField label="Label" placeholder="Placeholder" />
+                    <GalleryTextField label="With icon" startIcon={<SearchIcon />} />
+                    <GalleryTextField label="With help" helperText={lorem} />
+                    <GalleryTextField label="With error" error helperText="Oh noes" />
+                    <GalleryTextField label="Disabled" disabled />
+                    <GalleryTextField label="Multiline" multiline maxRows={6} />
+                    <GalleryTextField label="Full width" fullWidth />
+                </Stack>
+            </Section>
+
+            <Section title="Select">
+                <GallerySelect />
+            </Section>
+
+            <Section title="Menu">
+                <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
+                    <DropdownButton label="Actions">
+                        <MenuItem onClick={() => {}}>Rename</MenuItem>
+                        <MenuItem onClick={() => {}}>Duplicate</MenuItem>
+                        <MenuItem onClick={() => {}} disabled>
+                            Archive
+                        </MenuItem>
+                        <MenuItem onClick={() => {}}>Delete</MenuItem>
+                    </DropdownButton>
+                    <DropdownButton label="Outlined" variant="outlined">
+                        <MenuItem onClick={() => {}}>One</MenuItem>
+                        <MenuItem onClick={() => {}}>Two</MenuItem>
+                    </DropdownButton>
+                    <DropdownButton icon={<MoreVerticalIcon />} align="end">
+                        <MenuItem onClick={() => {}}>Right-aligned</MenuItem>
+                        <MenuItem onClick={() => {}}>Delete</MenuItem>
+                    </DropdownButton>
+                </Stack>
+            </Section>
+
+            <Section title="Checkbox">
+                <GalleryCheckboxes />
+            </Section>
+
+            <Section title="Alert">
+                <Stack spacing={1}>
+                    <Alert severity="success">{lorem}</Alert>
+                    <Alert severity="info">{lorem}</Alert>
+                    <Alert severity="warning">{lorem}</Alert>
+                    <Alert severity="error">{lorem}</Alert>
+                </Stack>
+            </Section>
+
+            <Section title="Card">
+                <Card style={{maxWidth: 400}}>
+                    <CardHeader
+                        title="Headline"
+                        subheader="Subheader"
+                        action={
+                            <IconButton onClick={() => {}}>
+                                <PlusIcon />
+                            </IconButton>
+                        }
+                    />
+                    <CardContent>
+                        <Typography>{lorem}</Typography>
+                    </CardContent>
+                    <CardActions>
+                        <Button variant="text" onClick={() => {}}>
+                            Do stuff
+                        </Button>
+                    </CardActions>
+                </Card>
+            </Section>
+
+            <Section title="Divider">
+                <Box style={{width: 300, gap: 1}}>
+                    <Typography>Above</Typography>
+                    <Divider />
+                    <Typography>Below</Typography>
+                </Box>
+            </Section>
+
+            <Section title="Loading indicator">
+                <Box
+                    style={{
+                        flexDirection: "row",
+                        width: 200,
+                        height: 100,
+                        borderWidth: 1,
+                        borderColor: "divider"
+                    }}
+                >
+                    <LoadingIndicator />
+                </Box>
+            </Section>
+
+            <Section title="Dialog">
+                <GalleryDialog />
+            </Section>
+        </VirtualList>
     );
 };

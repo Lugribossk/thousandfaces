@@ -1,5 +1,5 @@
 import type {Selectable} from "kysely";
-import {useState} from "react";
+import {memo, type RefObject, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
@@ -12,10 +12,10 @@ import {Box} from "../ui/Box.tsx";
 import {Divider} from "../ui/Divider.tsx";
 import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
 import {Paper} from "../ui/Paper.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {Tooltip} from "../ui/Tooltip.tsx";
 import {Typography} from "../ui/Typography.tsx";
+import {VirtualList} from "../ui/VirtualList.tsx";
 import {IconButton} from "../ui/button/IconButton.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {
@@ -32,30 +32,52 @@ import {
 import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
 
+/** What the page does when a message's controls are used. */
+type MessageActions = {
+    swipe: (sibling: Selectable<Message>) => void;
+    regenerate: (message: Selectable<Message>) => void;
+    delete: (message: Selectable<Message>) => void;
+    edit: (message: Selectable<Message>, content: string) => void;
+};
+
 type MessageBubbleProps = {
     entry: PathEntry;
     /** Disables the controls, since only one reply is generated at a time. */
     busy: boolean;
-    onSwipe: (sibling: Selectable<Message>) => void;
-    onRegenerate: () => void;
-    onDelete: () => void;
-    onEdit: (content: string) => void;
     /** The last message shows its controls in full, the others dim them until hovered. */
     latest: boolean;
     /** For showing the name macros resolved. The stored text keeps them. */
-    names: MacroNames;
+    characterName: string;
+    /** Behind a ref so the bubbles can be memoized while the handlers still see the current page state. */
+    actions: RefObject<MessageActions>;
 };
 
-const MessageBubble = ({
+/**
+ * The rows come back from the database as new objects on every render, so memoizing on identity would never hit. This
+ * compares what the bubble shows instead, so a streaming update only re-renders the bubble that changed.
+ */
+const sameBubble = (a: MessageBubbleProps, b: MessageBubbleProps): boolean =>
+    a.busy === b.busy &&
+    a.latest === b.latest &&
+    a.characterName === b.characterName &&
+    a.entry.index === b.entry.index &&
+    a.entry.siblings.length === b.entry.siblings.length &&
+    (Object.keys(a.entry.message) as (keyof Selectable<Message>)[]).every(
+        key => a.entry.message[key] === b.entry.message[key]
+    );
+
+const MessageBubble = memo(function MessageBubble({
     entry: {message, siblings, index},
     busy,
-    onSwipe,
-    onRegenerate,
-    onDelete,
-    onEdit,
     latest,
-    names
-}: MessageBubbleProps) => {
+    characterName,
+    actions
+}: MessageBubbleProps) {
+    const names: MacroNames = {char: characterName, user: defaultUserName};
+    const onSwipe = (sibling: Selectable<Message>) => actions.current.swipe(sibling);
+    const onRegenerate = () => actions.current.regenerate(message);
+    const onDelete = () => actions.current.delete(message);
+    const onEdit = (content: string) => actions.current.edit(message, content);
     const [draft, setDraft] = useState<string | undefined>(undefined);
     const fromUser = message.role === "user";
     const pending = message.completedAt === null;
@@ -109,6 +131,7 @@ const MessageBubble = ({
                         py: 1,
                         px: 1.5,
                         gap: 0.5,
+                        userSelect: "text",
                         ...(fromUser ? {bgcolor: "primary.main", borderColor: "primary.main"} : {})
                     }}
                 >
@@ -207,7 +230,7 @@ const MessageBubble = ({
             </Stack>
         </Box>
     );
-};
+}, sameBubble);
 
 const ConversationComposer = ({conversationId, parentId}: {conversationId: string; parentId: string | null}) => {
     const db = useDb("conversation", "message");
@@ -302,6 +325,20 @@ export const ConversationPage = () => {
         tx.commit();
     };
 
+    // Refreshed every render so the memoized bubbles always reach the handlers closing over the current tree.
+    const actions = useRef<MessageActions>({
+        swipe: swipeTo,
+        regenerate: () => {},
+        delete: deleteMessage,
+        edit: editMessage
+    });
+    actions.current = {
+        swipe: swipeTo,
+        regenerate: message => void llm.reply(message.parentId!),
+        delete: deleteMessage,
+        edit: editMessage
+    };
+
     return (
         <Box style={{flexGrow: 1, minHeight: 0}}>
             <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1.5}}>
@@ -317,23 +354,25 @@ export const ConversationPage = () => {
                 </Box>
             </Stack>
             <Divider />
-            <ScrollArea>
-                <Stack spacing={1.5} style={{p: 2}}>
-                    {path.map(entry => (
-                        <MessageBubble
-                            key={entry.message.id}
-                            entry={entry}
-                            busy={busy}
-                            onSwipe={swipeTo}
-                            onRegenerate={() => void llm.reply(entry.message.parentId!)}
-                            onDelete={() => deleteMessage(entry.message)}
-                            onEdit={content => editMessage(entry.message, content)}
-                            latest={entry === path.at(-1)}
-                            names={{char: conversation.characterName, user: defaultUserName}}
-                        />
-                    ))}
-                </Stack>
-            </ScrollArea>
+            <VirtualList
+                spacing={1.5}
+                alignment="bottom"
+                followTail
+                estimatedItemHeight={100}
+                padding={2}
+                testId="messages"
+            >
+                {path.map(entry => (
+                    <MessageBubble
+                        key={entry.message.id}
+                        entry={entry}
+                        busy={busy}
+                        latest={entry === path.at(-1)}
+                        characterName={conversation.characterName}
+                        actions={actions}
+                    />
+                ))}
+            </VirtualList>
             <Divider />
             <ConversationComposer conversationId={conversationId} parentId={path.at(-1)?.message.id ?? null} />
         </Box>

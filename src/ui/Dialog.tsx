@@ -2,7 +2,6 @@ import {useWindowSize} from "@gpuix/react";
 import {createContext, Fragment, type ReactNode, useContext, useEffect, useId, useMemo, useState} from "react";
 
 import {Paper} from "./Paper.tsx";
-import {ScrollArea} from "./ScrollArea.tsx";
 import {Typography} from "./Typography.tsx";
 import {IconButton} from "./button/IconButton.tsx";
 import {XIcon} from "./icons/Icons.tsx";
@@ -140,19 +139,30 @@ type SectionProps = {
 
 export type DialogContentProps = SectionProps;
 
-/** The body of a Dialog. Scrolls when the content is taller than the window allows, so the actions stay reachable. */
+/**
+ * The body of a Dialog. Scrolls when the content is taller than the window allows, so the actions stay reachable.
+ * Dialogs hold little, so a plain scrolling div does; anything long belongs on a page with a VirtualList.
+ */
 export const DialogContent = ({children, style, testId}: DialogContentProps) => {
     const theme = useTheme();
 
     return (
-        <ScrollArea fadeColor={theme.palette.background.paper} style={{flexGrow: 0}}>
+        <div style={{display: "flex", flexDirection: "column", flexGrow: 0, minHeight: 0, overflowY: "scroll"}}>
             <div
                 testId={testId}
-                style={resolveSx(theme, {display: "flex", flexDirection: "column", pt: 1, px: 2, pb: 2, ...style})}
+                style={resolveSx(theme, {
+                    display: "flex",
+                    flexDirection: "column",
+                    flexShrink: 0,
+                    pt: 1,
+                    px: 2,
+                    pb: 2,
+                    ...style
+                })}
             >
                 {children}
             </div>
-        </ScrollArea>
+        </div>
     );
 };
 

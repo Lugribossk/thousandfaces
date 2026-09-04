@@ -23,6 +23,8 @@ const comments: Record<string, string> = {
         "Example dialogue showing how the character speaks, in the character card's <START> delimited format.",
     "character.greetings":
         "Opening messages as a JSON array. One is picked when a conversation starts; empty means the user speaks first.",
+    "character.card":
+        "The character card this was imported from, verbatim, so fields the app does not use survive a later export. Null for characters made in the app.",
     conversation:
         "Everything that steers a conversation is copied into it when it starts and frozen from then on, so the rest of the schema is only read at that point.",
     "conversation.prompt":
@@ -104,10 +106,10 @@ const snakeCase = (name: string): string => name.replace(/[A-Z]/g, letter => `_$
 /** JSON columns are selected as their parsed type but still written as the JSON string. */
 const jsonColumnOverrides = Object.fromEntries(
     Object.entries(jsonColumns).flatMap(([table, columns]) =>
-        Object.entries(columns).map(([column, type]) => [
-            `${snakeCase(table)}.${snakeCase(column)}`,
-            `ColumnType<${type}, string, string>`
-        ])
+        Object.entries(columns).map(([column, type]) => {
+            const written = type.endsWith("| null") ? "string | null" : "string";
+            return [`${snakeCase(table)}.${snakeCase(column)}`, `ColumnType<${type}, ${written}, ${written}>`];
+        })
     )
 );
 

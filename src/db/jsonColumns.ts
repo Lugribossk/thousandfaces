@@ -12,10 +12,10 @@ import {
 /**
  * Columns stored as JSON text, by camelCase table and column, with the TypeScript type of the parsed value. Drives both
  * the generated column types and the parsing of query results, so a column listed here comes out of find queries as the
- * parsed value. Writes still take the JSON string.
+ * parsed value. Writes still take the JSON string. Nullable columns end their type in "| null".
  */
 export const jsonColumns: Record<string, Record<string, string>> = {
-    character: {greetings: "string[]"}
+    character: {greetings: "string[]", card: "Record<string, unknown> | null"}
 };
 
 /**

@@ -17,6 +17,7 @@ export type TextFieldProps = {
     endIcon?: ReactNode;
     multiline?: boolean;
     minRows?: number;
+    /** Rows before the field scrolls internally. Unbounded when left out. */
     maxRows?: number;
     /** Called when Enter is pressed (Shift+Enter inserts a newline in multiline). */
     onSubmit?: () => void;
@@ -45,7 +46,8 @@ export const TextField = ({
     endIcon,
     multiline = false,
     minRows = 3,
-    maxRows,
+    // gpuix caps a textarea at 10 rows unless told otherwise, so a big cap stands in for none.
+    maxRows = 10_000,
     onSubmit,
     disabled = false,
     autoFocus = false,
@@ -103,6 +105,8 @@ export const TextField = ({
                     // Wider at the sides, like Mui, so an icon sits as far from the side border as from the top and bottom.
                     py: 1,
                     px: 1.5,
+                    // The app root turns selection off; what is typed must stay selectable.
+                    userSelect: "text",
                     bgcolor: "background.default",
                     borderWidth: 1,
                     borderColor: borderColor({error, focused}),

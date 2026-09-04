@@ -9,6 +9,7 @@ await Bun.build({
         target: "bun-windows-x64-baseline",
         outfile: `target/dist/thousandfaces`,
         windows: {
+            hideConsole: true,
             // icon: `${src}/icon.ico`,
             title: "hello world"
             // version: "1.0.0.0",

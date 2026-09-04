@@ -14,6 +14,11 @@ export type Generated<T> =
  */
 export type Character = {
     avatarImageId: string | null;
+    /**
+     * The character card this was imported from, verbatim, so fields the app does not use survive a later export. Null
+     * for characters made in the app.
+     */
+    card: ColumnType<Record<string, unknown> | null, string | null, string | null>;
     createdAt: Generated<string>;
     /** Example dialogue showing how the character speaks, in the character card's <START> delimited format. */
     examples: Generated<string>;

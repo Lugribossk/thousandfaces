@@ -1,21 +1,28 @@
+import fs from "node:fs";
+
 import {useState} from "react";
 import {useLocation, useParams} from "wouter";
 
+import {exportCharacterCard, importCharacterCard} from "../characters/characterCard.ts";
 import {formatDbTimestamp} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
+import {openFileDialog, saveFileDialog} from "../files/fileDialogs.ts";
+import {Alert} from "../ui/Alert.tsx";
 import {Box} from "../ui/Box.tsx";
 import {Divider} from "../ui/Divider.tsx";
-import {List, ListItemButton} from "../ui/List.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
+import {ListItemButton} from "../ui/List.tsx";
+import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
+import {MenuItem} from "../ui/Menu.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {Tooltip} from "../ui/Tooltip.tsx";
 import {Typography} from "../ui/Typography.tsx";
+import {VirtualList} from "../ui/VirtualList.tsx";
 import {Button} from "../ui/button/Button.tsx";
+import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {IconButton} from "../ui/button/IconButton.tsx";
-import {MessageSquareIcon, PaletteIcon, PencilIcon, PlusIcon, SettingsIcon} from "../ui/icons/Icons.tsx";
+import {DownloadIcon, MessageSquareIcon, PaletteIcon, PencilIcon, PlusIcon, SettingsIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
-import {CharacterDialog} from "./CharacterDialog.tsx";
 
 const sidebarWidth = 280;
 
@@ -44,11 +51,30 @@ const Empty = ({children}: {children: string}) => (
 );
 
 const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
-    const db = useDb("character");
+    const db = useDb("character", "image");
     const [, navigate] = useLocation();
-    const [creating, setCreating] = useState(false);
+    const [importing, setImporting] = useState(false);
+    const [importError, setImportError] = useState<string | undefined>(undefined);
 
     const characters = db.findAll(db.query.selectFrom("character").selectAll().orderBy("name"));
+
+    const importCard = async () => {
+        setImporting(true);
+        setImportError(undefined);
+        try {
+            const path = await openFileDialog({
+                title: "Import a character card",
+                filter: "Character cards (*.png;*.json)|*.png;*.json"
+            });
+            if (path) {
+                navigate(`/characters/${importCharacterCard(db, fs.readFileSync(path), path)}`);
+            }
+        } catch (error) {
+            setImportError(error instanceof Error ? error.message : String(error));
+        } finally {
+            setImporting(false);
+        }
+    };
 
     return (
         <Box style={{width: sidebarWidth, flexShrink: 0, borderRightWidth: 1, borderColor: "divider"}}>
@@ -63,41 +89,63 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                         <SettingsIcon />
                     </IconButton>
                 </Tooltip>
-                <Tooltip title="New character">
-                    <IconButton onClick={() => setCreating(true)} testId="new-character">
-                        <PlusIcon />
-                    </IconButton>
-                </Tooltip>
+                <DropdownButton icon={<PlusIcon />} disabled={importing} align="end" testId="add-character">
+                    <MenuItem onClick={() => navigate("/characters/new")} testId="new-character">
+                        New character
+                    </MenuItem>
+                    <MenuItem onClick={() => void importCard()} testId="import-character">
+                        Import character card
+                    </MenuItem>
+                </DropdownButton>
             </PageHeader>
             <Divider />
+            {/* The file dialog's PowerShell process takes a moment to exit after the pick, so the wait needs a sign. */}
+            {importing && (
+                <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1}} testId="importing">
+                    <LoadingIndicator size={6} style={{flexGrow: 0, gap: 0.5}} />
+                    <Typography variant="caption" color="text.secondary">
+                        Importing character card
+                    </Typography>
+                </Stack>
+            )}
+            {importError && (
+                <Alert severity="error" onClose={() => setImportError(undefined)} testId="import-error">
+                    {importError}
+                </Alert>
+            )}
             {characters.length === 0 && <Empty>No characters yet.</Empty>}
             {characters.length > 0 && (
-                <ScrollArea>
-                    <List style={{p: 1}}>
-                        {characters.map(character => (
-                            <ListItemButton
-                                key={character.id}
-                                icon={<Avatar imageId={character.avatarImageId} name={character.name} size={24} />}
-                                selected={character.id === selectedId}
-                                href={`/characters/${character.id}`}
-                            >
-                                {character.name}
-                            </ListItemButton>
-                        ))}
-                    </List>
-                </ScrollArea>
+                <VirtualList spacing={0.5} padding={1} testId="character-list">
+                    {characters.map(character => (
+                        <ListItemButton
+                            key={character.id}
+                            icon={<Avatar imageId={character.avatarImageId} name={character.name} size={24} />}
+                            selected={character.id === selectedId}
+                            href={`/characters/${character.id}`}
+                        >
+                            {character.name}
+                        </ListItemButton>
+                    ))}
+                </VirtualList>
             )}
-            {creating && <CharacterDialog onClose={() => setCreating(false)} />}
         </Box>
     );
 };
 
 const ConversationList = ({characterId}: {characterId: string}) => {
-    const db = useDb("character", "conversation", "message");
+    const db = useDb("character", "conversation", "image", "message");
     const [, navigate] = useLocation();
-    const [editing, setEditing] = useState(false);
+    const [exporting, setExporting] = useState(false);
+    const [exportError, setExportError] = useState<string | undefined>(undefined);
 
-    const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
+    const character = db.findUnique(
+        db.query
+            .selectFrom("character")
+            .leftJoin("image", "image.id", "character.avatarImageId")
+            .selectAll("character")
+            .select("image.mimeType as avatarMimeType")
+            .where("character.id", "=", characterId)
+    );
     const conversations = db.findAll(
         db.query
             .selectFrom("conversation")
@@ -105,6 +153,27 @@ const ConversationList = ({characterId}: {characterId: string}) => {
             .where("characterId", "=", characterId)
             .orderBy("createdAt", "desc")
     );
+    // The card is embedded in the avatar, which only PNG can carry.
+    const canExport = character.avatarMimeType === "image/png";
+
+    const exportCard = async () => {
+        setExporting(true);
+        setExportError(undefined);
+        try {
+            const path = await saveFileDialog({
+                title: "Export character card",
+                filter: "Character card (*.png)|*.png",
+                fileName: `${character.name}.png`
+            });
+            if (path) {
+                fs.writeFileSync(path, exportCharacterCard(db, characterId));
+            }
+        } catch (error) {
+            setExportError(error instanceof Error ? error.message : String(error));
+        } finally {
+            setExporting(false);
+        }
+    };
 
     return (
         <>
@@ -112,8 +181,18 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                 title={character.name}
                 avatar={<Avatar imageId={character.avatarImageId} name={character.name} testId="character-avatar" />}
             >
+                <Tooltip title={canExport ? "Export character card" : "Exporting needs a PNG avatar image"}>
+                    <IconButton
+                        onClick={exportCard}
+                        disabled={!canExport}
+                        loading={exporting}
+                        testId="export-character"
+                    >
+                        <DownloadIcon />
+                    </IconButton>
+                </Tooltip>
                 <Tooltip title="Edit character">
-                    <IconButton onClick={() => setEditing(true)} testId="edit-character">
+                    <IconButton onClick={() => navigate(`/characters/${characterId}/edit`)} testId="edit-character">
                         <PencilIcon />
                     </IconButton>
                 </Tooltip>
@@ -126,24 +205,26 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                 </Button>
             </PageHeader>
             <Divider />
+            {exportError && (
+                <Alert severity="error" onClose={() => setExportError(undefined)} testId="export-error">
+                    {exportError}
+                </Alert>
+            )}
             {conversations.length === 0 && <Empty>No conversations yet.</Empty>}
             {conversations.length > 0 && (
-                <ScrollArea>
-                    <List style={{p: 1}}>
-                        {conversations.map(conversation => (
-                            <ListItemButton
-                                key={conversation.id}
-                                icon={<MessageSquareIcon />}
-                                secondary={formatDbTimestamp(conversation.createdAt)}
-                                href={`/conversations/${conversation.id}`}
-                            >
-                                {conversation.name}
-                            </ListItemButton>
-                        ))}
-                    </List>
-                </ScrollArea>
+                <VirtualList spacing={0.5} padding={1} testId="conversation-list">
+                    {conversations.map(conversation => (
+                        <ListItemButton
+                            key={conversation.id}
+                            icon={<MessageSquareIcon />}
+                            secondary={formatDbTimestamp(conversation.createdAt)}
+                            href={`/conversations/${conversation.id}`}
+                        >
+                            {conversation.name}
+                        </ListItemButton>
+                    ))}
+                </VirtualList>
             )}
-            {editing && <CharacterDialog character={character} onClose={() => setEditing(false)} />}
         </>
     );
 };

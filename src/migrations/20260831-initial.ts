@@ -30,6 +30,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("scenario", "text", col => col.notNull().defaultTo(""))
             .addColumn("examples", "text", col => col.notNull().defaultTo(""))
             .addColumn("greetings", "text", col => col.notNull().defaultTo("[]"))
+            .addColumn("card", "text")
             .addColumn("avatar_image_id", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("character_image_fk", ["avatar_image_id"], "image", ["id"], fk =>

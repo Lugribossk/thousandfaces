@@ -47,7 +47,8 @@ export const Alert = ({children, severity = "info", onClose, style, testId}: Ale
         >
             <Icon color={color} size={18} />
             {/* A column so the text stretches to a definite width and wraps; minWidth 0 lets it shrink below the unwrapped line. */}
-            <div style={{display: "flex", flexDirection: "column", flexGrow: 1, minWidth: 0}}>
+            {/* Selectable so an error message can be copied. */}
+            <div style={{display: "flex", flexDirection: "column", flexGrow: 1, minWidth: 0, userSelect: "text"}}>
                 {typeof children === "string" ? <Typography color={color}>{children}</Typography> : children}
             </div>
             {onClose && (

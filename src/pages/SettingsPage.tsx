@@ -9,10 +9,10 @@ import {Box} from "../ui/Box.tsx";
 import {Card, CardContent, CardHeader} from "../ui/Card.tsx";
 import {Divider} from "../ui/Divider.tsx";
 import {MenuItem} from "../ui/Menu.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {Tooltip} from "../ui/Tooltip.tsx";
 import {Typography} from "../ui/Typography.tsx";
+import {VirtualList} from "../ui/VirtualList.tsx";
 import {Button} from "../ui/button/Button.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {IconButton} from "../ui/button/IconButton.tsx";
@@ -230,76 +230,69 @@ export const SettingsPage = () => {
                 </Typography>
             </Stack>
             <Divider />
-            <ScrollArea>
-                <Stack spacing={2} style={{p: 2, maxWidth: 560}}>
-                    <Select
-                        label="Color scheme"
-                        value={setting.colorScheme}
-                        onChange={colorScheme =>
-                            db.run(
-                                db.query
-                                    .updateTable("setting")
-                                    .set({colorScheme: colorScheme as Selectable<Setting>["colorScheme"]})
-                                    .where("id", "=", 1)
-                            )
-                        }
-                        testId="color-scheme"
-                    >
-                        <MenuItem value="dark">Dark</MenuItem>
-                        <MenuItem value="light">Light</MenuItem>
-                    </Select>
-                    <Select
-                        label="Active connection"
-                        value={setting.activeConnectionId ?? ""}
-                        onChange={activeConnectionId =>
-                            db.run(db.query.updateTable("setting").set({activeConnectionId}).where("id", "=", 1))
-                        }
-                        placeholder="None"
-                        testId="active-connection"
-                    >
-                        {connections.map(connection => (
-                            <MenuItem key={connection.id} value={connection.id}>
-                                {connection.name}
+            <VirtualList spacing={2} padding={2} style={{maxWidth: 592}}>
+                <Select
+                    label="Color scheme"
+                    value={setting.colorScheme}
+                    onChange={colorScheme =>
+                        db.run(
+                            db.query
+                                .updateTable("setting")
+                                .set({colorScheme: colorScheme as Selectable<Setting>["colorScheme"]})
+                                .where("id", "=", 1)
+                        )
+                    }
+                    testId="color-scheme"
+                >
+                    <MenuItem value="dark">Dark</MenuItem>
+                    <MenuItem value="light">Light</MenuItem>
+                </Select>
+                <Select
+                    label="Active connection"
+                    value={setting.activeConnectionId ?? ""}
+                    onChange={activeConnectionId =>
+                        db.run(db.query.updateTable("setting").set({activeConnectionId}).where("id", "=", 1))
+                    }
+                    placeholder="None"
+                    testId="active-connection"
+                >
+                    {connections.map(connection => (
+                        <MenuItem key={connection.id} value={connection.id}>
+                            {connection.name}
+                        </MenuItem>
+                    ))}
+                </Select>
+                <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
+                    <Typography variant="h3" style={{flexGrow: 1}}>
+                        Connections
+                    </Typography>
+                    <DropdownButton label="Add" variant="outlined" align="end" testId="add-connection">
+                        {providers.map(provider => (
+                            <MenuItem key={provider} onClick={() => addConnection(provider)}>
+                                {providerInfo[provider].label}
                             </MenuItem>
                         ))}
-                    </Select>
-                    <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
-                        <Typography variant="h3" style={{flexGrow: 1}}>
-                            Connections
-                        </Typography>
-                        <DropdownButton label="Add" variant="outlined" align="end" testId="add-connection">
-                            {providers.map(provider => (
-                                <MenuItem key={provider} onClick={() => addConnection(provider)}>
-                                    {providerInfo[provider].label}
-                                </MenuItem>
-                            ))}
-                        </DropdownButton>
-                    </Stack>
-                    {connections.map(connection => (
-                        <ConnectionCard key={connection.id} connection={connection} />
-                    ))}
-                    <Stack direction="row" spacing={1} style={{alignItems: "center", mt: 2}}>
-                        <Box style={{flexGrow: 1}}>
-                            <Typography variant="h3">Model profiles</Typography>
-                            <Typography variant="caption">
-                                Default prompt and sampling for a model family, matched on the model id when a
-                                conversation starts.
-                            </Typography>
-                        </Box>
-                        <Button
-                            variant="outlined"
-                            startIcon={<PlusIcon />}
-                            onClick={addProfile}
-                            testId="add-model-profile"
-                        >
-                            Add
-                        </Button>
-                    </Stack>
-                    {profiles.map(profile => (
-                        <ModelProfileCard key={profile.id} profile={profile} />
-                    ))}
+                    </DropdownButton>
                 </Stack>
-            </ScrollArea>
+                {connections.map(connection => (
+                    <ConnectionCard key={connection.id} connection={connection} />
+                ))}
+                <Stack direction="row" spacing={1} style={{alignItems: "center", mt: 2}}>
+                    <Box style={{flexGrow: 1}}>
+                        <Typography variant="h3">Model profiles</Typography>
+                        <Typography variant="caption">
+                            Default prompt and sampling for a model family, matched on the model id when a conversation
+                            starts.
+                        </Typography>
+                    </Box>
+                    <Button variant="outlined" startIcon={<PlusIcon />} onClick={addProfile} testId="add-model-profile">
+                        Add
+                    </Button>
+                </Stack>
+                {profiles.map(profile => (
+                    <ModelProfileCard key={profile.id} profile={profile} />
+                ))}
+            </VirtualList>
         </Box>
     );
 };

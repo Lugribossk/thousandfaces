@@ -21,8 +21,8 @@ const app = await launch({
     env: {GPUIX_BACKGROUND: "1"}
 });
 await app.getByTestId(waitFor).waitFor({timeoutMs: 15000});
-// Give animations and the first paint after data loading a moment to settle.
-await new Promise(resolve => setTimeout(resolve, 1000));
+// Freezes native animations so the frame is deterministic, instead of sleeping for them to settle.
+await app.clock.pause();
 await app.screenshot({path: out});
 await app.close();
 console.log(`Wrote ${out} for ${route}`);

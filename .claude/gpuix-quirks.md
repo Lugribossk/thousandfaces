@@ -12,14 +12,21 @@ Non-obvious gpuix behaviors verified by measurement or probing, last checked aga
 - The render root keeps only ONE child: two siblings at the root silently drop all but the last. Anything rendering extra top-level nodes must wrap everything in a single full-size div.
 - Debug layout with a scratch vitest using `createTestRoot` + `renderer.flush()` + `getElementBounds`; it runs the real GPUI layout headlessly. Create a fresh root per case, a reused root gives stale bounds.
 
+- Inside an `overflow: scroll` div, frame time scales with the number of mounted elements, about 0.12 ms per `<div>` per frame, whether or not they are in view; text length and hover styles do not matter. Measured with the frame overlay while scrolling 80 copies of each: a short `<text>` 5 ms, a wrapped paragraph 6 ms, a bordered filled div with text 15 ms, an IconButton 6 ms, an IconButton inside a Tooltip 16 ms, a two-row TextField 8 ms, and a greeting row of box + two tooltipped buttons 100 ms. The same 80 rows in a `<virtual-list>` measured 1.8 ms with 20 of them in view, so the cost is not the elements themselves but the scrolling div rebuilding all of its content every frame. The fix is the virtual list (see Scrolling), not leaner rows. Re-measure with a throwaway route rendering `Array.from({length: n})` of one element kind.
+
 ## Scrolling
 
-- No scrollbar is painted for `overflow: scroll`, and there is no content-height API. `src/ui/ScrollArea.tsx` adds edge fades and a thumb.
+- Use `<virtual-list>` (wrapped by `src/ui/VirtualList.tsx`) for anything that scrolls, not `overflow: scroll`. Since every mounted element is built each frame (see Layout), a scrolling div costs frame time for all its rows while the virtual list only builds the rows near the viewport: 80 greeting rows measured 101 ms in a scrolling div and 1.8 ms in a virtual list. Each direct child is one row and rows are measured as they appear, so any content works as long as the rows are direct children; a single wrapping Stack would be one giant row and cull nothing. It takes no `testId` (put it on a wrapper) and has `alignment="bottom"` plus `followTail` for chat threads. Padding set on the list itself is ignored, and rows size to their content rather than stretching to the list width, so text neither wraps nor clips and percentages resolve oddly; `VirtualList` gives every row `width: "100%"` and puts padding and gaps on the rows.
+- No scrollbar is painted for `overflow: scroll`, and there is no content-height API. The old ScrollArea component measured bounds to draw edge fades and a thumb; it was dropped for the virtual list, whose scrollbar the estimatedItemHeight informs.
 - The native renderer has `getElementBounds(id)` at runtime even though `NativeRenderer` does not declare it (the automation client calls it). Bounds are current right after a commit, so content height minus viewport height measures the scrollable range without touching the scroll position.
 - `renderer.scrollTo(id, 0, -1e7)` clamps and `getScrollOffset` returns the clamped value synchronously, so scroll-to-end-and-back also measures the max offset, but the jump gets painted whenever a frame is already in flight, e.g. mounting from a click or inside `onScroll`. Prefer the bounds.
 - `getScrollOffset` is already fresh inside `onScroll`.
 - Wheel delta sign follows the pointer: negative deltaY scrolls down. Automation `locator.wheel(0, -200)` scrolls down.
-- Only one element may scroll in a hierarchy; nested scrollers steal each other's wheel.
+- Only one element may scroll in a hierarchy; nested scrollers steal each other's wheel. This includes `<textarea>` with `maxRows`: once its text overflows it scrolls internally, keeps the wheel even at its end, starts scrolled to the bottom and paints no scrollbar. Leaving `maxRows` out is not unbounded either: the native default caps it at 10 rows, so `src/ui/form/TextField.tsx` passes a huge value instead. Forms with long text live on pages with unbounded textareas (see `src/pages/CharacterPage.tsx`) rather than in dialogs.
+
+## Selection
+
+- `userSelect` inherits like the CSS property. The app root sets `"none"` (`src/Application.tsx`) and the few places worth copying opt back in with `"text"`: message bubbles, alerts and text fields. New copyable text needs the opt-in.
 
 ## Events and testing
 

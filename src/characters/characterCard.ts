@@ -1,0 +1,204 @@
+import zlib from "node:zlib";
+
+import type {Database} from "../db/Database.ts";
+import type {DB} from "../db/schema.ts";
+import {readImageInfo} from "../images/imageInfo.ts";
+
+/**
+ * A Tavern character card in its v2/v3 wrapper shape: a spec marker and the fields under `data`. Cards are kept verbatim
+ * apart from the fields the app owns, so anything else in here passes through import and export untouched.
+ */
+export type CharacterCard = Record<string, unknown> & {data: Record<string, unknown>};
+
+/** The parts of a card the app has its own columns for. */
+export type CharacterFields = {name: string; prompt: string; scenario: string; examples: string; greetings: string[]};
+
+type CardDb = Database<Pick<DB, "character" | "image">>;
+
+/** The PNG text chunk keywords cards are stored under, newest spec first. */
+const chunkKeywords = ["ccv3", "chara"];
+
+/**
+ * Accepts the JSON of a v1, v2 or v3 card. v1 cards, which are the bare fields without a wrapper, are wrapped as v2 so
+ * the rest of the code only sees one shape. Throws when it is not a card.
+ */
+export const parseCharacterCard = (json: unknown): CharacterCard => {
+    if (typeof json !== "object" || json === null || Array.isArray(json)) {
+        throw new Error("Not a character card.");
+    }
+    const record = json as Record<string, unknown>;
+    if (typeof record.spec === "string" && record.spec.startsWith("chara_card_v")) {
+        const {data} = record;
+        if (typeof data !== "object" || data === null || Array.isArray(data)) {
+            throw new Error("The character card has no data.");
+        }
+        return {...record, data: data as Record<string, unknown>};
+    }
+    if (typeof record.name === "string") {
+        return {spec: "chara_card_v2", spec_version: "2.0", data: record};
+    }
+    throw new Error("Not a character card.");
+};
+
+/** The card embedded in a PNG's text chunks, if any. */
+export const readCardFromPng = (text: Record<string, string>): CharacterCard | undefined => {
+    for (const keyword of chunkKeywords) {
+        const encoded = text[keyword];
+        if (encoded !== undefined) {
+            return parseCharacterCard(JSON.parse(Buffer.from(encoded, "base64").toString("utf8")));
+        }
+    }
+    return undefined;
+};
+
+/**
+ * Maps a card onto the app's fields. Description and personality both just describe the character and every frontend
+ * sends them back to back, so they are folded into one prompt. The card's own system prompt and post-history
+ * instructions are deliberately left out: a card cannot know what suits the user's model.
+ */
+export const characterFromCard = ({data}: CharacterCard): CharacterFields => {
+    const text = (key: string): string => (typeof data[key] === "string" ? data[key] : "");
+    const alternates = Array.isArray(data.alternate_greetings) ? data.alternate_greetings : [];
+    return {
+        name: text("name").trim(),
+        prompt: [text("description"), text("personality")]
+            .map(part => part.trim())
+            .filter(part => part !== "")
+            .join("\n\n"),
+        scenario: text("scenario"),
+        examples: text("mes_example"),
+        greetings: [text("first_mes"), ...alternates.filter(item => typeof item === "string")].filter(
+            greeting => greeting.trim() !== ""
+        )
+    };
+};
+
+/**
+ * Writes the app's fields back into the card the character came from, or into an empty v2 card. Every card field that
+ * import reads is overwritten, and personality is cleared since it was folded into the prompt, so importing the result
+ * again gives the same character.
+ */
+export const cardFromCharacter = (fields: CharacterFields, card: Record<string, unknown> | null): CharacterCard => {
+    const base = card ? parseCharacterCard(card) : {spec: "chara_card_v2", spec_version: "2.0", data: {}};
+    const data = base.data;
+    return {
+        ...base,
+        data: {
+            // Required by the v2 spec, filled in when the card did not have them.
+            creator_notes: "",
+            system_prompt: "",
+            post_history_instructions: "",
+            tags: [],
+            creator: "",
+            character_version: "",
+            extensions: {},
+            ...data,
+            name: fields.name,
+            description: fields.prompt,
+            personality: "",
+            scenario: fields.scenario,
+            mes_example: fields.examples,
+            first_mes: fields.greetings[0] ?? "",
+            alternate_greetings: fields.greetings.slice(1)
+        }
+    };
+};
+
+/**
+ * Returns the PNG with the card in its text chunks, replacing any card already there. Written under both keywords, as
+ * a v2 card for older readers and a v3 card for newer ones.
+ */
+export const embedCardInPng = (png: Uint8Array, card: CharacterCard): Buffer => {
+    const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+    const signatureLength = 8;
+    const parts: Uint8Array[] = [png.subarray(0, signatureLength)];
+
+    let offset = signatureLength;
+    while (offset + 8 <= png.length) {
+        const length = view.getUint32(offset);
+        const type = Buffer.from(png.subarray(offset + 4, offset + 8)).toString("latin1");
+        const chunk = png.subarray(offset, offset + 12 + length);
+        const keyword =
+            type === "tEXt"
+                ? Buffer.from(chunk.subarray(8, 8 + length))
+                      .toString("latin1")
+                      .split("\0")[0]
+                : "";
+        if (type === "IEND") {
+            parts.push(
+                textChunk("chara", {...card, spec: "chara_card_v2", spec_version: "2.0"}),
+                textChunk("ccv3", {...card, spec: "chara_card_v3", spec_version: "3.0"})
+            );
+        }
+        if (!chunkKeywords.includes(keyword)) {
+            parts.push(chunk);
+        }
+        offset += 12 + length;
+    }
+    return Buffer.concat(parts);
+};
+
+const textChunk = (keyword: string, card: CharacterCard): Buffer => {
+    const data = Buffer.concat([
+        Buffer.from(keyword, "latin1"),
+        Buffer.from([0]),
+        Buffer.from(Buffer.from(JSON.stringify(card), "utf8").toString("base64"), "latin1")
+    ]);
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const typeAndData = Buffer.concat([Buffer.from("tEXt", "latin1"), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(zlib.crc32(typeAndData));
+    return Buffer.concat([length, typeAndData, crc]);
+};
+
+/**
+ * Creates a character from a card file, either a PNG with the card embedded, which also becomes the avatar, or the bare
+ * JSON. Returns the new character's id.
+ */
+export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: string): string => {
+    let card: CharacterCard;
+    let avatarImageId: string | null = null;
+    const info = readImageInfo(file);
+    if (info?.mimeType === "image/png") {
+        const embedded = readCardFromPng(info.text);
+        if (!embedded) {
+            throw new Error("The image has no character card in it.");
+        }
+        card = embedded;
+        avatarImageId = db.run(
+            db.query
+                .insertInto("image")
+                .values({mimeType: info.mimeType, width: info.width, height: info.height, data: Buffer.from(file)})
+                .returning("id")
+        ).id;
+    } else if (fileName.toLowerCase().endsWith(".json")) {
+        card = parseCharacterCard(JSON.parse(Buffer.from(file).toString("utf8")));
+    } else {
+        throw new Error("Only PNG and JSON character cards are supported.");
+    }
+
+    const fields = characterFromCard(card);
+    if (fields.name === "") {
+        throw new Error("The character card has no name.");
+    }
+    return db.run(
+        db.query
+            .insertInto("character")
+            .values({...fields, greetings: JSON.stringify(fields.greetings), card: JSON.stringify(card), avatarImageId})
+            .returning("id")
+    ).id;
+};
+
+/** The character as a card PNG. Needs a PNG avatar to embed the card in; other formats cannot carry it. */
+export const exportCharacterCard = (db: CardDb, characterId: string): Buffer => {
+    const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
+    const avatar =
+        character.avatarImageId === null
+            ? undefined
+            : db.findOne(db.query.selectFrom("image").selectAll().where("id", "=", character.avatarImageId));
+    if (!avatar || avatar.mimeType !== "image/png") {
+        throw new Error("Exporting needs a PNG avatar image to put the card in.");
+    }
+    return embedCardInPng(avatar.data, cardFromCharacter(character, character.card));
+};
