@@ -16,7 +16,7 @@ import {Button} from "../ui/button/Button.tsx";
 import {IconButton} from "../ui/button/IconButton.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
-import {ArrowLeftIcon} from "../ui/icons/Icons.tsx";
+import {ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
@@ -74,6 +74,15 @@ const ActiveModelCaption = () => {
     );
 };
 
+type StartValues = {
+    systemPrompt: string;
+    characterPrompt: string;
+    scenario: string;
+    examples: string;
+    greeting: string;
+    message: string;
+};
+
 const NewConversationForm = ({characterId}: {characterId: string}) => {
     const db = useDb("character", "conversation", "message", "modelProfile");
     const llm = useLlm();
@@ -91,20 +100,35 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll());
     const profile = active.modelId ? matchModelProfile(profiles, active.modelId) : undefined;
 
+    const {greetings} = character;
+    const [greetingIndex, setGreetingIndex] = useState(0);
+
     // The composer's text is not a field, so it arrives as an override when submitting.
     const form = useForm({
         initialValues: {
             systemPrompt: profile?.prompt ?? "",
             characterPrompt: character.prompt,
-            firstMessage: character.firstMessage,
+            scenario: character.scenario,
+            examples: character.examples,
+            greeting: greetings[0] ?? "",
             message: ""
         },
-        onSubmit: ({systemPrompt, characterPrompt, firstMessage, message}) =>
-            start(systemPrompt, characterPrompt, firstMessage, message)
+        onSubmit: values => start(values)
     });
 
-    const start = (systemPrompt: string, characterPrompt: string, firstMessage: string, content: string) => {
-        const prompt = [systemPrompt, characterPrompt]
+    /** Swaps in another of the character's greetings, discarding edits made to the current one. */
+    const pickGreeting = (index: number) => {
+        setGreetingIndex(index);
+        form.setValues({greeting: greetings[index] ?? ""});
+    };
+
+    const start = ({systemPrompt, characterPrompt, scenario, examples, greeting, message: content}: StartValues) => {
+        const prompt = [
+            systemPrompt,
+            characterPrompt,
+            scenario.trim() === "" ? "" : `Scenario: ${scenario}`,
+            examples.trim() === "" ? "" : `Example dialogue:\n${examples}`
+        ]
             .map(part => part.trim())
             .filter(part => part !== "")
             .join("\n\n");
@@ -129,16 +153,11 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                 .returning("id")
         );
         let parentId: string | null = null;
-        if (firstMessage.trim() !== "") {
+        if (greeting.trim() !== "") {
             parentId = db.run(
                 db.query
                     .insertInto("message")
-                    .values({
-                        conversationId: id,
-                        role: "assistant",
-                        content: firstMessage.trim(),
-                        completedAt: dbNow
-                    })
+                    .values({conversationId: id, role: "assistant", content: greeting.trim(), completedAt: dbNow})
                     .returning("id")
             ).id;
         }
@@ -195,15 +214,62 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                         {...form.field("characterPrompt")}
                     />
                     <TextField
-                        label="First message"
-                        helperText="Opens the conversation as the character. Leave empty to speak first."
+                        label="Scenario"
                         multiline
-                        minRows={2}
+                        minRows={1}
                         maxRows={6}
                         fullWidth
-                        testId="first-message"
-                        {...form.field("firstMessage")}
+                        testId="scenario"
+                        {...form.field("scenario")}
                     />
+                    <TextField
+                        label="Example dialogue"
+                        multiline
+                        minRows={1}
+                        maxRows={8}
+                        fullWidth
+                        testId="examples"
+                        {...form.field("examples")}
+                    />
+                    <Stack spacing={0.5}>
+                        <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
+                            <Typography variant="caption" style={{flexGrow: 1}}>
+                                Greeting
+                            </Typography>
+                            {greetings.length > 1 && (
+                                <>
+                                    <IconButton
+                                        onClick={() => pickGreeting(greetingIndex - 1)}
+                                        disabled={greetingIndex === 0}
+                                        style={{p: 0.5}}
+                                        testId="previous-greeting"
+                                    >
+                                        <ChevronLeftIcon size={16} />
+                                    </IconButton>
+                                    <Typography variant="caption" testId="greeting-position">
+                                        {`${greetingIndex + 1} / ${greetings.length}`}
+                                    </Typography>
+                                    <IconButton
+                                        onClick={() => pickGreeting(greetingIndex + 1)}
+                                        disabled={greetingIndex === greetings.length - 1}
+                                        style={{p: 0.5}}
+                                        testId="next-greeting"
+                                    >
+                                        <ChevronRightIcon size={16} />
+                                    </IconButton>
+                                </>
+                            )}
+                        </Stack>
+                        <TextField
+                            helperText="Opens the conversation as the character. Leave empty to speak first."
+                            multiline
+                            minRows={2}
+                            maxRows={6}
+                            fullWidth
+                            testId="greeting"
+                            {...form.field("greeting")}
+                        />
+                    </Stack>
                     {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
                 </Stack>
             </ScrollArea>

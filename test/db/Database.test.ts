@@ -22,7 +22,7 @@ describe("Database", () => {
     const characterValues = (name: string) => ({
         name,
         prompt: "A hero.",
-        firstMessage: "Greetings.",
+        greetings: '["Greetings."]',
         avatarImageId: insertAvatar()
     });
 
@@ -80,6 +80,54 @@ describe("Database", () => {
         ).toThrow("boom");
 
         expect(db.findAll(db.query.selectFrom("character").selectAll())).toHaveLength(0);
+    });
+
+    describe("JSON columns", () => {
+        beforeEach(() => {
+            insertCharacter("Perseus");
+        });
+
+        it("parses them when selecting everything", () => {
+            expect(db.findUnique(db.query.selectFrom("character").selectAll()).greetings).toEqual(["Greetings."]);
+        });
+
+        it("parses them when selected by name, through an alias and from an aliased table", () => {
+            const row = db.findUnique(
+                db.query.selectFrom("character as c").select(["c.greetings", "c.greetings as other", "c.name"])
+            );
+
+            expect(row.greetings).toEqual(["Greetings."]);
+            expect(row.other).toEqual(["Greetings."]);
+            expect(row.name).toBe("Perseus");
+        });
+
+        it("parses them across a join when selecting all of one table", () => {
+            const {id: characterId} = db.findUnique(db.query.selectFrom("character").select("id"));
+            db.run(db.query.insertInto("conversation").values({characterId, name: "Talk", prompt: ""}));
+
+            const row = db.findUnique(
+                db.query
+                    .selectFrom("conversation")
+                    .innerJoin("character", "character.id", "conversation.characterId")
+                    .selectAll("character")
+                    .select("conversation.name as conversationName")
+            );
+
+            expect(row.greetings).toEqual(["Greetings."]);
+            expect(row.conversationName).toBe("Talk");
+        });
+
+        it("leaves other columns alone", () => {
+            const row = db.findUnique(db.query.selectFrom("character").select(["name", "prompt"]));
+
+            expect(row).toEqual({name: "Perseus", prompt: "A hero."});
+        });
+
+        it("rejects invalid JSON instead of returning it", () => {
+            db.run(db.query.updateTable("character").set({greetings: "not json"}));
+
+            expect(() => db.findUnique(db.query.selectFrom("character").selectAll())).toThrow('Column "greetings"');
+        });
     });
 
     describe("mutation notifications", () => {

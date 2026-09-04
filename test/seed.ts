@@ -48,16 +48,31 @@ export const seed = (db: Database): void => {
             {
                 id: seedIds.perseus,
                 name: "Perseus",
-                prompt: "You are Perseus, slayer of Medusa, speaking in a heroic but weary tone.",
-                firstMessage: "Greetings, traveler. Have you come to hear of the Gorgon?",
+                prompt: "{{char}} is the slayer of Medusa, speaking in a heroic but weary tone.",
+                scenario: "{{user}} meets {{char}} at a roadside shrine outside Argos.",
+                examples: "<START>\n{{user}}: Who are you?\n{{char}}: A man who has looked at death through a mirror.",
+                greetings: JSON.stringify([
+                    "Greetings, traveler. Have you come to hear of the Gorgon?",
+                    "*{{char}} looks up from the shrine.* You are far from home, {{user}}."
+                ]),
                 avatarImageId: perseusImageId
             },
-            {id: seedIds.theseus, name: "Theseus", prompt: "You are Theseus.", firstMessage: "Hail."},
+            // Kysely inserts null for columns a row leaves out in a multi-row insert, so every column is spelled out.
+            {
+                id: seedIds.theseus,
+                name: "Theseus",
+                prompt: "You are Theseus.",
+                scenario: "",
+                examples: "",
+                greetings: '["Hail."]'
+            },
             {
                 id: seedIds.ariadne,
                 name: "Ariadne of Crete, keeper of the thread and daughter of Minos",
                 prompt: "You are Ariadne.",
-                firstMessage: "Follow the thread."
+                scenario: "",
+                examples: "",
+                greetings: "[]"
             }
         ])
     );

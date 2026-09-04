@@ -1,6 +1,7 @@
 import {type Context, createModels, type Message as LlmMessage} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
+import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
 import {MessageTree} from "../data/messageTree.ts";
 import {dbNow, parseDbTimestamp} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
@@ -20,7 +21,7 @@ export type ActiveModel =
     | {connection: Selectable<Connection>; modelId: string; error?: undefined}
     | {connection: Selectable<Connection> | undefined; modelId?: undefined; error: string};
 
-type LlmDb = Database<Pick<DB, "connection" | "conversation" | "message" | "setting">>;
+type LlmDb = Database<Pick<DB, "character" | "connection" | "conversation" | "message" | "setting">>;
 
 /**
  * The app's single entry point to the language model: generates assistant replies with the active connection, streaming
@@ -241,8 +242,15 @@ export class Llm {
         );
     }
 
-    /** The conversation prompt plus the given message and those leading up to it, following the parent chain back. */
+    /**
+     * The conversation prompt plus the given message and those leading up to it, following the parent chain back, with
+     * the name macros filled in.
+     */
     private buildContext(conversation: Selectable<Conversation>, parent: Selectable<Message>): Context {
+        const {name} = this.db.findUnique(
+            this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
+        );
+        const names: MacroNames = {char: name, user: defaultUserName};
         const tree = new MessageTree(
             this.db.findAll(
                 this.db.query.selectFrom("message").selectAll().where("conversationId", "=", conversation.id)
@@ -255,14 +263,15 @@ export class Llm {
             if (message.content === null) {
                 return [];
             }
+            const content = resolveMacros(message.content, names);
             const timestamp = parseDbTimestamp(message.createdAt).getTime();
             if (message.role === "user") {
-                return [{role: "user", content: message.content, timestamp}];
+                return [{role: "user", content, timestamp}];
             }
             return [
                 {
                     role: "assistant",
-                    content: [{type: "text", text: message.content}],
+                    content: [{type: "text", text: content}],
                     api: "",
                     provider: "",
                     model: message.model ?? "",
@@ -280,7 +289,10 @@ export class Llm {
             ];
         });
 
-        return {systemPrompt: conversation.prompt === "" ? undefined : conversation.prompt, messages};
+        return {
+            systemPrompt: conversation.prompt === "" ? undefined : resolveMacros(conversation.prompt, names),
+            messages
+        };
     }
 
     private notify(): void {

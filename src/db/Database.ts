@@ -34,6 +34,7 @@ import {
     TableChangeEmitter,
     TransactionScope
 } from "./NodeSqliteDialect.ts";
+import {jsonResultKeys, parseJsonColumns} from "./jsonColumns.ts";
 import type {DB} from "./schema.ts";
 
 const log = getLogger("db");
@@ -101,27 +102,30 @@ export class Database<Schema = DB> {
     }
 
     findAll<A, B extends keyof A, C>(query: SelectQueryBuilder<A, B, C>): Simplify<C>[] {
-        const compiledQuery = query.compile();
-        const result = this.executeQuery(compiledQuery);
-        return result.rows;
+        return this.select(query);
     }
 
     findOne<A, B extends keyof A, C>(query: SelectQueryBuilder<A, B, C>): Simplify<C> | undefined {
-        const compiledQuery = query.compile();
-        const result = this.executeQuery(compiledQuery);
-        return result.rows[0];
+        return this.select(query)[0];
     }
 
     findUnique<A, B extends keyof A, C>(query: SelectQueryBuilder<A, B, C>): Simplify<C> {
-        const compiledQuery = query.compile();
-        const result = this.executeQuery(compiledQuery);
-        if (result.rows.length === 0) {
+        const rows = this.select(query);
+        if (rows.length === 0) {
             throw new Error("Not found");
         }
-        if (result.rows.length > 1) {
+        if (rows.length > 1) {
             throw new Error("Result was not unique");
         }
-        return result.rows[0];
+        return rows[0]!;
+    }
+
+    /** Runs the select with the JSON columns among its selections parsed. */
+    private select<A, B extends keyof A, C>(query: SelectQueryBuilder<A, B, C>): Simplify<C>[] {
+        const result = this.executeQuery(query.compile());
+        // The builder's own node tree still has the camelCase names the rows come back with.
+        parseJsonColumns(result.rows, jsonResultKeys(query.toOperationNode()));
+        return result.rows;
     }
 
     run<A, B extends keyof A, C, D extends keyof A>(

@@ -5,6 +5,7 @@ import path from "node:path";
 import {generate, SqliteDialect} from "kysely-codegen";
 
 import {createDatabase, migrateDatabase} from "./Database.ts";
+import {jsonColumns} from "./jsonColumns.ts";
 
 // This file has to be run with Node rather than Bun since Bun fails to import kysely-codegen.
 
@@ -13,6 +14,15 @@ import {createDatabase, migrateDatabase} from "./Database.ts";
  * used. SQLite has no comments of its own. Keys are the camelCase table name, optionally followed by a column.
  */
 const comments: Record<string, string> = {
+    character:
+        "Who the model plays. Text fields may contain the {{char}} and {{user}} macros, which stay literal in the database and are resolved when sending and showing.",
+    "character.prompt": "Describes the character to the model. Goes into the system prompt of each new conversation.",
+    "character.scenario":
+        "The situation the conversation starts in. Kept apart from the prompt since it is the part to vary per conversation.",
+    "character.examples":
+        "Example dialogue showing how the character speaks, in the character card's <START> delimited format.",
+    "character.greetings":
+        "Opening messages as a JSON array. One is picked when a conversation starts; empty means the user speaks first.",
     conversation:
         "Everything that steers a conversation is copied into it when it starts and frozen from then on, so the rest of the schema is only read at that point.",
     "conversation.prompt":
@@ -89,6 +99,18 @@ const addComments = (source: string): string => {
     return lines.join("\n");
 };
 
+const snakeCase = (name: string): string => name.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+
+/** JSON columns are selected as their parsed type but still written as the JSON string. */
+const jsonColumnOverrides = Object.fromEntries(
+    Object.entries(jsonColumns).flatMap(([table, columns]) =>
+        Object.entries(columns).map(([column, type]) => [
+            `${snakeCase(table)}.${snakeCase(column)}`,
+            `ColumnType<${type}, string, string>`
+        ])
+    )
+);
+
 const db = createDatabase(":memory:");
 await migrateDatabase(db);
 
@@ -106,7 +128,8 @@ await generate({
             // SQLite has no boolean type; strict tables store them as 0/1 integers.
             "connection.thinking": "Generated<0 | 1>",
             // Override keys use the database column names, unlike the comments below.
-            "setting.color_scheme": "Generated<'light' | 'dark'>"
+            "setting.color_scheme": "Generated<'light' | 'dark'>",
+            ...jsonColumnOverrides
         }
     }
 });

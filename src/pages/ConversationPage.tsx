@@ -2,6 +2,7 @@ import type {Selectable} from "kysely";
 import {useState} from "react";
 import {useLocation, useParams} from "wouter";
 
+import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
 import {MessageTree, type PathEntry} from "../data/messageTree.ts";
 import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
@@ -41,6 +42,8 @@ type MessageBubbleProps = {
     onEdit: (content: string) => void;
     /** The last message shows its controls in full, the others dim them until hovered. */
     latest: boolean;
+    /** For showing the name macros resolved. The stored text keeps them. */
+    names: MacroNames;
 };
 
 const MessageBubble = ({
@@ -50,7 +53,8 @@ const MessageBubble = ({
     onRegenerate,
     onDelete,
     onEdit,
-    latest
+    latest,
+    names
 }: MessageBubbleProps) => {
     const [draft, setDraft] = useState<string | undefined>(undefined);
     const fromUser = message.role === "user";
@@ -114,7 +118,9 @@ const MessageBubble = ({
                         </Typography>
                     )}
                     {message.content !== null && (
-                        <Typography color={fromUser ? "primary.contrastText" : undefined}>{message.content}</Typography>
+                        <Typography color={fromUser ? "primary.contrastText" : undefined}>
+                            {resolveMacros(message.content, names)}
+                        </Typography>
                     )}
                     {pending && empty && <LoadingIndicator size={6} style={{height: 20}} testId="reply-pending" />}
                     {message.error !== null && (
@@ -323,6 +329,7 @@ export const ConversationPage = () => {
                             onDelete={() => deleteMessage(entry.message)}
                             onEdit={content => editMessage(entry.message, content)}
                             latest={entry === path.at(-1)}
+                            names={{char: conversation.characterName, user: defaultUserName}}
                         />
                     ))}
                 </Stack>

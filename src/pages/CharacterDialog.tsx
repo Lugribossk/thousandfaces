@@ -8,10 +8,13 @@ import {pickImageFile, storeImageFile} from "../images/pickImage.ts";
 import {Alert} from "../ui/Alert.tsx";
 import {Dialog, DialogActions, DialogContent} from "../ui/Dialog.tsx";
 import {Stack} from "../ui/Stack.tsx";
+import {Tooltip} from "../ui/Tooltip.tsx";
+import {Typography} from "../ui/Typography.tsx";
 import {Button} from "../ui/button/Button.tsx";
+import {IconButton} from "../ui/button/IconButton.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
-import {ImageIcon} from "../ui/icons/Icons.tsx";
+import {ImageIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
 
@@ -33,12 +36,23 @@ export const CharacterDialog = ({character, onClose}: CharacterDialogProps) => {
         initialValues: {
             name: character?.name ?? "",
             prompt: character?.prompt ?? "",
-            firstMessage: character?.firstMessage ?? "",
+            scenario: character?.scenario ?? "",
+            examples: character?.examples ?? "",
+            greetings: character?.greetings ?? [""],
             avatarImageId: originalImageId
         },
         validate: {name: value => !value.trim() && "A name is required."},
-        onSubmit: ({name, prompt, firstMessage, avatarImageId}) => {
-            const values = {name: name.trim(), prompt, firstMessage, avatarImageId};
+        onSubmit: ({name, prompt, scenario, examples, greetings, avatarImageId}) => {
+            const values = {
+                name: name.trim(),
+                prompt,
+                scenario,
+                examples,
+                greetings: JSON.stringify(
+                    greetings.map(greeting => greeting.trim()).filter(greeting => greeting !== "")
+                ),
+                avatarImageId
+            };
             if (!character) {
                 const id = db.run(db.query.insertInto("character").values(values).returning("id")).id;
                 onClose();
@@ -52,7 +66,7 @@ export const CharacterDialog = ({character, onClose}: CharacterDialogProps) => {
             onClose();
         }
     });
-    const {avatarImageId} = form.values;
+    const {avatarImageId, greetings} = form.values;
 
     const pickImage = async () => {
         setPickingImage(true);
@@ -77,12 +91,16 @@ export const CharacterDialog = ({character, onClose}: CharacterDialogProps) => {
         onClose();
     };
 
+    const setGreeting = (index: number, value: string) =>
+        form.setValues({greetings: greetings.map((greeting, i) => (i === index ? value : greeting))});
+    const removeGreeting = (index: number) => form.setValues({greetings: greetings.filter((_, i) => i !== index)});
+
     return (
         <Dialog
             title={character ? "Edit character" : "New character"}
             onClose={cancel}
             disableBackdropClose
-            style={{width: 480}}
+            style={{width: 560}}
             testId="character-dialog"
         >
             <DialogContent>
@@ -103,7 +121,7 @@ export const CharacterDialog = ({character, onClose}: CharacterDialogProps) => {
                     <TextField label="Name" autoFocus fullWidth testId="character-name" {...form.field("name")} />
                     <TextField
                         label="Prompt"
-                        helperText="Copied into each new conversation, where it can be tweaked before the first message."
+                        helperText="Describes the character. {{char}} and {{user}} stand for the names."
                         multiline
                         maxRows={8}
                         fullWidth
@@ -111,14 +129,65 @@ export const CharacterDialog = ({character, onClose}: CharacterDialogProps) => {
                         {...form.field("prompt")}
                     />
                     <TextField
-                        label="First message"
-                        helperText="Opens every new conversation."
+                        label="Scenario"
+                        helperText="The situation a conversation starts in. Can be changed per conversation."
                         multiline
+                        minRows={2}
                         maxRows={6}
                         fullWidth
-                        testId="character-first-message"
-                        {...form.field("firstMessage")}
+                        testId="character-scenario"
+                        {...form.field("scenario")}
                     />
+                    <TextField
+                        label="Example dialogue"
+                        helperText="Shows the model how the character speaks."
+                        multiline
+                        minRows={2}
+                        maxRows={8}
+                        fullWidth
+                        testId="character-examples"
+                        {...form.field("examples")}
+                    />
+                    <Stack spacing={1}>
+                        <Typography variant="caption">Greetings</Typography>
+                        {greetings.map((greeting, index) => (
+                            // Index keys are fine since the list is only edited in place.
+                            <Stack key={index} direction="row" spacing={1} style={{alignItems: "flex-start"}}>
+                                <TextField
+                                    value={greeting}
+                                    onChange={value => setGreeting(index, value)}
+                                    multiline
+                                    minRows={2}
+                                    maxRows={6}
+                                    disabled={form.submitting}
+                                    style={{flexGrow: 1}}
+                                    testId={`character-greeting-${index}`}
+                                />
+                                <Tooltip title="Remove greeting">
+                                    <IconButton
+                                        onClick={() => removeGreeting(index)}
+                                        disabled={form.submitting}
+                                        testId={`character-remove-greeting-${index}`}
+                                    >
+                                        <Trash2Icon />
+                                    </IconButton>
+                                </Tooltip>
+                            </Stack>
+                        ))}
+                        <Typography variant="caption" color="text.secondary">
+                            One is picked to open each conversation. Without any, the user speaks first.
+                        </Typography>
+                        <Button
+                            variant="text"
+                            startIcon={<PlusIcon />}
+                            onClick={() => form.setValues({greetings: [...greetings, ""]})}
+                            disabled={form.submitting}
+                            style={{alignSelf: "flex-start"}}
+                            testId="character-add-greeting"
+                        >
+                            Add greeting
+                        </Button>
+                    </Stack>
                     {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
                 </Stack>
             </DialogContent>

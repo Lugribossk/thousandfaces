@@ -39,7 +39,7 @@ describe("Llm", () => {
         const {id: characterId} = db.run(
             db.query
                 .insertInto("character")
-                .values({name: "Perseus", prompt: "A hero.", firstMessage: "Greetings."})
+                .values({name: "Perseus", prompt: "A hero.", greetings: '["Greetings."]'})
                 .returning("id")
         );
         conversationId = db.run(
@@ -114,6 +114,26 @@ describe("Llm", () => {
         // Looked up by parent since the seeded reply may share its millisecond timestamp with the generated one.
         const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", third));
         expect(reply.content).toBe("You are Perseus.|One,Two,Three");
+    });
+
+    it("resolves the name macros in the prompt and messages", async () => {
+        db.run(
+            db.query
+                .updateTable("conversation")
+                .set({prompt: "You are {{char}} talking to {{user}}."})
+                .where("id", "=", conversationId)
+        );
+        const userId = insertMessage("user", "Hello {{char}}");
+        faux.setResponses([
+            context => {
+                const first = context.messages[0]!;
+                return fauxAssistantMessage(`${context.systemPrompt}|${first.content as string}`);
+            }
+        ]);
+
+        await new Llm(db, resolveFaux).reply(userId);
+
+        expect(replies()[0].content).toBe("You are Perseus talking to User.|Hello Perseus");
     });
 
     it("sends the conversation's temperature and sampling parameters", async () => {

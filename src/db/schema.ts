@@ -8,13 +8,28 @@ import type {ColumnType} from "kysely";
 export type Generated<T> =
     T extends ColumnType<infer S, infer I, infer U> ? ColumnType<S, I | undefined, U> : ColumnType<T, T | undefined, T>;
 
+/**
+ * Who the model plays. Text fields may contain the {{char}} and {{user}} macros, which stay literal in the database and
+ * are resolved when sending and showing.
+ */
 export type Character = {
     avatarImageId: string | null;
     createdAt: Generated<string>;
-    firstMessage: string;
+    /** Example dialogue showing how the character speaks, in the character card's <START> delimited format. */
+    examples: Generated<string>;
+    /**
+     * Opening messages as a JSON array. One is picked when a conversation starts; empty means the user speaks first.
+     */
+    greetings: ColumnType<string[], string, string>;
     id: Generated<string>;
     name: string;
+    /** Describes the character to the model. Goes into the system prompt of each new conversation. */
     prompt: string;
+    /**
+     * The situation the conversation starts in. Kept apart from the prompt since it is the part to vary per
+     * conversation.
+     */
+    scenario: Generated<string>;
 };
 
 /** An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider. */
