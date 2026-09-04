@@ -52,6 +52,10 @@ const comments: Record<string, string> = {
     "message.error": "Set when generation failed or was stopped. A reply can have both partial content and an error.",
     "message.connectionId": "The connection that generated the reply.",
     "message.model": "The model the connection reported using for the reply.",
+    "message.promptTokens":
+        "How many tokens the whole prompt for the reply took, i.e. the system prompt and the chain of parents, as reported by the provider. Null when it did not say.",
+    "message.completionTokens":
+        "How many tokens the reply itself took, thinking included, as reported by the provider.",
     "message.completedAt": "Null while the reply is still being generated.",
     memory: "Facts the character has picked up from conversations, to be recalled later."
 };

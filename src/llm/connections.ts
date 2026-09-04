@@ -70,22 +70,19 @@ const resolveLlamacpp = async (connection: Selectable<Connection>, signal: Abort
     // The OpenAI-compatible endpoints live under /v1, which users should not have to know about.
     const baseUrl = `${connection.baseUrl.replace(/\/+$/, "")}/v1`;
 
-    let modelId = connection.model;
-    let contextWindow = 32768;
-    if (modelId === null || modelId === "") {
-        // llama.cpp serves whatever model it was started with, so ask it instead of making the user configure it.
-        const response = await fetch(`${baseUrl}/models`, {signal});
-        if (!response.ok) {
-            throw new Error(`Listing models failed with HTTP ${response.status}.`);
-        }
-        const body = (await response.json()) as {data?: {id: string; meta?: {n_ctx?: number}}[]};
-        const loaded = body.data?.[0];
-        if (!loaded) {
-            throw new Error("The server has no model loaded.");
-        }
-        modelId = loaded.id;
-        contextWindow = loaded.meta?.n_ctx ?? contextWindow;
+    // llama.cpp serves whatever model it was started with, so ask it instead of making the user configure it. The
+    // context size is set on startup too, so it comes from the same place even when the model id is configured.
+    const response = await fetch(`${baseUrl}/models`, {signal});
+    if (!response.ok) {
+        throw new Error(`Listing models failed with HTTP ${response.status}.`);
     }
+    const body = (await response.json()) as {data?: {id: string; meta?: {n_ctx?: number}}[]};
+    const loaded = body.data?.[0];
+    if (!loaded) {
+        throw new Error("The server has no model loaded.");
+    }
+    const modelId = connection.model === null || connection.model === "" ? loaded.id : connection.model;
+    const contextWindow = loaded.meta?.n_ctx ?? 32768;
 
     const model: Model<"openai-completions"> = {
         id: modelId,

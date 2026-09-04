@@ -29,6 +29,10 @@ export type Palette = Record<"primary" | Severity, PaletteColor> & {
     text: {
         primary: string;
         secondary: string;
+        /** Spoken lines in roleplay messages, set apart from the narration around them. */
+        dialogue: string;
+        /** Actions in roleplay messages, the asterisked parts, which would be italic if gpuix had italics. */
+        action: string;
     };
     background: {
         /** The window background. */
@@ -124,7 +128,9 @@ export const darkPalette: Palette = {
     error: {main: "#f87171", light: "#fca5a5", dark: "#ef4444", contrastText: "#ffffff"},
     text: {
         primary: "#e5e5e5",
-        secondary: "#a1a1aa"
+        secondary: "#a1a1aa",
+        dialogue: "#f2c179",
+        action: "#b3a4e6"
     },
     background: {
         default: "#1a1a1a",
@@ -149,7 +155,9 @@ export const lightPalette: Palette = {
     error: {main: "#dc2626", light: "#ef4444", dark: "#b91c1c", contrastText: "#ffffff"},
     text: {
         primary: "#18181b",
-        secondary: "#71717a"
+        secondary: "#71717a",
+        dialogue: "#9a5b00",
+        action: "#6b4fb3"
     },
     background: {
         default: "#f4f4f5",
@@ -210,20 +218,33 @@ export const createTheme = (options: ThemeOptions = {}): Theme => {
 /** The theme object used by gpuix's native text elements (input, textarea, code, markdown, diff). */
 type NativeTheme = NonNullable<JSX.IntrinsicElements["input"]["theme"]>;
 
-export const toNativeTheme = (theme: Theme): NativeTheme => ({
-    appearance: theme.palette.mode,
-    bg: theme.palette.background.default,
-    border: theme.palette.divider,
-    text: theme.palette.text.primary,
-    textMuted: theme.palette.text.secondary,
-    accent: theme.palette.primary.main,
-    caret: theme.palette.primary.main,
-    fontSans: theme.typography.fontFamily,
-    metrics: {
-        mdTextSize: theme.typography.body.fontSize,
-        mdLineHeight: theme.typography.body.lineHeight
+const nativeThemes = new WeakMap<Theme, NativeTheme>();
+
+/**
+ * Cached per theme so the prop keeps its identity across renders; the reconciler resends a custom prop whenever the
+ * object changes, which for a text field would mean re-sending the whole theme on every keystroke.
+ */
+export const toNativeTheme = (theme: Theme): NativeTheme => {
+    let native = nativeThemes.get(theme);
+    if (!native) {
+        native = {
+            appearance: theme.palette.mode,
+            bg: theme.palette.background.default,
+            border: theme.palette.divider,
+            text: theme.palette.text.primary,
+            textMuted: theme.palette.text.secondary,
+            accent: theme.palette.primary.main,
+            caret: theme.palette.primary.main,
+            fontSans: theme.typography.fontFamily,
+            metrics: {
+                mdTextSize: theme.typography.body.fontSize,
+                mdLineHeight: theme.typography.body.lineHeight
+            }
+        };
+        nativeThemes.set(theme, native);
     }
-});
+    return native;
+};
 
 export const defaultThemes: Record<ColorSchemeMode, Theme> = {
     dark: createTheme(),

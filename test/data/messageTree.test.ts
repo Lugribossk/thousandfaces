@@ -15,6 +15,8 @@ const message = (id: string, parentId: string | null, createdAt: string): Select
     error: null,
     connectionId: null,
     model: null,
+    promptTokens: null,
+    completionTokens: null,
     completedAt: createdAt
 });
 

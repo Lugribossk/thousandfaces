@@ -129,7 +129,7 @@ export const seed = (db: Database): void => {
         {
             role: "user",
             content:
-                "Tell me about the Gorgon. What did it feel like to look upon her only through the polished shield, and how did you keep your hand steady?"
+                '*{{user}} sits down across the fire.* "Tell me about the Gorgon. What did it feel like to look upon her only through the polished shield, and how did you keep your hand steady?"'
         },
         50
     );
@@ -150,9 +150,12 @@ export const seed = (db: Database): void => {
         {
             role: "assistant",
             thinking: "The traveler wants the tale told plainly, without boasting.",
-            content: "Through the bronze she was only a shape, a shimmer of scales. My hand shook. I let it.",
+            content:
+                '*{{char}} turns the shield over in his hands, watching the firelight slide across the bronze.* "Through the bronze she was only a shape, a shimmer of scales. My hand shook." *He sets it down.* "I let it. A steady hand is for men who have not yet understood what they are about to do, and I *had* understood."\n\nThe fire cracks. Somewhere down the road a dog barks twice and falls silent.',
             model: "gemma-4-12b",
-            connectionId: dummyConnectionId
+            connectionId: dummyConnectionId,
+            promptTokens: 12345,
+            completionTokens: 42
         },
         40
     );

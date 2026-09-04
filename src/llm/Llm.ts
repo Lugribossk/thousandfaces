@@ -1,4 +1,4 @@
-import {type Context, createModels, type Message as LlmMessage} from "@earendil-works/pi-ai";
+import {type AssistantMessage, type Context, createModels, type Message as LlmMessage} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
 import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
@@ -18,8 +18,11 @@ const flushIntervalMs = 100;
 export type Generation = {conversationId: string; messageId: string};
 
 export type ActiveModel =
-    | {connection: Selectable<Connection>; modelId: string; error?: undefined}
-    | {connection: Selectable<Connection> | undefined; modelId?: undefined; error: string};
+    | {connection: Selectable<Connection>; modelId: string; contextWindow: number; error?: undefined}
+    | {connection: Selectable<Connection> | undefined; modelId?: undefined; contextWindow?: undefined; error: string};
+
+/** How many tokens a reply and the prompt leading up to it took, when the provider reports it. */
+type Usage = {promptTokens: number; completionTokens: number};
 
 type LlmDb = Database<Pick<DB, "character" | "connection" | "conversation" | "message" | "setting">>;
 
@@ -120,7 +123,11 @@ export class Llm {
         if (this.activeModelCache?.key !== key) {
             const promise = connection
                 ? this.resolveModel(connection, new AbortController().signal).then(
-                      (resolved): ActiveModel => ({connection, modelId: resolved.model.id}),
+                      (resolved): ActiveModel => ({
+                          connection,
+                          modelId: resolved.model.id,
+                          contextWindow: resolved.model.contextWindow
+                      }),
                       (error: unknown): ActiveModel => ({connection, error: errorMessage(error)})
                   )
                 : Promise.resolve<ActiveModel>({connection, error: "No active connection. Pick one in the settings."});
@@ -199,7 +206,7 @@ export class Llm {
                     break;
                 case "done":
                     responseModel = event.message.responseModel ?? event.message.model;
-                    this.finish(messageId, {content, thinking, model: responseModel});
+                    this.finish(messageId, {content, thinking, model: responseModel, usage: toUsage(event.message)});
                     break;
                 case "error": {
                     responseModel = event.error.responseModel ?? event.error.model;
@@ -207,7 +214,13 @@ export class Llm {
                         event.error.stopReason === "aborted"
                             ? "Stopped."
                             : (event.error.errorMessage ?? "Unknown error.");
-                    this.finish(messageId, {content, thinking, model: responseModel, error});
+                    this.finish(messageId, {
+                        content,
+                        thinking,
+                        model: responseModel,
+                        usage: toUsage(event.error),
+                        error
+                    });
                     break;
                 }
                 default:
@@ -223,8 +236,9 @@ export class Llm {
             content = "",
             thinking = "",
             model,
+            usage,
             error
-        }: {content?: string; thinking?: string; model?: string; error?: string}
+        }: {content?: string; thinking?: string; model?: string; usage?: Usage; error?: string}
     ): void {
         clearTimeout(this.flushTimer);
         this.flushTimer = undefined;
@@ -235,6 +249,8 @@ export class Llm {
                     content: content || null,
                     thinking: thinking || null,
                     model: model ?? null,
+                    promptTokens: usage?.promptTokens ?? null,
+                    completionTokens: usage?.completionTokens ?? null,
                     error: error ?? null,
                     completedAt: dbNow
                 })
@@ -303,6 +319,17 @@ export class Llm {
 }
 
 const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/**
+ * The prompt size is what the model actually had in its context, so cached tokens are added back in. All zeros means the
+ * provider did not report usage, e.g. when the request failed before it answered.
+ */
+const toUsage = ({usage}: AssistantMessage): Usage | undefined => {
+    if (usage.totalTokens === 0) {
+        return undefined;
+    }
+    return {promptTokens: usage.input + usage.cacheRead + usage.cacheWrite, completionTokens: usage.output};
+};
 
 const parseSamplingParams = (json: string | null): Record<string, unknown> | undefined => {
     if (json === null || json.trim() === "") {

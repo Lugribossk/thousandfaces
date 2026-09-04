@@ -94,6 +94,8 @@ export type Memory = {
 export type Message = {
     /** Null while the reply is still being generated. */
     completedAt: string | null;
+    /** How many tokens the reply itself took, thinking included, as reported by the provider. */
+    completionTokens: number | null;
     /** The connection that generated the reply. */
     connectionId: string | null;
     content: string | null;
@@ -106,6 +108,11 @@ export type Message = {
     model: string | null;
     /** The message this one replies to. The chain of parents is the conversation as the model sees it. */
     parentId: string | null;
+    /**
+     * How many tokens the whole prompt for the reply took, i.e. the system prompt and the chain of parents, as reported
+     * by the provider. Null when it did not say.
+     */
+    promptTokens: number | null;
     role: "assistant" | "user";
     /** The model's reasoning before the reply, when the provider returns it separately. */
     thinking: string | null;

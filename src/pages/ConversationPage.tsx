@@ -1,5 +1,5 @@
 import type {Selectable} from "kysely";
-import {memo, type RefObject, useRef, useState} from "react";
+import {memo, type RefObject, Suspense, use, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
@@ -9,9 +9,11 @@ import {useDb} from "../db/DatabaseProvider.ts";
 import type {Message} from "../db/schema.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {Box} from "../ui/Box.tsx";
+import {CircularProgress} from "../ui/CircularProgress.tsx";
 import {Divider} from "../ui/Divider.tsx";
 import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
 import {Paper} from "../ui/Paper.tsx";
+import {Popover} from "../ui/Popover.tsx";
 import {Stack} from "../ui/Stack.tsx";
 import {Tooltip} from "../ui/Tooltip.tsx";
 import {Typography} from "../ui/Typography.tsx";
@@ -33,6 +35,7 @@ import type {Sx} from "../ui/theme/sx.ts";
 
 import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
+import {MessageText} from "./MessageText.tsx";
 
 /** What the page does when a message's controls are used. */
 type MessageActions = {
@@ -110,17 +113,10 @@ const MessageBubble = memo(function MessageBubble({
     };
 
     return (
-        <Box
-            // The text field has no content to size itself by, so give it the full width while editing.
-            style={{
-                gap: 0.25,
-                alignSelf: fromUser ? "flex-end" : "flex-start",
-                // Keeps the bubble at its own width when the control row is wider.
-                alignItems: fromUser ? "flex-end" : "flex-start",
-                maxWidth: "75%",
-                ...(editing ? {width: "75%"} : {})
-            }}
-        >
+        <Box style={{gap: 0.25, width: "100%"}}>
+            <Typography variant="caption" style={{fontWeight: theme.typography.fontWeightMedium}}>
+                {fromUser ? names.user : names.char}
+            </Typography>
             {editing && (
                 <TextField
                     value={draft}
@@ -142,7 +138,8 @@ const MessageBubble = memo(function MessageBubble({
                         px: 1.5,
                         gap: 0.5,
                         userSelect: "text",
-                        ...(fromUser ? {bgcolor: "primary.main", borderColor: "primary.main"} : {})
+                        // The user's messages sit flat on the page, the character's are raised.
+                        ...(fromUser ? {bgcolor: "background.default"} : {})
                     }}
                 >
                     {message.thinking !== null && (
@@ -150,11 +147,7 @@ const MessageBubble = memo(function MessageBubble({
                             {message.thinking}
                         </Typography>
                     )}
-                    {message.content !== null && (
-                        <Typography color={fromUser ? "primary.contrastText" : undefined}>
-                            {resolveMacros(message.content, names)}
-                        </Typography>
-                    )}
+                    {message.content !== null && <MessageText text={resolveMacros(message.content, names)} />}
                     {pending && empty && <LoadingIndicator size={6} style={{height: 20}} testId="reply-pending" />}
                     {message.error !== null && (
                         <Typography variant="caption" color="error.main" testId="message-error">
@@ -163,11 +156,7 @@ const MessageBubble = memo(function MessageBubble({
                     )}
                 </Paper>
             )}
-            <Stack
-                direction="row"
-                style={{alignItems: "center", alignSelf: fromUser ? "flex-end" : "flex-start"}}
-                testId="message-controls"
-            >
+            <Stack direction="row" style={{alignItems: "center", alignSelf: "flex-start"}} testId="message-controls">
                 {editing && (
                     <>
                         <Tooltip title="Save">
@@ -246,6 +235,87 @@ const MessageBubble = memo(function MessageBubble({
         </Box>
     );
 }, sameBubble);
+
+/** Rounds to thousands above that, e.g. 12.3k, since the exact count changes on every reply. */
+const formatTokens = (tokens: number): string =>
+    tokens < 1000 ? String(tokens) : `${(tokens / 1000).toFixed(tokens < 10000 ? 1 : 0)}k`;
+
+/**
+ * How full the model's context is, as a ring that opens a breakdown. Taken from the last reply on the visible branch that
+ * reported its token usage: the prompt for the next reply will be roughly that reply's prompt plus the reply itself.
+ */
+const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
+    const theme = useTheme();
+    const llm = useLlm();
+    const active = use(llm.activeModel());
+    const measuredIndex = path.findLastIndex(entry => entry.message.promptTokens !== null);
+    if (active.contextWindow === undefined || measuredIndex === -1) {
+        return null;
+    }
+    const measured = path[measuredIndex]!.message;
+    const promptTokens = measured.promptTokens!;
+    const used = promptTokens + (measured.completionTokens ?? 0);
+    const fraction = Math.min(1, used / active.contextWindow);
+    const nearlyFull = fraction > 0.9;
+
+    // Providers only report the prompt as a whole, so the system prompt's share is estimated from its share of the text.
+    const messageChars = path
+        .slice(0, measuredIndex)
+        .reduce((sum, entry) => sum + (entry.message.content?.length ?? 0), 0);
+    const systemTokens = Math.round((promptTokens * prompt.length) / Math.max(1, prompt.length + messageChars));
+    const conversationTokens = used - systemTokens;
+
+    const segments: {label: string; tokens: number; color: string; estimate: boolean}[] = [
+        {label: "System prompt", tokens: systemTokens, color: theme.palette.primary.dark, estimate: true},
+        {label: "Conversation", tokens: conversationTokens, color: theme.palette.primary.light, estimate: true},
+        {label: "Free", tokens: Math.max(0, active.contextWindow - used), color: theme.palette.divider, estimate: false}
+    ];
+
+    return (
+        <Popover
+            trigger={
+                <IconButton testId="context-usage">
+                    <CircularProgress value={fraction} color={nearlyFull ? "error.main" : "primary.main"} />
+                </IconButton>
+            }
+            align="end"
+            style={{gap: 1.5, width: 280}}
+            testId="context-usage-panel"
+        >
+            <Box style={{gap: 0.25}}>
+                <Typography variant="h3">Context usage</Typography>
+                <Typography variant="caption">
+                    {`${formatTokens(used)} of ${formatTokens(active.contextWindow)} tokens · ${Math.round(fraction * 100)}%`}
+                </Typography>
+            </Box>
+            <Stack direction="row" style={{height: 8, borderRadius: 4, overflow: "hidden"}}>
+                {segments.map(segment => (
+                    <Box
+                        key={segment.label}
+                        style={{flexGrow: segment.tokens, flexBasis: 0, height: "100%", bgcolor: segment.color}}
+                    />
+                ))}
+            </Stack>
+            <Box style={{gap: 0.5}}>
+                {segments.map(segment => (
+                    <Stack key={segment.label} direction="row" spacing={1} style={{alignItems: "center"}}>
+                        <Box style={{width: 8, height: 8, borderRadius: 4, bgcolor: segment.color}} />
+                        <Typography variant="caption" style={{flexGrow: 1}}>
+                            {segment.label}
+                        </Typography>
+                        <Typography variant="caption" color="text.primary">
+                            {`${segment.estimate ? "~" : ""}${formatTokens(segment.tokens)}`}
+                        </Typography>
+                    </Stack>
+                ))}
+            </Box>
+            <Typography variant="caption">
+                Measured on the last reply. The split between the prompt and the conversation is estimated from their
+                lengths.
+            </Typography>
+        </Popover>
+    );
+};
 
 const ConversationComposer = ({conversationId, parentId}: {conversationId: string; parentId: string | null}) => {
     const db = useDb("conversation", "message");
@@ -367,6 +437,10 @@ export const ConversationPage = () => {
                     </Typography>
                     <Typography variant="caption">{conversation.characterName}</Typography>
                 </Box>
+                {/* Nothing is shown until the model is known, or if the connection fails, since the composer reports that. */}
+                <Suspense>
+                    <ContextUsage path={path} prompt={conversation.prompt} />
+                </Suspense>
             </Stack>
             <Divider />
             <VirtualList

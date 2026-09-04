@@ -122,6 +122,8 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("error", "text")
             .addColumn("connection_id", "text")
             .addColumn("model", "text")
+            .addColumn("prompt_tokens", "integer")
+            .addColumn("completion_tokens", "integer")
             .addColumn("completed_at", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("message_parent_fk", ["parent_id"], "message", ["id"], fk =>

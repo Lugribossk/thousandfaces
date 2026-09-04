@@ -76,6 +76,23 @@ describe("Llm", () => {
         });
     });
 
+    it("records the token usage the provider reports on the reply", async () => {
+        const userId = insertMessage("user", "Hello there, how are you doing today?");
+        faux.setResponses([fauxAssistantMessage("I am doing well, thank you for asking.")]);
+
+        await new Llm(db, resolveFaux).reply(userId);
+
+        const [reply] = replies();
+        expect(reply.promptTokens).toBeGreaterThan(0);
+        expect(reply.completionTokens).toBeGreaterThan(0);
+    });
+
+    it("exposes the active model's context window", async () => {
+        const active = await new Llm(db, resolveFaux).activeModel();
+
+        expect(active).toMatchObject({modelId: faux.getModel().id, contextWindow: faux.getModel().contextWindow});
+    });
+
     it("makes the reply the conversation's active leaf as soon as it starts", async () => {
         const userId = insertMessage("user", "Hello");
         faux.setResponses([fauxAssistantMessage("Hi")]);

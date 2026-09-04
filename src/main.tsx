@@ -90,6 +90,6 @@ render(<Main />, {
     // It can't also be shown: false since that prevents element queries and taking screenshots.
     focus: process.env.GPUIX_BACKGROUND !== "1",
     // Keep events working across bun --hot reloads, see hotReload.tsx.
-    onEvent: hotReloadOnEvent,
-    debugFrameOverlay: "minimal"
+    onEvent: hotReloadOnEvent
+    // debugFrameOverlay: "minimal"
 });
