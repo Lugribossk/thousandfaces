@@ -1,6 +1,7 @@
 import {type Context, createModels, type Message as LlmMessage} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
+import {MessageTree} from "../data/messageTree.ts";
 import {dbNow, parseDbTimestamp} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
 import type {Connection, Conversation, DB, Message} from "../db/schema.ts";
@@ -79,12 +80,7 @@ export class Llm {
         );
 
         // Inserted first so the conversation shows the pending reply, also when it fails right away.
-        const {id: messageId} = this.db.run(
-            this.db.query
-                .insertInto("message")
-                .values({conversationId, role: "assistant", parentId: parent.id, connectionId: connection?.id ?? null})
-                .returning("id")
-        );
+        const messageId = this.insertReply(conversationId, parent.id, connection?.id ?? null);
         const abort = new AbortController();
         this.current = {generation: {conversationId, messageId}, abort};
         this.notify();
@@ -135,6 +131,20 @@ export class Llm {
     /** Drops the cached active model so the next activeModel() call asks the connection again. */
     forgetActiveModel(): void {
         this.activeModelCache = undefined;
+    }
+
+    /** Adds the empty reply as a new branch below the parent and makes it the conversation's active leaf. */
+    private insertReply(conversationId: string, parentId: string, connectionId: string | null): string {
+        using tx = this.db.transaction();
+        const {id} = this.db.run(
+            this.db.query
+                .insertInto("message")
+                .values({conversationId, role: "assistant", parentId, connectionId})
+                .returning("id")
+        );
+        this.db.run(this.db.query.updateTable("conversation").set({activeLeafId: id}).where("id", "=", conversationId));
+        tx.commit();
+        return id;
     }
 
     private activeConnection(): Selectable<Connection> | undefined {
@@ -233,18 +243,12 @@ export class Llm {
 
     /** The conversation prompt plus the given message and those leading up to it, following the parent chain back. */
     private buildContext(conversation: Selectable<Conversation>, parent: Selectable<Message>): Context {
-        const chain: Selectable<Message>[] = [];
-        let next: Selectable<Message> | undefined = parent;
-        while (next) {
-            chain.push(next);
-            next =
-                next.parentId === null
-                    ? undefined
-                    : this.db.findUnique(
-                          this.db.query.selectFrom("message").selectAll().where("id", "=", next.parentId)
-                      );
-        }
-        chain.reverse();
+        const tree = new MessageTree(
+            this.db.findAll(
+                this.db.query.selectFrom("message").selectAll().where("conversationId", "=", conversation.id)
+            )
+        );
+        const chain = tree.activePath(parent.id).map(entry => entry.message);
 
         const messages = chain.flatMap((message): LlmMessage[] => {
             // Failed replies that produced nothing have no content to send along.

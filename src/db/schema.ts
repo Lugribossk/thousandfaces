@@ -37,6 +37,11 @@ export type Connection = {
  * schema is only read at that point.
  */
 export type Conversation = {
+    /**
+     * The message at the end of the branch being shown. Its chain of parents is the visible conversation, and its
+     * siblings along the way are the alternatives that were swiped away.
+     */
+    activeLeafId: string | null;
     characterId: string;
     createdAt: Generated<string>;
     id: Generated<string>;

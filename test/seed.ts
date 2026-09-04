@@ -118,6 +118,19 @@ export const seed = (db: Database): void => {
         },
         50
     );
+    // A swiped-away first take on the reply, so the active one shows as the second of two alternatives.
+    db.run(
+        db.query.insertInto("message").values({
+            conversationId: seedIds.conversation,
+            parentId,
+            role: "assistant",
+            content: "Boasting is beneath a hero. Ask me something else.",
+            model: "gemma-4-12b",
+            connectionId: dummyConnectionId,
+            createdAt: sql<string>`datetime('now', '-45 seconds', 'subsec')`,
+            completedAt: dbNow
+        })
+    );
     addMessage(
         {
             role: "assistant",
@@ -144,14 +157,21 @@ export const seed = (db: Database): void => {
     // Still streaming as far as the database knows. The app marks it as interrupted when it starts, so this shows as
     // pending only in headless tests; a truly pending reply needs a generation in flight.
     addMessage({role: "assistant", completedAt: null, connectionId: dummyConnectionId}, 5);
+    db.run(db.query.updateTable("conversation").set({activeLeafId: parentId}).where("id", "=", seedIds.conversation));
 
+    const {id: greetingId} = db.run(
+        db.query
+            .insertInto("message")
+            .values({
+                conversationId: seedIds.emptyConversation,
+                role: "assistant",
+                content: "Greetings, traveler. Have you come to hear of the Gorgon?",
+                completedAt: dbNow
+            })
+            .returning("id")
+    );
     db.run(
-        db.query.insertInto("message").values({
-            conversationId: seedIds.emptyConversation,
-            role: "assistant",
-            content: "Greetings, traveler. Have you come to hear of the Gorgon?",
-            completedAt: dbNow
-        })
+        db.query.updateTable("conversation").set({activeLeafId: greetingId}).where("id", "=", seedIds.emptyConversation)
     );
 
     tx.commit();

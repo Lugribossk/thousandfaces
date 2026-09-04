@@ -20,6 +20,8 @@ const comments: Record<string, string> = {
     "conversation.temperature": "Sampling temperature, null for the provider's default.",
     "conversation.samplingParams":
         "JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k.",
+    "conversation.activeLeafId":
+        "The message at the end of the branch being shown. Its chain of parents is the visible conversation, and its siblings along the way are the alternatives that were swiped away.",
     connection:
         "An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider.",
     "connection.baseUrl": "The server URL without the /v1 API path.",

@@ -76,6 +76,22 @@ describe("Llm", () => {
         });
     });
 
+    it("makes the reply the conversation's active leaf as soon as it starts", async () => {
+        const userId = insertMessage("user", "Hello");
+        faux.setResponses([fauxAssistantMessage("Hi")]);
+        const llm = new Llm(db, resolveFaux);
+
+        const generation = llm.reply(userId);
+        const activeLeafId = () =>
+            db.findUnique(db.query.selectFrom("conversation").select("activeLeafId").where("id", "=", conversationId))
+                .activeLeafId;
+        expect(activeLeafId()).toBe(llm.generation!.messageId);
+
+        await generation;
+
+        expect(activeLeafId()).toBe(replies()[0].id);
+    });
+
     it("sends the prompt and the parent chain as context", async () => {
         const first = insertMessage("user", "One");
         const second = insertMessage("assistant", "Two", first);

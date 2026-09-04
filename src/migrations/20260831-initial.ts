@@ -49,9 +49,14 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("temperature", "real")
             .addColumn("sampling_params", "text")
             .addColumn("character_id", "text", col => col.notNull())
+            .addColumn("active_leaf_id", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("conversation_character_fk", ["character_id"], "character", ["id"], fk =>
                 fk.onDelete("cascade")
+            )
+            // SQLite only resolves the referenced table when rows are written, so the message table can come later.
+            .addForeignKeyConstraint("conversation_active_leaf_fk", ["active_leaf_id"], "message", ["id"], fk =>
+                fk.onDelete("set null")
             )
             .modifyEnd(end)
             .execute();

@@ -43,6 +43,10 @@ export const NewConversationPage = () => {
                     <Typography variant="h3">New conversation</Typography>
                     <Typography variant="caption">{character.name}</Typography>
                 </Box>
+                {/* Shows nothing until the model is known, and nothing at all on failure since the form reports that. */}
+                <Suspense>
+                    <ActiveModelCaption />
+                </Suspense>
             </Stack>
             <Divider />
             {/* Only the form waits for the model, so the header stays put while it loads. Errors go to the app's boundary. */}
@@ -50,6 +54,23 @@ export const NewConversationPage = () => {
                 <NewConversationForm characterId={characterId} />
             </Suspense>
         </Box>
+    );
+};
+
+/** Which connection, model and profile the conversation will be started with. */
+const ActiveModelCaption = () => {
+    const db = useDb("modelProfile");
+    const llm = useLlm();
+    const active = use(llm.activeModel());
+    if (!active.connection || !active.modelId) {
+        return null;
+    }
+    const profile = matchModelProfile(db.findAll(db.query.selectFrom("modelProfile").selectAll()), active.modelId);
+
+    return (
+        <Typography variant="caption" testId="active-model">
+            {`${active.connection.name} · ${active.modelId} · ${profile?.name ?? "No profile"}`}
+        </Typography>
     );
 };
 
@@ -133,6 +154,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                 })
                 .returning("id")
         );
+        db.run(db.query.updateTable("conversation").set({activeLeafId: userMessageId}).where("id", "=", id));
         tx.commit();
 
         void llm.reply(userMessageId);
@@ -152,11 +174,6 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                                 Retry
                             </Button>
                         </Alert>
-                    )}
-                    {active.connection && active.modelId && (
-                        <Typography variant="caption" testId="active-model">
-                            {`${active.connection.name} · ${active.modelId} · ${profile?.name ?? "No profile"}`}
-                        </Typography>
                     )}
                     <TextField
                         label="System prompt"
