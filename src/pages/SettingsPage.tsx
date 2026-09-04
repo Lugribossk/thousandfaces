@@ -230,7 +230,7 @@ export const SettingsPage = () => {
                 </Typography>
             </Stack>
             <Divider />
-            <VirtualList spacing={2} padding={2} style={{maxWidth: 592}}>
+            <VirtualList spacing={2} padding={2}>
                 <Select
                     label="Color scheme"
                     value={setting.colorScheme}

@@ -134,7 +134,7 @@ export const CharacterPage = () => {
                         Choose image
                     </Button>
                 </Stack>
-                <TextField label="Name" autoFocus fullWidth testId="character-name" {...form.field("name")} />
+                <TextField label="Name" fullWidth testId="character-name" {...form.field("name")} />
                 {/* No maxRows anywhere: a field scrolling inside the page would take the wheel from the page. */}
                 <TextField
                     label="Prompt"

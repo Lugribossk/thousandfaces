@@ -10,17 +10,21 @@ const rows = (count: number) =>
         </div>
     ));
 
+const renderList = async (count: number) => {
+    const db = await createTestDatabase();
+    return render(
+        <TestProviders db={db}>
+            <div style={{display: "flex", flexDirection: "column", width: 300, height: 200}}>
+                <VirtualList testId="list">{rows(count)}</VirtualList>
+            </div>
+        </TestProviders>
+    );
+};
+
 describe("VirtualList", () => {
     // Locators see every retained React row whether or not it is built, so culling itself cannot be asserted here.
     it("lays the rows out in order and scrolls to the end", async () => {
-        const db = await createTestDatabase();
-        const {app} = await render(
-            <TestProviders db={db}>
-                <div style={{display: "flex", flexDirection: "column", width: 300, height: 200}}>
-                    <VirtualList testId="list">{rows(200)}</VirtualList>
-                </div>
-            </TestProviders>
-        );
+        const {app} = await renderList(200);
         await app.getByTestId("row-0").waitFor();
         const first = await app.getByTestId("row-0").bounds();
         const second = await app.getByTestId("row-1").bounds();
@@ -32,5 +36,30 @@ describe("VirtualList", () => {
         const last = await app.getByTestId("row-199").bounds();
         expect(last.y).toBeGreaterThanOrEqual(0);
         expect(last.y).toBeLessThan(200);
+    });
+
+    it("fades the edges that have more rows behind them", async () => {
+        const {app} = await renderList(200);
+        await app.getByTestId("list-fade-bottom").waitFor();
+        expect(await app.getByTestId("list-fade-top").count()).toBe(0);
+
+        await app.getByTestId("list").wheel(0, -200);
+        await app.getByTestId("list-fade-top").waitFor();
+        expect(await app.getByTestId("list-fade-bottom").count()).toBe(1);
+
+        await app.getByTestId("list").wheel(0, -100_000);
+        await app.getByTestId("row-199").waitFor();
+        expect(await app.getByTestId("list-fade-bottom").count()).toBe(0);
+        expect(await app.getByTestId("list-fade-top").count()).toBe(1);
+    });
+
+    it("shows no fades when the rows fit", async () => {
+        const {app} = await renderList(3);
+        await app.getByTestId("row-0").waitFor();
+
+        await app.getByTestId("list").wheel(0, -200);
+
+        expect(await app.getByTestId("list-fade-top").count()).toBe(0);
+        expect(await app.getByTestId("list-fade-bottom").count()).toBe(0);
     });
 });

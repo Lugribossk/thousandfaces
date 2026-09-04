@@ -28,6 +28,8 @@ import {
     Trash2Icon,
     XIcon
 } from "../ui/icons/Icons.tsx";
+import {useTheme} from "../ui/theme/ThemeProvider.tsx";
+import type {Sx} from "../ui/theme/sx.ts";
 
 import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
@@ -73,6 +75,7 @@ const MessageBubble = memo(function MessageBubble({
     characterName,
     actions
 }: MessageBubbleProps) {
+    const theme = useTheme();
     const names: MacroNames = {char: characterName, user: defaultUserName};
     const onSwipe = (sibling: Selectable<Message>) => actions.current.swipe(sibling);
     const onRegenerate = () => actions.current.regenerate(message);
@@ -87,6 +90,13 @@ const MessageBubble = memo(function MessageBubble({
     const isRoot = message.parentId === null;
     const canRegenerate = !fromUser && !isRoot;
     const editing = draft !== undefined;
+    // Controls on older messages are kept quiet at the disabled opacity, lighting up on hover. Disabled ones already
+    // have that opacity, so putting it on the enabled ones keeps the row even instead of compounding on a dimmed row.
+    const dim = !latest && !editing;
+    const quiet = (disabled: boolean): Sx =>
+        dim && !disabled
+            ? {opacity: theme.palette.action.disabledOpacity, hover: {opacity: 1, bgcolor: "action.hover"}}
+            : {};
 
     const saveEdit = () => {
         const content = draft?.trim() ?? "";
@@ -155,12 +165,7 @@ const MessageBubble = memo(function MessageBubble({
             )}
             <Stack
                 direction="row"
-                style={{
-                    alignItems: "center",
-                    alignSelf: fromUser ? "flex-end" : "flex-start",
-                    // Dimmed on older messages to keep them quiet, with gpuix's own hover so it never misses.
-                    ...(latest || editing ? {} : {opacity: 0.35, hover: {opacity: 1}})
-                }}
+                style={{alignItems: "center", alignSelf: fromUser ? "flex-end" : "flex-start"}}
                 testId="message-controls"
             >
                 {editing && (
@@ -183,18 +188,23 @@ const MessageBubble = memo(function MessageBubble({
                         <IconButton
                             onClick={() => onSwipe(siblings[index - 1]!)}
                             disabled={index === 0 || busy}
-                            style={{p: 0.5}}
+                            style={{p: 0.5, ...quiet(index === 0 || busy)}}
                             testId="swipe-previous"
                         >
                             <ChevronLeftIcon size={16} color="text.secondary" />
                         </IconButton>
-                        <Typography variant="caption" color="text.secondary" testId="swipe-position">
+                        <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            style={dim ? {opacity: theme.palette.action.disabledOpacity} : {}}
+                            testId="swipe-position"
+                        >
                             {`${index + 1} / ${siblings.length}`}
                         </Typography>
                         <IconButton
                             onClick={() => onSwipe(siblings[index + 1]!)}
                             disabled={index === siblings.length - 1 || busy}
-                            style={{p: 0.5}}
+                            style={{p: 0.5, ...quiet(index === siblings.length - 1 || busy)}}
                             testId="swipe-next"
                         >
                             <ChevronRightIcon size={16} color="text.secondary" />
@@ -202,7 +212,12 @@ const MessageBubble = memo(function MessageBubble({
                     </>
                 )}
                 {!editing && canRegenerate && (
-                    <IconButton onClick={onRegenerate} disabled={busy} style={{p: 0.5}} testId="regenerate">
+                    <IconButton
+                        onClick={onRegenerate}
+                        disabled={busy}
+                        style={{p: 0.5, ...quiet(busy)}}
+                        testId="regenerate"
+                    >
                         <RefreshCwIcon size={16} color="text.secondary" />
                     </IconButton>
                 )}
@@ -210,7 +225,7 @@ const MessageBubble = memo(function MessageBubble({
                     <IconButton
                         onClick={() => setDraft(message.content ?? "")}
                         disabled={busy || pending}
-                        style={{p: 0.5}}
+                        style={{p: 0.5, ...quiet(busy || pending)}}
                         testId="edit-message"
                     >
                         <PencilIcon size={16} color="text.secondary" />
@@ -221,7 +236,7 @@ const MessageBubble = memo(function MessageBubble({
                         onClick={onDelete}
                         disabled={busy}
                         // Set apart from the other controls so it is harder to hit by mistake.
-                        style={{p: 0.5, ml: 2}}
+                        style={{p: 0.5, ml: 2, ...quiet(busy)}}
                         testId="delete-message"
                     >
                         <Trash2Icon size={16} color="text.secondary" />
