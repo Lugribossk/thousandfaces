@@ -38,7 +38,7 @@ LLM interaction via the @earendil-works/pi-ai library. The main target is a loca
 
 ## UI components
 
-Stock Mui components with the theme in `src/ui/theme/theme.ts`, plus a few custom ones in `src/ui`:
+Stock Mui components with the theme in `src/ui/theme/theme.tsx`, plus a few custom ones in `src/ui`:
 
 - `TextField`, `Checkbox` and `Select` wrap Mui's with the value itself in `onChange`, which `useForm` needs. `DialogWithClose` is Mui's Dialog with a title row and close button, used with Mui's `DialogContent` and `DialogActions`. `DropdownButton` is a button opening a Menu of Mui `MenuItem`s.
 - Icons come from lucide-static through the generated `src/ui/icons/Icons.tsx`. They take Mui's icon props, e.g. `<SearchIcon fontSize="small" />`, and inherit the text color.

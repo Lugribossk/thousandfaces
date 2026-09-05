@@ -2,9 +2,9 @@
 import {MenuItem} from "@mui/material";
 import {describe, expect, it, vi} from "vitest";
 
-import {DropdownButton} from "../../src/ui/button/DropdownButton.tsx";
-import {SettingsIcon} from "../../src/ui/icons/Icons.tsx";
-import {render} from "../support/utils.tsx";
+import {DropdownButton} from "../../../src/ui/button/DropdownButton.tsx";
+import {SettingsIcon} from "../../../src/ui/icons/Icons.tsx";
+import {render} from "../../support/utils.tsx";
 
 describe("DropdownButton", () => {
     it("shows its label and picks an item", async () => {

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import {describe, expect, it, vi} from "vitest";
 
-import {TextField} from "../../src/ui/form/TextField.tsx";
-import {render} from "../support/utils.tsx";
+import {TextField} from "../../../src/ui/form/TextField.tsx";
+import {render} from "../../support/utils.tsx";
 
 describe("TextField", () => {
     it("reports typed text through onChange", async () => {

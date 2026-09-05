@@ -14,7 +14,7 @@ import type {Selectable} from "kysely";
 import {useState} from "react";
 
 import {useDb} from "../db/DatabaseProvider.ts";
-import type {Connection, ModelProfile, Setting} from "../db/schema.ts";
+import type {Connection, ModelProfile} from "../db/schema.ts";
 import {type ConnectionProvider, providerInfo} from "../llm/connections.ts";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
@@ -234,12 +234,7 @@ export const SettingsPage = () => {
                     label="Color scheme"
                     value={setting.colorScheme}
                     onChange={colorScheme =>
-                        db.run(
-                            db.query
-                                .updateTable("setting")
-                                .set({colorScheme: colorScheme as Selectable<Setting>["colorScheme"]})
-                                .where("id", "=", 1)
-                        )
+                        db.run(db.query.updateTable("setting").set({colorScheme}).where("id", "=", 1))
                     }
                     sx={{alignSelf: "flex-start", minWidth: 240}}
                     testId="color-scheme"

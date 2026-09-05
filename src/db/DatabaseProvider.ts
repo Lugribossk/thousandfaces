@@ -1,7 +1,7 @@
 import {createContext, useContext, useMemo, useSyncExternalStore} from "react";
 
 import type {Database} from "./Database.ts";
-import type {DB} from "./schema";
+import type {DB} from "./schema.ts";
 
 const DatabaseContext = createContext<Database | null>(null);
 

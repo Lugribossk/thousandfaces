@@ -6,4 +6,3 @@ An experiment with creating an LLM chat app with Electron, React and Mui.
 
 1. `npm install`
 2. `playwright-cli install --skills`
-3. 

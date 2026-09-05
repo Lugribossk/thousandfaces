@@ -7,17 +7,20 @@ import {
 } from "@mui/material";
 import {Children, isValidElement, type ReactElement, type ReactNode} from "react";
 
-export type SelectProps = Omit<MuiSelectProps<string>, "value" | "onChange"> & {
-    value: string;
-    onChange: (value: string) => void;
+export type SelectProps<V extends string> = Omit<MuiSelectProps<V>, "value" | "onChange"> & {
+    value: V;
+    onChange: (value: V) => void;
     /** Shown while the value is empty. */
     placeholder?: string;
     /** Goes on the element showing the value, which is what tests click. */
     testId?: string;
 };
 
-/** Mui's Select with the value itself in onChange and a placeholder for an empty value. */
-export const Select = ({
+/**
+ * Mui's Select with the value itself in onChange and a placeholder for an empty value. The value type is inferred from
+ * `value`, so a union of literals stays a union; give the empty value a type when the placeholder is shown.
+ */
+export const Select = <V extends string>({
     value,
     onChange,
     children,
@@ -27,12 +30,12 @@ export const Select = ({
     disabled,
     sx,
     ...props
-}: SelectProps) => {
+}: SelectProps<V>) => {
     // The selected item's own content, since a custom renderValue replaces Mui's lookup for every value.
-    const labelOf = (selected: string): ReactNode =>
+    const labelOf = (selected: V): ReactNode =>
         Children.toArray(children).find(
-            (child): child is ReactElement<{value: string; children: ReactNode}> =>
-                isValidElement<{value: string}>(child) && child.props.value === selected
+            (child): child is ReactElement<{value: V; children: ReactNode}> =>
+                isValidElement<{value: V}>(child) && child.props.value === selected
         )?.props.children ?? selected;
 
     return (
@@ -41,7 +44,7 @@ export const Select = ({
             <MuiSelect
                 {...props}
                 value={value}
-                onChange={event => onChange(event.target.value)}
+                onChange={event => onChange(event.target.value as V)}
                 label={label}
                 displayEmpty={!!placeholder}
                 notched={!!placeholder || undefined}
