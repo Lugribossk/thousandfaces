@@ -1,8 +1,9 @@
+// @vitest-environment jsdom
+import {Typography} from "@mui/material";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
-import {ErrorBoundary} from "../../src/ui/ErrorBoundary";
-import {Typography} from "../../src/ui/Typography";
-import {render} from "../utils";
+import {ErrorBoundary} from "../../src/ui/ErrorBoundary.tsx";
+import {render} from "../utils.tsx";
 
 const Throws = ({message}: {message: string}): never => {
     throw new Error(message);
@@ -18,23 +19,23 @@ describe("ErrorBoundary", () => {
         vi.restoreAllMocks();
     });
 
-    it("renders the children when nothing fails", async () => {
-        const {renderer} = await render(
+    it("renders the children when nothing fails", () => {
+        const view = render(
             <ErrorBoundary>
                 <Typography>All good</Typography>
             </ErrorBoundary>
         );
 
-        expect(renderer.findByText("All good")).toBeDefined();
+        expect(view.getByText("All good")).toBeDefined();
     });
 
-    it("shows the error message when a child throws", async () => {
-        const {renderer} = await render(
+    it("shows the error message when a child throws", () => {
+        const view = render(
             <ErrorBoundary>
                 <Throws message="Kaboom" />
             </ErrorBoundary>
         );
 
-        expect(renderer.findByText("Kaboom")).toBeDefined();
+        expect(view.getByText("Kaboom")).toBeDefined();
     });
 });

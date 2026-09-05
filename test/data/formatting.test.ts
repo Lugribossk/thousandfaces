@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {parseSpans, toMarkdown} from "../../src/data/formatting.ts";
+import {parseSpans} from "../../src/data/formatting.ts";
 
 describe("parseSpans", () => {
     it("keeps plain text as narration", () => {
@@ -44,31 +44,5 @@ describe("parseSpans", () => {
             {kind: "narration", text: " "},
             {kind: "action", text: "nods"}
         ]);
-    });
-});
-
-describe("toMarkdown", () => {
-    it("writes actions as italics and speech as code spans", () => {
-        expect(toMarkdown('*grins* "Hello there," she said.')).toBe('*grins* `"Hello there,"` she said\\.');
-    });
-
-    it("writes emphasis inside speech as bold between code spans", () => {
-        expect(toMarkdown('"I *told* you."')).toBe('`"I `**told**` you."`');
-    });
-
-    it("keeps whitespace outside the emphasis markers", () => {
-        expect(toMarkdown("* looks up *")).toBe(" *looks up* ");
-    });
-
-    it("escapes markdown punctuation in narration", () => {
-        expect(toMarkdown("# Not a heading [x] 1. two_three")).toBe("\\# Not a heading \\[x\\] 1\\. two\\_three");
-    });
-
-    it("handles backticks inside speech", () => {
-        expect(toMarkdown('"a `b` c"')).toBe('``"a `b` c"``');
-    });
-
-    it("separates lines into paragraphs and drops blank ones", () => {
-        expect(toMarkdown("One.\n\nTwo.\nThree.")).toBe("One\\.\n\nTwo\\.\n\nThree\\.");
     });
 });

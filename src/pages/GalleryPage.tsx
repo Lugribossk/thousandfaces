@@ -1,25 +1,28 @@
+import {
+    Alert,
+    Button,
+    Card,
+    CardActions,
+    CardContent,
+    CardHeader,
+    DialogActions,
+    DialogContent,
+    IconButton,
+    InputAdornment,
+    MenuItem,
+    Stack,
+    Tooltip,
+    Typography
+} from "@mui/material";
 import {type ReactNode, useState} from "react";
-import {useLocation} from "wouter";
 
-import {Alert} from "../ui/Alert";
-import {Box} from "../ui/Box";
-import {Card, CardActions, CardContent, CardHeader} from "../ui/Card";
-import {Dialog, DialogActions, DialogContent} from "../ui/Dialog";
-import {Divider} from "../ui/Divider";
-import {LoadingIndicator} from "../ui/LoadingIndicator";
-import {MenuItem} from "../ui/Menu";
-import {Stack} from "../ui/Stack";
-import {Tooltip} from "../ui/Tooltip";
-import {Typography} from "../ui/Typography";
-import {VirtualList} from "../ui/VirtualList";
-import {Button} from "../ui/button/Button.tsx";
+import {DialogWithClose} from "../ui/DialogWithClose.tsx";
+import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
-import {IconButton} from "../ui/button/IconButton.tsx";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {
-    ArrowLeftIcon,
     BookIcon,
     HammerIcon,
     MoonIcon,
@@ -30,14 +33,16 @@ import {
     SettingsIcon,
     SunIcon,
     Trash2Icon
-} from "../ui/icons/Icons";
+} from "../ui/icons/Icons.tsx";
 import {useColorScheme} from "../ui/theme/ThemeProvider.tsx";
+
+import {PageHeader} from "./PageHeader.tsx";
 
 const lorem =
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
 
 const Section = ({title, children}: {title: string; children: ReactNode}) => (
-    <Stack spacing={1} style={{alignItems: "flex-start"}}>
+    <Stack spacing={1} sx={{alignItems: "flex-start"}}>
         <Typography variant="h3">{title}</Typography>
         {children}
     </Stack>
@@ -52,7 +57,7 @@ const GallerySelect = () => {
     const [value, setValue] = useState("");
 
     return (
-        <Select value={value} onChange={setValue} label="Model" placeholder="Select a model" style={{minWidth: 200}}>
+        <Select value={value} onChange={setValue} label="Model" placeholder="Select a model" sx={{minWidth: 200}}>
             <MenuItem value="claude-sonnet-5">Sonnet</MenuItem>
             <MenuItem value="claude-opus-5">Opus</MenuItem>
             <MenuItem value="claude-haiku-4-5" disabled>
@@ -79,7 +84,7 @@ const GalleryColorScheme = () => {
     const {mode, setMode} = useColorScheme();
 
     return (
-        <IconButton onClick={() => setMode(mode === "dark" ? "light" : "dark")} testId="color-scheme">
+        <IconButton onClick={() => setMode(mode === "dark" ? "light" : "dark")} data-testid="color-scheme">
             {mode === "dark" ? <SunIcon /> : <MoonIcon />}
         </IconButton>
     );
@@ -90,71 +95,63 @@ const GalleryDialog = () => {
 
     return (
         <>
-            <Button onClick={() => setOpen(true)}>Open</Button>
+            <Button variant="contained" onClick={() => setOpen(true)}>
+                Open
+            </Button>
             {open && (
-                <Dialog title="Hello" onClose={() => setOpen(false)}>
+                <DialogWithClose title="Hello" onClose={() => setOpen(false)}>
                     <DialogContent>
-                        <Typography style={{maxWidth: 400}}>{lorem}</Typography>
+                        <Typography sx={{maxWidth: 400}}>{lorem}</Typography>
                     </DialogContent>
                     <DialogActions>
                         <Button variant="text" onClick={() => setOpen(false)}>
                             Cancel
                         </Button>
-                        <Button onClick={() => setOpen(false)}>Do stuff</Button>
+                        <Button variant="contained" onClick={() => setOpen(false)}>
+                            Do stuff
+                        </Button>
                     </DialogActions>
-                </Dialog>
+                </DialogWithClose>
             )}
         </>
     );
 };
 
-export const GalleryPage = () => {
-    const [, navigate] = useLocation();
-
-    return (
-        <VirtualList spacing={3} padding={3}>
-            <Stack direction="row" spacing={2} style={{alignItems: "center"}}>
-                <IconButton onClick={() => navigate("/")}>
-                    <ArrowLeftIcon />
-                </IconButton>
-                <Typography variant="h1" style={{flexGrow: 1}}>
-                    UI Gallery
-                </Typography>
-                <GalleryColorScheme />
-            </Stack>
-
+/** Shows the theme and the custom components, for checking them by eye. */
+export const GalleryPage = () => (
+    <Stack sx={{flexGrow: 1, minHeight: 0}}>
+        <PageHeader title="UI Gallery" backTo="/">
+            <GalleryColorScheme />
+        </PageHeader>
+        <ScrollArea spacing={3} padding={3}>
             <Section title="Button">
                 <Stack direction="row" spacing={1}>
-                    <Button onClick={() => {}}>Contained</Button>
-                    <Button variant="outlined" onClick={() => {}}>
-                        Outlined
-                    </Button>
-                    <Button variant="text" onClick={() => {}}>
-                        Text
-                    </Button>
+                    <Button variant="contained">Contained</Button>
+                    <Button variant="outlined">Outlined</Button>
+                    <Button variant="text">Text</Button>
                 </Stack>
                 <Stack direction="row" spacing={1}>
-                    <Button startIcon={<HammerIcon />} onClick={() => {}}>
+                    <Button variant="contained" startIcon={<HammerIcon />}>
                         With icon
                     </Button>
-                    <Button endIcon={<Trash2Icon />} onClick={() => {}}>
+                    <Button variant="contained" endIcon={<Trash2Icon />}>
                         After
                     </Button>
-                    <Button disabled onClick={() => {}}>
+                    <Button variant="contained" disabled>
                         Disabled
                     </Button>
-                    <Button loading onClick={() => {}}>
+                    <Button variant="contained" loading>
                         Loading
                     </Button>
                 </Stack>
                 <Stack direction="row" spacing={1}>
-                    <Button color="error" startIcon={<Trash2Icon />} onClick={() => {}}>
+                    <Button variant="contained" color="error" startIcon={<Trash2Icon />}>
                         Delete
                     </Button>
-                    <Button color="error" variant="outlined" onClick={() => {}}>
+                    <Button color="error" variant="outlined">
                         Delete
                     </Button>
-                    <Button color="success" variant="text" onClick={() => {}}>
+                    <Button color="success" variant="text">
                         Save
                     </Button>
                 </Stack>
@@ -163,14 +160,14 @@ export const GalleryPage = () => {
             <Section title="Icon button">
                 <Stack direction="row" spacing={1}>
                     <Tooltip title="Search">
-                        <IconButton onClick={() => {}}>
+                        <IconButton>
                             <SearchIcon />
                         </IconButton>
                     </Tooltip>
-                    <IconButton onClick={() => {}} disabled>
+                    <IconButton disabled>
                         <SettingsIcon />
                     </IconButton>
-                    <IconButton onClick={() => {}} loading>
+                    <IconButton loading>
                         <SettingsIcon />
                     </IconButton>
                 </Stack>
@@ -182,25 +179,38 @@ export const GalleryPage = () => {
                     <Typography variant="h2">h2 lorem ipsum</Typography>
                     <Typography variant="h3">h3 lorem ipsum</Typography>
                     <Typography>body {lorem}</Typography>
-                    <Typography variant="caption">caption {lorem}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                        caption {lorem}
+                    </Typography>
                 </Stack>
             </Section>
 
             <Section title="Icon">
-                <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
+                <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
+                    <BookIcon fontSize="small" />
                     <BookIcon />
-                    <BookIcon size={24} />
-                    <BookIcon size={32} />
-                    <PaletteIcon color="primary.main" />
-                    <PaletteIcon color="success.main" />
-                    <PaletteIcon color="error.main" />
+                    <BookIcon fontSize="large" />
+                    <PaletteIcon color="primary" />
+                    <PaletteIcon color="success" />
+                    <PaletteIcon color="error" />
                 </Stack>
             </Section>
 
             <Section title="Text field">
-                <Stack spacing={1} style={{minWidth: 320}}>
+                <Stack spacing={2} sx={{minWidth: 320}}>
                     <GalleryTextField label="Label" placeholder="Placeholder" />
-                    <GalleryTextField label="With icon" startIcon={<SearchIcon />} />
+                    <GalleryTextField
+                        label="With icon"
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <SearchIcon fontSize="small" />
+                                    </InputAdornment>
+                                )
+                            }
+                        }}
+                    />
                     <GalleryTextField label="With help" helperText={lorem} />
                     <GalleryTextField label="With error" error helperText="Oh noes" />
                     <GalleryTextField label="Disabled" disabled />
@@ -214,22 +224,20 @@ export const GalleryPage = () => {
             </Section>
 
             <Section title="Menu">
-                <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
+                <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
                     <DropdownButton label="Actions">
-                        <MenuItem onClick={() => {}}>Rename</MenuItem>
-                        <MenuItem onClick={() => {}}>Duplicate</MenuItem>
-                        <MenuItem onClick={() => {}} disabled>
-                            Archive
-                        </MenuItem>
-                        <MenuItem onClick={() => {}}>Delete</MenuItem>
+                        <MenuItem>Rename</MenuItem>
+                        <MenuItem>Duplicate</MenuItem>
+                        <MenuItem disabled>Archive</MenuItem>
+                        <MenuItem>Delete</MenuItem>
                     </DropdownButton>
                     <DropdownButton label="Outlined" variant="outlined">
-                        <MenuItem onClick={() => {}}>One</MenuItem>
-                        <MenuItem onClick={() => {}}>Two</MenuItem>
+                        <MenuItem>One</MenuItem>
+                        <MenuItem>Two</MenuItem>
                     </DropdownButton>
                     <DropdownButton icon={<MoreVerticalIcon />} align="end">
-                        <MenuItem onClick={() => {}}>Right-aligned</MenuItem>
-                        <MenuItem onClick={() => {}}>Delete</MenuItem>
+                        <MenuItem>Right-aligned</MenuItem>
+                        <MenuItem>Delete</MenuItem>
                     </DropdownButton>
                 </Stack>
             </Section>
@@ -248,12 +256,13 @@ export const GalleryPage = () => {
             </Section>
 
             <Section title="Card">
-                <Card style={{maxWidth: 400}}>
+                <Card sx={{maxWidth: 400}}>
                     <CardHeader
                         title="Headline"
                         subheader="Subheader"
+                        slotProps={{title: {variant: "h3"}, subheader: {variant: "caption"}}}
                         action={
-                            <IconButton onClick={() => {}}>
+                            <IconButton>
                                 <PlusIcon />
                             </IconButton>
                         }
@@ -262,38 +271,14 @@ export const GalleryPage = () => {
                         <Typography>{lorem}</Typography>
                     </CardContent>
                     <CardActions>
-                        <Button variant="text" onClick={() => {}}>
-                            Do stuff
-                        </Button>
+                        <Button variant="text">Do stuff</Button>
                     </CardActions>
                 </Card>
-            </Section>
-
-            <Section title="Divider">
-                <Box style={{width: 300, gap: 1}}>
-                    <Typography>Above</Typography>
-                    <Divider />
-                    <Typography>Below</Typography>
-                </Box>
-            </Section>
-
-            <Section title="Loading indicator">
-                <Box
-                    style={{
-                        flexDirection: "row",
-                        width: 200,
-                        height: 100,
-                        borderWidth: 1,
-                        borderColor: "divider"
-                    }}
-                >
-                    <LoadingIndicator />
-                </Box>
             </Section>
 
             <Section title="Dialog">
                 <GalleryDialog />
             </Section>
-        </VirtualList>
-    );
-};
+        </ScrollArea>
+    </Stack>
+);

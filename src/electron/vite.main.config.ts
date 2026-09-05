@@ -6,6 +6,8 @@ import {defineConfig} from "vite";
 // as imports. Vite itself is only imported on dev runs so it stays out too.
 export default defineConfig({
     root: import.meta.dirname,
+    // Not set automatically for a library-style build, and main.ts tells a built run from a dev run by it.
+    define: {"process.env.NODE_ENV": JSON.stringify("production")},
     build: {
         outDir: "../../target/electron",
         // The renderer build lands in a subfolder of the same output, so this must not wipe it.

@@ -1,27 +1,33 @@
+import {
+    Box,
+    Button,
+    Card,
+    CardContent,
+    CardHeader,
+    IconButton,
+    MenuItem,
+    Stack,
+    Tooltip,
+    Typography
+} from "@mui/material";
 import type {Selectable} from "kysely";
 import {useState} from "react";
-import {useLocation} from "wouter";
 
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Connection, ModelProfile, Setting} from "../db/schema.ts";
 import {type ConnectionProvider, providerInfo} from "../llm/connections.ts";
-import {Box} from "../ui/Box.tsx";
-import {Card, CardContent, CardHeader} from "../ui/Card.tsx";
-import {Divider} from "../ui/Divider.tsx";
-import {MenuItem} from "../ui/Menu.tsx";
-import {Stack} from "../ui/Stack.tsx";
-import {Tooltip} from "../ui/Tooltip.tsx";
-import {Typography} from "../ui/Typography.tsx";
-import {VirtualList} from "../ui/VirtualList.tsx";
-import {Button} from "../ui/button/Button.tsx";
+import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
-import {IconButton} from "../ui/button/IconButton.tsx";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
-import {ArrowLeftIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
+import {PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
+
+import {PageHeader} from "./PageHeader.tsx";
 
 const providers = Object.keys(providerInfo) as ConnectionProvider[];
+
+const cardHeaderSlots = {title: {variant: "h3"}, subheader: {variant: "caption"}} as const;
 
 const ConnectionCard = ({connection}: {connection: Selectable<Connection>}) => {
     const db = useDb("connection");
@@ -31,15 +37,16 @@ const ConnectionCard = ({connection}: {connection: Selectable<Connection>}) => {
         db.run(db.query.updateTable("connection").set(values).where("id", "=", connection.id));
 
     return (
-        <Card testId="connection">
+        <Card data-testid="connection">
             <CardHeader
                 title={connection.name}
                 subheader={label}
+                slotProps={cardHeaderSlots}
                 action={
                     <Tooltip title="Delete connection">
                         <IconButton
                             onClick={() => db.run(db.query.deleteFrom("connection").where("id", "=", connection.id))}
-                            testId="delete-connection"
+                            data-testid="delete-connection"
                         >
                             <Trash2Icon />
                         </IconButton>
@@ -47,7 +54,7 @@ const ConnectionCard = ({connection}: {connection: Selectable<Connection>}) => {
                 }
             />
             <CardContent>
-                <Stack spacing={1.5}>
+                <Stack spacing={2}>
                     <TextField label="Name" value={connection.name} onChange={name => update({name})} fullWidth />
                     {fields.includes("baseUrl") && (
                         <TextField
@@ -151,15 +158,16 @@ const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
     );
 
     return (
-        <Card testId="model-profile">
+        <Card data-testid="model-profile">
             <CardHeader
                 title={profile.name}
                 subheader={profile.pattern}
+                slotProps={cardHeaderSlots}
                 action={
                     <Tooltip title="Delete profile">
                         <IconButton
                             onClick={() => db.run(db.query.deleteFrom("modelProfile").where("id", "=", profile.id))}
-                            testId="delete-model-profile"
+                            data-testid="delete-model-profile"
                         >
                             <Trash2Icon />
                         </IconButton>
@@ -167,7 +175,7 @@ const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
                 }
             />
             <CardContent>
-                <Stack spacing={1.5}>
+                <Stack spacing={2}>
                     <TextField label="Name" value={profile.name} onChange={name => update({name})} fullWidth />
                     <TextField
                         label="Model id pattern"
@@ -206,7 +214,6 @@ const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
 
 export const SettingsPage = () => {
     const db = useDb("connection", "modelProfile", "setting");
-    const [, navigate] = useLocation();
 
     const setting = db.findUnique(db.query.selectFrom("setting").selectAll());
     const connections = db.findAll(db.query.selectFrom("connection").selectAll().orderBy("createdAt"));
@@ -220,17 +227,9 @@ export const SettingsPage = () => {
     };
 
     return (
-        <Box style={{flexGrow: 1, minHeight: 0}}>
-            <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1.5}}>
-                <IconButton onClick={() => navigate("/")} testId="back">
-                    <ArrowLeftIcon />
-                </IconButton>
-                <Typography variant="h2" style={{flexGrow: 1}}>
-                    Settings
-                </Typography>
-            </Stack>
-            <Divider />
-            <VirtualList spacing={2} padding={2}>
+        <Stack sx={{flexGrow: 1, minHeight: 0}}>
+            <PageHeader title="Settings" backTo="/" />
+            <ScrollArea spacing={2} padding={2}>
                 <Select
                     label="Color scheme"
                     value={setting.colorScheme}
@@ -242,6 +241,7 @@ export const SettingsPage = () => {
                                 .where("id", "=", 1)
                         )
                     }
+                    sx={{alignSelf: "flex-start", minWidth: 240}}
                     testId="color-scheme"
                 >
                     <MenuItem value="dark">Dark</MenuItem>
@@ -254,6 +254,7 @@ export const SettingsPage = () => {
                         db.run(db.query.updateTable("setting").set({activeConnectionId}).where("id", "=", 1))
                     }
                     placeholder="None"
+                    sx={{alignSelf: "flex-start", minWidth: 240}}
                     testId="active-connection"
                 >
                     {connections.map(connection => (
@@ -262,11 +263,11 @@ export const SettingsPage = () => {
                         </MenuItem>
                     ))}
                 </Select>
-                <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
-                    <Typography variant="h3" style={{flexGrow: 1}}>
+                <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
+                    <Typography variant="h3" sx={{flexGrow: 1}}>
                         Connections
                     </Typography>
-                    <DropdownButton label="Add" variant="outlined" align="end" testId="add-connection">
+                    <DropdownButton label="Add" variant="outlined" align="end" data-testid="add-connection">
                         {providers.map(provider => (
                             <MenuItem key={provider} onClick={() => addConnection(provider)}>
                                 {providerInfo[provider].label}
@@ -277,22 +278,27 @@ export const SettingsPage = () => {
                 {connections.map(connection => (
                     <ConnectionCard key={connection.id} connection={connection} />
                 ))}
-                <Stack direction="row" spacing={1} style={{alignItems: "center", mt: 2}}>
-                    <Box style={{flexGrow: 1}}>
+                <Stack direction="row" spacing={1} sx={{alignItems: "center", mt: 2}}>
+                    <Box sx={{flexGrow: 1}}>
                         <Typography variant="h3">Model profiles</Typography>
-                        <Typography variant="caption">
+                        <Typography variant="caption" color="text.secondary">
                             Default prompt and sampling for a model family, matched on the model id when a conversation
                             starts.
                         </Typography>
                     </Box>
-                    <Button variant="outlined" startIcon={<PlusIcon />} onClick={addProfile} testId="add-model-profile">
+                    <Button
+                        variant="outlined"
+                        startIcon={<PlusIcon />}
+                        onClick={addProfile}
+                        data-testid="add-model-profile"
+                    >
                         Add
                     </Button>
                 </Stack>
                 {profiles.map(profile => (
                     <ModelProfileCard key={profile.id} profile={profile} />
                 ))}
-            </VirtualList>
-        </Box>
+            </ScrollArea>
+        </Stack>
     );
 };

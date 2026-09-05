@@ -1,8 +1,6 @@
+import {IconButton, Stack, Tooltip} from "@mui/material";
 import {useState} from "react";
 
-import {Stack} from "../ui/Stack.tsx";
-import {Tooltip} from "../ui/Tooltip.tsx";
-import {IconButton} from "../ui/button/IconButton.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {SendIcon, SquareIcon} from "../ui/icons/Icons.tsx";
 
@@ -28,7 +26,7 @@ export const Composer = ({onSend, disabled = false, placeholder = "Write a messa
     };
 
     return (
-        <Stack direction="row" spacing={1} style={{alignItems: "flex-end", p: 2}}>
+        <Stack direction="row" spacing={1} sx={{alignItems: "flex-end", p: 2}}>
             <TextField
                 placeholder={placeholder}
                 value={draft}
@@ -38,21 +36,23 @@ export const Composer = ({onSend, disabled = false, placeholder = "Write a messa
                 minRows={1}
                 maxRows={6}
                 autoFocus
-                style={{flexGrow: 1}}
+                sx={{flexGrow: 1}}
                 testId="composer"
             />
             {onStop && (
                 <Tooltip title="Stop generating">
-                    <IconButton onClick={onStop} testId="stop">
+                    <IconButton onClick={onStop} data-testid="stop">
                         <SquareIcon />
                     </IconButton>
                 </Tooltip>
             )}
             {!onStop && (
                 <Tooltip title="Enter to send, shift-enter to insert a new line">
-                    <IconButton onClick={send} disabled={draft.trim() === "" || disabled} testId="send">
-                        <SendIcon />
-                    </IconButton>
+                    <span>
+                        <IconButton onClick={send} disabled={draft.trim() === "" || disabled} data-testid="send">
+                            <SendIcon />
+                        </IconButton>
+                    </span>
                 </Tooltip>
             )}
         </Stack>

@@ -1,23 +1,16 @@
+import {Alert, Button, IconButton, Stack, Tooltip, Typography} from "@mui/material";
 import {useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {useDb} from "../db/DatabaseProvider.ts";
-import {openFileDialog} from "../files/fileDialogs.ts";
 import {storeImageFile} from "../images/storeImageFile.ts";
-import {Alert} from "../ui/Alert.tsx";
-import {Box} from "../ui/Box.tsx";
-import {Divider} from "../ui/Divider.tsx";
-import {Stack} from "../ui/Stack.tsx";
-import {Tooltip} from "../ui/Tooltip.tsx";
-import {Typography} from "../ui/Typography.tsx";
-import {VirtualList} from "../ui/VirtualList.tsx";
-import {Button} from "../ui/button/Button.tsx";
-import {IconButton} from "../ui/button/IconButton.tsx";
+import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
-import {ArrowLeftIcon, ImageIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
+import {ImageIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
+import {PageHeader} from "./PageHeader.tsx";
 
 /**
  * Creates or edits a character. A page rather than a dialog so the long text fields can grow freely instead of scrolling
@@ -74,12 +67,12 @@ export const CharacterPage = () => {
     const pickImage = async () => {
         setPickingImage(true);
         try {
-            const path = await openFileDialog({
+            const file = await window.files.openFile({
                 title: "Choose an image",
-                filter: "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg"
+                filters: [{name: "Images", extensions: ["png", "jpg", "jpeg"]}]
             });
-            if (path) {
-                form.setValues({avatarImageId: storeImageFile(db, path)});
+            if (file) {
+                form.setValues({avatarImageId: storeImageFile(db, file.name, file.data)});
                 // Images picked but replaced before saving are never used by anything.
                 if (avatarImageId !== null && avatarImageId !== originalImageId) {
                     db.run(db.query.deleteFrom("image").where("id", "=", avatarImageId));
@@ -103,25 +96,23 @@ export const CharacterPage = () => {
     const addGreeting = () => form.setValues({greetings: [...greetings, ""]});
 
     return (
-        <Box style={{flexGrow: 1, minHeight: 0}} testId="character-page">
-            <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1.5}}>
-                <IconButton onClick={cancel} disabled={form.submitting} testId="back">
-                    <ArrowLeftIcon />
-                </IconButton>
-                <Typography variant="h3" style={{flexGrow: 1}}>
-                    {character ? "Edit character" : "New character"}
-                </Typography>
+        <Stack sx={{flexGrow: 1, minHeight: 0}} data-testid="character-page">
+            <PageHeader
+                title={
+                    <Typography variant="h3" sx={{flexGrow: 1}}>
+                        {character ? "Edit character" : "New character"}
+                    </Typography>
+                }
+            >
                 <Button variant="text" onClick={cancel} disabled={form.submitting}>
                     Cancel
                 </Button>
-                <Button testId="character-save" {...form.submitButton}>
+                <Button variant="contained" data-testid="character-save" {...form.submitButton}>
                     {character ? "Save" : "Create"}
                 </Button>
-            </Stack>
-            <Divider />
-            {/* Every field and greeting is its own row, so only the ones in view are built each frame. */}
-            <VirtualList spacing={2} padding={2} testId="character-form">
-                <Stack direction="row" spacing={2} style={{alignItems: "center"}}>
+            </PageHeader>
+            <ScrollArea spacing={2} padding={2} data-testid="character-form">
+                <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
                     <Avatar imageId={avatarImageId} name={form.values.name} size={64} testId="character-avatar" />
                     <Button
                         variant="outlined"
@@ -129,7 +120,7 @@ export const CharacterPage = () => {
                         onClick={pickImage}
                         loading={pickingImage}
                         disabled={form.submitting}
-                        testId="character-pick-image"
+                        data-testid="character-pick-image"
                     >
                         Choose image
                     </Button>
@@ -140,6 +131,7 @@ export const CharacterPage = () => {
                     label="Prompt"
                     helperText="Describes the character. {{char}} and {{user}} stand for the names."
                     multiline
+                    minRows={3}
                     fullWidth
                     testId="character-prompt"
                     {...form.field("prompt")}
@@ -162,27 +154,31 @@ export const CharacterPage = () => {
                     testId="character-examples"
                     {...form.field("examples")}
                 />
-                <Typography variant="caption">Greetings</Typography>
+                <Typography variant="caption" color="text.secondary">
+                    Greetings
+                </Typography>
                 {greetings.map((greeting, index) => (
                     // Index keys are fine since the list is only edited in place.
-                    <Stack key={index} direction="row" spacing={1} style={{alignItems: "flex-start"}}>
+                    <Stack key={index} direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
                         <TextField
                             value={greeting}
                             onChange={value => setGreeting(index, value)}
                             multiline
                             minRows={2}
                             disabled={form.submitting}
-                            style={{flexGrow: 1}}
+                            sx={{flexGrow: 1}}
                             testId={`character-greeting-${index}`}
                         />
                         <Tooltip title="Remove greeting">
-                            <IconButton
-                                onClick={() => removeGreeting(index)}
-                                disabled={form.submitting}
-                                testId={`character-remove-greeting-${index}`}
-                            >
-                                <Trash2Icon />
-                            </IconButton>
+                            <span>
+                                <IconButton
+                                    onClick={() => removeGreeting(index)}
+                                    disabled={form.submitting}
+                                    data-testid={`character-remove-greeting-${index}`}
+                                >
+                                    <Trash2Icon />
+                                </IconButton>
+                            </span>
                         </Tooltip>
                     </Stack>
                 ))}
@@ -194,13 +190,13 @@ export const CharacterPage = () => {
                     startIcon={<PlusIcon />}
                     onClick={addGreeting}
                     disabled={form.submitting}
-                    style={{alignSelf: "flex-start"}}
-                    testId="character-add-greeting"
+                    sx={{alignSelf: "flex-start"}}
+                    data-testid="character-add-greeting"
                 >
                     Add greeting
                 </Button>
                 {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
-            </VirtualList>
-        </Box>
+            </ScrollArea>
+        </Stack>
     );
 };

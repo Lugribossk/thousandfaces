@@ -8,8 +8,6 @@ import {createDatabase, migrateDatabase} from "./Database.ts";
 import {openSqlite} from "./SqliteHandle.ts";
 import {jsonColumns} from "./jsonColumns.ts";
 
-// This file has to be run with Node rather than Bun since Bun fails to import kysely-codegen.
-
 /**
  * Documentation for tables and columns, added to the generated types as JSDoc so it shows up in the IDE wherever they are
  * used. SQLite has no comments of its own. Keys are the camelCase table name, optionally followed by a column.
@@ -139,6 +137,8 @@ await generate({
             "connection.thinking": "Generated<0 | 1>",
             // Override keys use the database column names, unlike the comments below.
             "setting.color_scheme": "Generated<'light' | 'dark'>",
+            // node:sqlite reads blobs as Uint8Array.
+            "image.data": "Uint8Array",
             ...jsonColumnOverrides
         }
     }

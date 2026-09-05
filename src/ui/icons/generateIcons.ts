@@ -5,8 +5,8 @@ import {format} from "oxfmt";
 
 import oxfmtConfig from "../../../oxfmt.config.ts";
 
-// Creates icon components in Icons.tsx from the Lucide svg files.
-// The /*#__PURE__*/ annotations let the bundler exclude every icon the app does not import.
+// Creates icon components in Icons.tsx from the Lucide svg files, with the content of each svg as JSX. The /*#__PURE__*/
+// annotations let the bundler exclude every icon the app does not import.
 
 const iconsDir = path.join(import.meta.dirname, "../../../node_modules/lucide-static/icons");
 const outFile = path.join(import.meta.dirname, "Icons.tsx");
@@ -20,29 +20,40 @@ for (const file of fs.readdirSync(iconsDir).filter(file => file.endsWith(".svg")
         .basename(file, ".svg")
         .replace(/^(\w)|(-\w)/g, s => (s.length === 1 ? s : s[1]).toLocaleUpperCase());
 
-    let svg = fs.readFileSync(path.join(iconsDir, file), "utf8");
+    const svg = fs.readFileSync(path.join(iconsDir, file), "utf8");
 
     if (!svg.includes('viewBox="0 0 24 24"') || !svg.includes('width="24"') || !svg.includes('height="24"')) {
         throw new Error(`Invalid size for ${file}. Icons must be 24x24 with a matching viewBox.`);
     }
+    if (svg.includes(' id="') || svg.includes(' style="') || svg.includes("xlink:href")) {
+        throw new Error(`Unexpected id/style/xlink attribute on elements for ${file}`);
+    }
 
-    svg = svg.replace(/<!--[\s\S]*?-->/g, "");
-    svg = svg.replace(/ class="[^"]*"/g, "");
+    // The elements inside the root, whose stroke styling createIcon applies.
+    const match = svg.match(/<svg[^>]+>([\s\S]+?)<\/svg>/);
+    if (!match) {
+        throw new Error(`Unable to extract the content of ${file}`);
+    }
+    let content = match[1]!;
+    // Attributes with dashes become their JSX names.
+    content = content.replace(
+        /(\w+)-(\w+)=/g,
+        (_match, a: string, b: string) => `${a}${b[0]!.toUpperCase()}${b.slice(1)}=`
+    );
     // Simplify coordinates with many decimals.
-    svg = svg.replace(/\d+\.\d{4,}/g, s => parseFloat(s).toFixed(2));
-    // Collapse whitespace.
-    svg = svg.replace(/\s+/g, " ").replaceAll("> <", "><").trim();
+    content = content.replace(/\d+\.\d{4,}/g, s => parseFloat(s).toFixed(2));
+    content = content.trim();
 
     const existing = icons.get(name);
-    if (existing && existing !== svg) {
+    if (existing && existing !== content) {
         throw new Error(`Name collision with different content: ${file} also maps to ${name}Icon`);
     }
-    icons.set(name, svg);
+    icons.set(name, content);
 }
 
 const components = [...icons.entries()].map(
-    ([name, svg]) =>
-        `export const ${name}Icon = /*#__PURE__*/ createIcon(${JSON.stringify(name)}, ${JSON.stringify(svg)});`
+    ([name, content]) =>
+        `export const ${name}Icon = /*#__PURE__*/ createIcon(${JSON.stringify(name)}, <>${content}</>);`
 );
 
 const source = `// AUTO-GENERATED FILE - DO NOT EDIT! Regenerate with: npm run generate:icons

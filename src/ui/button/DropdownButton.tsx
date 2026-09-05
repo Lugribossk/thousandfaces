@@ -1,45 +1,75 @@
-import type {ReactNode} from "react";
+import {Button, type ButtonProps, IconButton, type IconButtonProps, Menu} from "@mui/material";
+import {Children, cloneElement, isValidElement, type MouseEvent, type ReactNode, useState} from "react";
 
-import {Menu, type MenuProps} from "../Menu.tsx";
 import {ChevronDownIcon} from "../icons/Icons.tsx";
 
-import {Button, type ButtonColor, type ButtonVariant} from "./Button.tsx";
-import {IconButton} from "./IconButton.tsx";
+type LabelVariant = Omit<ButtonProps, "onClick" | "children"> & {
+    /** Renders as a Button with this label and a chevron. */
+    label: string;
+    icon?: never;
+};
 
-type Common = Pick<MenuProps, "children" | "disabled" | "side" | "align" | "testId">;
+type IconVariant = Omit<IconButtonProps, "onClick" | "children"> & {
+    /** Renders as an IconButton showing this icon. */
+    icon: ReactNode;
+    label?: never;
+};
 
-export type DropdownButtonProps = Common &
-    (
-        | {
-              /** Renders as a Button with this label and a chevron. */
-              label: string;
-              icon?: never;
-              variant?: ButtonVariant;
-              color?: ButtonColor;
-          }
-        | {
-              /** Renders as an IconButton showing this icon. */
-              icon: ReactNode;
-              label?: never;
-              variant?: never;
-              color?: never;
-          }
-    );
+export type DropdownButtonProps = (LabelVariant | IconVariant) & {
+    /** Mui MenuItems with an onClick each. The menu closes when one is picked. */
+    children: ReactNode;
+    /** Which edge of the button the menu lines up with; "end" right-aligns a menu below its button. */
+    align?: "start" | "end";
+};
+
+const isIconVariant = (props: LabelVariant | IconVariant): props is IconVariant => props.icon !== undefined;
 
 /** A Button or IconButton that opens a Menu of its MenuItem children. */
-export const DropdownButton = ({children, disabled, side, align, testId, ...props}: DropdownButtonProps) => {
-    const trigger =
-        props.icon !== undefined ? (
-            <IconButton disabled={disabled}>{props.icon}</IconButton>
-        ) : (
-            <Button variant={props.variant} color={props.color} disabled={disabled} endIcon={<ChevronDownIcon />}>
-                {props.label}
+export const DropdownButton = ({children, align = "start", ...props}: DropdownButtonProps) => {
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+    const open = (event: MouseEvent<HTMLElement>) => setAnchor(event.currentTarget);
+    const close = () => setAnchor(null);
+
+    const items = Children.map(children, child =>
+        isValidElement<{onClick?: () => void}>(child)
+            ? cloneElement(child, {
+                  onClick: () => {
+                      close();
+                      child.props.onClick?.();
+                  }
+              })
+            : child
+    );
+
+    let button: ReactNode;
+    if (isIconVariant(props)) {
+        const {icon, ...buttonProps} = props;
+        button = (
+            <IconButton {...buttonProps} onClick={open}>
+                {icon}
+            </IconButton>
+        );
+    } else {
+        const {label, ...buttonProps} = props;
+        button = (
+            <Button variant="contained" endIcon={<ChevronDownIcon />} {...buttonProps} onClick={open}>
+                {label}
             </Button>
         );
+    }
 
     return (
-        <Menu trigger={trigger} disabled={disabled} side={side} align={align} testId={testId}>
-            {children}
-        </Menu>
+        <>
+            {button}
+            <Menu
+                open={anchor !== null}
+                anchorEl={anchor}
+                onClose={close}
+                anchorOrigin={{vertical: "bottom", horizontal: align === "end" ? "right" : "left"}}
+                transformOrigin={{vertical: "top", horizontal: align === "end" ? "right" : "left"}}
+            >
+                {items}
+            </Menu>
+        </>
     );
 };

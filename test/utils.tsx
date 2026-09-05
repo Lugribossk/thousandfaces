@@ -1,28 +1,20 @@
-import {TooltipProvider} from "@gpuix/react";
-import {type App, connectTest} from "@gpuix/react/automation";
-import {createTestRoot, type TestRenderer, type TestRoot} from "@gpuix/react/testing";
+import {render as renderDom, type RenderResult} from "@testing-library/react";
+import {userEvent, type UserEvent} from "@testing-library/user-event";
 import type {ReactNode} from "react";
-import {afterEach} from "vitest";
 
 import {createDatabase, type Database, migrateDatabase} from "../src/db/Database.ts";
 import {DatabaseProvider} from "../src/db/DatabaseProvider.ts";
 import {openSqlite} from "../src/db/SqliteHandle.ts";
-import {DialogProvider} from "../src/ui/Dialog.tsx";
 import {ThemeProvider} from "../src/ui/theme/ThemeProvider.tsx";
 
-let testRoot: TestRoot | undefined;
-
-/** Renders the given UI headlessly and returns an automation App for driving it, plus the renderer for inspecting the rendered content. */
-export const render = async (node: ReactNode): Promise<{app: App; renderer: TestRenderer}> => {
-    testRoot = createTestRoot();
-    testRoot.render(node);
-    return {app: await connectTest(testRoot.renderer), renderer: testRoot.renderer};
+/**
+ * Renders the given UI under the app's providers, in jsdom, and returns Testing Library's queries plus a user for
+ * clicking and typing. Test files that render need `// @vitest-environment jsdom` at the top.
+ */
+export const render = (node: ReactNode): RenderResult & {user: UserEvent} => {
+    const result = renderDom(<ThemeProvider mode="dark">{node}</ThemeProvider>);
+    return {...result, user: userEvent.setup()};
 };
-
-afterEach(() => {
-    testRoot?.unmount();
-    testRoot = undefined;
-});
 
 export const createTestDatabase = async (): Promise<Database> => {
     const db = createDatabase(openSqlite(":memory:"));
@@ -32,10 +24,6 @@ export const createTestDatabase = async (): Promise<Database> => {
 
 export const TestProviders = ({db, children}: {db: Database; children: ReactNode}) => (
     <DatabaseProvider value={db}>
-        <ThemeProvider mode="dark">
-            <TooltipProvider>
-                <DialogProvider>{children}</DialogProvider>
-            </TooltipProvider>
-        </ThemeProvider>
+        <ThemeProvider mode="dark">{children}</ThemeProvider>
     </DatabaseProvider>
 );

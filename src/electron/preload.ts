@@ -1,14 +1,28 @@
-import {contextBridge} from "electron";
+import {parseArgs} from "node:util";
+
+import {contextBridge, ipcRenderer} from "electron";
 
 import {openSqlite} from "../db/SqliteHandle.ts";
 
+import {type FileBridge, fileChannels} from "./fileBridge.ts";
 import {wrapHandle} from "./sqliteBridge.ts";
 
 // The preload has Node, so the database is opened here and the renderer reaches it through the context bridge without
-// nodeIntegration. Main passes the path, see main.ts.
-const dbPath = process.argv.find(arg => arg.startsWith("--db="))?.slice("--db=".length);
-if (!dbPath) {
+// nodeIntegration. Main passes the path in among Chromium's own flags for the renderer process, see main.ts.
+const {values: args} = parseArgs({
+    args: process.argv.slice(1),
+    options: {db: {type: "string"}},
+    strict: false,
+    allowPositionals: true
+});
+if (typeof args.db !== "string") {
     throw new Error("The preload needs the database path in --db=");
 }
 
-contextBridge.exposeInMainWorld("sqlite", wrapHandle(openSqlite(dbPath)));
+contextBridge.exposeInMainWorld("sqlite", wrapHandle(openSqlite(args.db)));
+
+const files: FileBridge = {
+    openFile: options => ipcRenderer.invoke(fileChannels.open, options),
+    saveFile: options => ipcRenderer.invoke(fileChannels.save, options)
+};
+contextBridge.exposeInMainWorld("files", files);

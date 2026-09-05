@@ -8,7 +8,7 @@ export type ImageInfo = {
 
 const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-const latin1 = (bytes: Uint8Array): string => Buffer.from(bytes).toString("latin1");
+const latin1 = (bytes: Uint8Array): string => new TextDecoder("latin1").decode(bytes);
 
 /** Reads the dimensions and metadata out of the headers of a PNG or JPEG file. Undefined when it is neither. */
 export const readImageInfo = (bytes: Uint8Array): ImageInfo | undefined => {

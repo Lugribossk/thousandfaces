@@ -1,30 +1,27 @@
-import {type FunctionComponent, memo} from "react";
+import {styled, SvgIcon, type SvgIconProps} from "@mui/material";
+import {type FunctionComponent, memo, type ReactNode} from "react";
 
-import {useTheme} from "../theme/ThemeProvider.tsx";
-import {type Color, resolveSx, type Sx} from "../theme/sx.ts";
+// Lucide icons are strokes, where Mui's icons are fills.
+const LucideSvg = styled(SvgIcon)({
+    fill: "none",
+    stroke: "currentColor",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+});
 
-export type IconProps = {
-    size?: number;
-    color?: Color;
-    style?: Sx;
-    testId?: string;
-};
-
-/** Creates an icon component from raw svg markup. Used by the generated Icons.tsx. */
-export const createIcon = (name: string, source: string): FunctionComponent<IconProps> => {
-    const Icon = ({size = 24, color, style, testId}: IconProps) => {
-        const theme = useTheme();
-
-        // gpuix draws svgs as one monochrome shape tinted by color; without a color it does not paint at all.
-        return (
-            <svg
-                source={source}
-                testId={testId ?? `${name}Icon`}
-                style={resolveSx(theme, {width: size, height: size, color: color ?? "text.primary", ...style})}
-            />
-        );
-    };
+/**
+ * Creates an icon component from the content of a 24x24 Lucide svg. Used by the generated Icons.tsx. Takes Mui's icon
+ * props, so `fontSize="small"` or `fontSize="inherit"` size it and it inherits the surrounding text color.
+ */
+export const createIcon = (name: string, content: ReactNode): FunctionComponent<SvgIconProps> => {
+    const Icon: FunctionComponent<SvgIconProps> & {muiName: string} = ({ref, ...props}) => (
+        <LucideSvg ref={ref} data-testid={`${name}Icon`} strokeWidth={2} {...props}>
+            {content}
+        </LucideSvg>
+    );
     Icon.displayName = `${name}Icon`;
+    // Marks it as an icon for the Mui components that size and space their icon children.
+    Icon.muiName = SvgIcon.muiName;
 
     return memo(Icon);
 };

@@ -1,22 +1,35 @@
+// @vitest-environment jsdom
+import {MenuItem} from "@mui/material";
 import {describe, expect, it, vi} from "vitest";
 
-import {MenuItem} from "../../src/ui/Menu";
 import {Select} from "../../src/ui/form/Select.tsx";
-import {render} from "../utils";
+import {render} from "../utils.tsx";
 
 describe("Select", () => {
     it("picks a MenuItem and reports its value", async () => {
         const onChange = vi.fn();
-        const {app} = await render(
+        const view = render(
             <Select value="" onChange={onChange} placeholder="Pick a model" testId="model">
                 <MenuItem value="claude-sonnet-5">Sonnet</MenuItem>
                 <MenuItem value="claude-opus-5">Opus</MenuItem>
             </Select>
         );
 
-        await app.getByTestId("model").click();
-        await app.getByText("Opus").click();
+        expect(view.getByText("Pick a model")).toBeDefined();
+
+        await view.user.click(view.getByTestId("model"));
+        await view.user.click(view.getByText("Opus"));
 
         expect(onChange).toHaveBeenCalledWith("claude-opus-5");
+    });
+
+    it("shows the picked item's content", () => {
+        const view = render(
+            <Select value="claude-opus-5" onChange={() => {}} testId="model">
+                <MenuItem value="claude-opus-5">Opus</MenuItem>
+            </Select>
+        );
+
+        expect(view.getByTestId("model").textContent).toBe("Opus");
     });
 });

@@ -1,3 +1,4 @@
+import {Alert, Box, Button, CircularProgress, Divider, IconButton, Stack, Typography} from "@mui/material";
 import {Suspense, use, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
@@ -5,21 +6,14 @@ import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {matchModelProfile} from "../llm/modelProfiles.ts";
-import {Alert} from "../ui/Alert.tsx";
-import {Box} from "../ui/Box.tsx";
-import {Divider} from "../ui/Divider.tsx";
-import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
-import {Stack} from "../ui/Stack.tsx";
-import {Typography} from "../ui/Typography.tsx";
-import {VirtualList} from "../ui/VirtualList.tsx";
-import {Button} from "../ui/button/Button.tsx";
-import {IconButton} from "../ui/button/IconButton.tsx";
+import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
-import {ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon} from "../ui/icons/Icons.tsx";
+import {ChevronLeftIcon, ChevronRightIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
+import {PageHeader} from "./PageHeader.tsx";
 
 /**
  * Sets up a conversation before it starts: the prompts are copied from the model profile and character into local state,
@@ -28,32 +22,33 @@ import {Composer} from "./Composer.tsx";
 export const NewConversationPage = () => {
     const {characterId} = useParams<{characterId: string}>();
     const db = useDb("character");
-    const [, navigate] = useLocation();
 
     const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
 
     return (
-        <Box style={{flexGrow: 1, minHeight: 0}}>
-            <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1.5}}>
-                <IconButton onClick={() => navigate(`/characters/${characterId}`)} testId="back">
-                    <ArrowLeftIcon />
-                </IconButton>
-                <Avatar imageId={character.avatarImageId} name={character.name} />
-                <Box style={{flexGrow: 1, minWidth: 0}}>
-                    <Typography variant="h3">New conversation</Typography>
-                    <Typography variant="caption">{character.name}</Typography>
-                </Box>
+        <Stack sx={{flexGrow: 1, minHeight: 0}}>
+            <PageHeader
+                backTo={`/characters/${characterId}`}
+                avatar={<Avatar imageId={character.avatarImageId} name={character.name} />}
+                title={
+                    <Box sx={{flexGrow: 1, minWidth: 0}}>
+                        <Typography variant="h3">New conversation</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            {character.name}
+                        </Typography>
+                    </Box>
+                }
+            >
                 {/* Shows nothing until the model is known, and nothing at all on failure since the form reports that. */}
                 <Suspense>
                     <ActiveModelCaption />
                 </Suspense>
-            </Stack>
-            <Divider />
+            </PageHeader>
             {/* Only the form waits for the model, so the header stays put while it loads. Errors go to the app's boundary. */}
-            <Suspense fallback={<LoadingIndicator />}>
+            <Suspense fallback={<CircularProgress sx={{m: "auto"}} />}>
                 <NewConversationForm characterId={characterId} />
             </Suspense>
-        </Box>
+        </Stack>
     );
 };
 
@@ -68,7 +63,7 @@ const ActiveModelCaption = () => {
     const profile = matchModelProfile(db.findAll(db.query.selectFrom("modelProfile").selectAll()), active.modelId);
 
     return (
-        <Typography variant="caption" testId="active-model">
+        <Typography variant="caption" color="text.secondary" data-testid="active-model">
             {`${active.connection.name} · ${active.modelId} · ${profile?.name ?? "No profile"}`}
         </Typography>
     );
@@ -182,15 +177,18 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
 
     return (
         <>
-            <VirtualList spacing={2} padding={2} testId="new-conversation-form">
+            <ScrollArea spacing={2} padding={2} data-testid="new-conversation-form">
                 {active.error && (
-                    <Alert severity="error" testId="active-model-error">
-                        <Typography color="error.main" style={{flexGrow: 1}}>
-                            {active.error}
-                        </Typography>
-                        <Button variant="text" color="error" onClick={retry}>
-                            Retry
-                        </Button>
+                    <Alert
+                        severity="error"
+                        action={
+                            <Button color="error" size="small" onClick={retry}>
+                                Retry
+                            </Button>
+                        }
+                        data-testid="active-model-error"
+                    >
+                        {active.error}
                     </Alert>
                 )}
                 <TextField
@@ -227,30 +225,30 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     {...form.field("examples")}
                 />
                 <Stack spacing={0.5}>
-                    <Stack direction="row" spacing={1} style={{alignItems: "center"}}>
-                        <Typography variant="caption" style={{flexGrow: 1}}>
+                    <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
+                        <Typography variant="caption" color="text.secondary" sx={{flexGrow: 1}}>
                             Greeting
                         </Typography>
                         {greetings.length > 1 && (
                             <>
                                 <IconButton
+                                    size="small"
                                     onClick={() => pickGreeting(greetingIndex - 1)}
                                     disabled={greetingIndex === 0}
-                                    style={{p: 0.5}}
-                                    testId="previous-greeting"
+                                    data-testid="previous-greeting"
                                 >
-                                    <ChevronLeftIcon size={16} />
+                                    <ChevronLeftIcon fontSize="inherit" />
                                 </IconButton>
-                                <Typography variant="caption" testId="greeting-position">
+                                <Typography variant="caption" data-testid="greeting-position">
                                     {`${greetingIndex + 1} / ${greetings.length}`}
                                 </Typography>
                                 <IconButton
+                                    size="small"
                                     onClick={() => pickGreeting(greetingIndex + 1)}
                                     disabled={greetingIndex === greetings.length - 1}
-                                    style={{p: 0.5}}
-                                    testId="next-greeting"
+                                    data-testid="next-greeting"
                                 >
-                                    <ChevronRightIcon size={16} />
+                                    <ChevronRightIcon fontSize="inherit" />
                                 </IconButton>
                             </>
                         )}
@@ -265,7 +263,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     />
                 </Stack>
                 {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
-            </VirtualList>
+            </ScrollArea>
             <Divider />
             <Composer
                 onSend={message => void form.submit({message})}

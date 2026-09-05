@@ -15,7 +15,7 @@ export const getLogger = (...category: string[]): Logger => getLogTapeLogger([RO
 
 export const configureLogging = () => {
     configureSync({
-        // bun --hot re-runs this on every reload, which throws unless reset: true.
+        // A hot reload of the entry runs this again, which throws unless reset: true.
         reset: true,
         sinks: {
             console: getConsoleSink({

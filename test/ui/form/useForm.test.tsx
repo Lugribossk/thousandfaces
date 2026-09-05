@@ -1,9 +1,11 @@
+// @vitest-environment jsdom
+import {Button, Stack, Typography} from "@mui/material";
+import {waitFor} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
 
-import {Button} from "../../../src/ui/button/Button.tsx";
 import {TextField} from "../../../src/ui/form/TextField.tsx";
-import {useForm} from "../../../src/ui/form/useForm";
-import {render} from "../../utils";
+import {useForm} from "../../../src/ui/form/useForm.ts";
+import {render} from "../../utils.tsx";
 
 type Values = {name: string; nickname: string};
 
@@ -15,52 +17,53 @@ const Form = ({onSubmit}: {onSubmit: (values: Values) => Promise<void> | void}) 
     });
 
     return (
-        <div style={{display: "flex", flexDirection: "column", width: 300}}>
+        <Stack sx={{width: 300}}>
             <TextField label="Name" helperText="Shown to others." testId="name" {...form.field("name")} />
             <TextField label="Nickname" testId="nickname" {...form.field("nickname")} />
-            <Button testId="save" {...form.submitButton}>
+            <Button data-testid="save" {...form.submitButton}>
                 Save
             </Button>
-            {form.submitError !== undefined && <text testId="submit-error">{form.submitError.message}</text>}
-        </div>
+            {form.submitError !== undefined && (
+                <Typography data-testid="submit-error">{form.submitError.message}</Typography>
+            )}
+        </Stack>
     );
 };
 
 describe("useForm", () => {
     it("shows the static helper text until a submit reveals the error", async () => {
         const onSubmit = vi.fn();
-        const {app, renderer} = await render(<Form onSubmit={onSubmit} />);
-        expect(renderer.findByText("Shown to others.")).toBeDefined();
+        const view = render(<Form onSubmit={onSubmit} />);
+        expect(view.getByText("Shown to others.")).toBeDefined();
 
-        await app.getByTestId("save").click();
+        await view.user.click(view.getByTestId("save"));
 
         expect(onSubmit).not.toHaveBeenCalled();
-        expect(renderer.findByText("A name is required.")).toBeDefined();
+        expect(view.getByText("A name is required.")).toBeDefined();
     });
 
     it("shows the error once the field was edited to something invalid", async () => {
-        const {app, renderer} = await render(<Form onSubmit={() => {}} />);
+        const view = render(<Form onSubmit={() => {}} />);
 
-        await app.getByTestId("name").fill("Perseus");
-        expect(renderer.findByText("A name is required.")).toBeUndefined();
+        await view.user.type(view.getByTestId("name"), "Perseus");
+        expect(view.queryByText("A name is required.")).toBeNull();
 
-        await app.getByTestId("name").fill("");
-        expect(renderer.findByText("A name is required.")).toBeDefined();
+        await view.user.clear(view.getByTestId("name"));
+        expect(view.queryByText("A name is required.")).not.toBeNull();
     });
 
     it("submits the values from enter in a field", async () => {
         const onSubmit = vi.fn();
-        const {app} = await render(<Form onSubmit={onSubmit} />);
+        const view = render(<Form onSubmit={onSubmit} />);
 
-        await app.getByTestId("name").fill("Perseus");
-        await app.getByTestId("nickname").fill("Percy");
-        await app.getByTestId("nickname").press("enter");
+        await view.user.type(view.getByTestId("name"), "Perseus");
+        await view.user.type(view.getByTestId("nickname"), "Percy{Enter}");
 
         expect(onSubmit).toHaveBeenCalledWith({name: "Perseus", nickname: "Percy"});
     });
 
     it("keeps what onSubmit threw", async () => {
-        const {app, renderer} = await render(
+        const view = render(
             <Form
                 onSubmit={() => {
                     throw new Error("Server said no");
@@ -68,10 +71,9 @@ describe("useForm", () => {
             />
         );
 
-        await app.getByTestId("name").fill("Perseus");
-        await app.getByTestId("save").click();
-        await app.getByTestId("submit-error").waitFor();
+        await view.user.type(view.getByTestId("name"), "Perseus");
+        await view.user.click(view.getByTestId("save"));
 
-        expect(renderer.findByText("Server said no")).toBeDefined();
+        await waitFor(() => expect(view.getByText("Server said no")).toBeDefined());
     });
 });

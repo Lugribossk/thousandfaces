@@ -1,5 +1,4 @@
-import zlib from "node:zlib";
-
+import {concatBytes, crc32, fromBase64, toBase64} from "../data/bytes.ts";
 import type {Database} from "../db/Database.ts";
 import type {DB} from "../db/schema.ts";
 import {readImageInfo} from "../images/imageInfo.ts";
@@ -17,6 +16,17 @@ type CardDb = Database<Pick<DB, "character" | "image">>;
 
 /** The PNG text chunk keywords cards are stored under, newest spec first. */
 const chunkKeywords = ["ccv3", "chara"];
+
+// PNG chunk types and keywords are latin1, the card JSON is utf8, and what is encoded is ASCII either way.
+const latin1 = new TextDecoder("latin1");
+const utf8 = new TextDecoder();
+const ascii = new TextEncoder();
+
+const uint32 = (value: number): Uint8Array => {
+    const bytes = new Uint8Array(4);
+    new DataView(bytes.buffer).setUint32(0, value);
+    return bytes;
+};
 
 /**
  * Accepts the JSON of a v1, v2 or v3 card. v1 cards, which are the bare fields without a wrapper, are wrapped as v2 so
@@ -45,7 +55,7 @@ export const readCardFromPng = (text: Record<string, string>): CharacterCard | u
     for (const keyword of chunkKeywords) {
         const encoded = text[keyword];
         if (encoded !== undefined) {
-            return parseCharacterCard(JSON.parse(Buffer.from(encoded, "base64").toString("utf8")));
+            return parseCharacterCard(JSON.parse(utf8.decode(fromBase64(encoded))));
         }
     }
     return undefined;
@@ -108,7 +118,7 @@ export const cardFromCharacter = (fields: CharacterFields, card: Record<string, 
  * Returns the PNG with the card in its text chunks, replacing any card already there. Written under both keywords, as
  * a v2 card for older readers and a v3 card for newer ones.
  */
-export const embedCardInPng = (png: Uint8Array, card: CharacterCard): Buffer => {
+export const embedCardInPng = (png: Uint8Array, card: CharacterCard): Uint8Array => {
     const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
     const signatureLength = 8;
     const parts: Uint8Array[] = [png.subarray(0, signatureLength)];
@@ -116,14 +126,9 @@ export const embedCardInPng = (png: Uint8Array, card: CharacterCard): Buffer => 
     let offset = signatureLength;
     while (offset + 8 <= png.length) {
         const length = view.getUint32(offset);
-        const type = Buffer.from(png.subarray(offset + 4, offset + 8)).toString("latin1");
+        const type = latin1.decode(png.subarray(offset + 4, offset + 8));
         const chunk = png.subarray(offset, offset + 12 + length);
-        const keyword =
-            type === "tEXt"
-                ? Buffer.from(chunk.subarray(8, 8 + length))
-                      .toString("latin1")
-                      .split("\0")[0]
-                : "";
+        const keyword = type === "tEXt" ? latin1.decode(chunk.subarray(8, 8 + length)).split("\0")[0] : "";
         if (type === "IEND") {
             parts.push(
                 textChunk("chara", {...card, spec: "chara_card_v2", spec_version: "2.0"}),
@@ -135,21 +140,17 @@ export const embedCardInPng = (png: Uint8Array, card: CharacterCard): Buffer => 
         }
         offset += 12 + length;
     }
-    return Buffer.concat(parts);
+    return concatBytes(parts);
 };
 
-const textChunk = (keyword: string, card: CharacterCard): Buffer => {
-    const data = Buffer.concat([
-        Buffer.from(keyword, "latin1"),
-        Buffer.from([0]),
-        Buffer.from(Buffer.from(JSON.stringify(card), "utf8").toString("base64"), "latin1")
+const textChunk = (keyword: string, card: CharacterCard): Uint8Array => {
+    const data = concatBytes([
+        ascii.encode(keyword),
+        new Uint8Array([0]),
+        ascii.encode(toBase64(ascii.encode(JSON.stringify(card))))
     ]);
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    const typeAndData = Buffer.concat([Buffer.from("tEXt", "latin1"), data]);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(zlib.crc32(typeAndData));
-    return Buffer.concat([length, typeAndData, crc]);
+    const typeAndData = concatBytes([ascii.encode("tEXt"), data]);
+    return concatBytes([uint32(data.length), typeAndData, uint32(crc32(typeAndData))]);
 };
 
 /**
@@ -169,11 +170,11 @@ export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: stri
         avatarImageId = db.run(
             db.query
                 .insertInto("image")
-                .values({mimeType: info.mimeType, width: info.width, height: info.height, data: Buffer.from(file)})
+                .values({mimeType: info.mimeType, width: info.width, height: info.height, data: file})
                 .returning("id")
         ).id;
     } else if (fileName.toLowerCase().endsWith(".json")) {
-        card = parseCharacterCard(JSON.parse(Buffer.from(file).toString("utf8")));
+        card = parseCharacterCard(JSON.parse(utf8.decode(file)));
     } else {
         throw new Error("Only PNG and JSON character cards are supported.");
     }
@@ -191,7 +192,7 @@ export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: stri
 };
 
 /** The character as a card PNG. Needs a PNG avatar to embed the card in; other formats cannot carry it. */
-export const exportCharacterCard = (db: CardDb, characterId: string): Buffer => {
+export const exportCharacterCard = (db: CardDb, characterId: string): Uint8Array => {
     const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
     const avatar =
         character.avatarImageId === null

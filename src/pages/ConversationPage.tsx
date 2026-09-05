@@ -1,6 +1,18 @@
+import {
+    Box,
+    CircularProgress,
+    Divider,
+    IconButton,
+    Paper,
+    Popover,
+    Stack,
+    Tooltip,
+    Typography,
+    useTheme
+} from "@mui/material";
 import type {Selectable} from "kysely";
-import {memo, type RefObject, Suspense, use, useRef, useState} from "react";
-import {useLocation, useParams} from "wouter";
+import {memo, type RefObject, Suspense, use, useEffect, useRef, useState} from "react";
+import {useParams} from "wouter";
 
 import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
 import {MessageTree, type PathEntry} from "../data/messageTree.ts";
@@ -8,20 +20,9 @@ import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Message} from "../db/schema.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
-import {Box} from "../ui/Box.tsx";
-import {CircularProgress} from "../ui/CircularProgress.tsx";
-import {Divider} from "../ui/Divider.tsx";
-import {LoadingIndicator} from "../ui/LoadingIndicator.tsx";
-import {Paper} from "../ui/Paper.tsx";
-import {Popover} from "../ui/Popover.tsx";
-import {Stack} from "../ui/Stack.tsx";
-import {Tooltip} from "../ui/Tooltip.tsx";
-import {Typography} from "../ui/Typography.tsx";
-import {VirtualList} from "../ui/VirtualList.tsx";
-import {IconButton} from "../ui/button/IconButton.tsx";
+import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {
-    ArrowLeftIcon,
     CheckIcon,
     ChevronLeftIcon,
     ChevronRightIcon,
@@ -30,12 +31,11 @@ import {
     Trash2Icon,
     XIcon
 } from "../ui/icons/Icons.tsx";
-import {useTheme} from "../ui/theme/ThemeProvider.tsx";
-import type {Sx} from "../ui/theme/sx.ts";
 
 import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
 import {MessageText} from "./MessageText.tsx";
+import {PageHeader} from "./PageHeader.tsx";
 
 /** What the page does when a message's controls are used. */
 type MessageActions = {
@@ -96,10 +96,8 @@ const MessageBubble = memo(function MessageBubble({
     // Controls on older messages are kept quiet at the disabled opacity, lighting up on hover. Disabled ones already
     // have that opacity, so putting it on the enabled ones keeps the row even instead of compounding on a dimmed row.
     const dim = !latest && !editing;
-    const quiet = (disabled: boolean): Sx =>
-        dim && !disabled
-            ? {opacity: theme.palette.action.disabledOpacity, hover: {opacity: 1, bgcolor: "action.hover"}}
-            : {};
+    const quiet = (disabled: boolean) =>
+        dim && !disabled ? {opacity: theme.palette.action.disabledOpacity, "&:hover": {opacity: 1}} : {};
 
     const saveEdit = () => {
         const content = draft?.trim() ?? "";
@@ -113,8 +111,8 @@ const MessageBubble = memo(function MessageBubble({
     };
 
     return (
-        <Box style={{gap: 0.25, width: "100%"}}>
-            <Typography variant="caption" style={{fontWeight: theme.typography.fontWeightMedium}}>
+        <Stack spacing={0.25} sx={{width: "100%"}}>
+            <Typography variant="caption" color="text.secondary" sx={{fontWeight: theme.typography.fontWeightMedium}}>
                 {fromUser ? names.user : names.char}
             </Typography>
             {editing && (
@@ -132,41 +130,52 @@ const MessageBubble = memo(function MessageBubble({
             )}
             {!editing && (
                 <Paper
-                    testId={`message-${message.role}`}
-                    style={{
+                    data-testid={`message-${message.role}`}
+                    sx={{
                         py: 1,
                         px: 1.5,
+                        display: "flex",
+                        flexDirection: "column",
                         gap: 0.5,
-                        userSelect: "text",
                         // The user's messages sit flat on the page, the character's are raised.
                         ...(fromUser ? {bgcolor: "background.default"} : {})
                     }}
                 >
                     {message.thinking !== null && (
-                        <Typography variant="caption" color="text.secondary" testId="message-thinking">
+                        <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{userSelect: "text"}}
+                            data-testid="message-thinking"
+                        >
                             {message.thinking}
                         </Typography>
                     )}
                     {message.content !== null && <MessageText text={resolveMacros(message.content, names)} />}
-                    {pending && empty && <LoadingIndicator size={6} style={{height: 20}} testId="reply-pending" />}
+                    {pending && empty && <CircularProgress size={16} data-testid="reply-pending" />}
                     {message.error !== null && (
-                        <Typography variant="caption" color="error.main" testId="message-error">
+                        <Typography
+                            variant="caption"
+                            color="error.main"
+                            sx={{userSelect: "text"}}
+                            data-testid="message-error"
+                        >
                             {message.error}
                         </Typography>
                     )}
                 </Paper>
             )}
-            <Stack direction="row" style={{alignItems: "center", alignSelf: "flex-start"}} testId="message-controls">
+            <Stack direction="row" sx={{alignItems: "center", alignSelf: "flex-start"}} data-testid="message-controls">
                 {editing && (
                     <>
                         <Tooltip title="Save">
-                            <IconButton onClick={saveEdit} style={{p: 0.5}} testId="save-edit">
-                                <CheckIcon size={16} color="text.secondary" />
+                            <IconButton size="small" onClick={saveEdit} data-testid="save-edit">
+                                <CheckIcon fontSize="inherit" />
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="Cancel">
-                            <IconButton onClick={() => setDraft(undefined)} style={{p: 0.5}} testId="cancel-edit">
-                                <XIcon size={16} color="text.secondary" />
+                            <IconButton size="small" onClick={() => setDraft(undefined)} data-testid="cancel-edit">
+                                <XIcon fontSize="inherit" />
                             </IconButton>
                         </Tooltip>
                     </>
@@ -175,64 +184,69 @@ const MessageBubble = memo(function MessageBubble({
                 {!editing && !isRoot && (
                     <>
                         <IconButton
+                            size="small"
                             onClick={() => onSwipe(siblings[index - 1]!)}
                             disabled={index === 0 || busy}
-                            style={{p: 0.5, ...quiet(index === 0 || busy)}}
-                            testId="swipe-previous"
+                            sx={quiet(index === 0 || busy)}
+                            data-testid="swipe-previous"
                         >
-                            <ChevronLeftIcon size={16} color="text.secondary" />
+                            <ChevronLeftIcon fontSize="inherit" />
                         </IconButton>
                         <Typography
                             variant="caption"
                             color="text.secondary"
-                            style={dim ? {opacity: theme.palette.action.disabledOpacity} : {}}
-                            testId="swipe-position"
+                            sx={dim ? {opacity: theme.palette.action.disabledOpacity} : {}}
+                            data-testid="swipe-position"
                         >
                             {`${index + 1} / ${siblings.length}`}
                         </Typography>
                         <IconButton
+                            size="small"
                             onClick={() => onSwipe(siblings[index + 1]!)}
                             disabled={index === siblings.length - 1 || busy}
-                            style={{p: 0.5, ...quiet(index === siblings.length - 1 || busy)}}
-                            testId="swipe-next"
+                            sx={quiet(index === siblings.length - 1 || busy)}
+                            data-testid="swipe-next"
                         >
-                            <ChevronRightIcon size={16} color="text.secondary" />
+                            <ChevronRightIcon fontSize="inherit" />
                         </IconButton>
                     </>
                 )}
                 {!editing && canRegenerate && (
                     <IconButton
+                        size="small"
                         onClick={onRegenerate}
                         disabled={busy}
-                        style={{p: 0.5, ...quiet(busy)}}
-                        testId="regenerate"
+                        sx={quiet(busy)}
+                        data-testid="regenerate"
                     >
-                        <RefreshCwIcon size={16} color="text.secondary" />
+                        <RefreshCwIcon fontSize="inherit" />
                     </IconButton>
                 )}
                 {!editing && (
                     <IconButton
+                        size="small"
                         onClick={() => setDraft(message.content ?? "")}
                         disabled={busy || pending}
-                        style={{p: 0.5, ...quiet(busy || pending)}}
-                        testId="edit-message"
+                        sx={quiet(busy || pending)}
+                        data-testid="edit-message"
                     >
-                        <PencilIcon size={16} color="text.secondary" />
+                        <PencilIcon fontSize="inherit" />
                     </IconButton>
                 )}
                 {!editing && !isRoot && (
                     <IconButton
+                        size="small"
                         onClick={onDelete}
                         disabled={busy}
                         // Set apart from the other controls so it is harder to hit by mistake.
-                        style={{p: 0.5, ml: 2, ...quiet(busy)}}
-                        testId="delete-message"
+                        sx={{ml: 2, ...quiet(busy)}}
+                        data-testid="delete-message"
                     >
-                        <Trash2Icon size={16} color="text.secondary" />
+                        <Trash2Icon fontSize="inherit" />
                     </IconButton>
                 )}
             </Stack>
-        </Box>
+        </Stack>
     );
 }, sameBubble);
 
@@ -248,6 +262,7 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
     const theme = useTheme();
     const llm = useLlm();
     const active = use(llm.activeModel());
+    const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     const measuredIndex = path.findLastIndex(entry => entry.message.promptTokens !== null);
     if (active.contextWindow === undefined || measuredIndex === -1) {
         return null;
@@ -272,48 +287,58 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
     ];
 
     return (
-        <Popover
-            trigger={
-                <IconButton testId="context-usage">
-                    <CircularProgress value={fraction} color={nearlyFull ? "error.main" : "primary.main"} />
-                </IconButton>
-            }
-            align="end"
-            style={{gap: 1.5, width: 280}}
-            testId="context-usage-panel"
-        >
-            <Box style={{gap: 0.25}}>
-                <Typography variant="h3">Context usage</Typography>
-                <Typography variant="caption">
-                    {`${formatTokens(used)} of ${formatTokens(active.contextWindow)} tokens · ${Math.round(fraction * 100)}%`}
-                </Typography>
-            </Box>
-            <Stack direction="row" style={{height: 8, borderRadius: 4, overflow: "hidden"}}>
-                {segments.map(segment => (
-                    <Box
-                        key={segment.label}
-                        style={{flexGrow: segment.tokens, flexBasis: 0, height: "100%", bgcolor: segment.color}}
-                    />
-                ))}
-            </Stack>
-            <Box style={{gap: 0.5}}>
-                {segments.map(segment => (
-                    <Stack key={segment.label} direction="row" spacing={1} style={{alignItems: "center"}}>
-                        <Box style={{width: 8, height: 8, borderRadius: 4, bgcolor: segment.color}} />
-                        <Typography variant="caption" style={{flexGrow: 1}}>
-                            {segment.label}
+        <>
+            <IconButton onClick={event => setAnchor(event.currentTarget)} data-testid="context-usage">
+                <CircularProgress
+                    variant="determinate"
+                    value={fraction * 100}
+                    size={24}
+                    color={nearlyFull ? "error" : "primary"}
+                />
+            </IconButton>
+            <Popover
+                open={anchor !== null}
+                anchorEl={anchor}
+                onClose={() => setAnchor(null)}
+                anchorOrigin={{vertical: "bottom", horizontal: "right"}}
+                transformOrigin={{vertical: "top", horizontal: "right"}}
+                slotProps={{paper: {"data-testid": "context-usage-panel", sx: {p: 2, width: 280}} as object}}
+            >
+                <Stack spacing={1.5}>
+                    <Box>
+                        <Typography variant="h3">Context usage</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            {`${formatTokens(used)} of ${formatTokens(active.contextWindow)} tokens · ${Math.round(fraction * 100)}%`}
                         </Typography>
-                        <Typography variant="caption" color="text.primary">
-                            {`${segment.estimate ? "~" : ""}${formatTokens(segment.tokens)}`}
-                        </Typography>
+                    </Box>
+                    <Stack direction="row" sx={{height: 8, borderRadius: 1, overflow: "hidden"}}>
+                        {segments.map(segment => (
+                            <Box
+                                key={segment.label}
+                                sx={{flexGrow: segment.tokens, flexBasis: 0, height: "100%", bgcolor: segment.color}}
+                            />
+                        ))}
                     </Stack>
-                ))}
-            </Box>
-            <Typography variant="caption">
-                Measured on the last reply. The split between the prompt and the conversation is estimated from their
-                lengths.
-            </Typography>
-        </Popover>
+                    <Stack spacing={0.5}>
+                        {segments.map(segment => (
+                            <Stack key={segment.label} direction="row" spacing={1} sx={{alignItems: "center"}}>
+                                <Box sx={{width: 8, height: 8, borderRadius: "50%", bgcolor: segment.color}} />
+                                <Typography variant="caption" color="text.secondary" sx={{flexGrow: 1}}>
+                                    {segment.label}
+                                </Typography>
+                                <Typography variant="caption">
+                                    {`${segment.estimate ? "~" : ""}${formatTokens(segment.tokens)}`}
+                                </Typography>
+                            </Stack>
+                        ))}
+                    </Stack>
+                    <Typography variant="caption" color="text.secondary">
+                        Measured on the last reply. The split between the prompt and the conversation is estimated from
+                        their lengths.
+                    </Typography>
+                </Stack>
+            </Popover>
+        </>
     );
 };
 
@@ -349,11 +374,35 @@ const ConversationComposer = ({conversationId, parentId}: {conversationId: strin
     );
 };
 
+/** How close to the end the list must be, in pixels, to keep following new content. */
+const followTailThreshold = 40;
+
+/** Scrolls the list to its end as the content grows, until the user scrolls up to read something. */
+const useFollowTail = (content: unknown) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const following = useRef(true);
+
+    const onScroll = () => {
+        const list = ref.current;
+        if (list) {
+            following.current = list.scrollHeight - list.scrollTop - list.clientHeight < followTailThreshold;
+        }
+    };
+
+    useEffect(() => {
+        const list = ref.current;
+        if (list && following.current) {
+            list.scrollTop = list.scrollHeight;
+        }
+    }, [content]);
+
+    return {ref, onScroll};
+};
+
 export const ConversationPage = () => {
     const {conversationId} = useParams<{conversationId: string}>();
     const db = useDb("character", "conversation", "message");
     const llm = useLlm();
-    const [, navigate] = useLocation();
 
     const conversation = db.findUnique(
         db.query
@@ -368,6 +417,9 @@ export const ConversationPage = () => {
     );
     const path = tree.activePath(conversation.activeLeafId);
     const busy = llm.generation !== undefined;
+    const last = path.at(-1)?.message;
+    // The tail moves when a message is added or the last one streams in more text.
+    const tail = useFollowTail(`${path.length} ${last?.id} ${last?.content?.length} ${last?.thinking?.length}`);
 
     /** Shows the branch under the sibling, continuing down the newest replies where it forks. */
     const swipeTo = (sibling: Selectable<Message>) => {
@@ -425,32 +477,27 @@ export const ConversationPage = () => {
     };
 
     return (
-        <Box style={{flexGrow: 1, minHeight: 0}}>
-            <Stack direction="row" spacing={1} style={{alignItems: "center", px: 2, py: 1.5}}>
-                <IconButton onClick={() => navigate(`/characters/${conversation.characterId}`)} testId="back">
-                    <ArrowLeftIcon />
-                </IconButton>
-                <Avatar imageId={conversation.characterAvatarImageId} name={conversation.characterName} />
-                <Box style={{flexGrow: 1, minWidth: 0}}>
-                    <Typography variant="h3" style={{whiteSpace: "nowrap", textOverflow: "ellipsis"}}>
-                        {conversation.name}
-                    </Typography>
-                    <Typography variant="caption">{conversation.characterName}</Typography>
-                </Box>
+        <Stack sx={{flexGrow: 1, minHeight: 0}}>
+            <PageHeader
+                backTo={`/characters/${conversation.characterId}`}
+                avatar={<Avatar imageId={conversation.characterAvatarImageId} name={conversation.characterName} />}
+                title={
+                    <Box sx={{flexGrow: 1, minWidth: 0}}>
+                        <Typography variant="h3" noWrap>
+                            {conversation.name}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            {conversation.characterName}
+                        </Typography>
+                    </Box>
+                }
+            >
                 {/* Nothing is shown until the model is known, or if the connection fails, since the composer reports that. */}
                 <Suspense>
                     <ContextUsage path={path} prompt={conversation.prompt} />
                 </Suspense>
-            </Stack>
-            <Divider />
-            <VirtualList
-                spacing={1.5}
-                alignment="bottom"
-                followTail
-                estimatedItemHeight={100}
-                padding={2}
-                testId="messages"
-            >
+            </PageHeader>
+            <ScrollArea ref={tail.ref} onScroll={tail.onScroll} spacing={1.5} padding={2} data-testid="messages">
                 {path.map(entry => (
                     <MessageBubble
                         key={entry.message.id}
@@ -461,9 +508,9 @@ export const ConversationPage = () => {
                         actions={actions}
                     />
                 ))}
-            </VirtualList>
+            </ScrollArea>
             <Divider />
             <ConversationComposer conversationId={conversationId} parentId={path.at(-1)?.message.id ?? null} />
-        </Box>
+        </Stack>
     );
 };

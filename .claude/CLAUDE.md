@@ -1,22 +1,24 @@
 # Project overview
 
-An experiment with creating an LLM chat app with gpuix. The conept is similar to SillyTavern, the user talks/roleplays/storytells with an LLM-driven character. Also a testbed for how a larger application build with this stack could work and what patterns would be useful there.
+An experiment with creating an LLM chat app with Electron, React and Mui. The concept is similar to SillyTavern, the user talks/roleplays/storytells with an LLM-driven character. Also a testbed for how a larger application build with this stack could work and what patterns would be useful there.
 
-Since it uses gpuix that means there's a single Bun/Node process that both does "backend" stuff like access the database and renders React components. They then get displayed via gpuix's custom React reconciler that paints to the GPU directly.
+The renderer does almost everything, including database access, so components can query synchronously. It runs with `contextIsolation` and without Node: the preload (`src/electron/preload.ts`) opens the sqlite file and exposes it through the context bridge, see `src/electron/sqliteBridge.ts`, and main (`src/electron/main.ts`) handles what only it can do, like file dialogs (`src/electron/fileBridge.ts`). Everything the preload exposes is typed on `window` in `src/electron/bridges.ts`.
 
 
-## Gpuix
+## Electron and Vite
 
-- gpuix documentation: https://raw.githubusercontent.com/remorses/gpuix/refs/heads/main/README.md
-- gpuix is still early and a bit buggy. If something doesn't work as expected that is likely why. Known gpuix quirks and workarounds are collected in [gpuix-quirks.md](gpuix-quirks.md). Patterns found in gpuix's own examples are in [gpuix-patterns.md](gpuix-patterns.md).
-- Use `<virtual-list>` (wrapped by `src/ui/VirtualList.tsx`) for anything that scrolls, not `overflow: scroll`.
-- Node.js/Bun usage is a bit of a mixed mess. Avoid Bun-only apis so the project can run with both for now.
+- `npm run dev` starts the app from the sources: main runs as TypeScript through Electron's Node, the preload too, and the renderer through Vite's dev server started inside main.
+- `npm run build` bundles main and preload (`src/electron/vite.main.config.ts`) and the renderer (`src/electron/vite.renderer.config.ts`) into `target/electron`, which `npm run start` runs. The built renderer is served on the `app://` scheme.
+- The renderer has no Node. Anything needing it goes through the preload or main; a Node import in renderer code becomes an empty stub in Vite and fails at runtime. Use `src/data/bytes.ts` instead of Buffer.
+- Main sets a strict Content Security Policy and blocks navigation. Never render untrusted text as HTML, only as React elements.
+- Main takes `--db=<file>`, `--path=<route>` and `--screenshot=<file.png>` arguments for scripts that drive the app.
 
 
 ## Database
 
 Sqlite via a wrapper for Kysely that makes queries synchronous. This means it can be used inside React components in a radical departure from how things are normally done. Use the `useDb(...tables)` hook when doing so which also takes care of rerendering when tables are updated.
 
+- `Database` takes a `SqliteHandle` (`src/db/SqliteHandle.ts`): `openSqlite` for a file in the same process, `bridgedSqlite` in the renderer.
 - Run `npm run generate:schema` after updating migrations to re-generate the schema types.
 - Document tables and columns in the `comments` map in `src/db/generateSchema.ts`, which puts them into the generated types as JSDoc. Keep migration comments to things about the DDL itself.
 - This is an experiment with no users or data so just edit the initial migration instead of creating new ones for now.
@@ -36,9 +38,14 @@ LLM interaction via the @earendil-works/pi-ai library. The main target is a loca
 
 ## UI components
 
-Gpuix only ships primitive building blocks so we have to build our own simple UI component library. It's modeled after Mui with the components, props and theme system. But is also deliberately only a small subset and with divergences to make it simpler to use.
+Stock Mui components with the theme in `src/ui/theme/theme.ts`, plus a few custom ones in `src/ui`:
 
-- UI components can be unit tested when it makes sense to do so, see the existing tests for how. Keep tests focused on functionality and not styling.
+- `TextField`, `Checkbox` and `Select` wrap Mui's with the value itself in `onChange`, which `useForm` needs. `DialogWithClose` is Mui's Dialog with a title row and close button, used with Mui's `DialogContent` and `DialogActions`. `DropdownButton` is a button opening a Menu of Mui `MenuItem`s.
+- Icons come from lucide-static through the generated `src/ui/icons/Icons.tsx`. They take Mui's icon props, e.g. `<SearchIcon fontSize="small" />`, and inherit the text color.
+- Navigation is by `href` on Mui's buttons, menu items and links: the theme routes them through wouter with `src/ui/theme/MuiWouterLink.tsx`. Routes live in the URL hash.
+- Pages are a `Stack` with a `PageHeader` and a `ScrollArea` for the content, the only thing on a page that scrolls.
+- Layout goes through `sx`, Mui 9 has no system props on components.
+- UI components can be unit tested with Testing Library when it makes sense to do so, see the existing tests for how. Test files that render need `// @vitest-environment jsdom` at the top. Keep tests focused on functionality and not styling.
 - It's fine to just write out database queries in components and handlers, they don't have to be extracted into helpers immediately. Duplication is fine too.
 - Forms with a submit step use `useForm` from `src/ui/form/useForm.ts`: spread `form.field("name")` onto inputs and `form.submitButton` onto the button. Components that save on every change write to the database directly instead.
 
@@ -60,7 +67,7 @@ Gpuix only ships primitive building blocks so we have to build our own simple UI
 ## Verification
 - After changing Typescript files, you can automatically fix minor issues with `npm run fix` and then afterwards verify changes with `npm run check` (Typescript, Oxlint, Oxfmt).
 - Run tests with `npm run test`.
-- To look at a screen, run `npm run screenshot -- /some/route name.png <testId to wait for>`. It seeds a fresh database from `test/seed.ts`, opens the app at the route since clicks are not possible in the live window, and writes the image to `target/seeded/`. `{name}` in the route is replaced with a seeded id, e.g. `"/conversations/{conversation}"`, quoted since PowerShell eats braces.
+- To look at a screen, run `npm run screenshot -- /some/route name.png`. It seeds a fresh database from `test/seed.ts`, opens the app at the route in a hidden window and writes the image to `target/seeded/`. `{name}` in the route is replaced with a seeded id, e.g. `"/conversations/{conversation}"`, quoted since PowerShell eats braces.
 - The seed in `test/seed.ts` inserts rows directly and covers states the app cannot produce on demand. Extend it when adding tables or states; never move app code into helpers just so a script can reuse it.
 
 

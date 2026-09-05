@@ -1,74 +1,57 @@
-import * as SelectPrimitive from "@gpuix/react/select";
-import {Children, isValidElement, type ReactNode} from "react";
+import {
+    FormControl,
+    InputLabel,
+    Select as MuiSelect,
+    type SelectProps as MuiSelectProps,
+    Typography
+} from "@mui/material";
+import {Children, isValidElement, type ReactElement, type ReactNode} from "react";
 
-import {MenuItem, type MenuItemProps, menuListStyle, toItemElement} from "../Menu.tsx";
-import {Typography} from "../Typography.tsx";
-import {ChevronDownIcon} from "../icons/Icons.tsx";
-import {useTheme} from "../theme/ThemeProvider.tsx";
-import {resolveSx, type Sx} from "../theme/sx.ts";
-
-export type SelectProps = {
+export type SelectProps = Omit<MuiSelectProps<string>, "value" | "onChange"> & {
     value: string;
     onChange: (value: string) => void;
-    children: ReactNode;
-    label?: string;
+    /** Shown while the value is empty. */
     placeholder?: string;
-    disabled?: boolean;
-    style?: Sx;
+    /** Goes on the element showing the value, which is what tests click. */
     testId?: string;
 };
 
-/** Picks between its MenuItem children. */
+/** Mui's Select with the value itself in onChange and a placeholder for an empty value. */
 export const Select = ({
     value,
     onChange,
     children,
     label,
     placeholder,
-    disabled = false,
-    style,
-    testId
+    testId,
+    disabled,
+    sx,
+    ...props
 }: SelectProps) => {
-    const theme = useTheme();
+    // The selected item's own content, since a custom renderValue replaces Mui's lookup for every value.
+    const labelOf = (selected: string): ReactNode =>
+        Children.toArray(children).find(
+            (child): child is ReactElement<{value: string; children: ReactNode}> =>
+                isValidElement<{value: string}>(child) && child.props.value === selected
+        )?.props.children ?? selected;
 
     return (
-        <div style={resolveSx(theme, {display: "flex", flexDirection: "column", gap: 0.5, ...style})}>
-            {label && <Typography variant="caption">{label}</Typography>}
-            <SelectPrimitive.Root value={value} onValueChange={onChange} disabled={disabled}>
-                <SelectPrimitive.Trigger
-                    testId={testId}
-                    style={state =>
-                        resolveSx(theme, {
-                            display: "flex",
-                            flexDirection: "row",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: 1,
-                            p: 1,
-                            bgcolor: "background.default",
-                            borderWidth: 1,
-                            borderColor: state.open ? "primary.main" : "divider",
-                            borderRadius: theme.shape.borderRadius,
-                            userSelect: "none",
-                            ...(state.disabled
-                                ? {opacity: theme.palette.action.disabledOpacity, cursor: "not-allowed"}
-                                : {cursor: "pointer"})
-                        })
-                    }
-                >
-                    <SelectPrimitive.Value
-                        placeholder={<Typography color={theme.palette.text.secondary}>{placeholder}</Typography>}
-                    />
-                    <ChevronDownIcon color={theme.palette.text.secondary} />
-                </SelectPrimitive.Trigger>
-                <SelectPrimitive.Content sideOffset={theme.spacing(0.5)} style={menuListStyle(theme)}>
-                    {Children.map(children, child =>
-                        isValidElement<MenuItemProps>(child) && child.type === MenuItem
-                            ? toItemElement(theme, child.props.value ?? "", child.props)
-                            : child
-                    )}
-                </SelectPrimitive.Content>
-            </SelectPrimitive.Root>
-        </div>
+        <FormControl size="small" disabled={disabled} sx={sx}>
+            {label && <InputLabel shrink={!!placeholder || undefined}>{label}</InputLabel>}
+            <MuiSelect
+                {...props}
+                value={value}
+                onChange={event => onChange(event.target.value)}
+                label={label}
+                displayEmpty={!!placeholder}
+                notched={!!placeholder || undefined}
+                renderValue={selected =>
+                    selected === "" ? <Typography color="text.secondary">{placeholder}</Typography> : labelOf(selected)
+                }
+                SelectDisplayProps={{"data-testid": testId} as object}
+            >
+                {children}
+            </MuiSelect>
+        </FormControl>
     );
 };

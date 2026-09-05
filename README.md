@@ -1,4 +1,4 @@
 # thousandfaces
 
-An experiment with creating an llm chat app with gpuix.
+An experiment with creating an LLM chat app with Electron, React and Mui.
 

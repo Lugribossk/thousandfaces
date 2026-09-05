@@ -79,7 +79,7 @@ export type Conversation = {
 
 export type Image = {
     createdAt: Generated<string>;
-    data: Buffer;
+    data: Uint8Array;
     height: number;
     id: Generated<string>;
     mimeType: string;

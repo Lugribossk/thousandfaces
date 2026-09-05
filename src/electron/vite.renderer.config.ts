@@ -9,9 +9,5 @@ export default defineConfig({
         outDir: "../../target/electron/renderer",
         emptyOutDir: true,
         target: "chrome152"
-    },
-    esbuild: {
-        // The project's tsconfig points JSX at gpuix; the renderer uses React DOM.
-        jsxImportSource: "react"
     }
 });
