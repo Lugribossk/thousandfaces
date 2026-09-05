@@ -48,7 +48,10 @@ export type Connection = {
     model: string | null;
     name: string;
     provider: "llamacpp" | "openai" | "anthropic" | "faux";
-    /** Whether to ask the model to think before replying, for providers that support turning it on and off. */
+    /**
+     * Whether to ask the model to think before replying, for providers that support turning it on and off. On by
+     * default since local models call tools far more reliably when thinking.
+     */
     thinking: Generated<0 | 1>;
 };
 
@@ -83,11 +86,20 @@ export type Image = {
     width: number;
 };
 
-/** Facts the character has picked up from conversations, to be recalled later. */
+/**
+ * Facts the character has picked up from conversations, to be recalled later. Put into the system prompt of every reply
+ * of the character where they apply, appended to the conversation's frozen prompt.
+ */
 export type Memory = {
+    characterId: string;
+    /** The fact itself, in the model's words. May contain the {{char}} and {{user}} macros. */
     content: string;
     createdAt: Generated<string>;
     id: Generated<string>;
+    /**
+     * The reply that saved the memory. It only applies while that reply is on the active branch of its conversation, so
+     * swiping it away or regenerating it drops the memory again. Null for memories added by hand, which always apply.
+     */
     sourceMessageId: string | null;
 };
 

@@ -77,7 +77,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("base_url", "text")
             .addColumn("model", "text")
             .addColumn("api_key", "text")
-            .addColumn("thinking", "integer", col => col.notNull().defaultTo(0))
+            .addColumn("thinking", "integer", col => col.notNull().defaultTo(1))
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .modifyEnd(end)
             .execute();
@@ -147,14 +147,19 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema
             .createTable("memory")
             .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("character_id", "text", col => col.notNull())
             .addColumn("source_message_id", "text")
             .addColumn("content", "text", col => col.notNull())
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .addForeignKeyConstraint("memory_character_fk", ["character_id"], "character", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
             .addForeignKeyConstraint("memory_message_fk", ["source_message_id"], "message", ["id"], fk =>
-                fk.onDelete("set null")
+                fk.onDelete("cascade")
             )
             .modifyEnd(end)
             .execute();
+        await tx.schema.createIndex("memory_character_id_idx").on("memory").column("character_id").execute();
         await tx.schema.createIndex("memory_source_message_id_idx").on("memory").column("source_message_id").execute();
 
         // Seed a local llama.cpp connection and a dummy for when no LLM is available, with the local one active.

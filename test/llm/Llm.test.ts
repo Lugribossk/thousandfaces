@@ -1,4 +1,4 @@
-import {fauxAssistantMessage, fauxProvider, fauxText, fauxThinking} from "@earendil-works/pi-ai";
+import {fauxAssistantMessage, fauxProvider, fauxText, fauxThinking, fauxToolCall} from "@earendil-works/pi-ai";
 import {beforeEach, describe, expect, it} from "vitest";
 
 import {dbNow} from "../../src/data/timestamps.ts";
@@ -10,6 +10,7 @@ import {createTestDatabase} from "../utils.tsx";
 
 describe("Llm", () => {
     let db: Database;
+    let characterId: string;
     let conversationId: string;
     // Fast enough for tests while still streaming in several deltas.
     const faux = fauxProvider({tokensPerSecond: 2000});
@@ -36,12 +37,12 @@ describe("Llm", () => {
 
     beforeEach(async () => {
         db = await createTestDatabase();
-        const {id: characterId} = db.run(
+        ({id: characterId} = db.run(
             db.query
                 .insertInto("character")
                 .values({name: "Perseus", prompt: "A hero.", greetings: '["Greetings."]'})
                 .returning("id")
-        );
+        ));
         conversationId = db.run(
             db.query
                 .insertInto("conversation")
@@ -151,6 +152,164 @@ describe("Llm", () => {
         await new Llm(db, resolveFaux).reply(userId);
 
         expect(replies()[0].content).toBe("You are Perseus talking to User.|Hello Perseus");
+    });
+
+    describe("memories", () => {
+        const memories = () =>
+            db.findAll(db.query.selectFrom("memory").selectAll().where("characterId", "=", characterId));
+        const addMemory = (content: string, sourceMessageId: string | null) =>
+            db.run(db.query.insertInto("memory").values({characterId, content, sourceMessageId}));
+        /** Replies with the system prompt so the test can see which memories were sent. */
+        const echoSystemPrompt = () => faux.setResponses([context => fauxAssistantMessage(context.systemPrompt ?? "")]);
+
+        it("appends the memories on the parent chain to the system prompt", async () => {
+            const first = insertMessage("user", "I am allergic to shellfish.");
+            const second = insertMessage("assistant", "Noted.", first);
+            const third = insertMessage("user", "Dinner?", second);
+            addMemory("{{user}} is allergic to shellfish.", second);
+            echoSystemPrompt();
+
+            await new Llm(db, resolveFaux).reply(third);
+
+            const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", third));
+            expect(reply.content).toBe(
+                "You are Perseus.\n\nWhat Perseus remembers from earlier:\n- User is allergic to shellfish."
+            );
+        });
+
+        it("leaves out memories from branches that were swiped away", async () => {
+            const first = insertMessage("user", "Hello");
+            const kept = insertMessage("assistant", "Take two", first);
+            const swipedAway = insertMessage("assistant", "Take one", first);
+            const next = insertMessage("user", "Go on", kept);
+            addMemory("From the kept branch", kept);
+            addMemory("From the swiped-away branch", swipedAway);
+            echoSystemPrompt();
+
+            await new Llm(db, resolveFaux).reply(next);
+
+            const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", next));
+            expect(reply.content).toContain("From the kept branch");
+            expect(reply.content).not.toContain("swiped-away");
+        });
+
+        it("includes memories from the active branch of the character's other conversations", async () => {
+            const insertConversation = (ownCharacterId: string) =>
+                db.run(
+                    db.query
+                        .insertInto("conversation")
+                        .values({characterId: ownCharacterId, name: "Other", prompt: ""})
+                        .returning("id")
+                ).id;
+            const insertReply = (ownConversationId: string, content: string) =>
+                db.run(
+                    db.query
+                        .insertInto("message")
+                        .values({conversationId: ownConversationId, role: "assistant", content, completedAt: dbNow})
+                        .returning("id")
+                ).id;
+            // An earlier conversation with two branches, of which the second is active.
+            const earlier = insertConversation(characterId);
+            const inactive = insertReply(earlier, "Inactive branch");
+            const active = insertReply(earlier, "Active branch");
+            db.run(db.query.updateTable("conversation").set({activeLeafId: active}).where("id", "=", earlier));
+            addMemory("From the earlier conversation's active branch", active);
+            addMemory("From the earlier conversation's inactive branch", inactive);
+            // Another character's conversation, whose memories belong to that character.
+            const {id: otherCharacterId} = db.run(
+                db.query
+                    .insertInto("character")
+                    .values({name: "Theseus", prompt: "Another hero.", greetings: "[]"})
+                    .returning("id")
+            );
+            const others = insertConversation(otherCharacterId);
+            const othersReply = insertReply(others, "Hi");
+            db.run(db.query.updateTable("conversation").set({activeLeafId: othersReply}).where("id", "=", others));
+            db.run(
+                db.query
+                    .insertInto("memory")
+                    .values({characterId: otherCharacterId, content: "Theseus' memory", sourceMessageId: othersReply})
+            );
+            addMemory("Added by hand", null);
+            const userId = insertMessage("user", "Hello");
+            echoSystemPrompt();
+
+            await new Llm(db, resolveFaux).reply(userId);
+
+            const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", userId));
+            expect(reply.content).toContain("From the earlier conversation's active branch");
+            expect(reply.content).toContain("Added by hand");
+            expect(reply.content).not.toContain("inactive branch");
+            expect(reply.content).not.toContain("Theseus");
+        });
+
+        it("saves a memory when the model calls the remember tool alongside its reply", async () => {
+            const userId = insertMessage("user", "My name is Bo.");
+            faux.setResponses([
+                fauxAssistantMessage([
+                    fauxText("Well met, Bo."),
+                    fauxToolCall("remember", {content: "The user's name is Bo."})
+                ])
+            ]);
+
+            await new Llm(db, resolveFaux).reply(userId);
+
+            const [reply] = replies();
+            expect(reply.content).toBe("Well met, Bo.");
+            expect(memories()).toMatchObject([{content: "The user's name is Bo.", sourceMessageId: reply.id}]);
+        });
+
+        it("lets the model continue once when it only called the tool and wrote nothing", async () => {
+            const userId = insertMessage("user", "My name is Bo.");
+            faux.setResponses([
+                fauxAssistantMessage([fauxToolCall("remember", {content: "The user's name is Bo."})], {
+                    stopReason: "toolUse"
+                }),
+                context => {
+                    const last = context.messages.at(-1);
+                    const result = last?.role === "toolResult" ? last.content[0] : undefined;
+                    return fauxAssistantMessage(`Well met, Bo. (${result?.type === "text" ? result.text : "?"})`);
+                }
+            ]);
+
+            await new Llm(db, resolveFaux).reply(userId);
+
+            expect(replies()).toHaveLength(1);
+            expect(replies()[0].content).toBe("Well met, Bo. (Remembered.)");
+            expect(memories()).toHaveLength(1);
+        });
+
+        it("does not loop when the continuation only calls the tool again", async () => {
+            const userId = insertMessage("user", "My name is Bo.");
+            const onlyTool = () =>
+                fauxAssistantMessage([fauxToolCall("remember", {content: "The user's name is Bo."})], {
+                    stopReason: "toolUse"
+                });
+            faux.setResponses([onlyTool(), onlyTool(), onlyTool(), fauxAssistantMessage("Never sent")]);
+
+            await new Llm(db, resolveFaux).reply(userId);
+
+            const [reply] = replies();
+            expect(reply.content).toBeNull();
+            expect(reply.error).toBeNull();
+            expect(memories()).toHaveLength(3);
+        });
+
+        it("rejects malformed and unknown tool calls without failing the reply", async () => {
+            const userId = insertMessage("user", "Hello");
+            faux.setResponses([
+                fauxAssistantMessage([
+                    fauxText("Hi."),
+                    fauxToolCall("remember", {content: "   "}),
+                    fauxToolCall("teleport", {to: "Argos"})
+                ])
+            ]);
+
+            await new Llm(db, resolveFaux).reply(userId);
+
+            expect(replies()[0]).toMatchObject({content: "Hi.", error: null});
+            expect(memories()).toHaveLength(0);
+        });
     });
 
     it("sends the conversation's temperature and sampling parameters", async () => {

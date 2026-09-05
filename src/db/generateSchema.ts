@@ -39,7 +39,7 @@ const comments: Record<string, string> = {
     "connection.baseUrl": "The server URL without the /v1 API path.",
     "connection.model": "Null means whatever the server has loaded, for providers that can tell us.",
     "connection.thinking":
-        "Whether to ask the model to think before replying, for providers that support turning it on and off.",
+        "Whether to ask the model to think before replying, for providers that support turning it on and off. On by default since local models call tools far more reliably when thinking.",
     modelProfile:
         "Defaults for a family of models, picked by matching the pattern against the model id when a conversation starts.",
     "modelProfile.pattern":
@@ -57,7 +57,10 @@ const comments: Record<string, string> = {
     "message.completionTokens":
         "How many tokens the reply itself took, thinking included, as reported by the provider.",
     "message.completedAt": "Null while the reply is still being generated.",
-    memory: "Facts the character has picked up from conversations, to be recalled later."
+    memory: "Facts the character has picked up from conversations, to be recalled later. Put into the system prompt of every reply of the character where they apply, appended to the conversation's frozen prompt.",
+    "memory.sourceMessageId":
+        "The reply that saved the memory. It only applies while that reply is on the active branch of its conversation, so swiping it away or regenerating it drops the memory again. Null for memories added by hand, which always apply.",
+    "memory.content": "The fact itself, in the model's words. May contain the {{char}} and {{user}} macros."
 };
 
 const maxLineLength = 120;

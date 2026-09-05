@@ -134,17 +134,20 @@ export const seed = (db: Database): void => {
         50
     );
     // A swiped-away first take on the reply, so the active one shows as the second of two alternatives.
-    db.run(
-        db.query.insertInto("message").values({
-            conversationId: seedIds.conversation,
-            parentId,
-            role: "assistant",
-            content: "Boasting is beneath a hero. Ask me something else.",
-            model: "gemma-4-12b",
-            connectionId: dummyConnectionId,
-            createdAt: sql<string>`datetime('now', '-45 seconds', 'subsec')`,
-            completedAt: dbNow
-        })
+    const {id: swipedAwayId} = db.run(
+        db.query
+            .insertInto("message")
+            .values({
+                conversationId: seedIds.conversation,
+                parentId,
+                role: "assistant",
+                content: "Boasting is beneath a hero. Ask me something else.",
+                model: "gemma-4-12b",
+                connectionId: dummyConnectionId,
+                createdAt: sql<string>`datetime('now', '-45 seconds', 'subsec')`,
+                completedAt: dbNow
+            })
+            .returning("id")
     );
     addMessage(
         {
@@ -158,6 +161,26 @@ export const seed = (db: Database): void => {
             completionTokens: 42
         },
         40
+    );
+    // Memories on both takes of the reply, so only the active take's one applies, plus one added by hand.
+    db.run(
+        db.query.insertInto("memory").values([
+            {
+                characterId: seedIds.perseus,
+                sourceMessageId: swipedAwayId,
+                content: "{{user}} tried to make {{char}} boast."
+            },
+            {
+                characterId: seedIds.perseus,
+                sourceMessageId: parentId,
+                content: "{{user}} asked how {{char}} kept his hand steady before the Gorgon."
+            },
+            {
+                characterId: seedIds.perseus,
+                sourceMessageId: null,
+                content: "{{char}} owes the shrine keeper at Argos a favor."
+            }
+        ])
     );
     addMessage({role: "user", content: "And of Andromeda?"}, 30);
     addMessage({role: "assistant", error: "Connection refused", connectionId: dummyConnectionId}, 25);

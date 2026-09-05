@@ -1,4 +1,10 @@
-import {type AssistantMessage, type Context, createModels, type Message as LlmMessage} from "@earendil-works/pi-ai";
+import {
+    type AssistantMessage,
+    type Context,
+    createModels,
+    type Message as LlmMessage,
+    type ToolCall
+} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
 import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
@@ -9,11 +15,18 @@ import type {Connection, Conversation, DB, Message} from "../db/schema.ts";
 import {getLogger} from "../logging.ts";
 
 import {type ResolvedModel, type ResolveModel, resolveModel as resolveConfiguredModel} from "./connections.ts";
+import {activeMemories, memoriesPrompt, rememberTool} from "./memories.ts";
 
 const log = getLogger("llm");
 
 /** Every write re-renders the conversation, so streamed deltas are batched up rather than written one by one. */
 const flushIntervalMs = 100;
+
+/**
+ * How many times the model gets to continue after a reply that only called tools and wrote no prose. Gemma 4 12b often
+ * answers a tool result with one more tool call before writing, so one is too few; the cap stops it from looping.
+ */
+const maxToolContinuations = 2;
 
 export type Generation = {conversationId: string; messageId: string};
 
@@ -24,7 +37,7 @@ export type ActiveModel =
 /** How many tokens a reply and the prompt leading up to it took, when the provider reports it. */
 type Usage = {promptTokens: number; completionTokens: number};
 
-type LlmDb = Database<Pick<DB, "character" | "connection" | "conversation" | "message" | "setting">>;
+type LlmDb = Database<Pick<DB, "character" | "connection" | "conversation" | "memory" | "message" | "setting">>;
 
 /**
  * The app's single entry point to the language model: generates assistant replies with the active connection, streaming
@@ -174,6 +187,7 @@ export class Llm {
         let content = "";
         let thinking = "";
         let responseModel = model.id;
+        let continuations = 0;
         const scheduleFlush = () => {
             this.flushTimer ??= setTimeout(() => {
                 this.flushTimer = undefined;
@@ -186,47 +200,106 @@ export class Llm {
             }, flushIntervalMs);
         };
 
-        const events = this.models.streamSimple(model, context, {
+        const options = {
             signal,
             apiKey: connection.apiKey ?? undefined,
             // Only on/off is configurable, the level is left at the provider's middle setting.
-            reasoning: connection.thinking === 1 ? "medium" : undefined,
+            reasoning: connection.thinking === 1 ? ("medium" as const) : undefined,
             temperature: conversation.temperature ?? undefined,
             samplingParams: parseSamplingParams(conversation.samplingParams)
-        });
-        for await (const event of events) {
-            switch (event.type) {
-                case "text_delta":
-                    content += event.delta;
-                    scheduleFlush();
-                    break;
-                case "thinking_delta":
-                    thinking += event.delta;
-                    scheduleFlush();
-                    break;
-                case "done":
-                    responseModel = event.message.responseModel ?? event.message.model;
-                    this.finish(messageId, {content, thinking, model: responseModel, usage: toUsage(event.message)});
-                    break;
-                case "error": {
-                    responseModel = event.error.responseModel ?? event.error.model;
-                    const error =
-                        event.error.stopReason === "aborted"
-                            ? "Stopped."
-                            : (event.error.errorMessage ?? "Unknown error.");
-                    this.finish(messageId, {
-                        content,
-                        thinking,
-                        model: responseModel,
-                        usage: toUsage(event.error),
-                        error
-                    });
-                    break;
+        };
+        // Loops only when the model ends a turn with tool calls and no prose, to give it a go at the prose.
+        for (let events = this.models.streamSimple(model, context, options); ;) {
+            let next: typeof events | undefined;
+            for await (const event of events) {
+                switch (event.type) {
+                    case "text_delta":
+                        content += event.delta;
+                        scheduleFlush();
+                        break;
+                    case "thinking_delta":
+                        thinking += event.delta;
+                        scheduleFlush();
+                        break;
+                    case "done": {
+                        responseModel = event.message.responseModel ?? event.message.model;
+                        const results = this.runTools(messageId, conversation.characterId, event.message);
+                        if (results.length > 0 && content === "" && continuations < maxToolContinuations) {
+                            continuations++;
+                            context.messages.push(event.message, ...results);
+                            next = this.models.streamSimple(model, context, options);
+                            break;
+                        }
+                        this.finish(messageId, {
+                            content,
+                            thinking,
+                            model: responseModel,
+                            usage: toUsage(event.message)
+                        });
+                        break;
+                    }
+                    case "error": {
+                        responseModel = event.error.responseModel ?? event.error.model;
+                        const error =
+                            event.error.stopReason === "aborted"
+                                ? "Stopped."
+                                : (event.error.errorMessage ?? "Unknown error.");
+                        this.finish(messageId, {
+                            content,
+                            thinking,
+                            model: responseModel,
+                            usage: toUsage(event.error),
+                            error
+                        });
+                        break;
+                    }
+                    default:
+                        break;
                 }
-                default:
-                    break;
             }
+            if (!next) {
+                return;
+            }
+            events = next;
         }
+    }
+
+    /**
+     * Carries out the tool calls in a finished reply and returns their results, in the shape the model expects when the
+     * conversation continues. Unknown tools get an error result rather than failing the reply.
+     */
+    private runTools(messageId: string, characterId: string, message: AssistantMessage): LlmMessage[] {
+        return message.content
+            .filter((block): block is ToolCall => block.type === "toolCall")
+            .map(call => {
+                const result = this.runTool(messageId, characterId, call);
+                return {
+                    role: "toolResult",
+                    toolCallId: call.id,
+                    toolName: call.name,
+                    content: [{type: "text", text: result.text}],
+                    isError: result.isError,
+                    timestamp: Date.now()
+                };
+            });
+    }
+
+    private runTool(messageId: string, characterId: string, call: ToolCall): {text: string; isError: boolean} {
+        if (call.name !== rememberTool.name) {
+            log.warn("The model called the unknown tool {name}.", {name: call.name});
+            return {text: `Unknown tool "${call.name}".`, isError: true};
+        }
+        const content = call.arguments.content;
+        if (typeof content !== "string" || content.trim() === "") {
+            return {text: "Nothing to remember: content must be a non-empty string.", isError: true};
+        }
+        this.db.run(
+            this.db.query
+                .insertInto("memory")
+                .values({characterId, sourceMessageId: messageId, content: content.trim()})
+        );
+        log.info("Remembered: {content}", {content});
+        return {text: "Remembered.", isError: false};
     }
 
     /** Writes the final state of the reply. Empty text is stored as null so the UI can tell nothing was produced. */
@@ -259,14 +332,15 @@ export class Llm {
     }
 
     /**
-     * The conversation prompt plus the given message and those leading up to it, following the parent chain back, with
-     * the name macros filled in.
+     * The conversation prompt with the applicable memories appended, plus the given message and those leading up to it,
+     * following the parent chain back, with the name macros filled in.
      */
     private buildContext(conversation: Selectable<Conversation>, parent: Selectable<Message>): Context {
         const {name} = this.db.findUnique(
             this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
         );
         const names: MacroNames = {char: name, user: defaultUserName};
+        const memories = activeMemories(this.db, conversation.characterId, conversation.id, parent.id);
         const tree = new MessageTree(
             this.db.findAll(
                 this.db.query.selectFrom("message").selectAll().where("conversationId", "=", conversation.id)
@@ -305,9 +379,13 @@ export class Llm {
             ];
         });
 
+        const systemPrompt = [conversation.prompt, memoriesPrompt(memories.map(memory => memory.content))]
+            .filter(part => part)
+            .join("\n\n");
         return {
-            systemPrompt: conversation.prompt === "" ? undefined : resolveMacros(conversation.prompt, names),
-            messages
+            systemPrompt: systemPrompt === "" ? undefined : resolveMacros(systemPrompt, names),
+            messages,
+            tools: [rememberTool]
         };
     }
 
