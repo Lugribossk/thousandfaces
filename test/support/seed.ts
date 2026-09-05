@@ -3,10 +3,10 @@ import path from "node:path";
 
 import {type Insertable, sql} from "kysely";
 
-import {dbNow} from "../src/data/timestamps.ts";
-import {createDatabase, type Database, migrateDatabase} from "../src/db/Database.ts";
-import {openSqlite} from "../src/db/SqliteHandle.ts";
-import type {Message} from "../src/db/schema.ts";
+import {dbNow} from "../../src/data/timestamps.ts";
+import {createDatabase, type Database, migrateDatabase} from "../../src/db/Database.ts";
+import {openSqlite} from "../../src/db/SqliteHandle.ts";
+import type {Message} from "../../src/db/schema.ts";
 
 import {createPng} from "./testImages.ts";
 

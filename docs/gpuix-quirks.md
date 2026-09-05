@@ -1,5 +1,7 @@
 # gpuix quirks
 
+The project used gpuix before switching to Electron.  It has many interesting qualities but for now there is just too much friction from missing features, quirks and performance. The single file distribution in particular is extremely compelling. But it's jsut not enough when core functionality like being able to style text exactly as needed in messages either doesn't work or causes performance issues.
+
 Non-obvious gpuix behaviors verified by measurement or probing, last checked against 0.7.0. Check here before fighting the framework.
 
 ## Layout
@@ -22,16 +24,16 @@ Non-obvious gpuix behaviors verified by measurement or probing, last checked aga
 - `renderer.scrollTo(id, 0, -1e7)` clamps and `getScrollOffset` returns the clamped value synchronously, so scroll-to-end-and-back also measures the max offset, but the jump gets painted whenever a frame is already in flight, e.g. mounting from a click or inside `onScroll`. Prefer the bounds.
 - `getScrollOffset` is already fresh inside `onScroll`.
 - Wheel delta sign follows the pointer: negative deltaY scrolls down. Automation `locator.wheel(0, -200)` scrolls down.
-- Only one element may scroll in a hierarchy; nested scrollers steal each other's wheel. This includes `<textarea>` with `maxRows`: once its text overflows it scrolls internally, keeps the wheel even at its end, starts scrolled to the bottom and paints no scrollbar. Leaving `maxRows` out is not unbounded either: the native default caps it at 10 rows, so `src/ui/form/TextField.tsx` passes a huge value instead. Forms with long text live on pages with unbounded textareas (see `src/pages/CharacterPage.tsx`) rather than in dialogs.
+- Only one element may scroll in a hierarchy; nested scrollers steal each other's wheel. This includes `<textarea>` with `maxRows`: once its text overflows it scrolls internally, keeps the wheel even at its end, starts scrolled to the bottom and paints no scrollbar. Leaving `maxRows` out is not unbounded either: the native default caps it at 10 rows, so `../src/ui/form/TextField.tsx` passes a huge value instead. Forms with long text live on pages with unbounded textareas (see `../src/pages/CharacterPage.tsx`) rather than in dialogs.
 
 ## Text styling
 
 - `<text>` has no italic: `StyleDesc` has `fontWeight` but no `fontStyle`, and the README lists none. Asking for the italic face by family name (`fontFamily: "Segoe UI Italic"`) silently falls back to the regular face, verified in a screenshot. The native `<markdown>` element does render italics, see below.
-- One `<text>` has one style, and children of a `<text>` paint on separate lines. A paragraph mixing styles can be a `flexWrap: "wrap"` row of one `<text>` per word (a row never wraps text inside an element), but that is too slow for prose, see the frame time note under Events and testing. `src/pages/MessageText.tsx` converts roleplay formatting to markdown for the native element instead, using code spans for the colored speech since the markdown theme has a separate `codeText` color (with `codeWash` transparent and `fontMono` set to the UI font).
+- One `<text>` has one style, and children of a `<text>` paint on separate lines. A paragraph mixing styles can be a `flexWrap: "wrap"` row of one `<text>` per word (a row never wraps text inside an element), but that is too slow for prose, see the frame time note under Events and testing. `../src/pages/MessageText.tsx` converts roleplay formatting to markdown for the native element instead, using code spans for the colored speech since the markdown theme has a separate `codeText` color (with `codeWash` transparent and `fontMono` set to the UI font).
 
 ## Selection
 
-- `userSelect` inherits like the CSS property. The app root sets `"none"` (`src/Application.tsx`) and the few places worth copying opt back in with `"text"`: message bubbles, alerts and text fields. New copyable text needs the opt-in.
+- `userSelect` inherits like the CSS property. The app root sets `"none"` (`../src/Application.tsx`) and the few places worth copying opt back in with `"text"`: message bubbles, alerts and text fields. New copyable text needs the opt-in.
 
 ## Events and testing
 
@@ -53,9 +55,9 @@ Non-obvious gpuix behaviors verified by measurement or probing, last checked aga
 
 ## Images and files
 
-- `<img src>` accepts `data:` URLs with base64 PNG and JPEG, so images stored as blobs can be shown without temp files. See `src/images/StoredImage.tsx`, which caches the encoded URL per image id.
+- `<img src>` accepts `data:` URLs with base64 PNG and JPEG, so images stored as blobs can be shown without temp files. See `../src/images/StoredImage.tsx`, which caches the encoded URL per image id.
 - `overflow: "hidden"` clips children to the parent's rectangle only; the parent's `borderRadius` is not part of the clip (GPUI content masks are rectangular). A round image needs `borderRadius` on the `<img>` itself.
-- `<img objectFit="cover">` always centers and there is no object-position. A top-aligned crop works with a rectangular clipping parent and an explicitly sized `objectFit="fill"` image (see `src/images/StoredImage.tsx`), but only for rectangular shapes; a round one would need the pixels cropped beforehand.
+- `<img objectFit="cover">` always centers and there is no object-position. A top-aligned crop works with a rectangular clipping parent and an explicitly sized `objectFit="fill"` image (see `../src/images/StoredImage.tsx`), but only for rectangular shapes; a round one would need the pixels cropped beforehand.
 - Downscaled images look poor: textures are sampled bilinearly without mipmaps, so a large photo drawn at avatar size aliases. Not fixable from the app side except by storing a pre-downscaled thumbnail (needs an image decoder, none in the project yet). Left as is for now.
 - `<svg source>` accepts generated markup too, e.g. a stroked arc path for a progress ring (`src/ui/CircularProgress.tsx`); two colors take two absolutely positioned svgs stacked in a relative div.
 - `<svg source>` is rendered as a monochrome mask tinted with the text color, like an icon. Embedded `<image>` elements and fills come out as flat color, so it cannot show raster images.

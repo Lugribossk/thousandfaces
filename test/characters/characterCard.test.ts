@@ -11,8 +11,8 @@ import {
 } from "../../src/characters/characterCard.ts";
 import type {Database} from "../../src/db/Database.ts";
 import {readImageInfo} from "../../src/images/imageInfo.ts";
-import {createJpegHeader, createPng} from "../testImages.ts";
-import {createTestDatabase} from "../utils.tsx";
+import {createJpegHeader, createPng} from "../support/testImages.ts";
+import {createTestDatabase} from "../support/utils.tsx";
 
 const v2Card = {
     spec: "chara_card_v2",

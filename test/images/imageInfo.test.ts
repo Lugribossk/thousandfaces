@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 
 import {readImageInfo} from "../../src/images/imageInfo.ts";
-import {createJpegHeader, createPng} from "../testImages.ts";
+import {createJpegHeader, createPng} from "../support/testImages.ts";
 
 describe("readImageInfo", () => {
     it("reads PNG dimensions and text chunks", () => {

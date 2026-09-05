@@ -3,7 +3,7 @@ import {DialogContent} from "@mui/material";
 import {describe, expect, it, vi} from "vitest";
 
 import {DialogWithClose} from "../../src/ui/DialogWithClose.tsx";
-import {render} from "../utils.tsx";
+import {render} from "../support/utils.tsx";
 
 describe("DialogWithClose", () => {
     it("shows the title and closes from the close button", async () => {

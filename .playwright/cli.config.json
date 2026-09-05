@@ -1,0 +1,9 @@
+{
+    "browser": {
+        "cdpEndpoint": "http://localhost:9333"
+    },
+    "outputDir": "target/playwright",
+    "timeouts": {
+        "action": 5000
+    }
+}

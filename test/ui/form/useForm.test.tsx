@@ -5,7 +5,7 @@ import {describe, expect, it, vi} from "vitest";
 
 import {TextField} from "../../../src/ui/form/TextField.tsx";
 import {useForm} from "../../../src/ui/form/useForm.ts";
-import {render} from "../../utils.tsx";
+import {render} from "../../support/utils.tsx";
 
 type Values = {name: string; nickname: string};
 

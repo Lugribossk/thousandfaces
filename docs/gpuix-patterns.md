@@ -166,7 +166,7 @@ Every example transcript is a bare `<virtual-list>` with rows as direct children
   `getAllText()`, `findByType`, `findByTestId`, `getElementBounds`, `captureScreenshot`, `nativeSimulateKeystrokes`,
   `nativeSimulateScrollWheel`, `scrollToItem`, `dragSelect`) plus `connectTest(renderer)` for the locator API
   (`click`, `hover`, `fill`, `press`, `wheel`, `dragBy`, `dragTo`, `bounds`, `textContent`, `count`, `waitFor`,
-  `getByText`, `app.mouse.*`, `app.clock.*`). `test/utils.tsx` already returns both.
+  `getByText`, `app.mouse.*`, `app.clock.*`). `../test/utils.tsx` already returns both.
 - **`getPaintedText()` vs `getAllText()`:** painted is what the last frame drew, so a virtual list's culled rows are
   absent from it and present in `getAllText()` (`chat.test.tsx:191-206`, `virtual-list.test.tsx:267-298`). Inline
   snapshots of painted text are the main assertion style (`example-app/app.test.tsx`).
@@ -196,7 +196,7 @@ Every example transcript is a bare `<virtual-list>` with rows as direct children
   `COMPILE_SKIP_ICONS`/`COMPILE_SKIP_APP`; `COMPILE_TARGET` cross-compiles. thousandfaces' `src/build.ts` is the same
   call with `bytecode: true` and the Windows metadata commented out; `hideConsole: true` is the one option it lacks.
 - `example-app/package.json` keeps `build` as a one-liner: `bun build --compile app.tsx --outfile dist/todo`.
-- `tsconfig.json` sets `noEmit` so an accidental `tsc -p .` does not litter `.js` files, and `jsxImportSource:
+- `../tsconfig.json` sets `noEmit` so an accidental `tsc -p .` does not litter `.js` files, and `jsxImportSource:
   "@gpuix/react"`.
 - SVG icons are imported as text with `with { type: 'text' }` and passed to `<svg source>` (`chat.tsx:30-57`);
   `example-app/assets.d.ts` declares the module type.

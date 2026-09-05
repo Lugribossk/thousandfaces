@@ -2,7 +2,7 @@
 
 An experiment with creating an LLM chat app with Electron, React and Mui. The concept is similar to SillyTavern, the user talks/roleplays/storytells with an LLM-driven character. Also a testbed for how a larger application build with this stack could work and what patterns would be useful there.
 
-The renderer does almost everything, including database access, so components can query synchronously. It runs with `contextIsolation` and without Node: the preload (`src/electron/preload.ts`) opens the sqlite file and exposes it through the context bridge, see `src/electron/sqliteBridge.ts`, and main (`src/electron/main.ts`) handles what only it can do, like file dialogs (`src/electron/fileBridge.ts`). Everything the preload exposes is typed on `window` in `src/electron/bridges.ts`.
+The renderer does almost everything, including database access, so components can query synchronously. It runs with `contextIsolation` and without Node: the preload (`src/electron/preload.ts`) opens the sqlite file and exposes it through the context bridge, see `src/electron/sqliteBridge.ts`, and main (`src/main.ts`) handles what only it can do, like file dialogs (`src/electron/fileBridge.ts`). Everything the preload exposes is typed on `window` in `src/electron/bridges.ts`. The entry points are `src/main.ts`, `src/renderer.tsx` with `src/index.html`, and `src/electron/preload.ts`.
 
 
 ## Electron and Vite
@@ -11,7 +11,7 @@ The renderer does almost everything, including database access, so components ca
 - `npm run build` bundles main and preload (`src/electron/vite.main.config.ts`) and the renderer (`src/electron/vite.renderer.config.ts`) into `target/electron`, which `npm run start` runs. The built renderer is served on the `app://` scheme.
 - The renderer has no Node. Anything needing it goes through the preload or main; a Node import in renderer code becomes an empty stub in Vite and fails at runtime. Use `src/data/bytes.ts` instead of Buffer.
 - Main sets a strict Content Security Policy and blocks navigation. Never render untrusted text as HTML, only as React elements.
-- Main takes `--db=<file>`, `--path=<route>` and `--screenshot=<file.png>` arguments for scripts that drive the app.
+- Main takes `--db=<file>`, `--path=<route>` and `--headless` arguments for scripts that drive the app, see `test/app/launchApp.ts`.
 
 
 ## Database
@@ -66,14 +66,15 @@ Stock Mui components with the theme in `src/ui/theme/theme.ts`, plus a few custo
 
 ## Verification
 - After changing Typescript files, you can automatically fix minor issues with `npm run fix` and then afterwards verify changes with `npm run check` (Typescript, Oxlint, Oxfmt).
-- Run tests with `npm run test`.
-- To look at a screen, run `npm run screenshot -- /some/route name.png`. It seeds a fresh database from `test/seed.ts`, opens the app at the route in a hidden window and writes the image to `target/seeded/`. `{name}` in the route is replaced with a seeded id, e.g. `"/conversations/{conversation}"`, quoted since PowerShell eats braces.
-- The seed in `test/seed.ts` inserts rows directly and covers states the app cannot produce on demand. Extend it when adding tables or states; never move app code into helpers just so a script can reuse it.
+- Run tests with `npm run test`. The end-to-end tests in `test/app` drive the app in Electron with Playwright and run separately with `npm run test:e2e`; keep them to a smoke test of what unit tests cannot cover.
+- To look at a screen, run `npm run screenshot -- /some/route name.png [testId to wait for]`. It seeds a fresh database from `test/support/seed.ts`, opens the app at the route offscreen and writes the image to `target/seeded/`. `{name}` in the route is replaced with a seeded id, e.g. `"/conversations/{conversation}"`, quoted since PowerShell eats braces. `test/app/launchApp.ts` does the launching and can be used from a script for clicking around too.
+- To click around in the app, run `npm run debug -- /some/route` in the background, which starts it offscreen on a seeded database with the devtools protocol on port 9333, then drive it with `npx playwright-cli attach --cdp=http://localhost:9333` followed by `snapshot`, `find`, `click`, `screenshot` and so on. Snapshots go to `target/playwright` through `.playwright/cli.config.json`; give screenshots a `--filename` under `target` too. Finish with `npx playwright-cli detach` and stop the app.
+- The seed in `test/support/seed.ts` inserts rows directly and covers states the app cannot produce on demand. Extend it when adding tables or states; never move app code into helpers just so a script can reuse it.
 
 
 ## Other
 - Npm scripts produce compact output when run by an agent, so run them without piping through tail/head.
-- When adding unit tests put them in one test file per source file.
+- When adding unit tests put them in one test file per source file, mirroring the `src` folders under `test`. Shared helpers go in `test/support`, and anything that starts the app in `test/app`.
 - Only add tests for infrastructure that will stay stable, not for features that are obviously heavily changing.
 - Put temporary files in a subfolder in the `target` folder.
 - Save findings about library usage, bugs and similar in files in the project `.claude` folder rather than memory.

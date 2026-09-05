@@ -10,3 +10,4 @@ localhost*.pem
 .agents/skills
 .claude/skills
 .bun-cache
+.playwright-cli/

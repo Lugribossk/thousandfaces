@@ -2,7 +2,7 @@
 import {describe, expect, it, vi} from "vitest";
 
 import {Checkbox} from "../../src/ui/form/Checkbox.tsx";
-import {render} from "../utils.tsx";
+import {render} from "../support/utils.tsx";
 
 describe("Checkbox", () => {
     it("reports the toggled value when clicked", async () => {

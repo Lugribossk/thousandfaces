@@ -6,7 +6,7 @@ import type {Database} from "../../src/db/Database.ts";
 import type {Message} from "../../src/db/schema.ts";
 import {Llm} from "../../src/llm/Llm.ts";
 import type {ResolveModel} from "../../src/llm/connections.ts";
-import {createTestDatabase} from "../utils.tsx";
+import {createTestDatabase} from "../support/utils.tsx";
 
 describe("Llm", () => {
     let db: Database;

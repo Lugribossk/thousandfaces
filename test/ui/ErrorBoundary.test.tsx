@@ -3,7 +3,7 @@ import {Typography} from "@mui/material";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
 import {ErrorBoundary} from "../../src/ui/ErrorBoundary.tsx";
-import {render} from "../utils.tsx";
+import {render} from "../support/utils.tsx";
 
 const Throws = ({message}: {message: string}): never => {
     throw new Error(message);

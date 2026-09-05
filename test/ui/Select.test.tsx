@@ -3,7 +3,7 @@ import {MenuItem} from "@mui/material";
 import {describe, expect, it, vi} from "vitest";
 
 import {Select} from "../../src/ui/form/Select.tsx";
-import {render} from "../utils.tsx";
+import {render} from "../support/utils.tsx";
 
 describe("Select", () => {
     it("picks a MenuItem and reports its value", async () => {

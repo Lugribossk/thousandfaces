@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {DatabaseSync, type SQLInputValue} from "node:sqlite";
 
-export type ExecuteResult = {
+type ExecuteResult = {
     rows: Record<string, unknown>[];
     /** Zero for statements that return rows. */
     changes: number | bigint;

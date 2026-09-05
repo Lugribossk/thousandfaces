@@ -3,7 +3,7 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 
 import {createDatabase, type Database, migrateDatabase} from "../../src/db/Database.ts";
 import {openSqlite} from "../../src/db/SqliteHandle.ts";
-import {createTestDatabase} from "../utils.tsx";
+import {createTestDatabase} from "../support/utils.tsx";
 
 describe("Database", () => {
     let db: Database;

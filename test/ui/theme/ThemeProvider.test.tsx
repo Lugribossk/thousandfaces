@@ -3,7 +3,7 @@ import {useTheme} from "@mui/material";
 import {describe, expect, it, vi} from "vitest";
 
 import {ThemeProvider, useColorScheme} from "../../../src/ui/theme/ThemeProvider.tsx";
-import {render} from "../../utils.tsx";
+import {render} from "../../support/utils.tsx";
 
 /** Shows the current mode and asks for light when clicked. */
 const ModeProbe = () => {

@@ -15,7 +15,7 @@ export default defineConfig({
         target: "node24",
         ssr: true,
         lib: {
-            entry: {main: "main.ts", preload: "preload.ts"},
+            entry: {main: "../main.ts", preload: "preload.ts"},
             formats: ["es"]
         },
         rollupOptions: {
