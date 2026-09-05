@@ -6,12 +6,6 @@ export type SpanKind = "narration" | "dialog" | "action" | "emphasis";
 
 export type Span = {kind: SpanKind; text: string};
 
-/** A run of spans with no whitespace in between, which wraps as one unit. */
-export type Word = Span[];
-
-/** One paragraph of a message as words, so each can be laid out and styled on its own. */
-export type Paragraph = Word[];
-
 /**
  * Splits the text into styled spans. The quotes stay as part of the speech since they are punctuation, while the
  * asterisks are markup and are dropped. A marker without a closing partner runs to the end of the text, which is what a
@@ -57,27 +51,50 @@ export const parseSpans = (text: string): Span[] => {
     return spans;
 };
 
-/** Splits the text into paragraphs of words, keeping the spans' styles on the pieces. */
-export const parseParagraphs = (text: string): Paragraph[] =>
-    text.split("\n").map(line => {
-        const words: Word[] = [];
-        let word: Word = [];
-        for (const span of parseSpans(line)) {
-            const pieces = span.text.split(/\s+/);
-            pieces.forEach((piece, index) => {
-                if (index > 0) {
-                    if (word.length > 0) {
-                        words.push(word);
+/** Backslash-escapes everything CommonMark could read as markup, so the text comes out as written. */
+const escapeMarkdown = (text: string): string => text.replace(/[\\`*_{}[\]()#+\-.!|>~<]/g, "\\$&");
+
+/**
+ * Wraps the text in a code span, which is how speech gets its own color: the markdown element paints code in the theme's
+ * code color, and the message theme sets that to the dialogue color with the regular font and no background. Backticks
+ * inside need a longer delimiter, and a span starting or ending with one needs the padding spaces CommonMark strips.
+ */
+const codeSpan = (text: string): string => {
+    const longestRun = Math.max(0, ...[...text.matchAll(/`+/g)].map(run => run[0].length));
+    const delimiter = "`".repeat(longestRun + 1);
+    const padded = text.startsWith("`") || text.endsWith("`") ? ` ${text} ` : text;
+    return `${delimiter}${padded}${delimiter}`;
+};
+
+/** Emphasis markers must hug the text, so surrounding whitespace is moved outside them. */
+const wrapTrimmed = (text: string, marker: string): string => {
+    const [, leading = "", inner = "", trailing = ""] = text.match(/^(\s*)(.*?)(\s*)$/s) ?? [];
+    return inner === "" ? text : `${leading}${marker}${escapeMarkdown(inner)}${marker}${trailing}`;
+};
+
+/**
+ * Turns a message into markdown for the native markdown element: actions become italics, speech becomes code spans for
+ * its color, and emphasis inside speech becomes bold since a code span cannot hold other styling. Each line is its own
+ * paragraph and blank lines are dropped, since the paragraph gap already separates them.
+ */
+export const toMarkdown = (text: string): string =>
+    text
+        .split("\n")
+        .filter(line => line.trim() !== "")
+        .map(line =>
+            parseSpans(line)
+                .map(span => {
+                    switch (span.kind) {
+                        case "narration":
+                            return escapeMarkdown(span.text);
+                        case "action":
+                            return wrapTrimmed(span.text, "*");
+                        case "dialog":
+                            return span.text.trim() === "" ? span.text : codeSpan(span.text);
+                        case "emphasis":
+                            return wrapTrimmed(span.text, "**");
                     }
-                    word = [];
-                }
-                if (piece !== "") {
-                    word.push({kind: span.kind, text: piece});
-                }
-            });
-        }
-        if (word.length > 0) {
-            words.push(word);
-        }
-        return words;
-    });
+                })
+                .join("")
+        )
+        .join("\n\n");

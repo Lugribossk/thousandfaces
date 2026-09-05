@@ -31,8 +31,6 @@ export type Palette = Record<"primary" | Severity, PaletteColor> & {
         secondary: string;
         /** Spoken lines in roleplay messages, set apart from the narration around them. */
         dialogue: string;
-        /** Actions in roleplay messages, the asterisked parts, which would be italic if gpuix had italics. */
-        action: string;
     };
     background: {
         /** The window background. */
@@ -129,8 +127,7 @@ export const darkPalette: Palette = {
     text: {
         primary: "#e5e5e5",
         secondary: "#a1a1aa",
-        dialogue: "#f2c179",
-        action: "#b3a4e6"
+        dialogue: "#f2c179"
     },
     background: {
         default: "#1a1a1a",
@@ -156,8 +153,7 @@ export const lightPalette: Palette = {
     text: {
         primary: "#18181b",
         secondary: "#71717a",
-        dialogue: "#9a5b00",
-        action: "#6b4fb3"
+        dialogue: "#9a5b00"
     },
     background: {
         default: "#f4f4f5",
@@ -242,6 +238,26 @@ export const toNativeTheme = (theme: Theme): NativeTheme => {
             }
         };
         nativeThemes.set(theme, native);
+    }
+    return native;
+};
+
+const messageThemes = new WeakMap<Theme, NativeTheme>();
+
+/**
+ * The native theme for message bodies: speech is sent to the markdown element as code spans, so code is drawn in the
+ * dialogue color, in the regular font and without the code wash. Cached per theme like toNativeTheme.
+ */
+export const toMessageTheme = (theme: Theme): NativeTheme => {
+    let native = messageThemes.get(theme);
+    if (!native) {
+        native = {
+            ...toNativeTheme(theme),
+            codeText: theme.palette.text.dialogue,
+            codeWash: "rgba(0, 0, 0, 0)",
+            fontMono: theme.typography.fontFamily
+        };
+        messageThemes.set(theme, native);
     }
     return native;
 };
