@@ -1,8 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
-import {performance} from "node:perf_hooks";
-import {DatabaseSync} from "node:sqlite";
-
 import {
     AliasNode,
     type CompiledQuery,
@@ -34,6 +29,7 @@ import {
     TableChangeEmitter,
     TransactionScope
 } from "./NodeSqliteDialect.ts";
+import type {SqliteHandle} from "./SqliteHandle.ts";
 import {jsonResultKeys, parseJsonColumns} from "./jsonColumns.ts";
 import type {DB} from "./schema.ts";
 
@@ -42,12 +38,12 @@ const log = getLogger("db");
 export class Database<Schema = DB> {
     private readonly kysely: Kysely<Schema>;
     private readonly camel: CamelCasePluginSync;
-    readonly sqlite: DatabaseSync;
+    readonly sqlite: SqliteHandle;
     readonly tableChanges: TableChangeEmitter;
 
     constructor(
         kysely: Kysely<Schema>,
-        sqlite: DatabaseSync,
+        sqlite: SqliteHandle,
         camel: CamelCasePluginSync,
         tableChanges = new TableChangeEmitter()
     ) {
@@ -175,11 +171,8 @@ export class Database<Schema = DB> {
     }
 }
 
-export const createDatabase = (filename: string): Database => {
-    if (filename !== ":memory:") {
-        fs.mkdirSync(path.dirname(filename), {recursive: true});
-    }
-    const sqlite = new DatabaseSync(filename);
+/** Takes a handle rather than a filename so the file can be open in another process, see openSqlite and SqliteHandle. */
+export const createDatabase = (sqlite: SqliteHandle): Database => {
     const camel = new CamelCasePluginSync();
     const kysely = new Kysely<DB>({
         dialect: new NodeSqliteDialect(sqlite),
@@ -194,18 +187,6 @@ export const createDatabase = (filename: string): Database => {
             }
         }
     });
-
-    // https://sqlite.org/pragma.html
-    sqlite.exec("PRAGMA synchronous = NORMAL");
-    sqlite.exec("PRAGMA busy_timeout = 5000");
-    sqlite.exec("PRAGMA foreign_keys = ON");
-    sqlite.exec("PRAGMA secure_delete = FAST");
-    sqlite.exec("PRAGMA journal_size_limit = 67108864");
-    sqlite.exec("PRAGMA cache_size = -20000");
-    sqlite.exec("PRAGMA temp_store = MEMORY");
-    sqlite.exec("PRAGMA mmap_size = 1000000000");
-
-    sqlite.function("uuid4", () => crypto.randomUUID());
 
     return new Database(kysely, sqlite, camel);
 };
@@ -236,7 +217,7 @@ export class TimingDatabase<Schema = DB> extends Database<Schema> {
 
     constructor(
         kysely: Kysely<Schema>,
-        sqlite: DatabaseSync,
+        sqlite: SqliteHandle,
         camel: CamelCasePluginSync,
         tableChanges?: TableChangeEmitter
     ) {
@@ -248,7 +229,7 @@ export class TimingDatabase<Schema = DB> extends Database<Schema> {
         return this.timeSpent;
     }
 
-    protected override executeQuery(compiledQuery: CompiledQuery): {rows: any[]} {
+    protected override executeQuery(compiledQuery: CompiledQuery) {
         const start = performance.now();
         const result = super.executeQuery(compiledQuery);
         this.timeSpent += performance.now() - start;

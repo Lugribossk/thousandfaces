@@ -8,6 +8,7 @@ import {Application} from "./Application";
 import {SettingsThemeProvider} from "./SettingsThemeProvider.tsx";
 import {createDatabase, type Database, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/DatabaseProvider.ts";
+import {openSqlite} from "./db/SqliteHandle.ts";
 import {recreateOnReload, keepAcrossReloads} from "./keepAcrossReloads.ts";
 import {Llm} from "./llm/Llm.ts";
 import {LlmProvider} from "./llm/LlmProvider.ts";
@@ -45,7 +46,7 @@ const db: Database = await keepAcrossReloads("db", async () => {
     const dbPath =
         values.db ?? (isProduction ? path.join(path.dirname(process.execPath), "db.sqlite") : "target/db.sqlite");
 
-    const db = createDatabase(dbPath);
+    const db = createDatabase(openSqlite(dbPath));
     await migrateDatabase(db);
 
     process.on("exit", () => db.close());

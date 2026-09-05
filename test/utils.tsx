@@ -6,6 +6,7 @@ import {afterEach} from "vitest";
 
 import {createDatabase, type Database, migrateDatabase} from "../src/db/Database.ts";
 import {DatabaseProvider} from "../src/db/DatabaseProvider.ts";
+import {openSqlite} from "../src/db/SqliteHandle.ts";
 import {DialogProvider} from "../src/ui/Dialog.tsx";
 import {ThemeProvider} from "../src/ui/theme/ThemeProvider.tsx";
 
@@ -24,7 +25,7 @@ afterEach(() => {
 });
 
 export const createTestDatabase = async (): Promise<Database> => {
-    const db = createDatabase(":memory:");
+    const db = createDatabase(openSqlite(":memory:"));
     await migrateDatabase(db);
     return db;
 };

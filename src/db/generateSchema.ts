@@ -5,6 +5,7 @@ import path from "node:path";
 import {generate, SqliteDialect} from "kysely-codegen";
 
 import {createDatabase, migrateDatabase} from "./Database.ts";
+import {openSqlite} from "./SqliteHandle.ts";
 import {jsonColumns} from "./jsonColumns.ts";
 
 // This file has to be run with Node rather than Bun since Bun fails to import kysely-codegen.
@@ -120,7 +121,7 @@ const jsonColumnOverrides = Object.fromEntries(
     )
 );
 
-const db = createDatabase(":memory:");
+const db = createDatabase(openSqlite(":memory:"));
 await migrateDatabase(db);
 
 const outFile = path.join(import.meta.dirname, "schema.ts");

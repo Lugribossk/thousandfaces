@@ -5,6 +5,7 @@ import {type Insertable, sql} from "kysely";
 
 import {dbNow} from "../src/data/timestamps.ts";
 import {createDatabase, type Database, migrateDatabase} from "../src/db/Database.ts";
+import {openSqlite} from "../src/db/SqliteHandle.ts";
 import type {Message} from "../src/db/schema.ts";
 
 import {createPng} from "./testImages.ts";
@@ -232,8 +233,8 @@ export const createSeededDatabaseFile = async (): Promise<string> => {
     for (const suffix of ["", "-wal", "-shm"]) {
         fs.rmSync(file + suffix, {force: true});
     }
-    // createDatabase makes the folder.
-    const db = createDatabase(file);
+    // openSqlite makes the folder.
+    const db = createDatabase(openSqlite(file));
     await migrateDatabase(db);
     seed(db);
     db.close();

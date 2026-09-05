@@ -2,6 +2,7 @@ import {InsertResult} from "kysely";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
 import {createDatabase, type Database, migrateDatabase} from "../../src/db/Database.ts";
+import {openSqlite} from "../../src/db/SqliteHandle.ts";
 import {createTestDatabase} from "../utils.tsx";
 
 describe("Database", () => {
@@ -172,10 +173,10 @@ describe("Database", () => {
 
     describe("transaction()", () => {
         let db: Database;
-        const count = (): number => (db.sqlite.prepare("SELECT count(*) AS n FROM t").get() as {n: number}).n;
+        const count = (): number => db.sqlite.execute("SELECT count(*) AS n FROM t", []).rows[0]!.n as number;
 
         beforeEach(() => {
-            db = createDatabase(":memory:");
+            db = createDatabase(openSqlite(":memory:"));
             db.sqlite.exec("CREATE TABLE t (id INTEGER PRIMARY KEY)");
         });
 
@@ -186,7 +187,7 @@ describe("Database", () => {
                 tx.commit();
             }
             expect(count()).toBe(1);
-            expect(db.sqlite.isTransaction).toBe(false);
+            expect(db.sqlite.isTransaction()).toBe(false);
         });
 
         it("rolls back when commit() is not called", () => {
@@ -195,7 +196,7 @@ describe("Database", () => {
                 db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
             }
             expect(count()).toBe(0);
-            expect(db.sqlite.isTransaction).toBe(false);
+            expect(db.sqlite.isTransaction()).toBe(false);
         });
 
         it("rolls back when the block throws", () => {
@@ -205,7 +206,7 @@ describe("Database", () => {
                 throw new Error("boom");
             }).toThrow("boom");
             expect(count()).toBe(0);
-            expect(db.sqlite.isTransaction).toBe(false);
+            expect(db.sqlite.isTransaction()).toBe(false);
         });
 
         it("nested scope uses a savepoint: inner rollback keeps outer work", () => {
@@ -220,7 +221,7 @@ describe("Database", () => {
                 outer.commit();
             }
             expect(count()).toBe(1);
-            expect(db.sqlite.isTransaction).toBe(false);
+            expect(db.sqlite.isTransaction()).toBe(false);
         });
 
         it("nested scope commits release into the outer transaction", () => {

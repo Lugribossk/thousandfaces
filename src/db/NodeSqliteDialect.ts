@@ -1,4 +1,4 @@
-import type {DatabaseSync, SQLInputValue} from "node:sqlite";
+import type {SQLInputValue} from "node:sqlite";
 
 import {
     CamelCasePlugin,
@@ -15,6 +15,7 @@ import {
 
 import {getLogger} from "../logging.ts";
 
+import type {SqliteHandle} from "./SqliteHandle.ts";
 import type {DB} from "./schema.ts";
 
 const sqlLog = getLogger("sql");
@@ -25,29 +26,21 @@ export class CamelCasePluginSync extends CamelCasePlugin {
     }
 }
 
-export const executeCompiledQuery = (sqlite: DatabaseSync, compiledQuery: CompiledQuery) => {
-    const stmt = sqlite.prepare(compiledQuery.sql);
+export const executeCompiledQuery = (sqlite: SqliteHandle, compiledQuery: CompiledQuery) => {
     const parameters = compiledQuery.parameters as SQLInputValue[];
-
     sqlLog.debug("{sql} {parameters}", {sql: compiledQuery.sql, parameters});
-    if (stmt.columns().length > 0) {
-        return {
-            rows: stmt.all(...parameters)
-        };
-    } else {
-        const {changes, lastInsertRowid} = stmt.run(...parameters);
-        return {
-            numAffectedRows: BigInt(changes),
-            insertId: BigInt(lastInsertRowid),
-            rows: []
-        };
-    }
+    const {rows, changes, lastInsertRowid} = sqlite.execute(compiledQuery.sql, parameters);
+    return {
+        rows,
+        numAffectedRows: BigInt(changes),
+        insertId: BigInt(lastInsertRowid)
+    };
 };
 
 class NodeSqliteConnection implements DatabaseConnection {
-    private readonly sqlite: DatabaseSync;
+    private readonly sqlite: SqliteHandle;
 
-    constructor(sqlite: DatabaseSync) {
+    constructor(sqlite: SqliteHandle) {
         this.sqlite = sqlite;
     }
 
@@ -63,7 +56,7 @@ class NodeSqliteConnection implements DatabaseConnection {
 class NodeSqliteDriver implements Driver {
     private readonly connection: NodeSqliteConnection;
 
-    constructor(sqlite: DatabaseSync) {
+    constructor(sqlite: SqliteHandle) {
         this.connection = new NodeSqliteConnection(sqlite);
     }
 
@@ -91,9 +84,9 @@ class NodeSqliteDriver implements Driver {
 }
 
 export class NodeSqliteDialect implements Dialect {
-    private readonly sqlite: DatabaseSync;
+    private readonly sqlite: SqliteHandle;
 
-    constructor(sqlite: DatabaseSync) {
+    constructor(sqlite: SqliteHandle) {
         this.sqlite = sqlite;
     }
 
@@ -117,14 +110,14 @@ export class NodeSqliteDialect implements Dialect {
 export class TransactionScope implements Disposable {
     private static counter = 0;
 
-    private readonly sqlite: DatabaseSync;
+    private readonly sqlite: SqliteHandle;
     // The savepoint name for a nested scope, or undefined for a top-level BEGIN.
     private readonly savepoint: string | undefined;
     private done = false;
 
-    constructor(sqlite: DatabaseSync) {
+    constructor(sqlite: SqliteHandle) {
         this.sqlite = sqlite;
-        if (sqlite.isTransaction) {
+        if (sqlite.isTransaction()) {
             this.savepoint = `sp_${TransactionScope.counter++}`;
             sqlite.exec(`SAVEPOINT ${this.savepoint}`);
         } else {
@@ -152,7 +145,7 @@ export class TransactionScope implements Disposable {
             // A failed COMMIT may have already ended the transaction; only roll
             // back if one is still active, so we don't throw a secondary error
             // that would mask the original via SuppressedError.
-            if (this.sqlite.isTransaction) {
+            if (this.sqlite.isTransaction()) {
                 this.sqlite.exec("ROLLBACK");
             }
         } else {
