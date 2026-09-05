@@ -30,7 +30,10 @@
         "fix:lint": "oxlint --fix src test",
         "fix:format": "oxfmt --write src test",
         "dev": "bun --hot src/main.tsx",
+        "dev:electron": "electron src/electron/main.ts",
         "build": "bun src/build.ts",
+        "build:electron": "vite build --config src/electron/vite.renderer.config.ts && vite build --config src/electron/vite.main.config.ts",
+        "start:electron": "electron target/electron/main.mjs",
         "test": "vitest run",
         "screenshot": "bun test/screenshot.ts",
         "generate:icons": "node src/ui/icons/generateIcons.ts",
@@ -45,21 +48,26 @@
         "kysely": "0.29.5",
         "lucide-static": "1.37.0",
         "react": "19.2.8",
+        "react-dom": "19.2.8",
         "wouter": "3.10.0"
     },
     "devDependencies": {
         "@types/bun": "1.4.0",
         "@types/react": "19.2.18",
+        "@types/react-dom": "19.2.7",
+        "electron": "44.2.0",
         "kysely-codegen": "0.20.0",
         "oxfmt": "0.65.0",
         "oxlint": "1.80.0",
         "oxlint-tsgolint": "7.0.2001",
         "tsx": "4.23.13",
         "typescript": "6.0.3",
+        "vite": "8.2.2",
         "vitest": "4.1.11"
     },
     "allowScripts": {
         "@google/genai": false,
+        "electron@44.2.0": true,
         "esbuild@0.28.2": true,
         "fsevents@2.3.3": true,
         "protobufjs@7.6.6": true
