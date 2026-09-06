@@ -15,8 +15,12 @@ import {
  * parsed value. Writes still take the JSON string. Nullable columns end their type in "| null".
  */
 export const jsonColumns: Record<string, Record<string, string>> = {
-    character: {greetings: "string[]", card: "Record<string, unknown> | null"}
+    character: {greetings: "string[]", card: "Record<string, unknown> | null"},
+    theme: {definition: "ThemeDefinition"}
 };
+
+/** Imports the generated schema needs for the types named above, relative to src/db. */
+export const jsonColumnImports = ['import type {ThemeDefinition} from "../ui/theme/themeDefinition.ts";'];
 
 /**
  * The result keys of a select query that hold JSON columns, worked out from which tables it selects from and how the

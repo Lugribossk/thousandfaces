@@ -29,3 +29,18 @@ no pi-ai or llama.cpp errors. The harness lived in `target/toolcall-experiment/`
 Asking for a ```remember block in the text instead of a native call, with thinking off, gave 3 hits but also 2 to 3
 false positives per run: the block arrives one turn late and then gets repeated because the model copies its own
 earlier output. With thinking on it matched the native results. Not worth using while native calls work.
+
+
+## show_image tool (2026-09-06, gemma-4-31b)
+
+Script: `target/forge-experiment/showImage.ts` (`--no-thinking` to turn thinking off). Perseus with two images, "the polished
+shield" and "a wry smile", four user messages, the first asking outright to see the shield.
+
+- With only the tool offered and no mention in the system prompt, the model never called it: 0 of 4 with thinking off, 0 of 4
+  with thinking on (and the first thinking reply took 130 s).
+- With one sentence in the system prompt listing the keywords and saying when to show one (`imagesPrompt` in
+  `src/llm/characterImages.ts`), thinking off: shield shown for "Show me the shield" and for the road-to-Argos reply that
+  leans the shield against a rock, none for the two unrelated questions. Sensible behaviour, no over-use.
+
+So for this model a tool has to be mentioned in the system prompt to be used at all; the tool list by itself does not register.
+The remember tool works without a mention because the memories section is already in the prompt, which is a similar cue.

@@ -19,11 +19,11 @@ import type {Connection} from "../db/schema.ts";
 
 export type ConnectionProvider = Connection["provider"];
 
-export type ConnectionField = "baseUrl" | "model" | "apiKey" | "thinking";
+export type ConnectionField = "baseUrl" | "model" | "apiKey" | "thinking" | "vision";
 
 /** Display name and the connection fields each provider actually uses, for the settings UI. */
 export const providerInfo: Record<ConnectionProvider, {label: string; fields: ConnectionField[]}> = {
-    llamacpp: {label: "llama.cpp", fields: ["baseUrl", "model", "thinking"]},
+    llamacpp: {label: "llama.cpp", fields: ["baseUrl", "model", "thinking", "vision"]},
     openai: {label: "OpenAI", fields: ["model", "apiKey", "thinking"]},
     anthropic: {label: "Anthropic", fields: ["model", "apiKey", "thinking"]},
     faux: {label: "Dummy", fields: []}
@@ -91,7 +91,8 @@ const resolveLlamacpp = async (connection: Selectable<Connection>, signal: Abort
         provider: connection.id,
         baseUrl,
         reasoning: true,
-        input: ["text"],
+        // The server does not say whether the loaded model has a vision projector, so the user tells us.
+        input: connection.vision === 1 ? ["text", "image"] : ["text"],
         cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0},
         contextWindow,
         maxTokens: 8192,

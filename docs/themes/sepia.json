@@ -1,0 +1,17 @@
+{
+    "$schema": "./theme.schema.json",
+    "name": "Sepia",
+    "mode": "light",
+    "typography": {"fontFamily": "Georgia, \"Times New Roman\", serif"},
+    "shape": {"borderRadius": 2},
+    "palette": {
+        "primary": {"main": "#8a5a2b", "light": "#a8743f", "dark": "#6b4420", "contrastText": "#ffffff"},
+        "success": {"main": "#5b7f3a", "light": "#7a9c58", "dark": "#43612a", "contrastText": "#ffffff"},
+        "info": {"main": "#5a6f8a", "light": "#7a8ea8", "dark": "#43546a", "contrastText": "#ffffff"},
+        "warning": {"main": "#b7791f", "light": "#d0973f", "dark": "#8d5c15", "contrastText": "#ffffff"},
+        "error": {"main": "#a83a2b", "light": "#c65a4a", "dark": "#7f2a1f", "contrastText": "#ffffff"},
+        "text": {"primary": "#3b2f24", "secondary": "#7a6a5a", "dialogue": "#7a3e12", "action": "#5a4a8a"},
+        "background": {"default": "#f3ead9", "paper": "#faf4e8"},
+        "divider": "#d9ccb4"
+    }
+}

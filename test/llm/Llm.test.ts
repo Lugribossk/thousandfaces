@@ -388,6 +388,99 @@ describe("Llm", () => {
         expect(replies()[0].error).toContain("No active connection");
     });
 
+    describe("images", () => {
+        const insertImage = () =>
+            db.run(
+                db.query
+                    .insertInto("image")
+                    .values({mimeType: "image/png", width: 1, height: 1, data: new Uint8Array([1, 2, 3])})
+                    .returning("id")
+            ).id;
+
+        it("offers the show_image tool only when the character has images, and attaches the shown one", async () => {
+            const userId = insertMessage("user", "How do you look?");
+            faux.setResponses([
+                context => fauxAssistantMessage(String(context.tools?.map(tool => tool.name).join(",")))
+            ]);
+            await new Llm(db, resolveFaux).reply(userId);
+            expect(replies()[0].content).toBe("remember");
+
+            const imageId = insertImage();
+            db.run(db.query.insertInto("characterImage").values({characterId, imageId, keyword: "smiling"}));
+            faux.setResponses([
+                fauxAssistantMessage([fauxText("Like this."), fauxToolCall("show_image", {keyword: "smiling"})])
+            ]);
+            await new Llm(db, resolveFaux).reply(userId);
+
+            const shown = replies().at(-1)!;
+            expect(shown.content).toBe("Like this.");
+            expect(shown.shownImageId).toBe(imageId);
+        });
+
+        it("sends an attached image only when the model can see images", async () => {
+            const attachmentImageId = insertImage();
+            const userId = db.run(
+                db.query
+                    .insertInto("message")
+                    .values({conversationId, role: "user", content: "Look", attachmentImageId, completedAt: dbNow})
+                    .returning("id")
+            ).id;
+            const echoFirstContent = () =>
+                faux.setResponses([
+                    context => {
+                        const {content} = context.messages[0]!;
+                        return fauxAssistantMessage(
+                            typeof content === "string" ? content : content.map(block => block.type).join(",")
+                        );
+                    }
+                ]);
+
+            echoFirstContent();
+            const blind: ResolveModel = async () => ({
+                provider: faux.provider,
+                model: {...faux.getModel(), input: ["text"]}
+            });
+            await new Llm(db, blind).reply(userId);
+            expect(replies()[0].content).toContain("not shown to you");
+
+            // The dummy model takes images.
+            echoFirstContent();
+            await new Llm(db, resolveFaux).reply(userId);
+            expect(replies().at(-1)!.content).toBe("text,image");
+        });
+
+        it("sends only the newest few attached images as pixels", async () => {
+            let parentId: string | null = null;
+            for (let i = 0; i < 5; i++) {
+                parentId = db.run(
+                    db.query
+                        .insertInto("message")
+                        .values({
+                            conversationId,
+                            role: "user",
+                            parentId,
+                            content: `Image ${i}`,
+                            attachmentImageId: insertImage(),
+                            completedAt: dbNow
+                        })
+                        .returning("id")
+                ).id;
+            }
+            faux.setResponses([
+                context =>
+                    fauxAssistantMessage(
+                        context.messages
+                            .map(message => (typeof message.content === "string" ? "text" : "pixels"))
+                            .join(",")
+                    )
+            ]);
+
+            await new Llm(db, resolveFaux).reply(parentId!);
+
+            expect(replies()[0].content).toBe("text,text,pixels,pixels,pixels");
+        });
+    });
+
     describe("complete", () => {
         it("answers a one-off prompt as text without touching the message table", async () => {
             faux.setResponses([

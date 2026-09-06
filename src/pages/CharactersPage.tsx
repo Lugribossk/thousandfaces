@@ -17,15 +17,24 @@ import {type DragEvent, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {exportCharacterCard, importCharacterCard} from "../characters/characterCard.ts";
+import {errorMessage} from "../data/errors.ts";
 import {MessageTree} from "../data/messageTree.ts";
 import {formatDbTimestamp} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
-import {DownloadIcon, MessageSquareIcon, PaletteIcon, PencilIcon, PlusIcon, SettingsIcon} from "../ui/icons/Icons.tsx";
+import {
+    EllipsisVerticalIcon,
+    MessageSquareIcon,
+    PaletteIcon,
+    PencilIcon,
+    PlusIcon,
+    SettingsIcon
+} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
 import {CharacterCreatorDialog} from "./CharacterCreatorDialog.tsx";
+import {MemoriesDialog} from "./MemoriesDialog.tsx";
 import {PageHeader} from "./PageHeader.tsx";
 
 const sidebarWidth = 280;
@@ -39,7 +48,6 @@ const Empty = ({children}: {children: string}) => (
 const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
     const db = useDb("character", "image");
     const [, navigate] = useLocation();
-    const [importing, setImporting] = useState(false);
     const [importError, setImportError] = useState<string | undefined>(undefined);
     const [dropping, setDropping] = useState(false);
     const [suggesting, setSuggesting] = useState(false);
@@ -55,11 +63,11 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                 try {
                     lastId = importCharacterCard(db, file.data, file.name);
                 } catch (error) {
-                    throw new Error(`${file.name}: ${error instanceof Error ? error.message : String(error)}`);
+                    throw new Error(`${file.name}: ${errorMessage(error)}`);
                 }
             }
         } catch (error) {
-            setImportError(error instanceof Error ? error.message : String(error));
+            setImportError(errorMessage(error));
         }
         if (lastId) {
             navigate(`/characters/${lastId}`);
@@ -67,17 +75,12 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
     };
 
     const importCard = async () => {
-        setImporting(true);
-        try {
-            const file = await window.files.openFile({
-                title: "Import a character card",
-                filters: [{name: "Character cards", extensions: ["png", "json"]}]
-            });
-            if (file) {
-                importCards([file]);
-            }
-        } finally {
-            setImporting(false);
+        const file = await window.files.openFile({
+            title: "Import a character card",
+            filters: [{name: "Character cards", extensions: ["png", "json"]}]
+        });
+        if (file) {
+            importCards([file]);
         }
     };
 
@@ -85,18 +88,13 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
     const onDrop = async (event: DragEvent<HTMLElement>) => {
         event.preventDefault();
         setDropping(false);
-        setImporting(true);
-        try {
-            const files = await Promise.all(
-                Array.from(event.dataTransfer.files).map(async file => ({
-                    name: file.name,
-                    data: new Uint8Array(await file.arrayBuffer())
-                }))
-            );
-            importCards(files);
-        } finally {
-            setImporting(false);
-        }
+        const files = await Promise.all(
+            Array.from(event.dataTransfer.files).map(async file => ({
+                name: file.name,
+                data: new Uint8Array(await file.arrayBuffer())
+            }))
+        );
+        importCards(files);
     };
 
     return (
@@ -156,7 +154,7 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                         <SettingsIcon />
                     </IconButton>
                 </Tooltip>
-                <DropdownButton icon={<PlusIcon />} disabled={importing} align="end" data-testid="add-character">
+                <DropdownButton icon={<PlusIcon />} align="end" data-testid="add-character">
                     <MenuItem href="/characters/new" data-testid="new-character">
                         New character
                     </MenuItem>
@@ -183,14 +181,6 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                     }}
                     onClose={() => setSuggesting(false)}
                 />
-            )}
-            {importing && (
-                <Stack direction="row" spacing={1} sx={{alignItems: "center", px: 2, py: 1}} data-testid="importing">
-                    <CircularProgress size={16} />
-                    <Typography variant="caption" color="text.secondary">
-                        Importing character card
-                    </Typography>
-                </Stack>
             )}
             {importError && (
                 <Alert severity="error" onClose={() => setImportError(undefined)} data-testid="import-error">
@@ -225,6 +215,7 @@ const ConversationList = ({characterId}: {characterId: string}) => {
     const db = useDb("character", "conversation", "image", "message");
     const [exporting, setExporting] = useState(false);
     const [exportError, setExportError] = useState<string | undefined>(undefined);
+    const [showingMemories, setShowingMemories] = useState(false);
 
     const character = db.findUnique(
         db.query
@@ -269,7 +260,7 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                 data: exportCharacterCard(db, characterId)
             });
         } catch (error) {
-            setExportError(error instanceof Error ? error.message : String(error));
+            setExportError(errorMessage(error));
         } finally {
             setExporting(false);
         }
@@ -281,18 +272,19 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                 title={character.name}
                 avatar={<Avatar imageId={character.avatarImageId} name={character.name} testId="character-avatar" />}
             >
-                <Tooltip title={canExport ? "Export character card" : "Exporting needs a PNG avatar image"}>
-                    <span>
-                        <IconButton
-                            onClick={exportCard}
-                            disabled={!canExport}
-                            loading={exporting}
-                            data-testid="export-character"
-                        >
-                            <DownloadIcon />
-                        </IconButton>
-                    </span>
-                </Tooltip>
+                <DropdownButton
+                    icon={<EllipsisVerticalIcon />}
+                    align="end"
+                    loading={exporting}
+                    data-testid="character-menu"
+                >
+                    <MenuItem onClick={() => setShowingMemories(true)} data-testid="show-memories">
+                        Memories
+                    </MenuItem>
+                    <MenuItem onClick={() => void exportCard()} disabled={!canExport} data-testid="export-character">
+                        {canExport ? "Export character card" : "Export character card (needs a PNG avatar)"}
+                    </MenuItem>
+                </DropdownButton>
                 <Tooltip title="Edit character">
                     <IconButton href={`/characters/${characterId}/edit`} data-testid="edit-character">
                         <PencilIcon />
@@ -311,6 +303,13 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                 <Alert severity="error" onClose={() => setExportError(undefined)} data-testid="export-error">
                     {exportError}
                 </Alert>
+            )}
+            {showingMemories && (
+                <MemoriesDialog
+                    characterId={characterId}
+                    characterName={character.name}
+                    onClose={() => setShowingMemories(false)}
+                />
             )}
             {conversations.length === 0 && <Empty>No conversations yet.</Empty>}
             {conversations.length > 0 && (

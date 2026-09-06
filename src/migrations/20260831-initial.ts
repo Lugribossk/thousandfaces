@@ -1,5 +1,7 @@
 import {CompiledQuery, type Kysely, sql} from "kysely";
 
+import {builtinThemes} from "../ui/theme/themeDefinition.ts";
+
 export const up = async (db: Kysely<unknown>): Promise<void> => {
     await db.executeQuery(CompiledQuery.raw("PRAGMA page_size = 8192"));
     await db.executeQuery(CompiledQuery.raw("PRAGMA journal_mode = WAL"));
@@ -45,6 +47,27 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .execute();
 
         await tx.schema
+            .createTable("character_image")
+            .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("character_id", "text", col => col.notNull())
+            .addColumn("image_id", "text", col => col.notNull())
+            .addColumn("keyword", "text", col => col.notNull())
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .addForeignKeyConstraint("character_image_character_fk", ["character_id"], "character", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
+            .addForeignKeyConstraint("character_image_image_fk", ["image_id"], "image", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
+            .modifyEnd(end)
+            .execute();
+        await tx.schema
+            .createIndex("character_image_character_id_idx")
+            .on("character_image")
+            .column("character_id")
+            .execute();
+
+        await tx.schema
             .createTable("conversation")
             .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
             .addColumn("name", "text", col => col.notNull())
@@ -78,6 +101,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("model", "text")
             .addColumn("api_key", "text")
             .addColumn("thinking", "integer", col => col.notNull().defaultTo(1))
+            .addColumn("vision", "integer", col => col.notNull().defaultTo(0))
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .modifyEnd(end)
             .execute();
@@ -104,11 +128,21 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
                     .check(sql`id = 1`)
             )
             .addColumn("active_connection_id", "text")
-            .addColumn("color_scheme", "text", col => col.notNull().defaultTo("dark"))
+            .addColumn("theme_id", "text")
             .addForeignKeyConstraint("setting_connection_fk", ["active_connection_id"], "connection", ["id"], fk =>
                 fk.onDelete("set null")
             )
+            .addForeignKeyConstraint("setting_theme_fk", ["theme_id"], "theme", ["id"], fk => fk.onDelete("set null"))
             .modifyEnd(sql`strict`)
+            .execute();
+
+        await tx.schema
+            .createTable("theme")
+            .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("name", "text", col => col.notNull())
+            .addColumn("definition", "text", col => col.notNull())
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .modifyEnd(end)
             .execute();
 
         await tx.schema
@@ -124,10 +158,18 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("model", "text")
             .addColumn("prompt_tokens", "integer")
             .addColumn("completion_tokens", "integer")
+            .addColumn("attachment_image_id", "text")
+            .addColumn("shown_image_id", "text")
             .addColumn("completed_at", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("message_parent_fk", ["parent_id"], "message", ["id"], fk =>
                 fk.onDelete("cascade")
+            )
+            .addForeignKeyConstraint("message_attachment_image_fk", ["attachment_image_id"], "image", ["id"], fk =>
+                fk.onDelete("set null")
+            )
+            .addForeignKeyConstraint("message_shown_image_fk", ["shown_image_id"], "image", ["id"], fk =>
+                fk.onDelete("set null")
             )
             .addForeignKeyConstraint("message_conversation_fk", ["conversation_id"], "conversation", ["id"], fk =>
                 fk.onDelete("cascade")
@@ -167,7 +209,19 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         await sql`insert into connection (id, name, provider, base_url)
             values (${llamacppId}, 'Local llama.cpp', 'llamacpp', 'http://localhost:9931')`.execute(tx);
         await sql`insert into connection (name, provider) values ('Dummy', 'faux')`.execute(tx);
-        await sql`insert into setting (id, active_connection_id) values (1, ${llamacppId})`.execute(tx);
+
+        // The built-in themes, with the first one in use. Their creation times are spaced so the fallback order is stable.
+        const themeIds = builtinThemes.map(() => crypto.randomUUID());
+        for (const [index, theme] of builtinThemes.entries()) {
+            const {name, ...definition} = theme;
+            await sql`insert into theme (id, name, definition, created_at)
+                values (${themeIds[index]}, ${name}, ${JSON.stringify(definition)}, datetime('now', ${`+${index} seconds`}, 'subsec'))`.execute(
+                tx
+            );
+        }
+        await sql`insert into setting (id, active_connection_id, theme_id) values (1, ${llamacppId}, ${themeIds[0]})`.execute(
+            tx
+        );
 
         // Profiles for common model families with the sampling settings their vendors recommend.
         await sql`insert into model_profile (name, pattern, prompt, temperature, sampling_params) values
@@ -185,9 +239,11 @@ export const down = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema.dropTable("memory").execute();
         await tx.schema.dropTable("message").execute();
         await tx.schema.dropTable("setting").execute();
+        await tx.schema.dropTable("theme").execute();
         await tx.schema.dropTable("model_profile").execute();
         await tx.schema.dropTable("connection").execute();
         await tx.schema.dropTable("conversation").execute();
+        await tx.schema.dropTable("character_image").execute();
         await tx.schema.dropTable("character").execute();
         await tx.schema.dropTable("image").execute();
     });

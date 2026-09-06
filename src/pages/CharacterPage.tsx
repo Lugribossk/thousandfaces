@@ -3,14 +3,86 @@ import {useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {useDb} from "../db/DatabaseProvider.ts";
-import {storeImageFile} from "../images/storeImageFile.ts";
+import {StoredImage} from "../images/StoredImage.tsx";
+import {imageFileFilters, storeImageFile} from "../images/storeImageFile.ts";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
-import {ImageIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
+import {ImageIcon, ImagePlusIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
 import {PageHeader} from "./PageHeader.tsx";
+
+/**
+ * The character's extra images with their keywords, saved as they are changed since the images are stored when picked
+ * anyway. Only for characters that exist, so the rows have something to belong to.
+ */
+const CharacterImages = ({characterId}: {characterId: string}) => {
+    const db = useDb("characterImage", "image");
+    const [adding, setAdding] = useState(false);
+
+    const images = db.findAll(
+        db.query.selectFrom("characterImage").selectAll().where("characterId", "=", characterId).orderBy("createdAt")
+    );
+
+    const addImage = async () => {
+        setAdding(true);
+        try {
+            const file = await window.files.openFile({title: "Add an image", filters: imageFileFilters});
+            if (file) {
+                const imageId = storeImageFile(db, file.name, file.data);
+                // The file name is a usable keyword until the user writes a better one.
+                const keyword = file.name.replace(/\.[^.]+$/, "");
+                db.run(db.query.insertInto("characterImage").values({characterId, imageId, keyword}));
+            }
+        } finally {
+            setAdding(false);
+        }
+    };
+    const setKeyword = (id: string, keyword: string) =>
+        db.run(db.query.updateTable("characterImage").set({keyword}).where("id", "=", id));
+    // Deleting the image row takes the character image with it through the cascade.
+    const remove = (imageId: string) => db.run(db.query.deleteFrom("image").where("id", "=", imageId));
+
+    return (
+        <Stack spacing={1} data-testid="character-images">
+            <Typography variant="caption" color="text.secondary">
+                Images
+            </Typography>
+            {images.map(image => (
+                <Stack key={image.id} direction="row" spacing={1} sx={{alignItems: "center"}}>
+                    <StoredImage imageId={image.imageId} width={64} height={64} />
+                    <TextField
+                        label="Keyword"
+                        helperText="What the model picks the image by, e.g. an expression or a place."
+                        value={image.keyword}
+                        onChange={keyword => setKeyword(image.id, keyword)}
+                        sx={{flexGrow: 1}}
+                        testId="character-image-keyword"
+                    />
+                    <Tooltip title="Remove image">
+                        <IconButton onClick={() => remove(image.imageId)} data-testid="character-remove-image">
+                            <Trash2Icon />
+                        </IconButton>
+                    </Tooltip>
+                </Stack>
+            ))}
+            <Typography variant="caption" color="text.secondary">
+                The model can show one of these with a reply when it fits, picked by keyword.
+            </Typography>
+            <Button
+                variant="text"
+                startIcon={<ImagePlusIcon />}
+                onClick={() => void addImage()}
+                loading={adding}
+                sx={{alignSelf: "flex-start"}}
+                data-testid="character-add-image"
+            >
+                Add image
+            </Button>
+        </Stack>
+    );
+};
 
 /**
  * Creates or edits a character. A page rather than a dialog so the long text fields can grow freely instead of scrolling
@@ -67,10 +139,7 @@ export const CharacterPage = () => {
     const pickImage = async () => {
         setPickingImage(true);
         try {
-            const file = await window.files.openFile({
-                title: "Choose an image",
-                filters: [{name: "Images", extensions: ["png", "jpg", "jpeg"]}]
-            });
+            const file = await window.files.openFile({title: "Choose an image", filters: imageFileFilters});
             if (file) {
                 form.setValues({avatarImageId: storeImageFile(db, file.name, file.data)});
                 // Images picked but replaced before saving are never used by anything.
@@ -195,6 +264,7 @@ export const CharacterPage = () => {
                 >
                     Add greeting
                 </Button>
+                {character && <CharacterImages characterId={character.id} />}
                 {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
             </ScrollArea>
         </Stack>

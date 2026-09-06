@@ -1,0 +1,279 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "name",
+        "mode",
+        "palette"
+    ],
+    "properties": {
+        "$schema": {
+            "type": "string",
+            "description": "For editors; ignored by the app."
+        },
+        "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name the theme is listed under."
+        },
+        "mode": {
+            "anyOf": [
+                {
+                    "type": "string",
+                    "const": "light"
+                },
+                {
+                    "type": "string",
+                    "const": "dark"
+                }
+            ],
+            "description": "Whether the theme is light or dark, which Mui uses for the shades it derives."
+        },
+        "palette": {
+            "type": "object",
+            "required": [
+                "primary",
+                "success",
+                "info",
+                "warning",
+                "error",
+                "text",
+                "background",
+                "divider"
+            ],
+            "properties": {
+                "primary": {
+                    "type": "object",
+                    "required": [
+                        "main",
+                        "light",
+                        "dark",
+                        "contrastText"
+                    ],
+                    "properties": {
+                        "main": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "light": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "dark": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "contrastText": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        }
+                    }
+                },
+                "success": {
+                    "type": "object",
+                    "required": [
+                        "main",
+                        "light",
+                        "dark",
+                        "contrastText"
+                    ],
+                    "properties": {
+                        "main": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "light": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "dark": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "contrastText": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        }
+                    }
+                },
+                "info": {
+                    "type": "object",
+                    "required": [
+                        "main",
+                        "light",
+                        "dark",
+                        "contrastText"
+                    ],
+                    "properties": {
+                        "main": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "light": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "dark": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "contrastText": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        }
+                    }
+                },
+                "warning": {
+                    "type": "object",
+                    "required": [
+                        "main",
+                        "light",
+                        "dark",
+                        "contrastText"
+                    ],
+                    "properties": {
+                        "main": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "light": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "dark": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "contrastText": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        }
+                    }
+                },
+                "error": {
+                    "type": "object",
+                    "required": [
+                        "main",
+                        "light",
+                        "dark",
+                        "contrastText"
+                    ],
+                    "properties": {
+                        "main": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "light": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "dark": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "contrastText": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        }
+                    }
+                },
+                "text": {
+                    "type": "object",
+                    "required": [
+                        "primary",
+                        "secondary",
+                        "dialogue",
+                        "action"
+                    ],
+                    "properties": {
+                        "primary": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "secondary": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "dialogue": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "Spoken lines in messages."
+                        },
+                        "action": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "Actions between asterisks in messages."
+                        }
+                    }
+                },
+                "background": {
+                    "type": "object",
+                    "required": [
+                        "default",
+                        "paper"
+                    ],
+                    "properties": {
+                        "default": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "paper": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        }
+                    }
+                },
+                "divider": {
+                    "type": "string",
+                    "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                }
+            }
+        },
+        "typography": {
+            "type": "object",
+            "properties": {
+                "fontFamily": {
+                    "type": "string",
+                    "description": "A CSS font-family list."
+                }
+            }
+        },
+        "shape": {
+            "type": "object",
+            "properties": {
+                "borderRadius": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 32,
+                    "description": "Corner radius in pixels."
+                }
+            }
+        }
+    },
+    "title": "Thousand Faces theme"
+}

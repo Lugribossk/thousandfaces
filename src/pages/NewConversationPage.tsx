@@ -4,6 +4,7 @@ import {useLocation, useParams} from "wouter";
 
 import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
+import {storeImageFile} from "../images/storeImageFile.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {startingMemories} from "../llm/memories.ts";
 import {matchModelProfile} from "../llm/modelProfiles.ts";
@@ -14,7 +15,7 @@ import {useForm} from "../ui/form/useForm.ts";
 import {ChevronLeftIcon, ChevronRightIcon, SparklesIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
-import {Composer} from "./Composer.tsx";
+import {type Attachment, Composer} from "./Composer.tsx";
 import {PageHeader} from "./PageHeader.tsx";
 import {ScenarioCreatorDialog} from "./ScenarioCreatorDialog.tsx";
 
@@ -80,10 +81,11 @@ type StartValues = {
     examples: string;
     greeting: string;
     message: string;
+    attachment: Attachment | undefined;
 };
 
 const NewConversationForm = ({characterId}: {characterId: string}) => {
-    const db = useDb("character", "conversation", "memory", "message", "modelProfile");
+    const db = useDb("character", "conversation", "image", "memory", "message", "modelProfile");
     const llm = useLlm();
     const [, navigate] = useLocation();
 
@@ -110,7 +112,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
     );
 
     // The composer's text is not a field, so it arrives as an override when submitting.
-    const form = useForm({
+    const form = useForm<StartValues>({
         initialValues: {
             name: `Conversation ${existing + 1}`,
             systemPrompt: profile?.prompt ?? "",
@@ -118,7 +120,8 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
             scenario: character.scenario,
             examples: character.examples,
             greeting: greetings[0] ?? "",
-            message: ""
+            message: "",
+            attachment: undefined
         },
         validate: {name: value => value.trim() === "" && "The name cannot be empty."},
         onSubmit: values => start(values)
@@ -143,7 +146,8 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
         scenario,
         examples,
         greeting,
-        message: content
+        message: content,
+        attachment
     }: StartValues) => {
         const prompt = [
             systemPrompt,
@@ -185,6 +189,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     role: "user",
                     parentId,
                     content,
+                    attachmentImageId: attachment ? storeImageFile(db, attachment.name, attachment.data) : null,
                     completedAt: dbNow
                 })
                 .returning("id")
@@ -315,7 +320,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
             </ScrollArea>
             <Divider />
             <Composer
-                onSend={message => void form.submit({message})}
+                onSend={(message, attachment) => void form.submit({message, attachment})}
                 disabled={llm.generation !== undefined || form.submitting}
                 placeholder="Write the first message"
             />

@@ -1,40 +1,26 @@
 // @vitest-environment jsdom
 import {useTheme} from "@mui/material";
-import {describe, expect, it, vi} from "vitest";
+import {describe, expect, it} from "vitest";
 
-import {ThemeProvider, useColorScheme} from "../../../src/ui/theme/ThemeProvider.tsx";
+import {ThemeProvider} from "../../../src/ui/theme/ThemeProvider.tsx";
+import {builtinThemes} from "../../../src/ui/theme/themeDefinition.ts";
 import {render} from "../../support/utils.tsx";
 
-/** Shows the current mode and asks for light when clicked. */
-const ModeProbe = () => {
+/** Shows the mode, primary color and font of the theme in effect. */
+const ThemeProbe = () => {
     const theme = useTheme();
-    const {mode, setMode} = useColorScheme();
-
-    return <button onClick={() => setMode("light")}>{`${mode} ${theme.palette.mode}`}</button>;
+    return <span>{`${theme.palette.mode} ${theme.palette.primary.main} ${theme.typography.fontFamily}`}</span>;
 };
 
 describe("ThemeProvider", () => {
-    it("provides the theme for the given mode", () => {
+    it("builds the theme from the definition", () => {
+        const light = builtinThemes[1]!;
         const view = render(
-            <ThemeProvider mode="light">
-                <ModeProbe />
+            <ThemeProvider definition={{...light, typography: {fontFamily: "serif"}}}>
+                <ThemeProbe />
             </ThemeProvider>
         );
 
-        expect(view.getByText("light light")).toBeDefined();
-    });
-
-    it("reports mode switches to the owner without changing on its own", async () => {
-        const onModeChange = vi.fn();
-        const view = render(
-            <ThemeProvider mode="dark" onModeChange={onModeChange}>
-                <ModeProbe />
-            </ThemeProvider>
-        );
-
-        await view.user.click(view.getByText("dark dark"));
-
-        expect(onModeChange).toHaveBeenCalledWith("light");
-        expect(view.getByText("dark dark")).toBeDefined();
+        expect(view.getByText(`light ${light.palette.primary.main} serif`)).toBeDefined();
     });
 });

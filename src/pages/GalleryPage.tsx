@@ -25,16 +25,13 @@ import {TextField} from "../ui/form/TextField.tsx";
 import {
     BookIcon,
     HammerIcon,
-    MoonIcon,
     MoreVerticalIcon,
     PaletteIcon,
     PlusIcon,
     SearchIcon,
     SettingsIcon,
-    SunIcon,
     Trash2Icon
 } from "../ui/icons/Icons.tsx";
-import {useColorScheme} from "../ui/theme/ThemeProvider.tsx";
 
 import {PageHeader} from "./PageHeader.tsx";
 
@@ -80,16 +77,6 @@ const GalleryCheckboxes = () => {
     );
 };
 
-const GalleryColorScheme = () => {
-    const {mode, setMode} = useColorScheme();
-
-    return (
-        <IconButton onClick={() => setMode(mode === "dark" ? "light" : "dark")} data-testid="color-scheme">
-            {mode === "dark" ? <SunIcon /> : <MoonIcon />}
-        </IconButton>
-    );
-};
-
 const GalleryDialog = () => {
     const [open, setOpen] = useState(false);
 
@@ -120,9 +107,7 @@ const GalleryDialog = () => {
 /** Shows the theme and the custom components, for checking them by eye. */
 export const GalleryPage = () => (
     <Stack sx={{flexGrow: 1, minHeight: 0}}>
-        <PageHeader title="UI Gallery" backTo="/">
-            <GalleryColorScheme />
-        </PageHeader>
+        <PageHeader title="UI Gallery" backTo="/" />
         <ScrollArea spacing={3} padding={3}>
             <Section title="Button">
                 <Stack direction="row" spacing={1}>

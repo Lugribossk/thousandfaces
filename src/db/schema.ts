@@ -5,6 +5,8 @@
 
 import type {ColumnType} from "kysely";
 
+import type {ThemeDefinition} from "../ui/theme/themeDefinition.ts";
+
 export type Generated<T> =
     T extends ColumnType<infer S, infer I, infer U> ? ColumnType<S, I | undefined, U> : ColumnType<T, T | undefined, T>;
 
@@ -37,6 +39,19 @@ export type Character = {
     scenario: Generated<string>;
 };
 
+/**
+ * Extra images of a character, such as expressions or places, that the model can show in a reply with the show_image
+ * tool. The tool is only offered when the character has some.
+ */
+export type CharacterImage = {
+    characterId: string;
+    createdAt: Generated<string>;
+    id: Generated<string>;
+    imageId: string;
+    /** What the model picks the image by, e.g. 'smiling' or 'the harbor'. Shown to the model as the tool's choices. */
+    keyword: string;
+};
+
 /** An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider. */
 export type Connection = {
     apiKey: string | null;
@@ -53,6 +68,11 @@ export type Connection = {
      * default since local models call tools far more reliably when thinking.
      */
     thinking: Generated<0 | 1>;
+    /**
+     * Whether the model can see images, for providers that cannot tell us. Images attached to messages are only sent
+     * when it can.
+     */
+    vision: Generated<0 | 1>;
 };
 
 /**
@@ -104,6 +124,8 @@ export type Memory = {
 };
 
 export type Message = {
+    /** An image the user attached to the message, sent to the model along with the text. */
+    attachmentImageId: string | null;
     /** Null while the reply is still being generated. */
     completedAt: string | null;
     /** How many tokens the reply itself took, thinking included, as reported by the provider. */
@@ -126,6 +148,8 @@ export type Message = {
      */
     promptTokens: number | null;
     role: "assistant" | "user";
+    /** One of the character's images that the model chose to show with the reply through the show_image tool. */
+    shownImageId: string | null;
     /** The model's reasoning before the reply, when the provider returns it separately. */
     thinking: string | null;
 };
@@ -145,13 +169,25 @@ export type ModelProfile = {
 /** Global settings as a single row with id 1, so each setting is a typed column. */
 export type Setting = {
     activeConnectionId: string | null;
-    /** Which of the UI themes to use. */
-    colorScheme: Generated<"light" | "dark">;
     id: Generated<number>;
+    /** The UI theme in use. Null, e.g. after deleting it, falls back to the oldest theme. */
+    themeId: string | null;
+};
+
+/**
+ * A UI theme: the colors and font as a JSON definition, see themeDefinition.ts. JSON rather than columns since the
+ * shape follows Mui's palette and is only ever read whole; the app ships two and more are imported from JSON files.
+ */
+export type Theme = {
+    createdAt: Generated<string>;
+    definition: ColumnType<ThemeDefinition, string, string>;
+    id: Generated<string>;
+    name: string;
 };
 
 export type DB = {
     character: Character;
+    characterImage: CharacterImage;
     connection: Connection;
     conversation: Conversation;
     image: Image;
@@ -159,4 +195,5 @@ export type DB = {
     message: Message;
     modelProfile: ModelProfile;
     setting: Setting;
+    theme: Theme;
 };

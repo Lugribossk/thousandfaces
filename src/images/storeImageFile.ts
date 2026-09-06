@@ -6,6 +6,9 @@ import {readImageInfo} from "./imageInfo.ts";
 
 const log = getLogger("images");
 
+/** For file dialogs, matching what storeImageFile accepts. */
+export const imageFileFilters = [{name: "Images", extensions: ["png", "jpg", "jpeg"]}];
+
 /** Stores the image file's bytes in a new image row and returns its id. Throws when it is not a PNG or JPEG. */
 export const storeImageFile = (db: Database<Pick<DB, "image">>, name: string, data: Uint8Array): string => {
     const info = readImageInfo(data);

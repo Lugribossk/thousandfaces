@@ -1,8 +1,9 @@
-import {createTheme, type PaletteMode, type Theme, type ThemeOptions} from "@mui/material";
+import {createTheme, type Theme} from "@mui/material";
 
 import {CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon} from "../icons/Icons.tsx";
 
-import {MuiWouterLink} from "./MuiWouterLink.tsx";
+import {MenuItemRoot, MuiWouterLink} from "./MuiWouterLink.tsx";
+import type {ThemeDefinition} from "./themeDefinition.ts";
 
 // The app's extra palette entry, typed into Mui's theme. Merging into it only works with an interface.
 declare module "@mui/material/styles" {
@@ -15,40 +16,16 @@ declare module "@mui/material/styles" {
     }
 }
 
-export type ColorSchemeMode = PaletteMode;
+// The variable Segoe on Windows 11, since the static Segoe UI has no medium weight.
+const defaultFontFamily = '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
 
-const palettes: Record<ColorSchemeMode, ThemeOptions["palette"]> = {
-    dark: {
-        mode: "dark",
-        primary: {main: "#3b82f6", light: "#60a5fa", dark: "#2563eb", contrastText: "#ffffff"},
-        success: {main: "#4ade80", light: "#86efac", dark: "#22c55e", contrastText: "#000000"},
-        info: {main: "#60a5fa", light: "#93c5fd", dark: "#3b82f6", contrastText: "#000000"},
-        warning: {main: "#fbbf24", light: "#fcd34d", dark: "#f59e0b", contrastText: "#000000"},
-        error: {main: "#f87171", light: "#fca5a5", dark: "#ef4444", contrastText: "#ffffff"},
-        text: {primary: "#e5e5e5", secondary: "#a1a1aa", dialogue: "#f2c179", action: "#b8a9e6"},
-        background: {default: "#1a1a1a", paper: "#242428"},
-        divider: "#3a3a40"
-    },
-    light: {
-        mode: "light",
-        primary: {main: "#2563eb", light: "#3b82f6", dark: "#1d4ed8", contrastText: "#ffffff"},
-        success: {main: "#16a34a", light: "#22c55e", dark: "#15803d", contrastText: "#ffffff"},
-        info: {main: "#0284c7", light: "#0ea5e9", dark: "#0369a1", contrastText: "#ffffff"},
-        warning: {main: "#d97706", light: "#f59e0b", dark: "#b45309", contrastText: "#ffffff"},
-        error: {main: "#dc2626", light: "#ef4444", dark: "#b91c1c", contrastText: "#ffffff"},
-        text: {primary: "#18181b", secondary: "#71717a", dialogue: "#9a5b00", action: "#6b4fbb"},
-        background: {default: "#f4f4f5", paper: "#ffffff"},
-        divider: "#d4d4d8"
-    }
-};
-
-const buildTheme = (mode: ColorSchemeMode): Theme =>
+/** The Mui theme for a definition from the theme table: its colors, font and radius on top of the app's fixed styling. */
+export const buildTheme = ({mode, palette, typography, shape}: ThemeDefinition): Theme =>
     createTheme({
-        palette: palettes[mode],
-        shape: {borderRadius: 6},
+        palette: {mode, ...palette},
+        shape: {borderRadius: shape?.borderRadius ?? 6},
         typography: {
-            // The variable Segoe on Windows 11, since the static Segoe UI has no medium weight.
-            fontFamily: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',
+            fontFamily: typography?.fontFamily ?? defaultFontFamily,
             fontSize: 14,
             h1: {fontSize: 32, fontWeight: 700, lineHeight: 40 / 32},
             h2: {fontSize: 24, fontWeight: 600, lineHeight: 32 / 24},
@@ -168,6 +145,12 @@ const buildTheme = (mode: ColorSchemeMode): Theme =>
                     }
                 }
             },
+            MuiMenuItem: {
+                // Menu items with an href navigate, see MenuItemRoot.
+                defaultProps: {
+                    component: MenuItemRoot
+                }
+            },
             MuiPaper: {
                 // Flat bordered surfaces throughout rather than shadows.
                 defaultProps: {
@@ -212,8 +195,3 @@ const buildTheme = (mode: ColorSchemeMode): Theme =>
             }
         }
     });
-
-export const themes: Record<ColorSchemeMode, Theme> = {
-    dark: buildTheme("dark"),
-    light: buildTheme("light")
-};

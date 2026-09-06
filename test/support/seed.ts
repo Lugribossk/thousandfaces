@@ -44,6 +44,18 @@ export const seed = (db: Database): void => {
             })
             .returning("id")
     );
+    // An extra image of Perseus the model can show with the show_image tool, a plain blue square.
+    const {id: perseusShieldImageId} = db.run(
+        db.query
+            .insertInto("image")
+            .values({
+                mimeType: "image/png",
+                width: 96,
+                height: 64,
+                data: createPng(96, 64, {color: () => [0x2b, 0x5f, 0xa8]})
+            })
+            .returning("id")
+    );
     db.run(
         db.query.insertInto("character").values([
             {
@@ -76,6 +88,24 @@ export const seed = (db: Database): void => {
                 greetings: "[]"
             }
         ])
+    );
+
+    db.run(
+        db.query
+            .insertInto("characterImage")
+            .values({characterId: seedIds.perseus, imageId: perseusShieldImageId, keyword: "the shield"})
+    );
+    // An image the user attached to a message, a plain green square.
+    const {id: attachmentImageId} = db.run(
+        db.query
+            .insertInto("image")
+            .values({
+                mimeType: "image/png",
+                width: 80,
+                height: 60,
+                data: createPng(80, 60, {color: () => [0x3f, 0x8f, 0x4a]})
+            })
+            .returning("id")
     );
 
     const {id: dummyConnectionId} = db.findUnique(
@@ -130,7 +160,8 @@ export const seed = (db: Database): void => {
         {
             role: "user",
             content:
-                '*{{user}} sits down across the fire.* "Tell me about the Gorgon. What did it feel like to look upon her only through the polished shield, and how did you keep your hand steady?"'
+                '*{{user}} sits down across the fire.* "Tell me about the Gorgon. What did it feel like to look upon her only through the polished shield, and how did you keep your hand steady?"',
+            attachmentImageId
         },
         50
     );
@@ -160,7 +191,8 @@ export const seed = (db: Database): void => {
             model: "gemma-4-12b",
             connectionId: dummyConnectionId,
             promptTokens: 12345,
-            completionTokens: 42
+            completionTokens: 42,
+            shownImageId: perseusShieldImageId
         },
         40
     );

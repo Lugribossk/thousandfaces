@@ -3,17 +3,21 @@ import {
     type Context,
     createModels,
     type Message as LlmMessage,
-    type ToolCall
+    type ToolCall,
+    type UserMessage
 } from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
+import {toBase64} from "../data/bytes.ts";
+import {errorMessage} from "../data/errors.ts";
 import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
 import {MessageTree} from "../data/messageTree.ts";
 import {dbNow, parseDbTimestamp} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
-import type {Connection, Conversation, DB, Message} from "../db/schema.ts";
+import type {Connection, Conversation, Message} from "../db/schema.ts";
 import {getLogger} from "../logging.ts";
 
+import {imagesPrompt, showImageTool, showImageToolName} from "./characterImages.ts";
 import {type ResolvedModel, type ResolveModel, resolveModel as resolveConfiguredModel} from "./connections.ts";
 import {activeMemories, memoriesPrompt, rememberTool} from "./memories.ts";
 
@@ -28,16 +32,36 @@ const flushIntervalMs = 100;
  */
 const maxToolContinuations = 2;
 
+/** How many of the newest attached images are sent as pixels; the rest are only mentioned. */
+const maxImagesSent = 3;
+
+/** The attachments among the messages that go to the model as pixels: the newest few, since each costs tokens every turn. */
+export const sentAttachmentImageIds = (messages: Pick<Selectable<Message>, "attachmentImageId">[]): string[] =>
+    messages
+        .flatMap(message => (message.attachmentImageId === null ? [] : [message.attachmentImageId]))
+        .slice(-maxImagesSent);
+
 export type Generation = {conversationId: string; messageId: string};
 
 export type ActiveModel =
-    | {connection: Selectable<Connection>; modelId: string; contextWindow: number; error?: undefined}
-    | {connection: Selectable<Connection> | undefined; modelId?: undefined; contextWindow?: undefined; error: string};
+    | {
+          connection: Selectable<Connection>;
+          modelId: string;
+          contextWindow: number;
+          /** Whether images attached to messages reach the model. */
+          acceptsImages: boolean;
+          error?: undefined;
+      }
+    | {
+          connection: Selectable<Connection> | undefined;
+          modelId?: undefined;
+          contextWindow?: undefined;
+          acceptsImages?: undefined;
+          error: string;
+      };
 
 /** How many tokens a reply and the prompt leading up to it took, when the provider reports it. */
 type Usage = {promptTokens: number; completionTokens: number};
-
-type LlmDb = Database<Pick<DB, "character" | "connection" | "conversation" | "memory" | "message" | "setting">>;
 
 /**
  * The app's single entry point to the language model: generates assistant replies with the active connection, streaming
@@ -45,7 +69,7 @@ type LlmDb = Database<Pick<DB, "character" | "connection" | "conversation" | "me
  * the message rows through useDb().
  */
 export class Llm {
-    private readonly db: LlmDb;
+    private readonly db: Database;
     private readonly resolveModel: ResolveModel;
     private readonly models = createModels();
     private readonly listeners = new Set<() => void>();
@@ -53,7 +77,7 @@ export class Llm {
     private flushTimer: ReturnType<typeof setTimeout> | undefined;
     private activeModelCache: {key: string; promise: Promise<ActiveModel>} | undefined;
 
-    constructor(db: LlmDb, resolveModel: ResolveModel = resolveConfiguredModel) {
+    constructor(db: Database, resolveModel: ResolveModel = resolveConfiguredModel) {
         this.db = db;
         this.resolveModel = resolveModel;
     }
@@ -106,9 +130,9 @@ export class Llm {
             if (!connection) {
                 throw new Error("No active connection. Pick one in the settings.");
             }
-            const context = this.buildContext(conversation, parent);
             const resolved = await this.resolveModel(connection, abort.signal);
             this.models.setProvider(resolved.provider);
+            const context = this.buildContext(conversation, parent, resolved.model.input.includes("image"));
             resolved.prepare?.(context);
             await this.stream(messageId, resolved, context, connection, conversation, abort.signal);
         } catch (error) {
@@ -198,7 +222,8 @@ export class Llm {
                       (resolved): ActiveModel => ({
                           connection,
                           modelId: resolved.model.id,
-                          contextWindow: resolved.model.contextWindow
+                          contextWindow: resolved.model.contextWindow,
+                          acceptsImages: resolved.model.input.includes("image")
                       }),
                       (error: unknown): ActiveModel => ({connection, error: errorMessage(error)})
                   )
@@ -344,6 +369,9 @@ export class Llm {
     }
 
     private runTool(messageId: string, characterId: string, call: ToolCall): {text: string; isError: boolean} {
+        if (call.name === showImageToolName) {
+            return this.showImage(messageId, characterId, call.arguments.keyword);
+        }
         if (call.name !== rememberTool.name) {
             log.warn("The model called the unknown tool {name}.", {name: call.name});
             return {text: `Unknown tool "${call.name}".`, isError: true};
@@ -359,6 +387,28 @@ export class Llm {
         );
         log.info("Remembered: {content}", {content});
         return {text: "Remembered.", isError: false};
+    }
+
+    /** Attaches the character image with the keyword to the reply. A later call in the same reply replaces the earlier. */
+    private showImage(messageId: string, characterId: string, keyword: unknown): {text: string; isError: boolean} {
+        const image =
+            typeof keyword === "string"
+                ? this.db.findOne(
+                      this.db.query
+                          .selectFrom("characterImage")
+                          .select("imageId")
+                          .where("characterId", "=", characterId)
+                          .where("keyword", "=", keyword)
+                  )
+                : undefined;
+        if (!image) {
+            return {text: `There is no image with the keyword ${JSON.stringify(keyword)}.`, isError: true};
+        }
+        this.db.run(
+            this.db.query.updateTable("message").set({shownImageId: image.imageId}).where("id", "=", messageId)
+        );
+        log.info("Showing the image {keyword}", {keyword});
+        return {text: "The image is shown with your reply.", isError: false};
     }
 
     /** Writes the final state of the reply. Empty text is stored as null so the UI can tell nothing was produced. */
@@ -394,18 +444,33 @@ export class Llm {
      * The conversation prompt with the applicable memories appended, plus the given message and those leading up to it,
      * following the parent chain back, with the name macros filled in.
      */
-    private buildContext(conversation: Selectable<Conversation>, parent: Selectable<Message>): Context {
+    private buildContext(
+        conversation: Selectable<Conversation>,
+        parent: Selectable<Message>,
+        /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
+        canSeeImages: boolean
+    ): Context {
         const {name} = this.db.findUnique(
             this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
         );
         const names: MacroNames = {char: name, user: defaultUserName};
         const memories = activeMemories(this.db, conversation.characterId, conversation.id, parent.id);
+        const imageKeywords = this.db
+            .findAll(
+                this.db.query
+                    .selectFrom("characterImage")
+                    .select("keyword")
+                    .where("characterId", "=", conversation.characterId)
+                    .orderBy("createdAt")
+            )
+            .map(image => image.keyword.trim());
         const tree = new MessageTree(
             this.db.findAll(
                 this.db.query.selectFrom("message").selectAll().where("conversationId", "=", conversation.id)
             )
         );
         const chain = tree.activePath(parent.id).map(entry => entry.message);
+        const sentImages = new Set(canSeeImages ? sentAttachmentImageIds(chain) : []);
 
         const messages = chain.flatMap((message): LlmMessage[] => {
             // Failed replies that produced nothing have no content to send along.
@@ -415,7 +480,13 @@ export class Llm {
             const content = resolveMacros(message.content, names);
             const timestamp = parseDbTimestamp(message.createdAt).getTime();
             if (message.role === "user") {
-                return [{role: "user", content, timestamp}];
+                return [
+                    {
+                        role: "user",
+                        content: this.userContent(content, message.attachmentImageId, sentImages),
+                        timestamp
+                    }
+                ];
             }
             return [
                 {
@@ -438,14 +509,40 @@ export class Llm {
             ];
         });
 
-        const systemPrompt = [conversation.prompt, memoriesPrompt(memories.map(memory => memory.content))]
+        const systemPrompt = [
+            conversation.prompt,
+            memoriesPrompt(memories.map(memory => memory.content)),
+            imagesPrompt(imageKeywords)
+        ]
             .filter(part => part)
             .join("\n\n");
         return {
             systemPrompt: systemPrompt === "" ? undefined : resolveMacros(systemPrompt, names),
             messages,
-            tools: [rememberTool]
+            tools: imageKeywords.length > 0 ? [rememberTool, showImageTool(imageKeywords)] : [rememberTool]
         };
+    }
+
+    /** The user's text with the attached image alongside when it is among those sent, or a note about it when not. */
+    private userContent(
+        text: string,
+        attachmentImageId: string | null,
+        sentImages: Set<string>
+    ): UserMessage["content"] {
+        if (attachmentImageId === null) {
+            return text;
+        }
+        if (!sentImages.has(attachmentImageId)) {
+            return `${text}\n\n[The user attached an image here, which is not shown to you.]`;
+        }
+        // The row is there as long as the id is: deleting an image nulls the reference.
+        const image = this.db.findUnique(
+            this.db.query.selectFrom("image").select(["mimeType", "data"]).where("id", "=", attachmentImageId)
+        );
+        return [
+            {type: "text", text},
+            {type: "image", data: toBase64(image.data), mimeType: image.mimeType}
+        ];
     }
 
     private notify(): void {
@@ -454,8 +551,6 @@ export class Llm {
         }
     }
 }
-
-const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /**
  * The prompt size is what the model actually had in its context, so cached tokens are added back in. All zeros means the

@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import {useState} from "react";
 
+import {errorMessage} from "../data/errors.ts";
 import {defaultUserName, resolveMacros} from "../data/macros.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {
@@ -32,8 +33,6 @@ import {SparklesIcon} from "../ui/icons/Icons.tsx";
 import {MessageText} from "./MessageText.tsx";
 
 const counts = Array.from({length: maxSuggestionCount}, (_, i) => String(i + 1));
-
-const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 type Props = {
     input: ScenarioInput;
@@ -64,7 +63,7 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
         try {
             setSuggestions(await suggestScenarios(llm, effectiveInput, {wish, count: Number(count)}, setSuggestions));
         } catch (error) {
-            setSuggestError(errorText(error));
+            setSuggestError(errorMessage(error));
         } finally {
             setSuggesting(false);
         }
@@ -178,7 +177,7 @@ const SuggestionCard = ({
             onRevised(await reviseScenario(llm, input, suggestion, instruction));
             setInstruction("");
         } catch (error) {
-            setReviseError(errorText(error));
+            setReviseError(errorMessage(error));
         } finally {
             setRevising(false);
         }

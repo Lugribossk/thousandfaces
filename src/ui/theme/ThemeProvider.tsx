@@ -1,38 +1,32 @@
 import {CssBaseline, ThemeProvider as MuiThemeProvider} from "@mui/material";
-import {createContext, type ReactNode, useContext, useMemo} from "react";
+import {type ReactNode, useEffect, useMemo} from "react";
 
-import {type ColorSchemeMode, themes} from "./theme.tsx";
-
-type ColorScheme = {
-    mode: ColorSchemeMode;
-    /** Asks the owner of the ThemeProvider to switch mode. Does nothing if it does not listen. */
-    setMode: (mode: ColorSchemeMode) => void;
-};
-
-const ColorSchemeContext = createContext<ColorScheme>({mode: "dark", setMode: () => {}});
+import {buildTheme} from "./theme.tsx";
+import type {ThemeDefinition} from "./themeDefinition.ts";
 
 export type ThemeProviderProps = {
     children: ReactNode;
-    mode?: ColorSchemeMode;
-    /** Called when something below asks to switch through useColorScheme(). The owner decides whether mode follows. */
-    onModeChange?: (mode: ColorSchemeMode) => void;
+    /** The colors and font to build the theme from, a row of the theme table. */
+    definition: ThemeDefinition;
 };
 
-/** Wrap the app in this to pick the light or dark theme. The mode is owned by whoever renders it, e.g. a setting. */
-export const ThemeProvider = ({children, mode = "dark", onModeChange}: ThemeProviderProps) => {
-    const colorScheme = useMemo<ColorScheme>(
-        () => ({mode, setMode: next => onModeChange?.(next)}),
-        [mode, onModeChange]
-    );
+/** Wrap the app in this to theme it. The definition is owned by whoever renders it, e.g. a setting. */
+export const ThemeProvider = ({children, definition}: ThemeProviderProps) => {
+    // Keyed on the content: the definition comes out of the database as a new object on every render.
+    const definitionJson = JSON.stringify(definition);
+    const theme = useMemo(() => buildTheme(JSON.parse(definitionJson) as ThemeDefinition), [definitionJson]);
+
+    // The page behind the app, which shows during loading and in scrollbars, follows the theme instead of index.html's
+    // dark default.
+    useEffect(() => {
+        document.documentElement.style.backgroundColor = definition.palette.background.default;
+        document.documentElement.style.colorScheme = definition.mode;
+    }, [definition]);
 
     return (
-        <ColorSchemeContext.Provider value={colorScheme}>
-            <MuiThemeProvider theme={themes[mode]}>
-                <CssBaseline />
-                {children}
-            </MuiThemeProvider>
-        </ColorSchemeContext.Provider>
+        <MuiThemeProvider theme={theme}>
+            <CssBaseline />
+            {children}
+        </MuiThemeProvider>
     );
 };
-
-export const useColorScheme = (): ColorScheme => useContext(ColorSchemeContext);

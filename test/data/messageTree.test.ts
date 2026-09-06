@@ -17,6 +17,8 @@ const message = (id: string, parentId: string | null, createdAt: string): Select
     model: null,
     promptTokens: null,
     completionTokens: null,
+    attachmentImageId: null,
+    shownImageId: null,
     completedAt: createdAt
 });
 

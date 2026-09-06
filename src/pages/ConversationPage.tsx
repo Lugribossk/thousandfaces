@@ -20,12 +20,16 @@ import type {Selectable} from "kysely";
 import {memo, type RefObject, Suspense, use, useEffect, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
+import {errorMessage} from "../data/errors.ts";
 import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
 import {MessageTree, type PathEntry} from "../data/messageTree.ts";
 import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Message} from "../db/schema.ts";
+import {storeImageFile} from "../images/storeImageFile.ts";
+import {sentAttachmentImageIds} from "../llm/Llm.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
+import {estimateImageTokens} from "../llm/imageTokens.ts";
 import {suggestConversationName} from "../llm/suggestions.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
@@ -34,6 +38,7 @@ import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
 import {
+    BookmarkIcon,
     CheckIcon,
     ChevronLeftIcon,
     ChevronRightIcon,
@@ -46,7 +51,9 @@ import {
 } from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
-import {Composer} from "./Composer.tsx";
+import {type Attachment, Composer} from "./Composer.tsx";
+import {MemoriesDialog} from "./MemoriesDialog.tsx";
+import {MessageImage} from "./MessageImage.tsx";
 import {MessageText} from "./MessageText.tsx";
 import {PageHeader} from "./PageHeader.tsx";
 import {ThinkingBlock} from "./ThinkingBlock.tsx";
@@ -69,6 +76,8 @@ type MessageBubbleProps = {
     characterName: string;
     /** Behind a ref so the bubbles can be memoized while the handlers still see the current page state. */
     actions: RefObject<MessageActions>;
+    /** The memories the model saved with this reply, so a save does not go unnoticed and can be checked in the dialog. */
+    memories: {id: string; content: string}[];
 };
 
 /**
@@ -81,6 +90,8 @@ const sameBubble = (a: MessageBubbleProps, b: MessageBubbleProps): boolean =>
     a.characterName === b.characterName &&
     a.entry.index === b.entry.index &&
     a.entry.siblings.length === b.entry.siblings.length &&
+    a.memories.length === b.memories.length &&
+    a.memories.every((memory, i) => memory.id === b.memories[i]!.id && memory.content === b.memories[i]!.content) &&
     (Object.keys(a.entry.message) as (keyof Selectable<Message>)[]).every(
         key => a.entry.message[key] === b.entry.message[key]
     );
@@ -90,7 +101,8 @@ const MessageBubble = memo(function MessageBubble({
     busy,
     latest,
     characterName,
-    actions
+    actions,
+    memories
 }: MessageBubbleProps) {
     const theme = useTheme();
     const names: MacroNames = {char: characterName, user: defaultUserName};
@@ -158,7 +170,38 @@ const MessageBubble = memo(function MessageBubble({
                     {message.thinking !== null && (
                         <ThinkingBlock thinking={message.thinking} streaming={pending && message.content === null} />
                     )}
+                    {message.attachmentImageId !== null && (
+                        <MessageImage imageId={message.attachmentImageId} testId="message-attachment" />
+                    )}
+                    {message.shownImageId !== null && (
+                        <MessageImage imageId={message.shownImageId} testId="message-shown-image" />
+                    )}
                     {message.content !== null && <MessageText text={resolveMacros(message.content, names)} />}
+                    {memories.length > 0 && (
+                        <Tooltip
+                            title={
+                                <Stack spacing={0.5}>
+                                    {memories.map(memory => (
+                                        <span key={memory.id}>{resolveMacros(memory.content, names)}</span>
+                                    ))}
+                                </Stack>
+                            }
+                        >
+                            <Stack
+                                direction="row"
+                                spacing={0.5}
+                                sx={{alignItems: "center", color: "text.secondary", alignSelf: "flex-start"}}
+                                data-testid="message-memories"
+                            >
+                                <BookmarkIcon fontSize="inherit" />
+                                <Typography variant="caption">
+                                    {memories.length === 1
+                                        ? "Remembered something"
+                                        : `Remembered ${memories.length} things`}
+                                </Typography>
+                            </Stack>
+                        </Tooltip>
+                    )}
                     {pending && empty && <CircularProgress size={16} data-testid="reply-pending" />}
                     {message.error !== null && (
                         <Typography
@@ -269,6 +312,7 @@ const formatTokens = (tokens: number): string =>
 const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
     const theme = useTheme();
     const llm = useLlm();
+    const db = useDb("image");
     const active = use(llm.activeModel());
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     const measuredIndex = path.findLastIndex(entry => entry.message.promptTokens !== null);
@@ -281,18 +325,39 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
     const fraction = Math.min(1, used / active.contextWindow);
     const nearlyFull = fraction > 0.9;
 
-    // Providers only report the prompt as a whole, so the system prompt's share is estimated from its share of the text.
-    const messageChars = path
-        .slice(0, measuredIndex)
-        .reduce((sum, entry) => sum + (entry.message.content?.length ?? 0), 0);
-    const systemTokens = Math.round((promptTokens * prompt.length) / Math.max(1, prompt.length + messageChars));
-    const conversationTokens = used - systemTokens;
+    // Providers only report the prompt as a whole. The images that went along are estimated per model family, and the
+    // rest is split between the system prompt and the messages by their share of the text.
+    const before = path.slice(0, measuredIndex).map(entry => entry.message);
+    const sentImageIds = active.acceptsImages ? sentAttachmentImageIds(before) : [];
+    const imageTokens =
+        sentImageIds.length === 0
+            ? 0
+            : db
+                  .findAll(db.query.selectFrom("image").select(["width", "height"]).where("id", "in", sentImageIds))
+                  .reduce((sum, image) => sum + estimateImageTokens(active.modelId, image.width, image.height), 0);
+    const textTokens = Math.max(0, promptTokens - imageTokens);
+    const messageChars = before.reduce((sum, message) => sum + (message.content?.length ?? 0), 0);
+    const systemTokens = Math.round((textTokens * prompt.length) / Math.max(1, prompt.length + messageChars));
+    const conversationTokens = used - systemTokens - imageTokens;
 
     const segments: {label: string; tokens: number; color: string; estimate: boolean}[] = [
         {label: "System prompt", tokens: systemTokens, color: theme.palette.primary.dark, estimate: true},
-        {label: "Conversation", tokens: conversationTokens, color: theme.palette.primary.light, estimate: true},
-        {label: "Free", tokens: Math.max(0, active.contextWindow - used), color: theme.palette.divider, estimate: false}
+        {label: "Conversation", tokens: conversationTokens, color: theme.palette.primary.light, estimate: true}
     ];
+    if (sentImageIds.length > 0) {
+        segments.push({
+            label: sentImageIds.length === 1 ? "Image" : `Images (${sentImageIds.length})`,
+            tokens: imageTokens,
+            color: theme.palette.text.action,
+            estimate: true
+        });
+    }
+    segments.push({
+        label: "Free",
+        tokens: Math.max(0, active.contextWindow - used),
+        color: theme.palette.divider,
+        estimate: false
+    });
 
     return (
         <>
@@ -343,8 +408,7 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
                         ))}
                     </Stack>
                     <Typography variant="caption" color="text.secondary">
-                        Measured on the last reply. The split between the prompt and the conversation is estimated from
-                        their lengths.
+                        The split is an estimate.
                     </Typography>
                 </CardContent>
             </Popover>
@@ -353,7 +417,7 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
 };
 
 const ConversationComposer = ({conversationId, parentId}: {conversationId: string; parentId: string | null}) => {
-    const db = useDb("conversation", "message");
+    const db = useDb("conversation", "image", "message");
     const llm = useLlm();
 
     // Only one reply is generated at a time, also across conversations.
@@ -361,12 +425,13 @@ const ConversationComposer = ({conversationId, parentId}: {conversationId: strin
     const generatingHere = llm.generation?.conversationId === conversationId;
 
     /** Adds the message as a reply to the end of the active branch and starts generating the answer. */
-    const send = (content: string) => {
+    const send = (content: string, attachment: Attachment | undefined) => {
         using tx = db.transaction();
+        const attachmentImageId = attachment ? storeImageFile(db, attachment.name, attachment.data) : null;
         const {id} = db.run(
             db.query
                 .insertInto("message")
-                .values({conversationId, role: "user", parentId, content, completedAt: dbNow})
+                .values({conversationId, role: "user", parentId, content, attachmentImageId, completedAt: dbNow})
                 .returning("id")
         );
         db.run(db.query.updateTable("conversation").set({activeLeafId: id}).where("id", "=", conversationId));
@@ -444,7 +509,7 @@ const RenameConversationDialog = ({
         try {
             form.setValues({name: await suggestConversationName(llm, messages, characterName)});
         } catch (error) {
-            setSuggestError(error instanceof Error ? error.message : String(error));
+            setSuggestError(errorMessage(error));
         } finally {
             setSuggesting(false);
         }
@@ -483,10 +548,13 @@ const RenameConversationDialog = ({
     );
 };
 
+/** Shared by every bubble without memories, so the memo comparison sees the same empty list each render. */
+const noMemories: MessageBubbleProps["memories"] = [];
+
 export const ConversationPage = () => {
     const {conversationId} = useParams<{conversationId: string}>();
     const [, navigate] = useLocation();
-    const db = useDb("character", "conversation", "message");
+    const db = useDb("character", "conversation", "memory", "message");
     const llm = useLlm();
 
     const conversation = db.findUnique(
@@ -501,6 +569,17 @@ export const ConversationPage = () => {
         db.findAll(db.query.selectFrom("message").selectAll().where("conversationId", "=", conversationId))
     );
     const path = tree.activePath(conversation.activeLeafId);
+    // One query for the whole branch rather than one per bubble on every streamed update.
+    const memoriesByMessage = Map.groupBy(
+        db.findAll(
+            db.query
+                .selectFrom("memory")
+                .select(["id", "content", "sourceMessageId"])
+                .where("sourceMessageId", "in", path.length > 0 ? path.map(entry => entry.message.id) : [""])
+                .orderBy("createdAt")
+        ),
+        memory => memory.sourceMessageId
+    );
     const busy = llm.generation !== undefined;
     const last = path.at(-1)?.message;
     // The tail moves when a message is added or the last one streams in more text.
@@ -548,6 +627,7 @@ export const ConversationPage = () => {
     };
 
     const [renaming, setRenaming] = useState(false);
+    const [showingMemories, setShowingMemories] = useState(false);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     /** The messages and their memories go with it through the cascading foreign keys. */
     const deleteConversation = () => {
@@ -594,6 +674,9 @@ export const ConversationPage = () => {
                     <ContextUsage path={path} prompt={conversation.prompt} />
                 </Suspense>
                 <DropdownButton icon={<EllipsisVerticalIcon />} align="end" data-testid="conversation-menu">
+                    <MenuItem onClick={() => setShowingMemories(true)} data-testid="show-memories">
+                        Memories
+                    </MenuItem>
                     <MenuItem onClick={() => setRenaming(true)} data-testid="rename-conversation">
                         Rename conversation
                     </MenuItem>
@@ -602,6 +685,14 @@ export const ConversationPage = () => {
                     </MenuItem>
                 </DropdownButton>
             </PageHeader>
+            {showingMemories && (
+                <MemoriesDialog
+                    characterId={conversation.characterId}
+                    characterName={conversation.characterName}
+                    conversationId={conversationId}
+                    onClose={() => setShowingMemories(false)}
+                />
+            )}
             {renaming && (
                 <RenameConversationDialog
                     conversationId={conversationId}
@@ -644,6 +735,7 @@ export const ConversationPage = () => {
                         latest={entry === path.at(-1)}
                         characterName={conversation.characterName}
                         actions={actions}
+                        memories={memoriesByMessage.get(entry.message.id) ?? noMemories}
                     />
                 ))}
             </ScrollArea>

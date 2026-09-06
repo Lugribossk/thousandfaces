@@ -1,60 +1,203 @@
-import {IconButton, Stack, Tooltip} from "@mui/material";
-import {useState} from "react";
+import {Box, IconButton, Stack, Tooltip} from "@mui/material";
+import {type DragEvent, Suspense, use, useEffect, useMemo, useState} from "react";
 
+import {shrinkImage} from "../images/shrinkImage.ts";
+import {imageFileFilters} from "../images/storeImageFile.ts";
+import {useLlm} from "../llm/LlmProvider.ts";
 import {TextField} from "../ui/form/TextField.tsx";
-import {SendIcon, SquareIcon} from "../ui/icons/Icons.tsx";
+import {PaperclipIcon, SendIcon, SquareIcon, XIcon} from "../ui/icons/Icons.tsx";
+
+/** An image file picked or dropped to go with the message. */
+export type Attachment = {name: string; data: Uint8Array};
 
 export type ComposerProps = {
-    onSend: (content: string) => void;
+    onSend: (content: string, attachment: Attachment | undefined) => void;
     disabled?: boolean;
     placeholder?: string;
     /** When set, a stop button replaces the send button and calls this. */
     onStop?: () => void;
 };
 
-/** The message input at the bottom of a conversation. Clears itself after sending. */
+/** The message input at the bottom of a conversation, with an optional image attached. Clears itself after sending. */
 export const Composer = ({onSend, disabled = false, placeholder = "Write a message", onStop}: ComposerProps) => {
     const [draft, setDraft] = useState("");
+    const [attachment, setAttachment] = useState<Attachment | undefined>(undefined);
+    const [dropping, setDropping] = useState(false);
+
+    // The preview is an object URL of the bytes, released when the attachment changes or goes.
+    const previewUrl = useMemo(
+        () => attachment && URL.createObjectURL(new Blob([attachment.data as Uint8Array<ArrayBuffer>])),
+        [attachment]
+    );
+    useEffect(() => {
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, [previewUrl]);
 
     const send = () => {
         const content = draft.trim();
         if (content === "" || disabled) {
             return;
         }
-        onSend(content);
+        onSend(content, attachment);
         setDraft("");
+        setAttachment(undefined);
+    };
+
+    /** Large images are scaled down before anything else sees them, so the preview shows what the model gets. */
+    const attach = async (name: string, data: Uint8Array) => setAttachment(await shrinkImage(name, data));
+
+    return (
+        <Stack spacing={1} sx={{p: 2}}>
+            {attachment && (
+                <Stack direction="row" spacing={1} sx={{alignItems: "center"}} data-testid="attachment-preview">
+                    <Box
+                        component="img"
+                        src={previewUrl}
+                        alt={attachment.name}
+                        sx={{height: 64, maxWidth: 160, objectFit: "contain", borderRadius: 1}}
+                    />
+                    <Tooltip title="Remove the image">
+                        <IconButton
+                            size="small"
+                            onClick={() => setAttachment(undefined)}
+                            data-testid="remove-attachment"
+                        >
+                            <XIcon fontSize="inherit" />
+                        </IconButton>
+                    </Tooltip>
+                </Stack>
+            )}
+            <Stack direction="row" spacing={1} sx={{alignItems: "flex-end"}}>
+                <Suspense fallback={<ComposerField />}>
+                    <AttachableComposerField
+                        placeholder={placeholder}
+                        draft={draft}
+                        setDraft={setDraft}
+                        send={send}
+                        attach={attach}
+                        dropping={dropping}
+                        setDropping={setDropping}
+                        disabled={disabled}
+                    />
+                </Suspense>
+                {onStop && (
+                    <Tooltip title="Stop generating">
+                        <IconButton onClick={onStop} data-testid="stop">
+                            <SquareIcon />
+                        </IconButton>
+                    </Tooltip>
+                )}
+                {!onStop && (
+                    <Tooltip title="Enter to send, shift-enter to insert a new line">
+                        <span>
+                            <IconButton onClick={send} disabled={draft.trim() === "" || disabled} data-testid="send">
+                                <SendIcon />
+                            </IconButton>
+                        </span>
+                    </Tooltip>
+                )}
+            </Stack>
+        </Stack>
+    );
+};
+
+type FieldProps = {
+    placeholder?: string;
+    draft?: string;
+    setDraft?: (draft: string) => void;
+    send?: () => void;
+    /** Present when images can be attached: the paperclip is enabled and files can be dropped on the field. */
+    onFile?: (name: string, data: Uint8Array) => void;
+    dropping?: boolean;
+    setDropping?: (dropping: boolean) => void;
+    disabled?: boolean;
+};
+
+/**
+ * The text field with the paperclip next to it. Without onFile, attaching is off with a tooltip saying why, which is
+ * also what shows while the active model is still being looked up.
+ */
+const ComposerField = ({
+    placeholder,
+    draft = "",
+    setDraft,
+    send,
+    onFile,
+    dropping = false,
+    setDropping,
+    disabled = false
+}: FieldProps) => {
+    const hasFiles = (event: DragEvent<HTMLElement>) => !!onFile && event.dataTransfer.types.includes("Files");
+    const onDrop = async (event: DragEvent<HTMLElement>) => {
+        event.preventDefault();
+        setDropping?.(false);
+        const file = event.dataTransfer.files[0];
+        if (file) {
+            onFile?.(file.name, new Uint8Array(await file.arrayBuffer()));
+        }
+    };
+    const pick = async () => {
+        const file = await window.files.openFile({title: "Attach an image", filters: imageFileFilters});
+        if (file) {
+            onFile?.(file.name, file.data);
+        }
     };
 
     return (
-        <Stack direction="row" spacing={1} sx={{alignItems: "flex-end", p: 2}}>
-            <TextField
-                placeholder={placeholder}
-                value={draft}
-                onChange={setDraft}
-                onSubmit={send}
-                multiline
-                minRows={1}
-                maxRows={6}
-                autoFocus
-                sx={{flexGrow: 1}}
-                testId="composer"
-            />
-            {onStop && (
-                <Tooltip title="Stop generating">
-                    <IconButton onClick={onStop} data-testid="stop">
-                        <SquareIcon />
+        <>
+            <Box
+                onDragOver={event => {
+                    if (hasFiles(event)) {
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect = "copy";
+                        setDropping?.(true);
+                    }
+                }}
+                // Leaving for a child element fires this too, so only a leave to outside the field ends the highlight.
+                onDragLeave={event => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                        setDropping?.(false);
+                    }
+                }}
+                onDrop={event => void onDrop(event)}
+                sx={{
+                    flexGrow: 1,
+                    borderRadius: 1,
+                    ...(dropping ? {outline: 2, outlineStyle: "solid", outlineColor: "primary.main"} : {})
+                }}
+            >
+                <TextField
+                    placeholder={dropping ? "Drop the image to attach it" : placeholder}
+                    value={draft}
+                    onChange={setDraft ?? (() => {})}
+                    onSubmit={send}
+                    multiline
+                    minRows={1}
+                    maxRows={6}
+                    autoFocus
+                    fullWidth
+                    disabled={!setDraft}
+                    testId="composer"
+                />
+            </Box>
+            <Tooltip title={onFile ? "Attach an image" : "The current model cannot see images"}>
+                <span>
+                    <IconButton onClick={() => void pick()} disabled={disabled || !onFile} data-testid="attach">
+                        <PaperclipIcon />
                     </IconButton>
-                </Tooltip>
-            )}
-            {!onStop && (
-                <Tooltip title="Enter to send, shift-enter to insert a new line">
-                    <span>
-                        <IconButton onClick={send} disabled={draft.trim() === "" || disabled} data-testid="send">
-                            <SendIcon />
-                        </IconButton>
-                    </span>
-                </Tooltip>
-            )}
-        </Stack>
+                </span>
+            </Tooltip>
+        </>
     );
+};
+
+/** The field once the active model is known, which decides whether attaching is on. Suspends until then. */
+const AttachableComposerField = ({attach, ...props}: Omit<FieldProps, "onFile"> & {attach: FieldProps["onFile"]}) => {
+    const llm = useLlm();
+    const active = use(llm.activeModel());
+    return <ComposerField {...props} onFile={active.acceptsImages ? attach : undefined} />;
 };

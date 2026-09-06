@@ -37,7 +37,8 @@
         "debug": "node test/app/debugApp.ts",
         "screenshot": "node test/app/screenshot.ts",
         "generate:icons": "node src/ui/icons/generateIcons.ts",
-        "generate:schema": "node src/db/generateSchema.ts"
+        "generate:database-schema": "node src/db/generateDatabaseSchema.ts",
+        "generate:theme-schema": "node src/ui/theme/generateThemeSchema.ts"
     },
     "dependencies": {
         "@earendil-works/pi-ai": "0.84.4",
@@ -50,6 +51,7 @@
         "lucide-static": "1.37.0",
         "react": "19.2.8",
         "react-dom": "19.2.8",
+        "typebox": "1.3.7",
         "wouter": "3.10.0"
     },
     "devDependencies": {

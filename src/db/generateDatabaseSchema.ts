@@ -6,7 +6,7 @@ import {generate, SqliteDialect} from "kysely-codegen";
 
 import {createDatabase, migrateDatabase} from "./Database.ts";
 import {openSqlite} from "./SqliteHandle.ts";
-import {jsonColumns} from "./jsonColumns.ts";
+import {jsonColumnImports, jsonColumns} from "./jsonColumns.ts";
 
 /**
  * Documentation for tables and columns, added to the generated types as JSDoc so it shows up in the IDE wherever they are
@@ -24,6 +24,10 @@ const comments: Record<string, string> = {
         "Opening messages as a JSON array. One is picked when a conversation starts; empty means the user speaks first.",
     "character.card":
         "The character card this was imported from, verbatim, so fields the app does not use survive a later export. Null for characters made in the app.",
+    characterImage:
+        "Extra images of a character, such as expressions or places, that the model can show in a reply with the show_image tool. The tool is only offered when the character has some.",
+    "characterImage.keyword":
+        "What the model picks the image by, e.g. 'smiling' or 'the harbor'. Shown to the model as the tool's choices.",
     conversation:
         "Everything that steers a conversation is copied into it when it starts and frozen from then on, so the rest of the schema is only read at that point.",
     "conversation.prompt":
@@ -39,12 +43,15 @@ const comments: Record<string, string> = {
     "connection.model": "Null means whatever the server has loaded, for providers that can tell us.",
     "connection.thinking":
         "Whether to ask the model to think before replying, for providers that support turning it on and off. On by default since local models call tools far more reliably when thinking.",
+    "connection.vision":
+        "Whether the model can see images, for providers that cannot tell us. Images attached to messages are only sent when it can.",
     modelProfile:
         "Defaults for a family of models, picked by matching the pattern against the model id when a conversation starts.",
     "modelProfile.pattern":
         'Case-insensitive glob over the model id, e.g. "gemma-4*". The longest matching pattern wins.',
     setting: "Global settings as a single row with id 1, so each setting is a typed column.",
-    "setting.colorScheme": "Which of the UI themes to use.",
+    "setting.themeId": "The UI theme in use. Null, e.g. after deleting it, falls back to the oldest theme.",
+    theme: "A UI theme: the colors and font as a JSON definition, see themeDefinition.ts. JSON rather than columns since the shape follows Mui's palette and is only ever read whole; the app ships two and more are imported from JSON files.",
     "message.parentId":
         "The message this one replies to. The chain of parents is the conversation as the model sees it.",
     "message.thinking": "The model's reasoning before the reply, when the provider returns it separately.",
@@ -55,6 +62,9 @@ const comments: Record<string, string> = {
         "How many tokens the whole prompt for the reply took, i.e. the system prompt and the chain of parents, as reported by the provider. Null when it did not say.",
     "message.completionTokens":
         "How many tokens the reply itself took, thinking included, as reported by the provider.",
+    "message.attachmentImageId": "An image the user attached to the message, sent to the model along with the text.",
+    "message.shownImageId":
+        "One of the character's images that the model chose to show with the reply through the show_image tool.",
     "message.completedAt": "Null while the reply is still being generated.",
     memory: "Facts the character has picked up from conversations, to be recalled later. Put into the system prompt of every reply of the character where they apply, appended to the conversation's frozen prompt.",
     "memory.sourceMessageId":
@@ -131,12 +141,12 @@ await generate({
     outFile: outFile,
     overrides: {
         columns: {
+            // Override keys use the database column names, unlike the comments above.
             "message.role": "'assistant' | 'user'",
             "connection.provider": "'llamacpp' | 'openai' | 'anthropic' | 'faux'",
             // SQLite has no boolean type; strict tables store them as 0/1 integers.
             "connection.thinking": "Generated<0 | 1>",
-            // Override keys use the database column names, unlike the comments below.
-            "setting.color_scheme": "Generated<'light' | 'dark'>",
+            "connection.vision": "Generated<0 | 1>",
             // node:sqlite reads blobs as Uint8Array.
             "image.data": "Uint8Array",
             ...jsonColumnOverrides
@@ -147,5 +157,11 @@ await generate({
 execSync(`npx --no-install oxlint --fix "${outFile}"`, {stdio: "inherit"});
 execSync(`npx --no-install oxfmt --write "${outFile}"`, {stdio: "inherit"});
 // After formatting so the lines the comments attach to have their final shape.
-fs.writeFileSync(outFile, addComments(fs.readFileSync(outFile, "utf8")));
+const addImports = (source: string): string =>
+    source.replace(
+        'import type {ColumnType} from "kysely";',
+        ['import type {ColumnType} from "kysely";', "", ...jsonColumnImports].join("\n")
+    );
+
+fs.writeFileSync(outFile, addComments(addImports(fs.readFileSync(outFile, "utf8"))));
 execSync(`npx --no-install oxfmt --write "${outFile}"`, {stdio: "inherit"});

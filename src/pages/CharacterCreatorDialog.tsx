@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import {Fragment, type ReactNode, useState} from "react";
 
+import {errorMessage} from "../data/errors.ts";
 import {defaultUserName, resolveMacros} from "../data/macros.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {
@@ -31,8 +32,6 @@ import {SparklesIcon} from "../ui/icons/Icons.tsx";
 import {MessageText} from "./MessageText.tsx";
 
 const counts = Array.from({length: maxCharacterSuggestionCount}, (_, i) => String(i + 1));
-
-const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 type Props = {
     /** Called with the chosen suggestion; the dialog is closed by the caller. */
@@ -59,7 +58,7 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
         try {
             setSuggestions(await suggestCharacters(llm, {wish, count: Number(count)}, setSuggestions));
         } catch (error) {
-            setSuggestError(errorText(error));
+            setSuggestError(errorMessage(error));
         } finally {
             setSuggesting(false);
         }
@@ -69,7 +68,7 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
         setSuggestions(current => current.map((s, i) => (i === index ? revised : s)));
 
     return (
-        <DialogWithClose title="Create a character" onClose={onClose} maxWidth="md" testId="character-creator">
+        <DialogWithClose title="Suggest a character" onClose={onClose} maxWidth="md" testId="character-creator">
             <DialogContent>
                 <Stack spacing={2}>
                     <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
@@ -210,7 +209,7 @@ const SuggestionCard = ({
             onRevised(await reviseCharacter(llm, suggestion, instruction));
             setInstruction("");
         } catch (error) {
-            setReviseError(errorText(error));
+            setReviseError(errorMessage(error));
         } finally {
             setRevising(false);
         }

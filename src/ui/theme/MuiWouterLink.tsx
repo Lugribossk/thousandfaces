@@ -16,3 +16,10 @@ export const MuiWouterLink: FunctionComponent<MuiLinkProps> = ({ref, href, ...re
     }
     return <WouterLink ref={ref} href={href} {...(rest as object)} />;
 };
+
+/**
+ * The root of every MenuItem. Mui renders menu items as list items and, unlike buttons, does not swap in the link
+ * component for an href by itself, so this does: a MenuItem with `href="/settings"` navigates like the rest.
+ */
+export const MenuItemRoot: FunctionComponent<{href?: string} & Record<string, unknown>> = ({href, ...rest}) =>
+    href ? <MuiWouterLink href={href} {...(rest as object)} /> : <li {...(rest as object)} />;

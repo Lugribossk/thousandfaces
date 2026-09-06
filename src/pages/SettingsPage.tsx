@@ -1,7 +1,8 @@
-import {Box, Button, Card, CardContent, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
+import {Alert, Box, Button, Card, CardContent, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
 import type {Selectable} from "kysely";
 import {useState} from "react";
 
+import {errorMessage} from "../data/errors.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Connection, ModelProfile} from "../db/schema.ts";
 import {type ConnectionProvider, providerInfo} from "../llm/connections.ts";
@@ -11,7 +12,8 @@ import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
-import {PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
+import {PlusIcon, Trash2Icon, UploadIcon} from "../ui/icons/Icons.tsx";
+import {parseThemeFile} from "../ui/theme/themeDefinition.ts";
 
 import {PageHeader} from "./PageHeader.tsx";
 
@@ -79,6 +81,14 @@ const ConnectionCard = ({connection}: {connection: Selectable<Connection>}) => {
                             value={connection.thinking === 1}
                             onChange={thinking => update({thinking: thinking ? 1 : 0})}
                             testId="connection-thinking"
+                        />
+                    )}
+                    {fields.includes("vision") && (
+                        <Checkbox
+                            label="The model can see images"
+                            value={connection.vision === 1}
+                            onChange={vision => update({vision: vision ? 1 : 0})}
+                            testId="connection-vision"
                         />
                     )}
                 </Stack>
@@ -199,11 +209,55 @@ const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
 };
 
 export const SettingsPage = () => {
-    const db = useDb("connection", "modelProfile", "setting");
+    const db = useDb("connection", "modelProfile", "setting", "theme");
+    const [importing, setImporting] = useState(false);
+    const [importError, setImportError] = useState<string | undefined>(undefined);
 
     const setting = db.findUnique(db.query.selectFrom("setting").selectAll());
     const connections = db.findAll(db.query.selectFrom("connection").selectAll().orderBy("createdAt"));
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll().orderBy("createdAt"));
+    const themes = db.findAll(db.query.selectFrom("theme").select(["id", "name"]).orderBy("createdAt"));
+    const activeThemeId = setting.themeId ?? themes[0]?.id;
+
+    /** Deleting the theme in use moves the setting to the oldest remaining one, so it never points nowhere. */
+    const deleteTheme = (id: string) => {
+        using tx = db.transaction();
+        db.run(db.query.deleteFrom("theme").where("id", "=", id));
+        const next = themes.find(theme => theme.id !== id);
+        db.run(
+            db.query
+                .updateTable("setting")
+                .set({themeId: next?.id ?? null})
+                .where("id", "=", 1)
+        );
+        tx.commit();
+    };
+
+    /** Reads a theme file, checks it and adds it as the theme in use. */
+    const importTheme = async () => {
+        setImporting(true);
+        setImportError(undefined);
+        try {
+            const file = await window.files.openFile({
+                title: "Import a theme",
+                filters: [{name: "Theme files", extensions: ["json"]}]
+            });
+            if (file) {
+                const {name, ...definition} = parseThemeFile(JSON.parse(new TextDecoder().decode(file.data)));
+                const {id} = db.run(
+                    db.query
+                        .insertInto("theme")
+                        .values({name, definition: JSON.stringify(definition)})
+                        .returning("id")
+                );
+                db.run(db.query.updateTable("setting").set({themeId: id}).where("id", "=", 1));
+            }
+        } catch (error) {
+            setImportError(errorMessage(error));
+        } finally {
+            setImporting(false);
+        }
+    };
 
     const addConnection = (provider: ConnectionProvider) => {
         db.run(db.query.insertInto("connection").values({name: providerInfo[provider].label, provider}));
@@ -216,18 +270,42 @@ export const SettingsPage = () => {
         <Stack sx={{flexGrow: 1, minHeight: 0}}>
             <PageHeader title="Settings" backTo="/" />
             <ScrollArea spacing={2} padding={2}>
-                <Select
-                    label="Color scheme"
-                    value={setting.colorScheme}
-                    onChange={colorScheme =>
-                        db.run(db.query.updateTable("setting").set({colorScheme}).where("id", "=", 1))
-                    }
-                    sx={{alignSelf: "flex-start", minWidth: 240}}
-                    testId="color-scheme"
-                >
-                    <MenuItem value="dark">Dark</MenuItem>
-                    <MenuItem value="light">Light</MenuItem>
-                </Select>
+                <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                    <Select
+                        label="Theme"
+                        value={activeThemeId ?? ""}
+                        onChange={themeId => db.run(db.query.updateTable("setting").set({themeId}).where("id", "=", 1))}
+                        sx={{minWidth: 240}}
+                        testId="theme"
+                    >
+                        {themes.map(theme => (
+                            <MenuItem key={theme.id} value={theme.id}>
+                                {theme.name}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                    <Tooltip title="Import a theme from a JSON file, see docs/themes for an example">
+                        <IconButton onClick={() => void importTheme()} loading={importing} data-testid="import-theme">
+                            <UploadIcon />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title={themes.length > 1 ? "Delete the theme" : "The last theme cannot be deleted"}>
+                        <span>
+                            <IconButton
+                                onClick={() => activeThemeId && deleteTheme(activeThemeId)}
+                                disabled={themes.length <= 1}
+                                data-testid="delete-theme"
+                            >
+                                <Trash2Icon />
+                            </IconButton>
+                        </span>
+                    </Tooltip>
+                </Stack>
+                {importError && (
+                    <Alert severity="error" onClose={() => setImportError(undefined)} data-testid="import-theme-error">
+                        {importError}
+                    </Alert>
+                )}
                 <Select
                     label="Active connection"
                     value={setting.activeConnectionId ?? ""}
