@@ -67,12 +67,12 @@ const Section = ({title, children}: {title: string; children: ReactNode}) => (
     </Stack>
 );
 
-const GalleryTextField = (props: Omit<Parameters<typeof TextField>[0], "value" | "onChange">) => {
+const ThemeTextField = (props: Omit<Parameters<typeof TextField>[0], "value" | "onChange">) => {
     const [value, setValue] = useState("");
     return <TextField value={value} onChange={setValue} {...props} />;
 };
 
-const GallerySelect = () => {
+const ThemeSelect = () => {
     const [value, setValue] = useState("");
 
     return (
@@ -86,7 +86,7 @@ const GallerySelect = () => {
     );
 };
 
-const GalleryCheckboxes = () => {
+const ThemeCheckboxes = () => {
     const [first, setFirst] = useState(true);
     const [second, setSecond] = useState(false);
 
@@ -99,7 +99,7 @@ const GalleryCheckboxes = () => {
     );
 };
 
-const GalleryRadios = () => {
+const ThemeRadios = () => {
     const [value, setValue] = useState("one");
 
     return (
@@ -111,7 +111,7 @@ const GalleryRadios = () => {
     );
 };
 
-const GalleryList = () => {
+const ThemeList = () => {
     const [selected, setSelected] = useState("perseus");
     const items = [
         {id: "perseus", name: "Perseus", detail: "Slayer of Medusa, speaking in a heroic but weary tone."},
@@ -138,7 +138,7 @@ const GalleryList = () => {
 };
 
 /** A message as the conversation shows it: the speaker above a Paper, flat for the user and raised for the character. */
-const GalleryMessage = ({speaker, text, fromUser}: {speaker: string; text: string; fromUser: boolean}) => (
+const ThemeMessage = ({speaker, text, fromUser}: {speaker: string; text: string; fromUser: boolean}) => (
     <Stack spacing={0.25} sx={{width: "100%"}}>
         <Typography variant="caption" color="text.secondary" sx={{fontWeight: "medium"}}>
             {speaker}
@@ -149,7 +149,7 @@ const GalleryMessage = ({speaker, text, fromUser}: {speaker: string; text: strin
     </Stack>
 );
 
-const GalleryDialog = () => {
+const ThemeDialog = () => {
     const [open, setOpen] = useState(false);
 
     return (
@@ -180,7 +180,7 @@ const GalleryDialog = () => {
  * Where themes are picked, imported and deleted, showing the theme on the custom components and the common Mui ones so
  * it can be judged by eye.
  */
-export const GalleryPage = () => {
+export const ThemesPage = () => {
     const db = useDb("setting", "theme");
     const [importing, setImporting] = useState(false);
     const [fileError, setFileError] = useState<string | undefined>(undefined);
@@ -328,11 +328,9 @@ export const GalleryPage = () => {
             )}
             <ScrollArea spacing={3} padding={3}>
                 <Typography color="text.secondary" sx={{maxWidth: 720}}>
-                    A theme is a JSON file with the colors, font and corner radius. The themes folder next to the app
-                    holds the schema, theme.schema.json, which editors use to check and complete a file that names it in
-                    $schema, and sepia.json as an example. Export writes the theme in use in that shape, so any of them
-                    is a starting point. Importing puts the theme on, and a file with the name of an imported theme
-                    replaces it, so a theme can be worked on with the import button as the refresh.
+                    A theme is a JSON file that describes the colors and font to use. In the themes folder next to the
+                    app there is a theme.schema.json file, which an editor can use to ensure the structure is correct.
+                    See sepia.json in the same folder for an example.
                 </Typography>
                 <Section title="Button">
                     <Stack direction="row" spacing={1}>
@@ -397,8 +395,8 @@ export const GalleryPage = () => {
 
                 <Section title="Message">
                     <Stack spacing={1.5} sx={{maxWidth: 720}}>
-                        <GalleryMessage speaker="User" text={userMessage} fromUser />
-                        <GalleryMessage speaker="Perseus" text={characterMessage} fromUser={false} />
+                        <ThemeMessage speaker="User" text={userMessage} fromUser />
+                        <ThemeMessage speaker="Perseus" text={characterMessage} fromUser={false} />
                     </Stack>
                 </Section>
 
@@ -431,8 +429,8 @@ export const GalleryPage = () => {
 
                 <Section title="Text field">
                     <Stack spacing={2} sx={{minWidth: 320}}>
-                        <GalleryTextField label="Label" placeholder="Placeholder" />
-                        <GalleryTextField
+                        <ThemeTextField label="Label" placeholder="Placeholder" />
+                        <ThemeTextField
                             label="With icon"
                             slotProps={{
                                 input: {
@@ -444,13 +442,13 @@ export const GalleryPage = () => {
                                 }
                             }}
                         />
-                        <GalleryTextField label="With help" helperText={lorem} />
-                        <GalleryTextField label="With error" error helperText="Oh noes" />
-                        <GalleryTextField label="Disabled" disabled />
-                        <GalleryTextField label="Multiline" multiline maxRows={6} />
-                        <GalleryTextField label="Full width" fullWidth />
+                        <ThemeTextField label="With help" helperText={lorem} />
+                        <ThemeTextField label="With error" error helperText="Oh noes" />
+                        <ThemeTextField label="Disabled" disabled />
+                        <ThemeTextField label="Multiline" multiline maxRows={6} />
+                        <ThemeTextField label="Full width" fullWidth />
                         <FieldRow>
-                            <GalleryTextField
+                            <ThemeTextField
                                 label="With a button beside it"
                                 helperText="The button lines up with the field."
                                 fullWidth
@@ -463,7 +461,7 @@ export const GalleryPage = () => {
                 </Section>
 
                 <Section title="Select">
-                    <GallerySelect />
+                    <ThemeSelect />
                 </Section>
 
                 <Section title="Menu">
@@ -486,15 +484,15 @@ export const GalleryPage = () => {
                 </Section>
 
                 <Section title="Checkbox">
-                    <GalleryCheckboxes />
+                    <ThemeCheckboxes />
                 </Section>
 
                 <Section title="Radio">
-                    <GalleryRadios />
+                    <ThemeRadios />
                 </Section>
 
                 <Section title="List">
-                    <GalleryList />
+                    <ThemeList />
                 </Section>
 
                 <Section title="Alert">
@@ -527,7 +525,7 @@ export const GalleryPage = () => {
                 </Section>
 
                 <Section title="Dialog">
-                    <GalleryDialog />
+                    <ThemeDialog />
                 </Section>
             </ScrollArea>
         </Stack>

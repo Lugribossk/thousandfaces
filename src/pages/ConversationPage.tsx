@@ -386,9 +386,6 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
                             </Stack>
                         ))}
                     </Stack>
-                    <Typography variant="caption" color="text.secondary">
-                        The split is an estimate.
-                    </Typography>
                 </CardContent>
             </Popover>
         </>

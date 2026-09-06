@@ -1,6 +1,6 @@
+import {getLogger} from "../app/logging.ts";
 import type {Database} from "../db/Database.ts";
 import type {DB} from "../db/schema.ts";
-import {getLogger} from "../logging.ts";
 
 import {readImageInfo} from "./imageInfo.ts";
 

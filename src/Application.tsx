@@ -7,10 +7,10 @@ import {useDb} from "./db/DatabaseProvider.ts";
 import {CharacterPage} from "./pages/CharacterPage.tsx";
 import {CharactersPage} from "./pages/CharactersPage.tsx";
 import {ConversationPage} from "./pages/ConversationPage.tsx";
-import {GalleryPage} from "./pages/GalleryPage.tsx";
 import {NewConversationPage} from "./pages/NewConversationPage.tsx";
 import {SettingsPage} from "./pages/SettingsPage.tsx";
 import {SetupPage} from "./pages/SetupPage.tsx";
+import {ThemesPage} from "./pages/ThemesPage.tsx";
 import {ErrorBoundary} from "./ui/ErrorBoundary.tsx";
 
 /** A fresh install lands on the setup page until it has a connection, since nothing else works without one. */
@@ -35,7 +35,7 @@ export const Application = () => (
                     <Route path="/characters/:characterId/edit" component={CharacterPage} />
                     <Route path="/characters/:characterId/new" component={NewConversationPage} />
                     <Route path="/conversations/:conversationId" component={ConversationPage} />
-                    <Route path="/gallery" component={GalleryPage} />
+                    <Route path="/themes" component={ThemesPage} />
                     <Route path="/settings" component={SettingsPage} />
                     <Route>
                         <Redirect to="/" replace />

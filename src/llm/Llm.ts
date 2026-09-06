@@ -8,6 +8,7 @@ import {
 } from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
+import {getLogger} from "../app/logging.ts";
 import {toBase64} from "../data/bytes.ts";
 import {errorMessage} from "../data/errors.ts";
 import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
@@ -15,7 +16,6 @@ import {MessageTree} from "../data/messageTree.ts";
 import {dbNow, parseDbTimestamp} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
 import type {Connection, Conversation, Message} from "../db/schema.ts";
-import {getLogger} from "../logging.ts";
 
 import {imagesPrompt, showImageTool, showImageToolName} from "./characterImages.ts";
 import {

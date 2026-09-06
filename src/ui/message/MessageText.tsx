@@ -6,9 +6,9 @@ import {parseSpans, type SpanKind} from "../../data/formatting.ts";
 // speech color.
 const spanSx: Record<SpanKind, object> = {
     narration: {},
-    dialog: {color: "text.dialogue"},
-    action: {fontStyle: "italic", color: "text.action"},
-    emphasis: {fontWeight: "bold", color: "text.dialogue"}
+    dialog: {color: "text.dialogue", userSelect: "text"},
+    action: {fontStyle: "italic", color: "text.action", userSelect: "text"},
+    emphasis: {fontWeight: "bold", color: "text.dialogue", userSelect: "text"}
 };
 
 /** A message body with the roleplay conventions from parseSpans styled. */

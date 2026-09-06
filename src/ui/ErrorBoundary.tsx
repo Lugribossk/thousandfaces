@@ -1,7 +1,7 @@
 import {Alert} from "@mui/material";
 import React, {type ErrorInfo, type ReactNode} from "react";
 
-import {getLogger} from "../logging.ts";
+import {getLogger} from "../app/logging.ts";
 
 const log = getLogger("ui");
 

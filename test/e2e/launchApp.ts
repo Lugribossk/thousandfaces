@@ -2,7 +2,7 @@ import {createRequire} from "node:module";
 
 import {_electron as electron, type ElectronApplication, type Page} from "playwright-core";
 
-import {createSeededDatabaseFile, seedIds} from "../support/seed.ts";
+import {createSeededDatabaseFile, seedIds} from "../support/testData.ts";
 
 // The electron package's default export is the path of its binary.
 const electronPath = createRequire(import.meta.url)("electron") as string;

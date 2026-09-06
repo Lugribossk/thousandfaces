@@ -13,7 +13,7 @@ import {
     SqliteQueryCompiler
 } from "kysely";
 
-import {getLogger} from "../logging.ts";
+import {getLogger} from "../app/logging.ts";
 
 import type {SqliteHandle} from "./SqliteHandle.ts";
 import type {DB} from "./schema.ts";

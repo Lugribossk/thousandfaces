@@ -19,7 +19,7 @@ import {
 } from "kysely";
 import {Migrator} from "kysely/migration";
 
-import {getLogger} from "../logging.ts";
+import {getLogger} from "../app/logging.ts";
 import {migrations} from "../migrations/migrations.ts";
 
 import {

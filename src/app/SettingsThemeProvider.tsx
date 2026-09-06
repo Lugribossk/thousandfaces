@@ -1,8 +1,8 @@
 import type {ReactNode} from "react";
 
-import {useDb} from "./db/DatabaseProvider.ts";
-import {ThemeProvider} from "./ui/theme/ThemeProvider.tsx";
-import {builtinThemes} from "./ui/theme/themeDefinition.ts";
+import {useDb} from "../db/DatabaseProvider.ts";
+import {ThemeProvider} from "../ui/theme/ThemeProvider.tsx";
+import {builtinThemes} from "../ui/theme/themeDefinition.ts";
 
 /** Themes the app from the theme setting, falling back to the oldest theme when the chosen one is gone. */
 export const SettingsThemeProvider = ({children}: {children: ReactNode}) => {

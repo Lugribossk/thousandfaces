@@ -16,16 +16,14 @@ declare module "@mui/material/styles" {
     }
 }
 
-// The variable Segoe on Windows 11, since the static Segoe UI has no medium weight.
-const defaultFontFamily = '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
-
 /** The Mui theme for a definition from the theme table: its colors, font and radius on top of the app's fixed styling. */
-export const buildTheme = ({mode, palette, typography, shape}: ThemeDefinition): Theme =>
+export const createMuiTheme = ({mode, palette, typography, shape}: ThemeDefinition): Theme =>
     createTheme({
         palette: {mode, ...palette},
         shape: {borderRadius: shape?.borderRadius ?? 6},
         typography: {
-            fontFamily: typography?.fontFamily ?? defaultFontFamily,
+            // The variable Segoe on Windows 11, since the static Segoe UI has no medium weight.
+            fontFamily: typography?.fontFamily ?? '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',
             fontSize: 14,
             h1: {fontSize: 32, fontWeight: 700, lineHeight: 40 / 32},
             h2: {fontSize: 24, fontWeight: 600, lineHeight: 32 / 24},

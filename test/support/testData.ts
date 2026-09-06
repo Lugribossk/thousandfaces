@@ -29,7 +29,7 @@ export const seedIds = {
  * demand, like failed and pending replies. Rows are inserted directly on purpose: the seed must never depend on app code.
  * The dummy connection is made active so nothing here needs a real model.
  */
-export const seed = (db: Database): void => {
+export const testData = (db: Database): void => {
     using tx = db.transaction();
 
     const {id: perseusImageId} = db.run(
@@ -281,7 +281,7 @@ export const createSeededDatabaseFile = async (): Promise<string> => {
     // openSqlite makes the folder.
     const db = createDatabase(openSqlite(file));
     await migrateDatabase(db);
-    seed(db);
+    testData(db);
     db.close();
     return file;
 };

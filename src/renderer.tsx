@@ -5,14 +5,14 @@ import {StrictMode} from "react";
 import {createRoot} from "react-dom/client";
 
 import {Application} from "./Application.tsx";
-import {SettingsThemeProvider} from "./SettingsThemeProvider.tsx";
+import {SettingsThemeProvider} from "./app/SettingsThemeProvider.tsx";
+import {configureLogging, getLogger} from "./app/logging.ts";
 import {createDatabase, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/DatabaseProvider.ts";
 import "./electron/bridges.ts";
 import {bridgedSqlite} from "./electron/sqliteBridge.ts";
 import {Llm} from "./llm/Llm.ts";
 import {LlmProvider} from "./llm/LlmProvider.ts";
-import {configureLogging, getLogger} from "./logging.ts";
 
 // The italics come separately, and the actions in messages are set in them.
 import "@fontsource-variable/literata/wght-italic.css";

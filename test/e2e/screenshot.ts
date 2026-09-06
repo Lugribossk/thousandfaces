@@ -4,7 +4,7 @@
 // The image is written to target/seeded/.
 import path from "node:path";
 
-import {seedOutputDir} from "../support/seed.ts";
+import {seedOutputDir} from "../support/testData.ts";
 
 import {launchApp} from "./launchApp.ts";
 

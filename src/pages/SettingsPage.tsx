@@ -321,7 +321,7 @@ export const SettingsPage = () => {
                             </MenuItem>
                         ))}
                     </Select>
-                    <Button variant="outlined" startIcon={<PaletteIcon />} href="/gallery" data-testid="themes">
+                    <Button variant="outlined" startIcon={<PaletteIcon />} href="/themes" data-testid="themes">
                         Themes
                     </Button>
                 </FieldRow>

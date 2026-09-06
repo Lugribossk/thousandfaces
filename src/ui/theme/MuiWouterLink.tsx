@@ -3,7 +3,7 @@ import type {FunctionComponent} from "react";
 import {Link as WouterLink} from "wouter";
 
 /**
- * Configured in the theme as the link component of Mui's Link and of every ButtonBase given an href, so a Button,
+ * Configured in the theme as the link component. It is then used components are given an href, so a Button,
  * IconButton, MenuItem or ListItemButton with `href="/settings"` navigates with the router. Not for direct use.
  * External links open outside the app, which main turns into the system browser.
  */
