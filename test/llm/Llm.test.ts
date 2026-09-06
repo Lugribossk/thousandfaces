@@ -120,6 +120,37 @@ describe("Llm", () => {
         expect(active).toMatchObject({modelId: faux.getModel().id, contextWindow: faux.getModel().contextWindow});
     });
 
+    it("gives the matched profile's immersion prompt for the creators", async () => {
+        const llm = new Llm(db, resolveFaux);
+        expect(await llm.immersionPrompt()).toBe("");
+
+        db.run(
+            db.query.insertInto("modelProfile").values({
+                name: "Faux",
+                pattern: faux.getModel().id,
+                roleplayPrompt: "",
+                immersionPrompt: "Commit to it."
+            })
+        );
+
+        expect(await llm.immersionPrompt()).toBe("Commit to it.");
+    });
+
+    it("sends the immersion prompt last in the system prompt", async () => {
+        db.run(
+            db.query
+                .updateTable("conversation")
+                .set({immersionPrompt: "Never break character."})
+                .where("id", "=", conversationId)
+        );
+        const userId = insertMessage("user", "Hello");
+        faux.setResponses([context => fauxAssistantMessage(context.systemPrompt ?? "")]);
+
+        await new Llm(db, resolveFaux).reply(userId);
+
+        expect(replies()[0].content).toBe("You are Perseus.\n\nNever break character.");
+    });
+
     it("makes the reply the conversation's active leaf as soon as it starts", async () => {
         const userId = insertMessage("user", "Hello");
         faux.setResponses([fauxAssistantMessage("Hi")]);

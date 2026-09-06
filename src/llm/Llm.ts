@@ -27,6 +27,7 @@ import {
 } from "./connections.ts";
 import {describeContext} from "./describeContext.ts";
 import {activeMemories, memoriesPrompt, rememberTool} from "./memories.ts";
+import {matchModelProfile} from "./modelProfiles.ts";
 
 const log = getLogger("llm");
 /** The complete prompts as they go out, at trace level so nothing shows them by default, see logging.ts. */
@@ -306,6 +307,19 @@ export class Llm {
     forgetActiveModel(): void {
         this.resolvedCache = undefined;
         this.activeModelCache = undefined;
+    }
+
+    /**
+     * The immersion prompt of the profile matching the active model, empty when there is no connection, no profile or
+     * none matched. The character and scenario creators append it so their content does not get hedged away.
+     */
+    async immersionPrompt(): Promise<string> {
+        const active = await this.activeModel();
+        if (!active.modelNames) {
+            return "";
+        }
+        const profiles = this.db.findAll(this.db.query.selectFrom("modelProfile").selectAll());
+        return matchModelProfile(profiles, active.modelNames)?.immersionPrompt ?? "";
     }
 
     /**
@@ -643,10 +657,13 @@ export class Llm {
             ];
         });
 
+        // The immersion prompt goes last: models weight the end of the system prompt more, and that is where the
+        // commitment to keep going belongs.
         const systemPrompt = [
             conversation.prompt,
             memoriesPrompt(memories.map(memory => memory.content)),
-            imagesPrompt(imageKeywords)
+            imagesPrompt(imageKeywords),
+            conversation.immersionPrompt
         ]
             .filter(part => part)
             .join("\n\n");

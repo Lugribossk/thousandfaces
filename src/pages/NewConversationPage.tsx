@@ -78,6 +78,7 @@ const ActiveModelCaption = () => {
 type StartValues = {
     name: string;
     systemPrompt: string;
+    immersionPrompt: string;
     characterPrompt: string;
     scenario: string;
     examples: string;
@@ -117,7 +118,8 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
     const form = useForm<StartValues>({
         initialValues: {
             name: `Conversation ${existing + 1}`,
-            systemPrompt: profile?.prompt ?? "",
+            systemPrompt: profile?.roleplayPrompt ?? "",
+            immersionPrompt: profile?.immersionPrompt ?? "",
             characterPrompt: character.prompt,
             scenario: character.scenario,
             examples: character.examples,
@@ -144,6 +146,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
     const start = ({
         name,
         systemPrompt,
+        immersionPrompt,
         characterPrompt,
         scenario,
         examples,
@@ -169,6 +172,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     characterId,
                     name: name.trim(),
                     prompt,
+                    immersionPrompt: immersionPrompt.trim(),
                     temperature: profile?.temperature ?? null,
                     samplingParams: profile?.samplingParams ?? null
                 })
@@ -255,6 +259,15 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     fullWidth
                     testId="system-prompt"
                     {...form.field("systemPrompt")}
+                />
+                <TextField
+                    label="Immersion prompt"
+                    helperText="Keeps the model in the fiction. Sent last, also to the character and scenario creators."
+                    multiline
+                    minRows={2}
+                    fullWidth
+                    testId="immersion-prompt"
+                    {...form.field("immersionPrompt")}
                 />
                 <TextField
                     label="Character prompt"

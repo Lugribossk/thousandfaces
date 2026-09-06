@@ -31,7 +31,9 @@ const comments: Record<string, string> = {
     conversation:
         "Everything that steers a conversation is copied into it when it starts and frozen from then on, so the rest of the schema is only read at that point.",
     "conversation.prompt":
-        "The full system prompt as sent to the model, composed from the model profile and character prompts.",
+        "The main body of the system prompt as sent to the model: the model profile's roleplay prompt plus the character prompt, scenario and examples.",
+    "conversation.immersionPrompt":
+        "Keeps the model inside the story and cooperative. Kept apart from the prompt so it can go last in the system prompt, after memories and images.",
     "conversation.temperature": "Sampling temperature, null for the provider's default.",
     "conversation.samplingParams":
         "JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k.",
@@ -49,6 +51,9 @@ const comments: Record<string, string> = {
         "Defaults for a family of models, picked by matching the pattern against the model id when a conversation starts.",
     "modelProfile.pattern":
         'Case-insensitive glob over the model id, e.g. "gemma-4*". The longest matching pattern wins.',
+    "modelProfile.roleplayPrompt": "The roleplay framing copied into the system prompt of each new conversation.",
+    "modelProfile.immersionPrompt":
+        "Keeps the model inside the story and willing. Appended last to the system prompt of each new conversation and reused by the character and scenario creators, since those ask for content models tend to hedge on.",
     setting: "Global settings as a single row with id 1, so each setting is a typed column.",
     "setting.themeId":
         "The UI theme in use. Null on a fresh database until the first start picks one for the system's light or dark preference; null otherwise falls back to the oldest theme.",

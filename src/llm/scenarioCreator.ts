@@ -26,6 +26,10 @@ export type ScenarioInput = {
 
 export const maxSuggestionCount = 5;
 
+/** The immersion prompt of the matched profile goes under the instructions, so mature scenarios do not get hedged. */
+const withImmersion = (systemPrompt: string, immersion: string): string =>
+    [systemPrompt, immersion.trim()].filter(part => part !== "").join("\n\n");
+
 /**
  * Asking for all suggestions in one request is what keeps them distinct: the model sees what it already wrote. Separate
  * requests collapse onto the same most obvious scene, see .claude/scenario-creator-findings.md.
@@ -91,6 +95,7 @@ export const suggestScenarios = async (
     signal?: AbortSignal
 ): Promise<ScenarioSuggestion[]> => {
     const wanted = Math.min(maxSuggestionCount, Math.max(1, count));
+    const systemPrompt = withImmersion(suggestSystemPrompt, await llm.immersionPrompt());
     const prompt = [
         sheet(input),
         `Propose ${wanted} scenario${wanted === 1 ? "" : "s"}.`,
@@ -100,7 +105,7 @@ export const suggestScenarios = async (
         .filter(part => part !== "")
         .join("\n\n");
     const answer = await llm.complete({
-        systemPrompt: suggestSystemPrompt,
+        systemPrompt,
         prompt,
         temperature: 1,
         // Room for five full scenarios, and a cut-off answer still yields the complete ones.
@@ -130,7 +135,7 @@ export const reviseScenario = async (
         "Reply with the changed JSON object only."
     ].join("\n\n");
     const answer = await llm.complete({
-        systemPrompt: reviseSystemPrompt,
+        systemPrompt: withImmersion(reviseSystemPrompt, await llm.immersionPrompt()),
         prompt,
         temperature: 0.9,
         maxTokens: 2000,

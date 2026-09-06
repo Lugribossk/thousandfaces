@@ -263,8 +263,19 @@ const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
                     />
                     <TextField
                         label="System prompt"
-                        value={profile.prompt}
-                        onChange={prompt => update({prompt})}
+                        helperText="The roleplay framing copied into each new conversation."
+                        value={profile.roleplayPrompt}
+                        onChange={roleplayPrompt => update({roleplayPrompt})}
+                        multiline
+                        minRows={2}
+                        maxRows={8}
+                        fullWidth
+                    />
+                    <TextField
+                        label="Immersion prompt"
+                        helperText="Keeps the model in the fiction, sent last to each conversation and to the character and scenario creators."
+                        value={profile.immersionPrompt}
+                        onChange={immersionPrompt => update({immersionPrompt})}
                         multiline
                         minRows={2}
                         maxRows={8}
@@ -300,7 +311,7 @@ export const SettingsPage = () => {
     const activeThemeId = setting.themeId ?? themes[0]?.id;
 
     const addProfile = () => {
-        db.run(db.query.insertInto("modelProfile").values({name: "New profile", pattern: "*", prompt: ""}));
+        db.run(db.query.insertInto("modelProfile").values({name: "New profile", pattern: "*", roleplayPrompt: ""}));
     };
 
     return (
@@ -361,7 +372,7 @@ export const SettingsPage = () => {
                     <Box sx={{flexGrow: 1}}>
                         <Typography variant="h3">Model profiles</Typography>
                         <Typography variant="caption" color="text.secondary">
-                            Default prompt and sampling for a model family, matched on the model id when a conversation
+                            Default prompts and sampling for a model family, matched on the model id when a conversation
                             starts.
                         </Typography>
                     </Box>

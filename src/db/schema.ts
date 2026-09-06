@@ -88,8 +88,16 @@ export type Conversation = {
     characterId: string;
     createdAt: Generated<string>;
     id: Generated<string>;
+    /**
+     * Keeps the model inside the story and cooperative. Kept apart from the prompt so it can go last in the system
+     * prompt, after memories and images.
+     */
+    immersionPrompt: Generated<string>;
     name: string;
-    /** The full system prompt as sent to the model, composed from the model profile and character prompts. */
+    /**
+     * The main body of the system prompt as sent to the model: the model profile's roleplay prompt plus the character
+     * prompt, scenario and examples.
+     */
     prompt: string;
     /** JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k. */
     samplingParams: string | null;
@@ -158,10 +166,16 @@ export type Message = {
 export type ModelProfile = {
     createdAt: Generated<string>;
     id: Generated<string>;
+    /**
+     * Keeps the model inside the story and willing. Appended last to the system prompt of each new conversation and
+     * reused by the character and scenario creators, since those ask for content models tend to hedge on.
+     */
+    immersionPrompt: Generated<string>;
     name: string;
     /** Case-insensitive glob over the model id, e.g. "gemma-4*". The longest matching pattern wins. */
     pattern: string;
-    prompt: string;
+    /** The roleplay framing copied into the system prompt of each new conversation. */
+    roleplayPrompt: string;
     samplingParams: string | null;
     temperature: number | null;
 };

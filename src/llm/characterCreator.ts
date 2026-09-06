@@ -12,6 +12,10 @@ export type CharacterSuggestion = {
 
 export const maxCharacterSuggestionCount = 5;
 
+/** The immersion prompt of the matched profile goes under the instructions, so mature characters do not get hedged. */
+const withImmersion = (systemPrompt: string, immersion: string): string =>
+    [systemPrompt, immersion.trim()].filter(part => part !== "").join("\n\n");
+
 /** Several at once for the same reason as the scenario creator: the model sees its earlier ones and steers away. */
 const suggestSystemPrompt = `You create characters for roleplay conversations. Each character is described in the fields of a character card, which a language model later uses to play the character in conversation with the user.
 
@@ -48,6 +52,7 @@ export const suggestCharacters = async (
     signal?: AbortSignal
 ): Promise<CharacterSuggestion[]> => {
     const wanted = Math.min(maxCharacterSuggestionCount, Math.max(1, count));
+    const systemPrompt = withImmersion(suggestSystemPrompt, await llm.immersionPrompt());
     const prompt = [
         `Propose ${wanted} character${wanted === 1 ? "" : "s"}.`,
         wish.trim() === "" ? "" : `The user asks for this, and every character must deliver it: ${wish.trim()}`,
@@ -56,7 +61,7 @@ export const suggestCharacters = async (
         .filter(part => part !== "")
         .join("\n\n");
     const answer = await llm.complete({
-        systemPrompt: suggestSystemPrompt,
+        systemPrompt,
         prompt,
         temperature: 1,
         // Characters are long, and a cut-off answer still yields the complete ones.
@@ -84,7 +89,7 @@ export const reviseCharacter = async (
         "Reply with the changed JSON object only."
     ].join("\n\n");
     const answer = await llm.complete({
-        systemPrompt: reviseSystemPrompt,
+        systemPrompt: withImmersion(reviseSystemPrompt, await llm.immersionPrompt()),
         prompt,
         temperature: 0.9,
         maxTokens: 4000,
