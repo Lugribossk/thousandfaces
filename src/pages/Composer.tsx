@@ -1,5 +1,5 @@
 import {Box, IconButton, Stack, Tooltip} from "@mui/material";
-import {type DragEvent, Suspense, use, useEffect, useMemo, useState} from "react";
+import {type DragEvent, type ReactNode, Suspense, use, useEffect, useMemo, useState} from "react";
 
 import {shrinkImage} from "../images/shrinkImage.ts";
 import {imageFileFilters} from "../images/storeImageFile.ts";
@@ -14,12 +14,23 @@ export type ComposerProps = {
     onSend: (content: string, attachment: Attachment | undefined) => void;
     disabled?: boolean;
     placeholder?: string;
+    /** Empty sends go through, for modes where an empty input means something, like a rewrite without a direction. */
+    allowEmpty?: boolean;
+    /** Replaces the send icon, e.g. the wand while a rewrite direction is expected. */
+    sendIcon?: ReactNode;
     /** When set, a stop button replaces the send button and calls this. */
     onStop?: () => void;
 };
 
 /** The message input at the bottom of a conversation, with an optional image attached. Clears itself after sending. */
-export const Composer = ({onSend, disabled = false, placeholder = "Write a message", onStop}: ComposerProps) => {
+export const Composer = ({
+    onSend,
+    disabled = false,
+    placeholder = "Write a message",
+    allowEmpty = false,
+    sendIcon,
+    onStop
+}: ComposerProps) => {
     const [draft, setDraft] = useState("");
     const [attachment, setAttachment] = useState<Attachment | undefined>(undefined);
     const [dropping, setDropping] = useState(false);
@@ -39,7 +50,7 @@ export const Composer = ({onSend, disabled = false, placeholder = "Write a messa
 
     const send = () => {
         const content = draft.trim();
-        if (content === "" || disabled) {
+        if ((content === "" && !allowEmpty) || disabled) {
             return;
         }
         onSend(content, attachment);
@@ -94,8 +105,12 @@ export const Composer = ({onSend, disabled = false, placeholder = "Write a messa
                 {!onStop && (
                     <Tooltip title="Enter to send, shift-enter to insert a new line">
                         <span>
-                            <IconButton onClick={send} disabled={draft.trim() === "" || disabled} data-testid="send">
-                                <SendIcon />
+                            <IconButton
+                                onClick={send}
+                                disabled={(draft.trim() === "" && !allowEmpty) || disabled}
+                                data-testid="send"
+                            >
+                                {sendIcon ?? <SendIcon />}
                             </IconButton>
                         </span>
                     </Tooltip>

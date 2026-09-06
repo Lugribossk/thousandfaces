@@ -1,4 +1,5 @@
 import {fauxAssistantMessage, fauxProvider, fauxText, fauxThinking, fauxToolCall} from "@earendil-works/pi-ai";
+import type {Context} from "@earendil-works/pi-ai";
 import {beforeEach, describe, expect, it} from "vitest";
 
 import {dbNow} from "../../src/data/timestamps.ts";
@@ -209,6 +210,80 @@ describe("Llm", () => {
         await new Llm(db, resolveFaux).reply(userId);
 
         expect(replies()[0].content).toBe("You are Perseus talking to User.|Hello Perseus");
+    });
+
+    describe("rewrite", () => {
+        /** The texts of the context's messages, in order, for seeing what the rewrite prompt was made of. */
+        const contextTexts = (context: Context) =>
+            context.messages.map(message =>
+                typeof message.content === "string"
+                    ? message.content
+                    : message.content.map(block => (block.type === "text" ? block.text : "")).join("")
+            );
+
+        it("rewrites a reply into a sibling of it", async () => {
+            const first = insertMessage("user", "Hello");
+            const draft = insertMessage("assistant", "Take one.", first);
+            let seen: {system: string; texts: string[]; toolCount: number} | undefined;
+            faux.setResponses([
+                context => {
+                    seen = {
+                        system: context.systemPrompt ?? "",
+                        texts: contextTexts(context),
+                        toolCount: context.tools?.length ?? 0
+                    };
+                    return fauxAssistantMessage("Take two.");
+                }
+            ]);
+
+            await new Llm(db, resolveFaux).rewrite(draft, "make it shorter");
+
+            const siblings = db
+                .findAll(
+                    db.query
+                        .selectFrom("message")
+                        .selectAll()
+                        .where("parentId", "=", first)
+                        .where("role", "=", "assistant")
+                        .where("completedAt", "is not", null)
+                        .orderBy("createdAt")
+                )
+                .map(message => message.content);
+            // Sorted because the draft and its rewrite can share a subsecond timestamp.
+            expect(siblings.sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual(["Take one.", "Take two."]);
+            // The rewrite is the active leaf, the draft stays as a swipeable alternative.
+            expect(
+                db.findUnique(
+                    db.query.selectFrom("conversation").select("activeLeafId").where("id", "=", conversationId)
+                ).activeLeafId
+            ).not.toBeNull();
+            expect(seen!.system).toBe("You are Perseus.");
+            expect(seen!.texts.at(-1)).toContain("Rewrite it following this direction: make it shorter");
+            expect(seen!.texts.at(-1)).toContain("The last message above is the current draft of Perseus's reply.");
+            expect(seen!.texts.at(-2)).toBe("Take one.");
+            // Rewrites are pure text revisions: no tools, so no remember or show_image.
+            expect(seen!.toolCount).toBe(0);
+        });
+
+        it("asks for a different approach when the direction is empty", async () => {
+            const first = insertMessage("user", "Hello");
+            const draft = insertMessage("assistant", "Take one.", first);
+            faux.setResponses([context => fauxAssistantMessage(contextTexts(context).at(-1)!)]);
+
+            await new Llm(db, resolveFaux).rewrite(draft, "");
+
+            // Looked up by id so the same-millisecond draft is not picked up.
+            const rewritten = db.findOne(
+                db.query
+                    .selectFrom("message")
+                    .select("content")
+                    .where("conversationId", "=", conversationId)
+                    .where("role", "=", "assistant")
+                    .where("id", "!=", draft)
+            );
+            expect(rewritten!.content).toContain("substantially different approach");
+            expect(rewritten!.content).toContain("Rewrite it");
+        });
     });
 
     describe("memories", () => {

@@ -43,10 +43,12 @@ import {
     BookmarkIcon,
     CheckIcon,
     EllipsisVerticalIcon,
+    MessageCirclePlusIcon,
     PencilIcon,
     RefreshCwIcon,
     SparklesIcon,
     Trash2Icon,
+    WandSparklesIcon,
     XIcon
 } from "../ui/icons/Icons.tsx";
 import {MessageText} from "../ui/message/MessageText.tsx";
@@ -64,6 +66,8 @@ type MessageActions = {
     regenerate: (message: Selectable<Message>) => void;
     delete: (message: Selectable<Message>) => void;
     edit: (message: Selectable<Message>, content: string) => void;
+    /** Puts the composer into rewrite mode for the message, whose send becomes a model rewrite of it. */
+    rewrite: (message: Selectable<Message>) => void;
 };
 
 type MessageBubbleProps = {
@@ -89,6 +93,7 @@ const sameBubble = (a: MessageBubbleProps, b: MessageBubbleProps): boolean =>
     a.latest === b.latest &&
     a.characterName === b.characterName &&
     a.entry.index === b.entry.index &&
+    a.entry.childCount === b.entry.childCount &&
     a.entry.siblings.length === b.entry.siblings.length &&
     a.memories.length === b.memories.length &&
     a.memories.every((memory, i) => memory.id === b.memories[i]!.id && memory.content === b.memories[i]!.content) &&
@@ -97,7 +102,7 @@ const sameBubble = (a: MessageBubbleProps, b: MessageBubbleProps): boolean =>
     );
 
 const MessageBubble = memo(function MessageBubble({
-    entry: {message, siblings, index},
+    entry: {message, siblings, index, childCount},
     busy,
     latest,
     characterName,
@@ -117,7 +122,6 @@ const MessageBubble = memo(function MessageBubble({
     const empty = message.content === null && message.thinking === null;
     // The greeting is the root of the conversation: nothing to regenerate it from, and deleting it would empty the tree.
     const isRoot = message.parentId === null;
-    const canRegenerate = !fromUser && !isRoot;
     const editing = draft !== undefined;
     // Controls on older messages are kept quiet at the disabled opacity, lighting up on hover. Disabled ones already
     // have that opacity, so putting it on the enabled ones keeps the row even instead of compounding on a dimmed row.
@@ -241,20 +245,9 @@ const MessageBubble = memo(function MessageBubble({
                         testId="swipe"
                     />
                 )}
-                {/* Kept as an invisible placeholder on the user's messages so the icons line up across bubbles. */}
-                {!editing && !isRoot && (
-                    <IconButton
-                        size="small"
-                        onClick={onRegenerate}
-                        disabled={busy || !canRegenerate}
-                        sx={{...quiet(busy), ...(canRegenerate ? {} : {visibility: "hidden"})}}
-                        data-testid={canRegenerate ? "regenerate" : undefined}
-                    >
-                        <RefreshCwIcon fontSize="inherit" />
-                    </IconButton>
-                )}
                 {!editing && (
                     <IconButton
+                        title="Edit"
                         size="small"
                         onClick={() => setDraft(message.content ?? "")}
                         disabled={busy || pending}
@@ -264,12 +257,37 @@ const MessageBubble = memo(function MessageBubble({
                         <PencilIcon fontSize="inherit" />
                     </IconButton>
                 )}
+                {!editing && !fromUser && !isRoot && (
+                    <IconButton
+                        title="Rewrite with direction"
+                        size="small"
+                        onClick={() => actions.current.rewrite(message)}
+                        disabled={busy || pending}
+                        sx={quiet(busy || pending)}
+                        data-testid="rewrite-message"
+                    >
+                        <WandSparklesIcon fontSize="inherit" />
+                    </IconButton>
+                )}
+                {/* On an assistant message another take of the reply before it; on an orphaned user turn, one with no
+                    reply below it, the reply to it - the way back after the last reply was deleted. */}
+                {!editing && (!fromUser ? !isRoot : childCount === 0) && (
+                    <IconButton
+                        title={fromUser ? "Generate a reply" : "Regenerate"}
+                        size="small"
+                        onClick={onRegenerate}
+                        disabled={busy}
+                        sx={quiet(busy)}
+                        data-testid="regenerate"
+                    >
+                        {fromUser ? <MessageCirclePlusIcon fontSize="inherit" /> : <RefreshCwIcon fontSize="inherit" />}
+                    </IconButton>
+                )}
                 {!editing && !isRoot && (
                     <IconButton
                         size="small"
                         onClick={onDelete}
                         disabled={busy}
-                        // At the far right, away from the other controls so it is harder to hit by mistake.
                         sx={{ml: "auto", ...quiet(busy)}}
                         data-testid="delete-message"
                     >
@@ -426,7 +444,21 @@ const ActiveModelBanner = () => {
     );
 };
 
-const ConversationComposer = ({conversationId, parentId}: {conversationId: string; parentId: string | null}) => {
+const ConversationComposer = ({
+    conversationId,
+    parentId,
+    characterName,
+    rewrite,
+    onCancelRewrite
+}: {
+    conversationId: string;
+    parentId: string | null;
+    /** Who the rewrite direction is about, for the banner and placeholder. */
+    characterName: string;
+    /** The message the next send rewrites, or null for normal chatting. */
+    rewrite: Selectable<Message> | null;
+    onCancelRewrite: () => void;
+}) => {
     const db = useDb("conversation", "image", "message");
     const llm = useLlm();
 
@@ -449,13 +481,43 @@ const ConversationComposer = ({conversationId, parentId}: {conversationId: strin
         void llm.reply(id);
     };
 
+    /** An empty direction is the super-regenerate: another take, deliberately unlike the draft. */
+    const sendRewrite = (content: string) => {
+        onCancelRewrite();
+        void llm.rewrite(rewrite!.id, content);
+    };
+
     return (
-        <Composer
-            onSend={send}
-            disabled={busy}
-            placeholder={busy && !generatingHere ? "A reply is being generated elsewhere" : undefined}
-            onStop={generatingHere ? () => llm.stop() : undefined}
-        />
+        <>
+            {rewrite && (
+                <Alert
+                    severity="info"
+                    square
+                    action={
+                        <Button color="inherit" size="small" onClick={onCancelRewrite} data-testid="cancel-rewrite">
+                            Cancel
+                        </Button>
+                    }
+                    data-testid="rewrite-banner"
+                >
+                    {`Rewriting ${characterName}'s reply. Describe the change and send, or send empty for a different approach. Esc cancels.`}
+                </Alert>
+            )}
+            <Composer
+                onSend={rewrite ? sendRewrite : send}
+                disabled={busy}
+                allowEmpty={!!rewrite}
+                sendIcon={rewrite ? <WandSparklesIcon /> : undefined}
+                placeholder={
+                    rewrite
+                        ? `e.g. "more terse", "he refuses first" - empty for a different approach`
+                        : busy && !generatingHere
+                          ? "A reply is being generated elsewhere"
+                          : undefined
+                }
+                onStop={generatingHere ? () => llm.stop() : undefined}
+            />
+        </>
     );
 };
 
@@ -640,6 +702,22 @@ export const ConversationPage = () => {
     const [showingMemories, setShowingMemories] = useState(false);
     const [inspectingPrompt, setInspectingPrompt] = useState(false);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
+    /** The message the composer's next send will rewrite, or null for normal chatting. */
+    const [rewriteTarget, setRewriteTarget] = useState<Selectable<Message> | null>(null);
+
+    // Escape leaves rewrite mode, like the banner's cancel button.
+    useEffect(() => {
+        if (!rewriteTarget) {
+            return;
+        }
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setRewriteTarget(null);
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [rewriteTarget]);
     /** The messages and their memories go with it through the cascading foreign keys. */
     const deleteConversation = () => {
         if (llm.generation?.conversationId === conversationId) {
@@ -655,13 +733,16 @@ export const ConversationPage = () => {
         swipe: swipeTo,
         regenerate: () => {},
         delete: deleteMessage,
-        edit: editMessage
+        edit: editMessage,
+        rewrite: () => {}
     });
     actions.current = {
         swipe: swipeTo,
-        regenerate: message => void llm.reply(message.parentId!),
+        // A user turn is answered directly; an assistant turn's alternative hangs off the user turn before it.
+        regenerate: message => void llm.reply(message.role === "user" ? message.id : message.parentId!),
         delete: deleteMessage,
-        edit: editMessage
+        edit: editMessage,
+        rewrite: setRewriteTarget
     };
 
     return (
@@ -766,7 +847,13 @@ export const ConversationPage = () => {
             <Suspense>
                 <ActiveModelBanner />
             </Suspense>
-            <ConversationComposer conversationId={conversationId} parentId={path.at(-1)?.message.id ?? null} />
+            <ConversationComposer
+                conversationId={conversationId}
+                parentId={path.at(-1)?.message.id ?? null}
+                characterName={conversation.characterName}
+                rewrite={rewriteTarget}
+                onCancelRewrite={() => setRewriteTarget(null)}
+            />
         </Stack>
     );
 };

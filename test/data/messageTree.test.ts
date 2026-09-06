@@ -56,6 +56,16 @@ describe("MessageTree", () => {
         expect(path[2]!.siblings.map(sibling => sibling.id)).toEqual(["reply1", "reply2"]);
     });
 
+    it("counts the messages below each one", () => {
+        const path = new MessageTree(messages).activePath("reply1");
+
+        expect(path.map(entry => [entry.message.id, entry.childCount])).toEqual([
+            ["greeting", 1],
+            ["question", 2],
+            ["reply1", 0]
+        ]);
+    });
+
     it("follows the newest branches when there is no leaf", () => {
         const tree = new MessageTree(messages);
 

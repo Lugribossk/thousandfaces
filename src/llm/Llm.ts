@@ -15,7 +15,7 @@ import {dbNow} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
 import type {Connection, Conversation, Message} from "../db/schema.ts";
 
-import {assembleContext} from "./assembleContext.ts";
+import {assembleContext, type AssembledContext} from "./assembleContext.ts";
 import {showImageToolName} from "./characterImages.ts";
 import {
     hostedModels,
@@ -27,6 +27,7 @@ import {
 import {describeContext} from "./describeContext.ts";
 import {activeMemories, rememberTool} from "./memories.ts";
 import {matchModelProfile} from "./modelProfiles.ts";
+import {rewriteInstruction} from "./rewrite.ts";
 
 const log = getLogger("llm");
 /** The complete prompts as they go out, at trace level so nothing shows them by default, see logging.ts. */
@@ -340,7 +341,7 @@ export class Llm {
     }
 
     /** Adds the empty reply as a new branch below the parent and makes it the conversation's active leaf. */
-    private insertReply(conversationId: string, parentId: string, connectionId: string | null): string {
+    private insertReply(conversationId: string, parentId: string | null, connectionId: string | null): string {
         using tx = this.db.transaction();
         const {id} = this.db.run(
             this.db.query
@@ -615,8 +616,17 @@ export class Llm {
             imageKeywords,
             canSeeImages
         });
+        const systemPrompt = assembled.systemParts.map(part => part.text).join("\n\n");
+        return {
+            systemPrompt: systemPrompt === "" ? undefined : systemPrompt,
+            messages: this.toMessages(assembled),
+            tools: assembled.tools
+        };
+    }
 
-        const messages = assembled.messages.map((message): LlmMessage => {
+    /** The assembled messages as pi-ai messages, with the attachments that go as pixels embedded in. */
+    private toMessages(assembled: AssembledContext): LlmMessage[] {
+        return assembled.messages.map((message): LlmMessage => {
             if (message.role !== "user") {
                 return {
                     role: "assistant",
@@ -652,9 +662,97 @@ export class Llm {
                 timestamp: message.timestamp
             };
         });
+    }
 
+    /**
+     * Rewrites an existing reply into a new sibling of it, from a user-supplied direction. An empty direction asks for
+     * a substantially different take. Streams like a reply, without tools, into the sibling row; the draft stays as a
+     * swipeable alternative.
+     */
+    async rewrite(targetMessageId: string, direction: string): Promise<void> {
+        if (this.current) {
+            throw new Error("A reply is already being generated.");
+        }
+        const target = this.db.findUnique(
+            this.db.query.selectFrom("message").selectAll().where("id", "=", targetMessageId)
+        );
+        const conversation = this.db.findUnique(
+            this.db.query.selectFrom("conversation").selectAll().where("id", "=", target.conversationId)
+        );
+        const connection = this.activeConnection();
+        if (!connection) {
+            throw new Error("No active connection. Pick one in the settings.");
+        }
+
+        // Inserted first so the rewrite shows up as a pending alternative, also when it fails right away.
+        const siblingId = this.insertReply(conversation.id, target.parentId, connection.id);
+        const abort = new AbortController();
+        this.current = {generation: {conversationId: conversation.id, messageId: siblingId}, abort};
+        this.notify();
+
+        try {
+            const resolved = await this.resolveActive(connection, abort.signal);
+            this.models.setProvider(resolved.provider);
+            const context = this.rewriteContext(
+                conversation,
+                target,
+                resolved.model.input.includes("image"),
+                direction
+            );
+            resolved.prepare?.(context);
+            log.debug("Rewriting {messageId} in conversation {conversationId} with {model} from {messages} messages", {
+                messageId: siblingId,
+                conversationId: conversation.id,
+                model: resolved.model.id,
+                messages: context.messages.length
+            });
+            await this.stream(siblingId, resolved, context, connection, conversation, abort.signal);
+        } catch (error) {
+            const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
+            log.warn("Rewriting {messageId} failed: {message}", {messageId: siblingId, message, error});
+            this.resolvedCache = undefined;
+            this.finish(siblingId, {error: message});
+        } finally {
+            this.current = undefined;
+            this.notify();
+        }
+    }
+
+    /** The rewrite prompt: the conversation up to the draft with the frozen prompt, plus the instruction. No tools. */
+    private rewriteContext(
+        conversation: Selectable<Conversation>,
+        target: Selectable<Message>,
+        canSeeImages: boolean,
+        direction: string
+    ): Context {
+        const {name: characterName} = this.db.findUnique(
+            this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
+        );
+        const memories = activeMemories(this.db, conversation.characterId, conversation.id, target.id);
+        const tree = new MessageTree(
+            this.db.findAll(
+                this.db.query.selectFrom("message").selectAll().where("conversationId", "=", conversation.id)
+            )
+        );
+        // The chain up to and including the draft: the scene the original was written against, so a prefix cache of
+        // normal replies also covers this request.
+        const chain = tree.activePath(target.id).map(entry => entry.message);
+        const assembled = assembleContext({
+            conversation,
+            characterName,
+            chain,
+            memories: memories.map(memory => memory.content),
+            imageKeywords: [],
+            canSeeImages
+        });
         const systemPrompt = assembled.systemParts.map(part => part.text).join("\n\n");
-        return {systemPrompt: systemPrompt === "" ? undefined : systemPrompt, messages, tools: assembled.tools};
+        return {
+            systemPrompt: systemPrompt === "" ? undefined : systemPrompt,
+            messages: [
+                ...this.toMessages(assembled),
+                {role: "user", content: rewriteInstruction(characterName, direction), timestamp: Date.now()}
+            ]
+        };
     }
 
     private notify(): void {

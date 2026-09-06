@@ -33,7 +33,7 @@ export type PromptMessage = {
 };
 
 /** The whole prompt for a reply, the same thing whether it is sent or only looked at. */
-type AssembledContext = {
+export type AssembledContext = {
     systemParts: PromptPart[];
     messages: PromptMessage[];
     tools: Tool[];

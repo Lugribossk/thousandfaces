@@ -8,6 +8,8 @@ export type PathEntry = {
     siblings: Selectable<Message>[];
     /** Where the message sits among its siblings. */
     index: number;
+    /** How many messages hang below this one, e.g. none for a user turn whose reply was deleted. */
+    childCount: number;
 };
 
 /**
@@ -45,7 +47,12 @@ export class MessageTree {
         const path: PathEntry[] = [];
         for (let next: Selectable<Message> | undefined = target; next; next = this.parentOf(next)) {
             const siblings = this.childrenOf.get(next.parentId) ?? [];
-            path.push({message: next, siblings, index: siblings.indexOf(next)});
+            path.push({
+                message: next,
+                siblings,
+                index: siblings.indexOf(next),
+                childCount: this.childrenOf.get(next.id)?.length ?? 0
+            });
         }
         return path.reverse();
     }
