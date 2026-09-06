@@ -28,7 +28,7 @@ export class CamelCasePluginSync extends CamelCasePlugin {
 
 export const executeCompiledQuery = (sqlite: SqliteHandle, compiledQuery: CompiledQuery) => {
     const parameters = compiledQuery.parameters as SQLInputValue[];
-    sqlLog.debug("{sql} {parameters}", {sql: compiledQuery.sql, parameters});
+    sqlLog.trace("{sql} {parameters}", {sql: compiledQuery.sql, parameters});
     const {rows, changes, lastInsertRowid} = sqlite.execute(compiledQuery.sql, parameters);
     return {
         rows,

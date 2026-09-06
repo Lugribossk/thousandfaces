@@ -19,9 +19,12 @@ import {getLogger} from "../logging.ts";
 
 import {imagesPrompt, showImageTool, showImageToolName} from "./characterImages.ts";
 import {type ResolvedModel, type ResolveModel, resolveModel as resolveConfiguredModel} from "./connections.ts";
+import {describeContext} from "./describeContext.ts";
 import {activeMemories, memoriesPrompt, rememberTool} from "./memories.ts";
 
 const log = getLogger("llm");
+/** The complete prompts as they go out, at trace level so nothing shows them by default, see logging.ts. */
+const promptLog = getLogger("llm", "prompt");
 
 /** Every write re-renders the conversation, so streamed deltas are batched up rather than written one by one. */
 const flushIntervalMs = 100;
@@ -75,6 +78,8 @@ export class Llm {
     private readonly listeners = new Set<() => void>();
     private current: {generation: Generation; abort: AbortController} | undefined;
     private flushTimer: ReturnType<typeof setTimeout> | undefined;
+    /** Both keyed on the connection row, so a changed connection resolves again. */
+    private resolvedCache: {key: string; promise: Promise<ResolvedModel>} | undefined;
     private activeModelCache: {key: string; promise: Promise<ActiveModel>} | undefined;
 
     constructor(db: Database, resolveModel: ResolveModel = resolveConfiguredModel) {
@@ -130,14 +135,24 @@ export class Llm {
             if (!connection) {
                 throw new Error("No active connection. Pick one in the settings.");
             }
-            const resolved = await this.resolveModel(connection, abort.signal);
+            const resolved = await this.resolveActive(connection, abort.signal);
             this.models.setProvider(resolved.provider);
             const context = this.buildContext(conversation, parent, resolved.model.input.includes("image"));
             resolved.prepare?.(context);
+            log.debug(
+                "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages",
+                {
+                    messageId,
+                    conversationId,
+                    model: resolved.model.id,
+                    messages: context.messages.length
+                }
+            );
             await this.stream(messageId, resolved, context, connection, conversation, abort.signal);
         } catch (error) {
             const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
             log.warn("Generating a reply failed: {message}", {message, error});
+            this.resolvedCache = undefined;
             this.finish(messageId, {error: message});
         } finally {
             this.current = undefined;
@@ -176,10 +191,15 @@ export class Llm {
         if (!connection) {
             throw new Error("No active connection. Pick one in the settings.");
         }
-        const resolved = await this.resolveModel(connection, signal);
+        const resolved = await this.resolveActive(connection, signal);
         this.models.setProvider(resolved.provider);
         const context: Context = {systemPrompt, messages: [{role: "user", content: prompt, timestamp: Date.now()}]};
         resolved.prepare?.(context);
+        const startedAt = Date.now();
+        promptLog.trace("Completion with {model}:\n{prompt}", {
+            model: resolved.model.id,
+            prompt: describeContext(context)
+        });
         const events = this.models.streamSimple(resolved.model, context, {
             signal,
             apiKey: connection.apiKey ?? undefined,
@@ -203,6 +223,11 @@ export class Llm {
         if (message.stopReason === "error" || message.stopReason === "aborted") {
             throw new Error(message.stopReason === "aborted" ? "Stopped." : (message.errorMessage ?? "Unknown error."));
         }
+        log.info("Completion with {model} finished in {seconds}s, {usage}", {
+            model: message.responseModel ?? message.model,
+            seconds: elapsedSeconds(startedAt),
+            usage: describeUsage(message)
+        });
         return message.content
             .map(block => (block.type === "text" ? block.text : ""))
             .join("")
@@ -218,7 +243,7 @@ export class Llm {
         const key = JSON.stringify(connection ?? null);
         if (this.activeModelCache?.key !== key) {
             const promise = connection
-                ? this.resolveModel(connection, new AbortController().signal).then(
+                ? this.resolveActive(connection, new AbortController().signal).then(
                       (resolved): ActiveModel => ({
                           connection,
                           modelId: resolved.model.id,
@@ -233,9 +258,37 @@ export class Llm {
         return this.activeModelCache.promise;
     }
 
-    /** Drops the cached active model so the next activeModel() call asks the connection again. */
+    /** Drops the cached model so the next call asks the connection again. */
     forgetActiveModel(): void {
+        this.resolvedCache = undefined;
         this.activeModelCache = undefined;
+    }
+
+    /**
+     * The connection's provider and model, resolved once and reused by replies, completions and activeModel(), since
+     * llama.cpp is asked over the network which model it serves. A failed resolution is not kept, and a failed generation
+     * drops it too in case the server has switched models since.
+     */
+    private resolveActive(connection: Selectable<Connection>, signal: AbortSignal): Promise<ResolvedModel> {
+        const key = JSON.stringify(connection);
+        if (this.resolvedCache?.key !== key) {
+            const promise = this.resolveModel(connection, signal);
+            this.resolvedCache = {key, promise};
+            promise.then(
+                ({model}) =>
+                    log.info("Using {model} from the {provider} connection with a context of {contextWindow} tokens", {
+                        model: model.id,
+                        provider: connection.provider,
+                        contextWindow: model.contextWindow
+                    }),
+                () => {
+                    if (this.resolvedCache?.promise === promise) {
+                        this.resolvedCache = undefined;
+                    }
+                }
+            );
+        }
+        return this.resolvedCache.promise;
     }
 
     /** Adds the empty reply as a new branch below the parent and makes it the conversation's active leaf. */
@@ -272,6 +325,7 @@ export class Llm {
         let thinking = "";
         let responseModel = model.id;
         let continuations = 0;
+        const startedAt = Date.now();
         const scheduleFlush = () => {
             this.flushTimer ??= setTimeout(() => {
                 this.flushTimer = undefined;
@@ -292,8 +346,21 @@ export class Llm {
             temperature: conversation.temperature ?? undefined,
             samplingParams: parseSamplingParams(conversation.samplingParams)
         };
+        const request = () => {
+            promptLog.trace("Reply {messageId} with {model} {options}:\n{prompt}", {
+                messageId,
+                model: model.id,
+                options: {
+                    reasoning: options.reasoning,
+                    temperature: options.temperature,
+                    samplingParams: options.samplingParams
+                },
+                prompt: describeContext(context)
+            });
+            return this.models.streamSimple(model, context, options);
+        };
         // Loops only when the model ends a turn with tool calls and no prose, to give it a go at the prose.
-        for (let events = this.models.streamSimple(model, context, options); ;) {
+        for (let events = request(); ;) {
             let next: typeof events | undefined;
             for await (const event of events) {
                 switch (event.type) {
@@ -310,10 +377,25 @@ export class Llm {
                         const results = this.runTools(messageId, conversation.characterId, event.message);
                         if (results.length > 0 && content === "" && continuations < maxToolContinuations) {
                             continuations++;
+                            log.debug("Reply {messageId} only called tools, continuing ({continuations})", {
+                                messageId,
+                                continuations
+                            });
                             context.messages.push(event.message, ...results);
-                            next = this.models.streamSimple(model, context, options);
+                            next = request();
                             break;
                         }
+                        log.info(
+                            "Reply {messageId} with {model} finished in {seconds}s, {usage}, {characters} characters of text, {stopReason}",
+                            {
+                                messageId,
+                                model: responseModel,
+                                seconds: elapsedSeconds(startedAt),
+                                usage: describeUsage(event.message),
+                                characters: content.length,
+                                stopReason: event.message.stopReason
+                            }
+                        );
                         this.finish(messageId, {
                             content,
                             thinking,
@@ -328,6 +410,13 @@ export class Llm {
                             event.error.stopReason === "aborted"
                                 ? "Stopped."
                                 : (event.error.errorMessage ?? "Unknown error.");
+                        log.warn("Reply {messageId} with {model} failed after {seconds}s: {error}", {
+                            messageId,
+                            model: responseModel,
+                            seconds: elapsedSeconds(startedAt),
+                            error
+                        });
+                        this.resolvedCache = undefined;
                         this.finish(messageId, {
                             content,
                             thinking,
@@ -369,6 +458,7 @@ export class Llm {
     }
 
     private runTool(messageId: string, characterId: string, call: ToolCall): {text: string; isError: boolean} {
+        log.debug("The model called {name} with {arguments}", {name: call.name, arguments: call.arguments});
         if (call.name === showImageToolName) {
             return this.showImage(messageId, characterId, call.arguments.keyword);
         }
@@ -385,7 +475,7 @@ export class Llm {
                 .insertInto("memory")
                 .values({characterId, sourceMessageId: messageId, content: content.trim()})
         );
-        log.info("Remembered: {content}", {content});
+        log.debug("Remembered: {content}", {content});
         return {text: "Remembered.", isError: false};
     }
 
@@ -407,7 +497,7 @@ export class Llm {
         this.db.run(
             this.db.query.updateTable("message").set({shownImageId: image.imageId}).where("id", "=", messageId)
         );
-        log.info("Showing the image {keyword}", {keyword});
+        log.debug("Showing the image {keyword}", {keyword});
         return {text: "The image is shown with your reply.", isError: false};
     }
 
@@ -561,6 +651,14 @@ const toUsage = ({usage}: AssistantMessage): Usage | undefined => {
         return undefined;
     }
     return {promptTokens: usage.input + usage.cacheRead + usage.cacheWrite, completionTokens: usage.output};
+};
+
+const elapsedSeconds = (startedAt: number): string => ((Date.now() - startedAt) / 1000).toFixed(1);
+
+/** The token counts for a log line, or a note when the provider did not report them. */
+const describeUsage = (message: AssistantMessage): string => {
+    const usage = toUsage(message);
+    return usage ? `${usage.promptTokens} prompt + ${usage.completionTokens} completion tokens` : "no usage reported";
 };
 
 const parseSamplingParams = (json: string | null): Record<string, unknown> | undefined => {

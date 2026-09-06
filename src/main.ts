@@ -2,11 +2,12 @@ import {createHash} from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
-import {parseArgs} from "node:util";
+import {format, parseArgs} from "node:util";
 
 import {app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, session, shell} from "electron";
 
 import {fileChannels, type OpenFileOptions, type PickedFile, type SaveFileOptions} from "./electron/fileBridge.ts";
+import {type LogFile, openLogFile} from "./electron/logFile.ts";
 
 const built = process.env.NODE_ENV === "production";
 const rendererDir = path.join(import.meta.dirname, "renderer");
@@ -30,6 +31,54 @@ const {values: args} = parseArgs({
 });
 const stringArg = (value: string | boolean | undefined): string | undefined =>
     typeof value === "string" ? value : undefined;
+
+// Everything the app writes lives next to the exe when packaged, so an extracted zip is self-contained and copies of it
+// can sit side by side. Chromium's profile, caches and local storage go there too instead of the user's AppData, which
+// has to be set before the app is ready.
+const dataDir = app.isPackaged
+    ? path.join(path.dirname(app.getPath("exe")), "data")
+    : path.join(process.cwd(), "target/data");
+app.setPath("userData", path.join(dataDir, "chromium"));
+
+// Only the packaged app takes the lock: dev runs and test scripts start several instances on purpose. Quitting does not
+// stop the ready handler from running, so that checks the flag too.
+const singleInstance = !app.isPackaged || app.requestSingleInstanceLock();
+if (!singleInstance) {
+    app.quit();
+}
+
+// Opening the log file is also the check that the data folder is writable, e.g. not under Program Files. Console output is
+// invisible in the packaged app on Windows, so this is where its messages end up.
+//
+// Logtape only runs in the renderer, where its sink is the console, see logging.ts. Electron hands everything the renderer
+// prints to main as console-message events, and the listener below the window feeds them into writeLog too. So main stamps
+// the time, level and process onto every line, its own and the renderer's, and the renderer's formatter leaves those out.
+// The levels are filtered in the renderer's logtape config; main writes whatever arrives, so anything else the renderer
+// prints, like an uncaught exception, lands in the file too.
+let logFile: LogFile;
+try {
+    logFile = openLogFile(path.join(dataDir, "app.log"));
+} catch (error) {
+    dialog.showErrorBox(
+        "Thousand Faces cannot start",
+        `The data folder cannot be written to:\n${dataDir}\n\n${format(error)}`
+    );
+    process.exit(1);
+}
+type LogLevel = "debug" | "info" | "warning" | "error";
+
+/** Writes a line as `time LEVEL [process] message`, where the renderer's messages start with their logtape category. */
+const writeLog = (level: LogLevel, process: "main" | "renderer", message: string) => {
+    const line = `${new Date().toISOString()} ${level.toUpperCase().padEnd(7)} [${process}] ${message}`;
+    if (level === "error" || level === "warning") {
+        console.error(line);
+    } else {
+        console.log(line);
+    }
+    logFile.write(line);
+};
+/** Main's own messages, under a category alongside the renderer's app.* ones. */
+const log = (level: LogLevel, ...parts: unknown[]) => writeLog(level, "main", `app.main: ${format(...parts)}`);
 
 /**
  * The renderer only ever runs our own code and must never load or navigate to anything remote. The policy enforces that
@@ -112,6 +161,14 @@ ipcMain.handle(fileChannels.save, async (event, options: SaveFileOptions): Promi
 });
 
 app.whenReady().then(async () => {
+    if (!singleInstance) {
+        return;
+    }
+    log(
+        "info",
+        // Name and version come from Electron's own package in dev, so they only mean something when packaged.
+        `Starting application ${app.isPackaged ? app.getVersion() : "from sources"} on Electron ${process.versions.electron}, data in ${dataDir}`
+    );
     let server: DevServer;
     if (built) {
         protocol.handle(appScheme, request => {
@@ -134,11 +191,8 @@ app.whenReady().then(async () => {
         callback({responseHeaders: {...details.responseHeaders, "Content-Security-Policy": [policy]}});
     });
 
-    const dataDir = app.isPackaged
-        ? path.join(path.dirname(app.getPath("exe")), "data")
-        : path.join(process.cwd(), "target/data");
     const dbPath = stringArg(args.db) ?? path.join(dataDir, "db.sqlite");
-    console.log("Database:", dbPath);
+    log("info", "Database:", dbPath);
 
     const headless = !!args.headless;
     const win = new BrowserWindow({
@@ -180,15 +234,21 @@ app.whenReady().then(async () => {
             event.preventDefault();
         }
     });
-    // Renderer output shows up in the terminal, so runs without the dev tools open are debuggable too.
-    win.webContents.on("console-message", event => console.log(`[renderer ${event.level}]`, event.message));
+    // The renderer's logging arrives here, see writeLog for the whole path.
+    win.webContents.on("console-message", event => writeLog(event.level, "renderer", event.message));
     win.webContents.on("preload-error", (_event, preloadPath, error) =>
-        console.error("Preload failed:", preloadPath, error)
+        log("error", "Preload failed:", preloadPath, error)
     );
     win.webContents.on("did-fail-load", (_event, code, description, url) =>
-        console.error("Load failed:", code, description, url)
+        log("error", "Load failed:", code, description, url)
     );
-    win.webContents.on("did-finish-load", () => console.log("Loaded", win.webContents.getURL()));
+    win.webContents.on("did-finish-load", () => log("info", "Loaded", win.webContents.getURL()));
+    app.on("second-instance", () => {
+        if (win.isMinimized()) {
+            win.restore();
+        }
+        win.focus();
+    });
     // Shown once the page has painted, so the window does not flash empty first.
     if (!headless) {
         win.once("ready-to-show", () => win.show());
@@ -200,3 +260,4 @@ app.whenReady().then(async () => {
 });
 
 app.on("window-all-closed", () => app.quit());
+app.on("will-quit", () => log("info", "Quitting"));

@@ -88,6 +88,28 @@ describe("Llm", () => {
         expect(reply.completionTokens).toBeGreaterThan(0);
     });
 
+    it("resolves the model once per connection, and again after a failed reply", async () => {
+        let resolutions = 0;
+        const counting: ResolveModel = async (...args) => {
+            resolutions++;
+            return resolveFaux(...args);
+        };
+        const llm = new Llm(db, counting);
+        const userId = insertMessage("user", "Hello");
+
+        await llm.activeModel();
+        faux.setResponses([fauxAssistantMessage("Hi"), fauxAssistantMessage("A name")]);
+        await llm.reply(userId);
+        await llm.complete({prompt: "Name this"});
+        expect(resolutions).toBe(1);
+
+        faux.setResponses([fauxAssistantMessage("", {stopReason: "error", errorMessage: "Gone"})]);
+        await llm.reply(userId);
+        faux.setResponses([fauxAssistantMessage("Hi again")]);
+        await llm.reply(userId);
+        expect(resolutions).toBe(2);
+    });
+
     it("exposes the active model's context window", async () => {
         const active = await new Llm(db, resolveFaux).activeModel();
 

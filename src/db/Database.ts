@@ -179,11 +179,9 @@ export const createDatabase = (sqlite: SqliteHandle): Database => {
         plugins: [camel],
         log: event => {
             if (event.level === "error") {
-                log.error("Query failed: {sql} {parameters} {error}", {
-                    sql: event.query.sql,
-                    parameters: event.query.parameters,
-                    error: event.error
-                });
+                log.error("Query failed: {sql} {error}", {sql: event.query.sql, error: event.error});
+                // The parameters are user data, so they only go out at debug level, which production has off.
+                log.debug("Failed query parameters: {parameters}", {parameters: event.query.parameters});
             }
         }
     });
