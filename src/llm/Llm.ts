@@ -135,6 +135,7 @@ export class Llm {
         prompt,
         temperature,
         maxTokens,
+        onPartial,
         signal = new AbortController().signal
     }: {
         systemPrompt?: string;
@@ -143,6 +144,8 @@ export class Llm {
         temperature?: number;
         /** A ceiling on the answer, for answers that must be complete to be usable, like JSON. */
         maxTokens?: number;
+        /** Gets the answer so far while it streams in, at most every flush interval, for showing progress. */
+        onPartial?: (text: string) => void;
         signal?: AbortSignal;
     }): Promise<string> {
         const connection = this.activeConnection();
@@ -153,12 +156,26 @@ export class Llm {
         this.models.setProvider(resolved.provider);
         const context: Context = {systemPrompt, messages: [{role: "user", content: prompt, timestamp: Date.now()}]};
         resolved.prepare?.(context);
-        const message = await this.models.completeSimple(resolved.model, context, {
+        const events = this.models.streamSimple(resolved.model, context, {
             signal,
             apiKey: connection.apiKey ?? undefined,
             temperature,
             maxTokens
         });
+
+        let text = "";
+        let partialTimer: ReturnType<typeof setTimeout> | undefined;
+        for await (const event of events) {
+            if (event.type === "text_delta" && onPartial) {
+                text += event.delta;
+                partialTimer ??= setTimeout(() => {
+                    partialTimer = undefined;
+                    onPartial(text);
+                }, flushIntervalMs);
+            }
+        }
+        clearTimeout(partialTimer);
+        const message = await events.result();
         if (message.stopReason === "error" || message.stopReason === "aborted") {
             throw new Error(message.stopReason === "aborted" ? "Stopped." : (message.errorMessage ?? "Unknown error."));
         }

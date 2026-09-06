@@ -1,4 +1,16 @@
-import {Alert, Button, Card, CardActions, CardContent, DialogContent, MenuItem, Stack, Typography} from "@mui/material";
+import {
+    Alert,
+    Button,
+    Card,
+    CardActions,
+    CardContent,
+    CircularProgress,
+    DialogContent,
+    Divider,
+    MenuItem,
+    Stack,
+    Typography
+} from "@mui/material";
 import {useState} from "react";
 
 import {defaultUserName, resolveMacros} from "../data/macros.ts";
@@ -48,8 +60,9 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
     const suggest = async () => {
         setSuggesting(true);
         setSuggestError(undefined);
+        setSuggestions([]);
         try {
-            setSuggestions(await suggestScenarios(llm, effectiveInput, {wish, count: Number(count)}));
+            setSuggestions(await suggestScenarios(llm, effectiveInput, {wish, count: Number(count)}, setSuggestions));
         } catch (error) {
             setSuggestError(errorText(error));
         } finally {
@@ -125,6 +138,14 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
                             onUse={() => onUse(suggestion)}
                         />
                     ))}
+                    {suggesting && (
+                        <Stack direction="row" spacing={1} sx={{alignItems: "center"}} data-testid="suggesting">
+                            <CircularProgress size={16} />
+                            <Typography variant="caption" color="text.secondary">
+                                {`Writing scenario ${Math.min(suggestions.length + 1, Number(count))} of ${count}`}
+                            </Typography>
+                        </Stack>
+                    )}
                 </Stack>
             </DialogContent>
         </DialogWithClose>
@@ -166,21 +187,27 @@ const SuggestionCard = ({
     return (
         <Card data-testid="scenario-suggestion">
             <CardHeader title={suggestion.title} />
-            <CardContent component={Stack} spacing={1}>
+            <CardContent>
                 <Typography sx={{userSelect: "text"}}>{suggestion.scenario}</Typography>
+            </CardContent>
+            <Divider />
+            <CardContent component={Stack} spacing={0.5}>
                 <Typography variant="caption" color="text.secondary">
                     Opening message
                 </Typography>
                 <MessageText
                     text={resolveMacros(suggestion.opening, {char: input.character.name, user: defaultUserName})}
                 />
-                {reviseError && (
+            </CardContent>
+            {reviseError && (
+                <CardContent>
                     <Alert severity="error" onClose={() => setReviseError(undefined)}>
                         {reviseError}
                     </Alert>
-                )}
-            </CardContent>
-            <CardActions>
+                </CardContent>
+            )}
+            <Divider />
+            <CardActions sx={{pt: 2}}>
                 <TextField
                     placeholder="Describe a change to this scenario"
                     value={instruction}

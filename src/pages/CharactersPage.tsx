@@ -25,6 +25,7 @@ import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {DownloadIcon, MessageSquareIcon, PaletteIcon, PencilIcon, PlusIcon, SettingsIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
+import {CharacterCreatorDialog} from "./CharacterCreatorDialog.tsx";
 import {PageHeader} from "./PageHeader.tsx";
 
 const sidebarWidth = 280;
@@ -41,6 +42,7 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
     const [importing, setImporting] = useState(false);
     const [importError, setImportError] = useState<string | undefined>(undefined);
     const [dropping, setDropping] = useState(false);
+    const [suggesting, setSuggesting] = useState(false);
 
     const characters = db.findAll(db.query.selectFrom("character").selectAll().orderBy("name"));
 
@@ -158,11 +160,30 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                     <MenuItem href="/characters/new" data-testid="new-character">
                         New character
                     </MenuItem>
+                    <MenuItem onClick={() => setSuggesting(true)} data-testid="suggest-character">
+                        Suggest character
+                    </MenuItem>
                     <MenuItem onClick={() => void importCard()} data-testid="import-character">
                         Import character card
                     </MenuItem>
                 </DropdownButton>
             </PageHeader>
+            {suggesting && (
+                <CharacterCreatorDialog
+                    onUse={suggestion => {
+                        // Created right away like an imported card, with the edit page one click away.
+                        const {id} = db.run(
+                            db.query
+                                .insertInto("character")
+                                .values({...suggestion, greetings: JSON.stringify(suggestion.greetings)})
+                                .returning("id")
+                        );
+                        setSuggesting(false);
+                        navigate(`/characters/${id}`);
+                    }}
+                    onClose={() => setSuggesting(false)}
+                />
+            )}
             {importing && (
                 <Stack direction="row" spacing={1} sx={{alignItems: "center", px: 2, py: 1}} data-testid="importing">
                     <CircularProgress size={16} />

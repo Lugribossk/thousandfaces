@@ -1,4 +1,5 @@
 import type {Llm} from "./Llm.ts";
+import {parseObjects, textField} from "./jsonAnswer.ts";
 
 /**
  * A suggested opening scenario, shaped like the fields of a character card: the scenario is a paragraph of prose and the
@@ -85,6 +86,8 @@ export const suggestScenarios = async (
     llm: Llm,
     input: ScenarioInput,
     {wish, count}: {wish: string; count: number},
+    /** Gets the scenarios finished so far while the answer streams in. */
+    onPartial?: (suggestions: ScenarioSuggestion[]) => void,
     signal?: AbortSignal
 ): Promise<ScenarioSuggestion[]> => {
     const wanted = Math.min(maxSuggestionCount, Math.max(1, count));
@@ -102,6 +105,7 @@ export const suggestScenarios = async (
         temperature: 1,
         // Room for five full scenarios, and a cut-off answer still yields the complete ones.
         maxTokens: 4000,
+        onPartial: onPartial && (text => onPartial(parseSuggestions(text))),
         signal
     });
     const suggestions = parseSuggestions(answer);
@@ -139,109 +143,13 @@ export const reviseScenario = async (
     return revised;
 };
 
-/**
- * Reads the suggestions out of whatever the model answered: a {"scenarios": [...]} object, a bare array, a single one, or
- * the complete objects in a reply that was cut off. Fences and prose around the JSON are ignored.
- */
-export const parseSuggestions = (answer: string): ScenarioSuggestion[] => {
-    // Whichever bracket comes first is the outer structure: a bare array starts with [ before any object's {.
-    const objectAt = answer.indexOf("{");
-    const arrayAt = answer.indexOf("[");
-    const arrayFirst = arrayAt !== -1 && (objectAt === -1 || arrayAt < objectAt);
-    const outer = arrayFirst ? sliceBalanced(answer, "[", "]") : sliceBalanced(answer, "{", "}");
-    if (outer !== undefined) {
-        const parsed = tryParse(outer);
-        if (Array.isArray(parsed)) {
-            return cleanAll(parsed);
-        }
-        if (parsed && Array.isArray(parsed.scenarios)) {
-            return cleanAll(parsed.scenarios);
-        }
-        if (parsed && typeof parsed.title === "string") {
-            return cleanAll([parsed]);
-        }
-    }
-    return cleanAll(salvageObjects(answer));
-};
-
-const tryParse = (json: string): Record<string, unknown> | unknown[] | undefined => {
-    try {
-        const parsed: unknown = JSON.parse(json);
-        return typeof parsed === "object" && parsed !== null
-            ? (parsed as Record<string, unknown> | unknown[])
-            : undefined;
-    } catch {
-        return undefined;
-    }
-};
-
-/**
- * The text from the first opening bracket to its matching close, skipping brackets inside strings. Undefined when the
- * bracket is never closed, as in a cut-off reply.
- */
-const sliceBalanced = (text: string, open: string, close: string): string | undefined => {
-    const start = text.indexOf(open);
-    if (start === -1) {
-        return undefined;
-    }
-    let depth = 0;
-    let inString = false;
-    for (let i = start; i < text.length; i++) {
-        const char = text[i];
-        if (inString) {
-            if (char === "\\") {
-                i++;
-            } else if (char === '"') {
-                inString = false;
-            }
-        } else if (char === '"') {
-            inString = true;
-        } else if (char === open) {
-            depth++;
-        } else if (char === close) {
-            depth--;
-            if (depth === 0) {
-                return text.slice(start, i + 1);
-            }
-        }
-    }
-    return undefined;
-};
-
-/** Every complete scenario object in the text, for replies cut off partway through the array. */
-const salvageObjects = (text: string): unknown[] => {
-    const objects: unknown[] = [];
-    let rest = text;
-    // A scenario object never contains another object, so the innermost ones are what we want.
-    for (let guard = 0; guard < 50; guard++) {
-        const start = rest.indexOf("{");
-        if (start === -1) {
-            break;
-        }
-        const slice = sliceBalanced(rest.slice(start), "{", "}");
-        const parsed = slice === undefined ? undefined : tryParse(slice);
-        if (slice !== undefined && parsed && !Array.isArray(parsed) && typeof parsed.title === "string") {
-            objects.push(parsed);
-            rest = rest.slice(start + slice.length);
-        } else {
-            // The wrapper object, an unclosed one or something malformed: step inside it rather than past it.
-            rest = rest.slice(start + 1);
-        }
-    }
-    return objects;
-};
-
-const cleanAll = (items: unknown[]): ScenarioSuggestion[] =>
-    items.flatMap(item => {
-        if (typeof item !== "object" || item === null) {
-            return [];
-        }
-        const record = item as Record<string, unknown>;
-        const text = (field: string): string => (typeof record[field] === "string" ? (record[field] as string) : "");
+/** The suggestions in the answer, however the model wrapped them; those missing a field are left out. */
+export const parseSuggestions = (answer: string): ScenarioSuggestion[] =>
+    parseObjects(answer, record => typeof record.title === "string").flatMap(record => {
         const suggestion: ScenarioSuggestion = {
-            title: text("title").trim(),
-            scenario: text("scenario").trim(),
-            opening: text("opening").trim()
+            title: textField(record, "title"),
+            scenario: textField(record, "scenario"),
+            opening: textField(record, "opening")
         };
         return suggestion.title === "" || suggestion.scenario === "" || suggestion.opening === "" ? [] : [suggestion];
     });

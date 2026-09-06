@@ -400,6 +400,17 @@ describe("Llm", () => {
             expect(db.findAll(db.query.selectFrom("message").selectAll())).toHaveLength(0);
         });
 
+        it("reports the answer so far while it streams", async () => {
+            faux.setResponses([fauxAssistantMessage("word ".repeat(60))]);
+            const partials: string[] = [];
+
+            const answer = await new Llm(db, resolveFaux).complete({prompt: "Go", onPartial: p => partials.push(p)});
+
+            expect(partials.length).toBeGreaterThan(0);
+            expect(partials.at(-1)!.length).toBeLessThanOrEqual(answer.length + 1);
+            expect(answer).toBe("word ".repeat(60).trim());
+        });
+
         it("runs alongside a reply being generated", async () => {
             const userId = insertMessage("user", "Hello");
             faux.setResponses([fauxAssistantMessage("Hi there"), fauxAssistantMessage("A title")]);

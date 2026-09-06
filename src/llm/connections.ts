@@ -132,6 +132,20 @@ const dummyUtilityAnswer = (context: Context): string => {
     if (system.includes("changed scenario")) {
         return JSON.stringify({...dummyScenario(0), title: "Changed dummy scene"});
     }
+    const dummyCharacter = (n: number) => ({
+        name: `Dummy ${n}`,
+        prompt: `You are {{char}}, dummy character number ${n}. You say little and mean less, and you call the user {{user}}.`,
+        scenario: `{{user}} finds {{char}} standing exactly where dummy number ${n} would stand.`,
+        examples: `<START>\n{{user}}: Who are you?\n{{char}}: "Dummy ${n}. Who else?"`,
+        greetings: [`*{{char}} nods.* "So. You found number ${n}."`, `"{{user}}. Sit, if you like."`]
+    });
+    if (system.includes('"characters"')) {
+        const count = Number(/Propose (\d+)/.exec(typeof prompt === "string" ? prompt : "")?.[1] ?? 3);
+        return JSON.stringify({characters: Array.from({length: count}, (_, i) => dummyCharacter(i + 1))});
+    }
+    if (system.includes("changed character")) {
+        return JSON.stringify({...dummyCharacter(0), name: "Changed dummy"});
+    }
     return "A dummy answer";
 };
 
