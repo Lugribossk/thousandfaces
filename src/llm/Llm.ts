@@ -18,7 +18,13 @@ import type {Connection, Conversation, Message} from "../db/schema.ts";
 import {getLogger} from "../logging.ts";
 
 import {imagesPrompt, showImageTool, showImageToolName} from "./characterImages.ts";
-import {type ResolvedModel, type ResolveModel, resolveModel as resolveConfiguredModel} from "./connections.ts";
+import {
+    hostedModels,
+    type LoadedModel,
+    type ResolvedModel,
+    type ResolveModel,
+    resolveModel as resolveConfiguredModel
+} from "./connections.ts";
 import {describeContext} from "./describeContext.ts";
 import {activeMemories, memoriesPrompt, rememberTool} from "./memories.ts";
 
@@ -50,7 +56,10 @@ export type ActiveModel =
     | {
           connection: Selectable<Connection>;
           modelId: string;
-          contextWindow: number;
+          /** The id plus any other name the model goes by, like a llama.cpp alias, for matching model profiles. */
+          modelNames: string[];
+          /** Undefined when the provider does not know it, e.g. llama.cpp's router before it has loaded the model. */
+          contextWindow: number | undefined;
           /** Whether images attached to messages reach the model. */
           acceptsImages: boolean;
           error?: undefined;
@@ -58,6 +67,7 @@ export type ActiveModel =
     | {
           connection: Selectable<Connection> | undefined;
           modelId?: undefined;
+          modelNames?: undefined;
           contextWindow?: undefined;
           acceptsImages?: undefined;
           error: string;
@@ -247,7 +257,8 @@ export class Llm {
                       (resolved): ActiveModel => ({
                           connection,
                           modelId: resolved.model.id,
-                          contextWindow: resolved.model.contextWindow,
+                          modelNames: [...new Set([resolved.model.id, resolved.model.name])],
+                          contextWindow: resolved.model.contextWindow || undefined,
                           acceptsImages: resolved.model.input.includes("image")
                       }),
                       (error: unknown): ActiveModel => ({connection, error: errorMessage(error)})
@@ -256,6 +267,39 @@ export class Llm {
             this.activeModelCache = {key, promise};
         }
         return this.activeModelCache.promise;
+    }
+
+    /**
+     * Checks a connection before it is saved: resolves its model, which for llama.cpp means reaching the server, and asks
+     * hosted providers for a few tokens since a bad key or model only shows up on an actual request. Costs a fraction of a
+     * cent there. Rejects with the reason.
+     */
+    async testConnection(connection: Selectable<Connection>, signal: AbortSignal): Promise<LoadedModel> {
+        const resolved = await this.resolveModel(connection, signal);
+        if (hostedModels(connection.provider)) {
+            this.models.setProvider(resolved.provider);
+            const context: Context = {
+                messages: [{role: "user", content: "Reply with the word OK.", timestamp: Date.now()}]
+            };
+            const events = this.models.streamSimple(resolved.model, context, {
+                signal,
+                apiKey: connection.apiKey ?? undefined,
+                maxTokens: 8
+            });
+            // The stream has to be read to the end for the result to be there; what it says does not matter.
+            for await (const event of events) {
+                void event;
+            }
+            const message = await events.result();
+            if (message.stopReason === "error" || message.stopReason === "aborted") {
+                throw new Error(message.errorMessage ?? "The request failed.");
+            }
+        }
+        log.info("Connection test passed for {model} from the {provider} connection", {
+            model: resolved.model.id,
+            provider: connection.provider
+        });
+        return {modelId: resolved.model.id, contextWindow: resolved.model.contextWindow || undefined};
     }
 
     /** Drops the cached model so the next call asks the connection again. */
@@ -276,10 +320,10 @@ export class Llm {
             this.resolvedCache = {key, promise};
             promise.then(
                 ({model}) =>
-                    log.info("Using {model} from the {provider} connection with a context of {contextWindow} tokens", {
+                    log.info("Using {model} from the {provider} connection, context {context}", {
                         model: model.id,
                         provider: connection.provider,
-                        contextWindow: model.contextWindow
+                        context: model.contextWindow ? `${model.contextWindow} tokens` : "unknown"
                     }),
                 () => {
                     if (this.resolvedCache?.promise === promise) {

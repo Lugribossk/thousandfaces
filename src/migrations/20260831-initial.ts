@@ -204,12 +204,6 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema.createIndex("memory_character_id_idx").on("memory").column("character_id").execute();
         await tx.schema.createIndex("memory_source_message_id_idx").on("memory").column("source_message_id").execute();
 
-        // Seed a local llama.cpp connection and a dummy for when no LLM is available, with the local one active.
-        const llamacppId = crypto.randomUUID();
-        await sql`insert into connection (id, name, provider, base_url)
-            values (${llamacppId}, 'Local llama.cpp', 'llamacpp', 'http://localhost:9931')`.execute(tx);
-        await sql`insert into connection (name, provider) values ('Dummy', 'faux')`.execute(tx);
-
         // The built-in themes, with the first one in use. Their creation times are spaced so the fallback order is stable.
         const themeIds = builtinThemes.map(() => crypto.randomUUID());
         for (const [index, theme] of builtinThemes.entries()) {
@@ -219,9 +213,8 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
                 tx
             );
         }
-        await sql`insert into setting (id, active_connection_id, theme_id) values (1, ${llamacppId}, ${themeIds[0]})`.execute(
-            tx
-        );
+        // No connection yet: the app asks the user to set one up first.
+        await sql`insert into setting (id, theme_id) values (1, ${themeIds[0]})`.execute(tx);
 
         // Profiles for common model families with the sampling settings their vendors recommend.
         await sql`insert into model_profile (name, pattern, prompt, temperature, sampling_params) values

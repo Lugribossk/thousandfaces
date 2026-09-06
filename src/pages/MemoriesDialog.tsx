@@ -4,6 +4,7 @@ import {useState} from "react";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {activeMemories, startingMemories} from "../llm/memories.ts";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
+import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
 
@@ -121,7 +122,7 @@ export const MemoriesDialog = ({characterId, characterName, conversationId, onCl
                             ))}
                         </Stack>
                     ))}
-                    <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                    <FieldRow>
                         <TextField
                             placeholder="Something the character should remember"
                             value={draft}
@@ -141,7 +142,7 @@ export const MemoriesDialog = ({characterId, characterName, conversationId, onCl
                         >
                             Add
                         </Button>
-                    </Stack>
+                    </FieldRow>
                 </Stack>
             </DialogContent>
         </DialogWithClose>

@@ -1,36 +1,99 @@
-import {Alert, Box, Button, Card, CardContent, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
+import {
+    Alert,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    DialogContent,
+    IconButton,
+    MenuItem,
+    Radio,
+    Stack,
+    Tooltip,
+    Typography
+} from "@mui/material";
 import type {Selectable} from "kysely";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 
 import {errorMessage} from "../data/errors.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Connection, ModelProfile} from "../db/schema.ts";
-import {type ConnectionProvider, providerInfo} from "../llm/connections.ts";
+import {hostedModels, type LlamacppModel, probeLlamacpp, providerInfo, providerLabel} from "../llm/connections.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
+import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
-import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {PlusIcon, Trash2Icon, UploadIcon} from "../ui/icons/Icons.tsx";
 import {parseThemeFile} from "../ui/theme/themeDefinition.ts";
 
+import {ConnectionSetup} from "./ConnectionSetup.tsx";
 import {PageHeader} from "./PageHeader.tsx";
 
-const providers = Object.keys(providerInfo) as ConnectionProvider[];
+/** Asks the connection's llama.cpp server what it offers, a moment after the URL last changed since typing saves as it goes. */
+const useLlamacppModels = (connection: Selectable<Connection>): LlamacppModel[] => {
+    const [offered, setOffered] = useState<LlamacppModel[]>([]);
+    const {provider, baseUrl} = connection;
+    useEffect(() => {
+        if (provider !== "llamacpp" || !baseUrl) {
+            setOffered([]);
+            return;
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => {
+            probeLlamacpp(baseUrl, controller.signal).then(setOffered, () => {
+                if (!controller.signal.aborted) {
+                    setOffered([]);
+                }
+            });
+        }, probeDelayMs);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [provider, baseUrl]);
+    return offered;
+};
 
-const ConnectionCard = ({connection}: {connection: Selectable<Connection>}) => {
-    const db = useDb("connection");
-    const {label, fields} = providerInfo[connection.provider];
+const probeDelayMs = 500;
+
+const ConnectionCard = ({connection, active}: {connection: Selectable<Connection>; active: boolean}) => {
+    const db = useDb("connection", "setting");
+    const fields = providerInfo[connection.provider]?.fields ?? [];
+    const models = hostedModels(connection.provider);
+    const serverModels = useLlamacppModels(connection);
 
     const update = (values: Partial<Selectable<Connection>>) =>
         db.run(db.query.updateTable("connection").set(values).where("id", "=", connection.id));
+
+    // A model the server no longer lists stays pickable, so the select never shows the row's value as blank.
+    const modelNames = serverModels.map(model => model.alias ?? model.id);
+    if (connection.model && !modelNames.includes(connection.model)) {
+        modelNames.unshift(connection.model);
+    }
 
     return (
         <Card data-testid="connection">
             <CardHeader
                 title={connection.name}
-                subheader={label}
+                subheader={providerLabel(connection.provider)}
+                avatar={
+                    <Tooltip title="Use this connection for conversations">
+                        <Radio
+                            checked={active}
+                            onChange={() =>
+                                db.run(
+                                    db.query
+                                        .updateTable("setting")
+                                        .set({activeConnectionId: connection.id})
+                                        .where("id", "=", 1)
+                                )
+                            }
+                            slotProps={{input: {"data-testid": "activate-connection"} as object}}
+                        />
+                    </Tooltip>
+                }
                 action={
                     <Tooltip title="Delete connection">
                         <IconButton
@@ -48,24 +111,42 @@ const ConnectionCard = ({connection}: {connection: Selectable<Connection>}) => {
                     {fields.includes("baseUrl") && (
                         <TextField
                             label="Server URL"
-                            placeholder="http://localhost:8080"
+                            placeholder="http://localhost:9931"
                             value={connection.baseUrl ?? ""}
                             onChange={baseUrl => update({baseUrl: baseUrl || null})}
                             fullWidth
                         />
                     )}
-                    {fields.includes("model") && (
-                        <TextField
+                    {fields.includes("model") && !models && (
+                        <Select
                             label="Model"
-                            helperText={
-                                connection.provider === "llamacpp"
-                                    ? "Leave empty to use whatever the server has loaded."
-                                    : undefined
-                            }
                             value={connection.model ?? ""}
                             onChange={model => update({model: model || null})}
-                            fullWidth
-                        />
+                            testId="connection-model"
+                        >
+                            {/* Right for a single-model server; a router needs one of its models named. */}
+                            <MenuItem value="">Whatever the server has loaded</MenuItem>
+                            {modelNames.map(name => (
+                                <MenuItem key={name} value={name}>
+                                    {name}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    )}
+                    {fields.includes("model") && models && (
+                        <Select
+                            label="Model"
+                            value={connection.model ?? ""}
+                            onChange={model => update({model: model || null})}
+                            placeholder="Pick a model"
+                            testId="connection-model"
+                        >
+                            {models.map(model => (
+                                <MenuItem key={model.id} value={model.id}>
+                                    {model.name}
+                                </MenuItem>
+                            ))}
+                        </Select>
                     )}
                     {fields.includes("apiKey") && (
                         <TextField
@@ -212,6 +293,7 @@ export const SettingsPage = () => {
     const db = useDb("connection", "modelProfile", "setting", "theme");
     const [importing, setImporting] = useState(false);
     const [importError, setImportError] = useState<string | undefined>(undefined);
+    const [addingConnection, setAddingConnection] = useState(false);
 
     const setting = db.findUnique(db.query.selectFrom("setting").selectAll());
     const connections = db.findAll(db.query.selectFrom("connection").selectAll().orderBy("createdAt"));
@@ -259,9 +341,6 @@ export const SettingsPage = () => {
         }
     };
 
-    const addConnection = (provider: ConnectionProvider) => {
-        db.run(db.query.insertInto("connection").values({name: providerInfo[provider].label, provider}));
-    };
     const addProfile = () => {
         db.run(db.query.insertInto("modelProfile").values({name: "New profile", pattern: "*", prompt: ""}));
     };
@@ -306,36 +385,37 @@ export const SettingsPage = () => {
                         {importError}
                     </Alert>
                 )}
-                <Select
-                    label="Active connection"
-                    value={setting.activeConnectionId ?? ""}
-                    onChange={activeConnectionId =>
-                        db.run(db.query.updateTable("setting").set({activeConnectionId}).where("id", "=", 1))
-                    }
-                    placeholder="None"
-                    sx={{alignSelf: "flex-start", minWidth: 240}}
-                    testId="active-connection"
-                >
-                    {connections.map(connection => (
-                        <MenuItem key={connection.id} value={connection.id}>
-                            {connection.name}
-                        </MenuItem>
-                    ))}
-                </Select>
-                <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
-                    <Typography variant="h3" sx={{flexGrow: 1}}>
-                        Connections
-                    </Typography>
-                    <DropdownButton label="Add" variant="outlined" align="end" data-testid="add-connection">
-                        {providers.map(provider => (
-                            <MenuItem key={provider} onClick={() => addConnection(provider)}>
-                                {providerInfo[provider].label}
-                            </MenuItem>
-                        ))}
-                    </DropdownButton>
+                <Stack direction="row" spacing={1} sx={{alignItems: "center", mt: 2}}>
+                    <Box sx={{flexGrow: 1}}>
+                        <Typography variant="h3">Connections</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            The selected one is used for conversations.
+                        </Typography>
+                    </Box>
+                    <Button variant="outlined" onClick={() => setAddingConnection(true)} data-testid="add-connection">
+                        Add
+                    </Button>
                 </Stack>
+                {addingConnection && (
+                    <DialogWithClose
+                        title="Add connection"
+                        onClose={() => setAddingConnection(false)}
+                        disableBackdropClose
+                        fullWidth
+                        maxWidth="sm"
+                        testId="add-connection-dialog"
+                    >
+                        <DialogContent>
+                            <ConnectionSetup onDone={() => setAddingConnection(false)} />
+                        </DialogContent>
+                    </DialogWithClose>
+                )}
                 {connections.map(connection => (
-                    <ConnectionCard key={connection.id} connection={connection} />
+                    <ConnectionCard
+                        key={connection.id}
+                        connection={connection}
+                        active={connection.id === setting.activeConnectionId}
+                    />
                 ))}
                 <Stack direction="row" spacing={1} sx={{alignItems: "center", mt: 2}}>
                     <Box sx={{flexGrow: 1}}>

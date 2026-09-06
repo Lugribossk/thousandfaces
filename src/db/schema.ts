@@ -62,7 +62,7 @@ export type Connection = {
     /** Null means whatever the server has loaded, for providers that can tell us. */
     model: string | null;
     name: string;
-    provider: "llamacpp" | "openai" | "anthropic" | "faux";
+    provider: string;
     /**
      * Whether to ask the model to think before replying, for providers that support turning it on and off. On by
      * default since local models call tools far more reliably when thinking.

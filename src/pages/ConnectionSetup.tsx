@@ -1,0 +1,350 @@
+import {
+    Alert,
+    Button,
+    CircularProgress,
+    List,
+    ListItemButton,
+    ListItemText,
+    MenuItem,
+    Stack,
+    Typography
+} from "@mui/material";
+import type {Selectable} from "kysely";
+import {useEffect, useState} from "react";
+
+import {errorMessage} from "../data/errors.ts";
+import {useDb} from "../db/DatabaseProvider.ts";
+import type {Connection} from "../db/schema.ts";
+import {useLlm} from "../llm/LlmProvider.ts";
+import {
+    defaultLlamacppUrls,
+    hostedModels,
+    type LlamacppModel,
+    probeLlamacpp,
+    providerInfo,
+    providerLabel
+} from "../llm/connections.ts";
+import {Checkbox} from "../ui/form/Checkbox.tsx";
+import {FieldRow} from "../ui/form/FieldRow.tsx";
+import {Select} from "../ui/form/Select.tsx";
+import {TextField} from "../ui/form/TextField.tsx";
+import {useForm} from "../ui/form/useForm.ts";
+import {ArrowLeftIcon} from "../ui/icons/Icons.tsx";
+
+const descriptions: Record<string, string> = {
+    llamacpp: "A llama.cpp server on this machine or one nearby. Free, private, and as fast as your hardware.",
+    faux: "Canned replies, for trying the app out without a model."
+};
+const hostedDescription = "Hosted models, paid for with an API key.";
+
+/**
+ * Picks a provider, fills in what it needs, tests it and saves the connection, which becomes the active one when there is
+ * none. The first-run setup page and the settings' add button both show this.
+ */
+export const ConnectionSetup = ({onDone}: {onDone: (connectionId: string) => void}) => {
+    const [provider, setProvider] = useState<string | undefined>(undefined);
+    if (!provider) {
+        return <ProviderChoice onPick={setProvider} />;
+    }
+    return <ConnectionForm provider={provider} onBack={() => setProvider(undefined)} onDone={onDone} />;
+};
+
+const ProviderChoice = ({onPick}: {onPick: (provider: string) => void}) => (
+    <List disablePadding data-testid="provider-choice">
+        {Object.keys(providerInfo).map(provider => (
+            <ListItemButton key={provider} onClick={() => onPick(provider)} data-testid={`provider-${provider}`}>
+                <ListItemText
+                    primary={providerLabel(provider)}
+                    secondary={descriptions[provider] ?? hostedDescription}
+                />
+            </ListItemButton>
+        ))}
+    </List>
+);
+
+type Values = {
+    name: string;
+    baseUrl: string;
+    model: string;
+    apiKey: string;
+    thinking: boolean;
+    vision: boolean;
+    /** Set by the "add anyway" button after a failed test, never by a field. */
+    skipTest: boolean;
+};
+
+const ConnectionForm = ({
+    provider,
+    onBack,
+    onDone
+}: {
+    provider: string;
+    onBack: () => void;
+    onDone: (connectionId: string) => void;
+}) => {
+    const db = useDb("connection", "setting");
+    const llm = useLlm();
+    const fields = providerInfo[provider]?.fields ?? [];
+    const models = hostedModels(provider);
+    /** What the chosen llama.cpp server offers; with several, one has to be picked. */
+    const [serverModels, setServerModels] = useState<LlamacppModel[]>([]);
+    // Decided up front so the test runs against the very row that gets saved.
+    const [id] = useState(() => crypto.randomUUID());
+
+    const toRow = (values: Values): Selectable<Connection> => ({
+        id,
+        name: values.name.trim(),
+        provider,
+        baseUrl: fields.includes("baseUrl") ? values.baseUrl.trim() || null : null,
+        model: fields.includes("model") ? values.model.trim() || null : null,
+        apiKey: fields.includes("apiKey") ? values.apiKey.trim() || null : null,
+        thinking: values.thinking ? 1 : 0,
+        vision: values.vision ? 1 : 0,
+        createdAt: new Date().toISOString()
+    });
+
+    const form = useForm<Values>({
+        initialValues: {
+            name: providerLabel(provider),
+            baseUrl: "",
+            model: "",
+            apiKey: "",
+            thinking: true,
+            vision: false,
+            skipTest: false
+        },
+        validate: {
+            name: name => name.trim() === "" && "Give the connection a name.",
+            baseUrl: baseUrl => fields.includes("baseUrl") && baseUrl.trim() === "" && "Enter the server URL.",
+            model: model => (!!models || serverModels.length > 1) && model === "" && "Pick a model.",
+            apiKey: apiKey => fields.includes("apiKey") && apiKey.trim() === "" && "Enter the API key."
+        },
+        onSubmit: async values => {
+            const {createdAt, ...row} = toRow(values);
+            if (!values.skipTest) {
+                await llm.testConnection({...row, createdAt}, new AbortController().signal);
+            }
+            using tx = db.transaction();
+            db.run(db.query.insertInto("connection").values(row));
+            const {activeConnectionId} = db.findUnique(db.query.selectFrom("setting").selectAll());
+            if (activeConnectionId === null) {
+                db.run(db.query.updateTable("setting").set({activeConnectionId: id}).where("id", "=", 1));
+            }
+            tx.commit();
+            onDone(id);
+        }
+    });
+
+    return (
+        <Stack spacing={2} data-testid="connection-form">
+            <Button
+                onClick={onBack}
+                startIcon={<ArrowLeftIcon />}
+                sx={{alignSelf: "flex-start"}}
+                disabled={form.submitting}
+                data-testid="setup-back"
+            >
+                {providerLabel(provider)}
+            </Button>
+            <TextField label="Name" fullWidth testId="connection-name" {...form.field("name")} />
+            {fields.includes("baseUrl") && (
+                <LlamacppServers
+                    {...form.field("baseUrl")}
+                    onFound={offered => {
+                        setServerModels(offered);
+                        // A single model is left unnamed, so the connection follows whatever the server loads next time.
+                        const picked = offered.length === 1 ? offered[0] : undefined;
+                        form.setValues({model: "", vision: picked ? canSeeImages(picked) : form.values.vision});
+                    }}
+                />
+            )}
+            {fields.includes("baseUrl") && serverModels.length > 1 && (
+                <Select
+                    label="Model"
+                    placeholder="Pick a model"
+                    testId="connection-model"
+                    {...form.field("model")}
+                    onChange={name => {
+                        const picked = serverModels.find(model => llamacppModelName(model) === name);
+                        form.setValues({model: name, vision: picked ? canSeeImages(picked) : form.values.vision});
+                    }}
+                >
+                    {serverModels.map(model => (
+                        <MenuItem key={model.id} value={llamacppModelName(model)}>
+                            {model.alias ? `${model.alias} (${model.id})` : model.id}
+                        </MenuItem>
+                    ))}
+                </Select>
+            )}
+            {fields.includes("model") && models && (
+                <Select label="Model" placeholder="Pick a model" testId="connection-model" {...form.field("model")}>
+                    {models.map(model => (
+                        <MenuItem key={model.id} value={model.id}>
+                            {model.name}
+                        </MenuItem>
+                    ))}
+                </Select>
+            )}
+            {fields.includes("apiKey") && (
+                <TextField
+                    label="API key"
+                    type="password"
+                    fullWidth
+                    testId="connection-api-key"
+                    {...form.field("apiKey")}
+                />
+            )}
+            {fields.includes("thinking") && (
+                <Checkbox
+                    label="Let the model think before replying"
+                    testId="connection-thinking"
+                    {...form.field("thinking")}
+                />
+            )}
+            {fields.includes("vision") && (
+                <Checkbox label="The model can see images" testId="connection-vision" {...form.field("vision")} />
+            )}
+            {form.submitError && (
+                <Alert
+                    severity="error"
+                    action={
+                        <Button color="error" size="small" onClick={() => void form.submit({skipTest: true})}>
+                            Add anyway
+                        </Button>
+                    }
+                    data-testid="connection-test-error"
+                >
+                    {form.submitError.message}
+                </Alert>
+            )}
+            <Button
+                variant="contained"
+                sx={{alignSelf: "flex-end"}}
+                data-testid="add-connection"
+                {...form.submitButton}
+            >
+                {provider === "faux" ? "Add" : "Test and add"}
+            </Button>
+        </Stack>
+    );
+};
+
+/**
+ * The alias when there is one, since the server takes either and the alias is what the model profile patterns are written
+ * for; a router's full id like unsloth/gemma-4-12b-it-GGUF:Q5_K_XL matches none of them.
+ */
+const llamacppModelName = (model: LlamacppModel): string => model.alias ?? model.id;
+
+/** What the server says, or a rough guess from the model id for servers that do not say. */
+const canSeeImages = (model: LlamacppModel): boolean =>
+    model.vision ?? /vl|vision|gemma-?[34]|llava|pixtral/i.test(model.id);
+
+type Probe = {url: string; state: "probing" | LlamacppModel[] | {error: string}};
+
+/**
+ * Looks for llama.cpp on the usual ports and shows what each has loaded, so picking one fills in the URL. A URL typed
+ * into the field is checked on request too.
+ */
+const LlamacppServers = ({
+    value,
+    onChange,
+    onFound,
+    disabled,
+    error,
+    helperText
+}: {
+    value: string;
+    onChange: (value: string) => void;
+    /** Called with what the server at the picked URL offers. */
+    onFound: (offered: LlamacppModel[]) => void;
+    disabled: boolean;
+    error?: boolean;
+    helperText?: string;
+}) => {
+    const [probes, setProbes] = useState<Probe[]>(() => defaultLlamacppUrls.map(url => ({url, state: "probing"})));
+
+    const probe = (url: string) => {
+        setProbes(previous => [...previous.filter(probe => probe.url !== url), {url, state: "probing"}]);
+        void probeLlamacpp(url).then(
+            offered =>
+                setProbes(previous => previous.map(probe => (probe.url === url ? {url, state: offered} : probe))),
+            (cause: unknown) =>
+                setProbes(previous =>
+                    previous.map(probe => (probe.url === url ? {url, state: {error: errorMessage(cause)}} : probe))
+                )
+        );
+    };
+    useEffect(() => {
+        for (const url of defaultLlamacppUrls) {
+            probe(url);
+        }
+        // Once, for the default servers; the field's button probes the rest.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const pick = (probe: Probe) => {
+        onChange(probe.url);
+        if (Array.isArray(probe.state)) {
+            onFound(probe.state);
+        }
+    };
+
+    return (
+        <Stack spacing={1}>
+            <List disablePadding dense data-testid="llamacpp-servers">
+                {probes.map(probe => (
+                    <ListItemButton
+                        key={probe.url}
+                        selected={probe.url === value}
+                        onClick={() => pick(probe)}
+                        disabled={disabled}
+                    >
+                        <ListItemText primary={probe.url} secondary={describeProbe(probe)} />
+                        {probe.state === "probing" && <CircularProgress size={16} />}
+                    </ListItemButton>
+                ))}
+            </List>
+            <FieldRow>
+                <TextField
+                    label="Server URL"
+                    placeholder="http://localhost:9931"
+                    value={value}
+                    onChange={onChange}
+                    onSubmit={() => probe(value)}
+                    disabled={disabled}
+                    error={error}
+                    helperText={helperText}
+                    fullWidth
+                    testId="connection-base-url"
+                />
+                <Button
+                    variant="outlined"
+                    onClick={() => probe(value)}
+                    disabled={disabled || value.trim() === ""}
+                    sx={{flexShrink: 0}}
+                    data-testid="probe-server"
+                >
+                    Check
+                </Button>
+            </FieldRow>
+            <Typography variant="caption" color="text.secondary">
+                Start llama.cpp with llama-server and it shows up here. A model with a vision projector can see images.
+            </Typography>
+        </Stack>
+    );
+};
+
+const describeProbe = ({state}: Probe): string => {
+    if (state === "probing") {
+        return "Looking…";
+    }
+    if (!Array.isArray(state)) {
+        return "Not reachable";
+    }
+    if (state.length === 1) {
+        const [model] = state;
+        const context = model!.contextWindow ? `${model!.contextWindow.toLocaleString()} tokens of context` : "";
+        return [model!.id, context].filter(part => part).join(", ");
+    }
+    return `${state.length} models: ${state.map(model => model.alias ?? model.id).join(", ")}`;
+};

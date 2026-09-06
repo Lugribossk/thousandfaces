@@ -10,6 +10,7 @@ import {startingMemories} from "../llm/memories.ts";
 import {matchModelProfile} from "../llm/modelProfiles.ts";
 import type {ScenarioSuggestion} from "../llm/scenarioCreator.ts";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
+import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
 import {ChevronLeftIcon, ChevronRightIcon, SparklesIcon} from "../ui/icons/Icons.tsx";
@@ -64,7 +65,7 @@ const ActiveModelCaption = () => {
     if (!active.connection || !active.modelId) {
         return null;
     }
-    const profile = matchModelProfile(db.findAll(db.query.selectFrom("modelProfile").selectAll()), active.modelId);
+    const profile = matchModelProfile(db.findAll(db.query.selectFrom("modelProfile").selectAll()), active.modelNames);
 
     return (
         <Typography variant="caption" color="text.secondary" data-testid="active-model">
@@ -99,7 +100,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
 
     const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll());
-    const profile = active.modelId ? matchModelProfile(profiles, active.modelId) : undefined;
+    const profile = active.modelNames ? matchModelProfile(profiles, active.modelNames) : undefined;
 
     const {greetings} = character;
     const [greetingIndex, setGreetingIndex] = useState(0);
@@ -217,7 +218,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                         {active.error}
                     </Alert>
                 )}
-                <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                <FieldRow>
                     <TextField label="Name" fullWidth testId="conversation-name" {...form.field("name")} />
                     <Button
                         variant="outlined"
@@ -229,7 +230,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     >
                         Create scenario
                     </Button>
-                </Stack>
+                </FieldRow>
                 {creatingScenario && (
                     <ScenarioCreatorDialog
                         input={{

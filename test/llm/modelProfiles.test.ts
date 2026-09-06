@@ -17,6 +17,13 @@ describe("matchModelProfile", () => {
         expect(matchModelProfile(profiles, "my-deepseek")).toBeUndefined();
     });
 
+    it("matches any of several names", () => {
+        expect(matchModelProfile(profiles, ["unsloth/gemma-4-12b-it-GGUF:Q5_K_XL", "gemma-4-12b"])?.name).toBe(
+            "Gemma 4"
+        );
+        expect(matchModelProfile(profiles, ["a", "b"])).toBeUndefined();
+    });
+
     it("prefers the longest matching pattern", () => {
         expect(matchModelProfile(profiles, "gemma-4-31b-it")?.name).toBe("Gemma 4 large");
     });

@@ -7,8 +7,19 @@ const globToRegExp = (pattern: string): RegExp => {
     return new RegExp(`^${escaped}$`, "i");
 };
 
-/** The profile whose pattern matches the model id. The longest pattern wins as the most specific one. */
-export const matchModelProfile = <T extends {pattern: string}>(profiles: T[], modelId: string): T | undefined =>
-    profiles
-        .filter(profile => globToRegExp(profile.pattern).test(modelId))
+/**
+ * The profile whose pattern matches any of the names the model goes by, e.g. a llama.cpp alias and the full id. The
+ * longest pattern wins as the most specific one.
+ */
+export const matchModelProfile = <T extends {pattern: string}>(
+    profiles: T[],
+    modelNames: string | string[]
+): T | undefined => {
+    const names = typeof modelNames === "string" ? [modelNames] : modelNames;
+    return profiles
+        .filter(profile => {
+            const pattern = globToRegExp(profile.pattern);
+            return names.some(name => pattern.test(name));
+        })
         .sort((a, b) => b.pattern.length - a.pattern.length)[0];
+};

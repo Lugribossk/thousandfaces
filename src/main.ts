@@ -188,7 +188,33 @@ app.whenReady().then(async () => {
 
     const policy = contentSecurityPolicy(server.inlineScriptHashes);
     session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-        callback({responseHeaders: {...details.responseHeaders, "Content-Security-Policy": [policy]}});
+        const responseHeaders: Record<string, string[]> = {
+            ...details.responseHeaders,
+            "Content-Security-Policy": [policy]
+        };
+        if (details.url.startsWith(url)) {
+            callback({responseHeaders});
+            return;
+        }
+        // The renderer talks to the LLM providers directly, and some of them, like OpenCode, answer without CORS headers,
+        // which Chromium then refuses to hand over. Granting our origin here is fine since the renderer only ever runs our
+        // own code, see the policy above. Any headers the server did send are replaced, as duplicates would not count.
+        for (const name of Object.keys(responseHeaders)) {
+            if (name.toLowerCase().startsWith("access-control-")) {
+                delete responseHeaders[name];
+            }
+        }
+        callback({
+            responseHeaders: {
+                ...responseHeaders,
+                "Access-Control-Allow-Origin": [new URL(url).origin],
+                "Access-Control-Allow-Methods": ["GET, POST, OPTIONS"],
+                // The wildcard leaves out Authorization by design, so that one is listed.
+                "Access-Control-Allow-Headers": ["Authorization, *"]
+            },
+            // Servers without CORS support tend to reject the preflight request outright, which must succeed.
+            statusLine: details.method === "OPTIONS" ? "HTTP/1.1 204 No Content" : details.statusLine
+        });
     });
 
     const dbPath = stringArg(args.db) ?? path.join(dataDir, "db.sqlite");

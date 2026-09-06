@@ -23,6 +23,17 @@ describe("Select", () => {
         expect(onChange).toHaveBeenCalledWith("claude-opus-5");
     });
 
+    it("shows an empty-valued item's content when there is no placeholder", () => {
+        const view = render(
+            <Select value="" onChange={() => {}} testId="model">
+                <MenuItem value="">The default</MenuItem>
+                <MenuItem value="claude-opus-5">Opus</MenuItem>
+            </Select>
+        );
+
+        expect(view.getByTestId("model").textContent).toBe("The default");
+    });
+
     it("shows the picked item's content", () => {
         const view = render(
             <Select value="claude-opus-5" onChange={() => {}} testId="model">

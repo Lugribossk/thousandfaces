@@ -38,18 +38,28 @@ export const Select = <V extends string>({
                 isValidElement<{value: V}>(child) && child.props.value === selected
         )?.props.children ?? selected;
 
+    // Mui shows nothing for an empty value unless told to, which a placeholder or an item for that value both call for.
+    const showsEmpty =
+        !!placeholder ||
+        Children.toArray(children).some(child => isValidElement<{value: V}>(child) && child.props.value === "");
+
     return (
         <FormControl size="small" disabled={disabled} sx={sx}>
-            {label && <InputLabel shrink={!!placeholder || undefined}>{label}</InputLabel>}
+            {label && <InputLabel shrink={showsEmpty || undefined}>{label}</InputLabel>}
             <MuiSelect
                 {...props}
                 value={value}
                 onChange={event => onChange(event.target.value as V)}
                 label={label}
-                displayEmpty={!!placeholder}
-                notched={!!placeholder || undefined}
+                displayEmpty={showsEmpty}
+                notched={showsEmpty || undefined}
                 renderValue={selected =>
-                    selected === "" ? <Typography color="text.secondary">{placeholder}</Typography> : labelOf(selected)
+                    selected === "" && placeholder ? (
+                        <Typography color="text.secondary">{placeholder}</Typography>
+                    ) : (
+                        // Without a placeholder an empty value is an item like any other, e.g. "the default".
+                        labelOf(selected)
+                    )
                 }
                 SelectDisplayProps={{"data-testid": testId} as object}
             >

@@ -108,13 +108,18 @@ export const seed = (db: Database): void => {
             .returning("id")
     );
 
-    const {id: dummyConnectionId} = db.findUnique(
-        db.query.selectFrom("connection").select("id").where("provider", "=", "faux")
+    const {id: dummyConnectionId} = db.run(
+        db.query.insertInto("connection").values({name: "Dummy", provider: "faux"}).returning("id")
     );
     db.run(
         db.query
             .insertInto("connection")
             .values({name: "Anthropic", provider: "anthropic", model: "claude-sonnet-4-5", thinking: 1})
+    );
+    db.run(
+        db.query
+            .insertInto("connection")
+            .values({name: "llama.cpp", provider: "llamacpp", baseUrl: "http://localhost:9931", vision: 1})
     );
     db.run(db.query.updateTable("setting").set({activeConnectionId: dummyConnectionId}).where("id", "=", 1));
 

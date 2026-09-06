@@ -49,7 +49,11 @@ describe("Llm", () => {
                 .values({characterId, name: "Conversation 1", prompt: "You are Perseus."})
                 .returning("id")
         ).id;
-        // The migration seeds the llama.cpp connection as active, which the injected resolver ignores anyway.
+        // Replies need an active connection, which the injected resolver then ignores.
+        const {id: connectionId} = db.run(
+            db.query.insertInto("connection").values({name: "Dummy", provider: "faux"}).returning("id")
+        );
+        db.run(db.query.updateTable("setting").set({activeConnectionId: connectionId}).where("id", "=", 1));
         faux.setResponses([]);
     });
 

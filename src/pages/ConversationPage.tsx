@@ -416,6 +416,39 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
     );
 };
 
+/** Says so above the composer when the active connection cannot be used, e.g. llama.cpp is not running, before sending fails. */
+const ActiveModelBanner = () => {
+    const llm = useLlm();
+    const active = use(llm.activeModel());
+    const [, rerender] = useState(0);
+    if (!active.error) {
+        return null;
+    }
+    const retry = () => {
+        llm.forgetActiveModel();
+        rerender(n => n + 1);
+    };
+    return (
+        <Alert
+            severity="warning"
+            square
+            action={
+                <Stack direction="row" spacing={1}>
+                    <Button color="inherit" size="small" onClick={retry}>
+                        Retry
+                    </Button>
+                    <Button color="inherit" size="small" href="/settings">
+                        Settings
+                    </Button>
+                </Stack>
+            }
+            data-testid="active-model-error"
+        >
+            {active.error}
+        </Alert>
+    );
+};
+
 const ConversationComposer = ({conversationId, parentId}: {conversationId: string; parentId: string | null}) => {
     const db = useDb("conversation", "image", "message");
     const llm = useLlm();
@@ -740,6 +773,10 @@ export const ConversationPage = () => {
                 ))}
             </ScrollArea>
             <Divider />
+            {/* Shows nothing until the model is known, and stays out of the way when it is fine. */}
+            <Suspense>
+                <ActiveModelBanner />
+            </Suspense>
             <ConversationComposer conversationId={conversationId} parentId={path.at(-1)?.message.id ?? null} />
         </Stack>
     );

@@ -143,7 +143,6 @@ await generate({
         columns: {
             // Override keys use the database column names, unlike the comments above.
             "message.role": "'assistant' | 'user'",
-            "connection.provider": "'llamacpp' | 'openai' | 'anthropic' | 'faux'",
             // SQLite has no boolean type; strict tables store them as 0/1 integers.
             "connection.thinking": "Generated<0 | 1>",
             "connection.vision": "Generated<0 | 1>",

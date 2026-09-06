@@ -13,20 +13,55 @@ import {
 import {openAICompletionsApi} from "@earendil-works/pi-ai/api/openai-completions.lazy";
 import {anthropicProvider} from "@earendil-works/pi-ai/providers/anthropic";
 import {openaiProvider} from "@earendil-works/pi-ai/providers/openai";
+import {opencodeGoProvider} from "@earendil-works/pi-ai/providers/opencode-go";
 import type {Selectable} from "kysely";
 
 import type {Connection} from "../db/schema.ts";
 
-export type ConnectionProvider = Connection["provider"];
-
 export type ConnectionField = "baseUrl" | "model" | "apiKey" | "thinking" | "vision";
 
-/** Display name and the connection fields each provider actually uses, for the settings UI. */
-export const providerInfo: Record<ConnectionProvider, {label: string; fields: ConnectionField[]}> = {
+/**
+ * The pi-ai providers with a fixed catalog of models behind an API key, keyed by the connection's provider value. Adding
+ * one of the many others pi-ai ships is an entry here.
+ */
+const hostedProviders: Record<string, {label: string; create: () => Provider}> = {
+    openai: {label: "OpenAI", create: openaiProvider},
+    anthropic: {label: "Anthropic", create: anthropicProvider},
+    "opencode-go": {label: "OpenCode Go", create: opencodeGoProvider}
+};
+
+/** Display name and the connection fields each provider actually uses, for the settings UI, in the order to offer them. */
+export const providerInfo: Record<string, {label: string; fields: ConnectionField[]}> = {
     llamacpp: {label: "llama.cpp", fields: ["baseUrl", "model", "thinking", "vision"]},
-    openai: {label: "OpenAI", fields: ["model", "apiKey", "thinking"]},
-    anthropic: {label: "Anthropic", fields: ["model", "apiKey", "thinking"]},
+    ...Object.fromEntries(
+        Object.entries(hostedProviders).map(([id, {label}]) => [
+            id,
+            {label, fields: ["model", "apiKey", "thinking"] satisfies ConnectionField[]}
+        ])
+    ),
     faux: {label: "Dummy", fields: []}
+};
+
+/** A connection with a provider this version does not know, e.g. from a newer database, still shows up in the settings. */
+export const providerLabel = (provider: string): string => providerInfo[provider]?.label ?? provider;
+
+const hostedInstances = new Map<string, Provider>();
+
+/** The models a hosted provider offers, for picking one, or undefined for providers that are asked instead. */
+export const hostedModels = (provider: string): readonly Model<Api>[] | undefined =>
+    hostedProvider(provider)?.getModels();
+
+const hostedProvider = (provider: string): Provider | undefined => {
+    const hosted = hostedProviders[provider];
+    if (!hosted) {
+        return undefined;
+    }
+    let instance = hostedInstances.get(provider);
+    if (!instance) {
+        instance = hosted.create();
+        hostedInstances.set(provider, instance);
+    }
+    return instance;
 };
 
 export type ResolvedModel = {
@@ -43,12 +78,15 @@ export const resolveModel: ResolveModel = async (connection, signal) => {
     switch (connection.provider) {
         case "llamacpp":
             return resolveLlamacpp(connection, signal);
-        case "openai":
-            return resolveHosted(openaiProvider(), connection);
-        case "anthropic":
-            return resolveHosted(anthropicProvider(), connection);
         case "faux":
             return resolveFaux(connection);
+        default: {
+            const provider = hostedProvider(connection.provider);
+            if (!provider) {
+                throw new Error(`Unknown provider "${connection.provider}".`);
+            }
+            return resolveHosted(provider, connection);
+        }
     }
 };
 
@@ -63,30 +101,109 @@ const resolveHosted = (provider: Provider, connection: Selectable<Connection>): 
     return {provider, model};
 };
 
+/** Where llama.cpp usually listens: its long-standing default port and the one it is moving to. */
+export const defaultLlamacppUrls = ["http://localhost:8080", "http://localhost:9931"];
+
+export type LoadedModel = {modelId: string; contextWindow: number | undefined};
+
+/** A model a llama.cpp server offers. */
+export type LlamacppModel = {
+    id: string;
+    /** A shorter name the server accepts in place of the id, when it has one configured. */
+    alias: string | undefined;
+    /** Undefined for a router's unloaded model without an explicit size, which the server only knows once it loads it. */
+    contextWindow: number | undefined;
+    /** Whether the server says the model takes images; undefined when it does not say. */
+    vision: boolean | undefined;
+};
+
+/** How long a llama.cpp server gets to answer whether it is there. Local servers answer at once or not at all. */
+const probeTimeoutMs = 3000;
+
+/** The OpenAI-compatible endpoints live under /v1, which users should not have to know about. */
+const llamacppApiUrl = (baseUrl: string): string => `${baseUrl.trim().replace(/\/+$/, "")}/v1`;
+
+/** What llama.cpp's model listing looks like, in its single-model mode and its router mode. */
+type LlamacppModelEntry = {
+    id: string;
+    aliases?: string[];
+    /** Only for a loaded model, with the context size the server was started with. */
+    meta?: {n_ctx?: number};
+    /** Router mode: the launch arguments for the model, which is where the context size is before it is loaded. */
+    status?: {value?: string; args?: string[]};
+    architecture?: {input_modalities?: string[]};
+};
+
+const toLlamacppModel = (entry: LlamacppModelEntry): LlamacppModel => {
+    const args = entry.status?.args ?? [];
+    const ctxSizeArg = Number(args[args.indexOf("--ctx-size") + 1]);
+    const modalities = entry.architecture?.input_modalities;
+    return {
+        id: entry.id,
+        alias: entry.aliases?.[0],
+        contextWindow: entry.meta?.n_ctx ?? (ctxSizeArg > 0 ? ctxSizeArg : undefined),
+        vision: modalities ? modalities.includes("image") : undefined
+    };
+};
+
+/**
+ * Asks a llama.cpp server which models it offers: the one it was started with, or several in its router mode, which loads
+ * them as they are requested. The context sizes come from the server too, so the user never configures them. Rejects
+ * when the server is not there or has nothing.
+ */
+export const probeLlamacpp = async (baseUrl: string, signal?: AbortSignal): Promise<LlamacppModel[]> => {
+    const timeout = AbortSignal.timeout(probeTimeoutMs);
+    let response: Response;
+    try {
+        response = await fetch(`${llamacppApiUrl(baseUrl)}/models`, {
+            signal: signal ? AbortSignal.any([signal, timeout]) : timeout
+        });
+    } catch (error) {
+        if (signal?.aborted) {
+            throw error;
+        }
+        // Chromium only says "Failed to fetch" about a connection that was refused or timed out.
+        throw new Error(`No llama.cpp server answered at ${baseUrl.trim()}.`);
+    }
+    if (!response.ok) {
+        throw new Error(`Listing models failed with HTTP ${response.status}.`);
+    }
+    const body = (await response.json()) as {data?: LlamacppModelEntry[]};
+    const models = (body.data ?? []).map(toLlamacppModel);
+    if (models.length === 0) {
+        throw new Error("The server has no model.");
+    }
+    return models;
+};
+
 const resolveLlamacpp = async (connection: Selectable<Connection>, signal: AbortSignal): Promise<ResolvedModel> => {
     if (connection.baseUrl === null || connection.baseUrl === "") {
         throw new Error("No server URL is configured for the connection.");
     }
-    // The OpenAI-compatible endpoints live under /v1, which users should not have to know about.
-    const baseUrl = `${connection.baseUrl.replace(/\/+$/, "")}/v1`;
-
-    // llama.cpp serves whatever model it was started with, so ask it instead of making the user configure it. The
-    // context size is set on startup too, so it comes from the same place even when the model id is configured.
-    const response = await fetch(`${baseUrl}/models`, {signal});
-    if (!response.ok) {
-        throw new Error(`Listing models failed with HTTP ${response.status}.`);
+    const baseUrl = llamacppApiUrl(connection.baseUrl);
+    const offered = await probeLlamacpp(connection.baseUrl, signal);
+    const configured =
+        connection.model === null || connection.model.trim() === "" ? undefined : connection.model.trim();
+    let modelId: string;
+    let fullId: string;
+    let contextWindow: number | undefined;
+    if (configured) {
+        // A model the server does not list is still requested by that name, e.g. when the server was restarted with others.
+        const match = offered.find(model => model.id === configured || model.alias === configured);
+        modelId = configured;
+        fullId = match?.id ?? configured;
+        contextWindow = match?.contextWindow;
+    } else if (offered.length === 1) {
+        ({id: modelId, contextWindow} = offered[0]!);
+        fullId = modelId;
+    } else {
+        throw new Error("The server offers several models. Pick one for the connection in the settings.");
     }
-    const body = (await response.json()) as {data?: {id: string; meta?: {n_ctx?: number}}[]};
-    const loaded = body.data?.[0];
-    if (!loaded) {
-        throw new Error("The server has no model loaded.");
-    }
-    const modelId = connection.model === null || connection.model === "" ? loaded.id : connection.model;
-    const contextWindow = loaded.meta?.n_ctx ?? 32768;
 
     const model: Model<"openai-completions"> = {
         id: modelId,
-        name: modelId,
+        // The full id when the connection names the model by its alias, so both are known, see ActiveModel.modelNames.
+        name: fullId,
         api: "openai-completions",
         provider: connection.id,
         baseUrl,
@@ -94,7 +211,8 @@ const resolveLlamacpp = async (connection: Selectable<Connection>, signal: Abort
         // The server does not say whether the loaded model has a vision projector, so the user tells us.
         input: connection.vision === 1 ? ["text", "image"] : ["text"],
         cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0},
-        contextWindow,
+        // pi-ai only carries the size along, so 0 stands for unknown, see ActiveModel.
+        contextWindow: contextWindow ?? 0,
         maxTokens: 8192,
         compat: {
             supportsDeveloperRole: false,

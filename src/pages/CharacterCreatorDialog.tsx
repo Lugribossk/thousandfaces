@@ -25,6 +25,7 @@ import {
 } from "../llm/characterCreator.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
+import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {SparklesIcon} from "../ui/icons/Icons.tsx";
@@ -71,7 +72,7 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
         <DialogWithClose title="Suggest a character" onClose={onClose} maxWidth="md" testId="character-creator">
             <DialogContent>
                 <Stack spacing={2}>
-                    <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                    <FieldRow>
                         <TextField
                             label="What kind of character?"
                             helperText="Optional. Every suggestion will follow it."
@@ -105,7 +106,7 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
                         >
                             {suggestions.length === 0 ? "Suggest" : "Suggest again"}
                         </Button>
-                    </Stack>
+                    </FieldRow>
                     {suggestError && (
                         <Alert severity="error" onClose={() => setSuggestError(undefined)} data-testid="suggest-error">
                             {suggestError}
