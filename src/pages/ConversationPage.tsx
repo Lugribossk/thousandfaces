@@ -27,8 +27,8 @@ import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Message} from "../db/schema.ts";
 import {storeImageFile} from "../images/storeImageFile.ts";
-import {sentAttachmentImageIds} from "../llm/Llm.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
+import {sentAttachmentImageIds} from "../llm/assembleContext.ts";
 import {estimateImageTokens} from "../llm/imageTokens.ts";
 import {suggestConversationName} from "../llm/suggestions.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
@@ -56,6 +56,7 @@ import {Avatar} from "./Avatar.tsx";
 import {type Attachment, Composer} from "./Composer.tsx";
 import {MemoriesDialog} from "./MemoriesDialog.tsx";
 import {MessageImage} from "./MessageImage.tsx";
+import {PromptInspectorDialog} from "./PromptInspectorDialog.tsx";
 
 /** What the page does when a message's controls are used. */
 type MessageActions = {
@@ -637,6 +638,7 @@ export const ConversationPage = () => {
 
     const [renaming, setRenaming] = useState(false);
     const [showingMemories, setShowingMemories] = useState(false);
+    const [inspectingPrompt, setInspectingPrompt] = useState(false);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     /** The messages and their memories go with it through the cascading foreign keys. */
     const deleteConversation = () => {
@@ -686,6 +688,9 @@ export const ConversationPage = () => {
                     <MenuItem onClick={() => setShowingMemories(true)} data-testid="show-memories">
                         Memories
                     </MenuItem>
+                    <MenuItem onClick={() => setInspectingPrompt(true)} data-testid="inspect-prompt">
+                        Inspect prompt
+                    </MenuItem>
                     <MenuItem onClick={() => setRenaming(true)} data-testid="rename-conversation">
                         Rename conversation
                     </MenuItem>
@@ -700,6 +705,14 @@ export const ConversationPage = () => {
                     characterName={conversation.characterName}
                     conversationId={conversationId}
                     onClose={() => setShowingMemories(false)}
+                />
+            )}
+            {inspectingPrompt && (
+                <PromptInspectorDialog
+                    conversation={conversation}
+                    characterName={conversation.characterName}
+                    path={path.map(entry => entry.message)}
+                    onClose={() => setInspectingPrompt(false)}
                 />
             )}
             {renaming && (

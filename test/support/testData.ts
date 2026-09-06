@@ -147,6 +147,7 @@ export const testData = (db: Database): void => {
                 characterId: seedIds.perseus,
                 name: "Conversation 2",
                 prompt: "You are Perseus, slayer of Medusa.",
+                immersionPrompt: "",
                 createdAt: minutesAgo(5)
             }
         ])

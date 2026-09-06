@@ -3,21 +3,20 @@ import {
     type Context,
     createModels,
     type Message as LlmMessage,
-    type ToolCall,
-    type UserMessage
+    type ToolCall
 } from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
 import {getLogger} from "../app/logging.ts";
 import {toBase64} from "../data/bytes.ts";
 import {errorMessage} from "../data/errors.ts";
-import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
 import {MessageTree} from "../data/messageTree.ts";
-import {dbNow, parseDbTimestamp} from "../data/timestamps.ts";
+import {dbNow} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
 import type {Connection, Conversation, Message} from "../db/schema.ts";
 
-import {imagesPrompt, showImageTool, showImageToolName} from "./characterImages.ts";
+import {assembleContext} from "./assembleContext.ts";
+import {showImageToolName} from "./characterImages.ts";
 import {
     hostedModels,
     type LoadedModel,
@@ -26,7 +25,7 @@ import {
     resolveModel as resolveConfiguredModel
 } from "./connections.ts";
 import {describeContext} from "./describeContext.ts";
-import {activeMemories, memoriesPrompt, rememberTool} from "./memories.ts";
+import {activeMemories, rememberTool} from "./memories.ts";
 import {matchModelProfile} from "./modelProfiles.ts";
 
 const log = getLogger("llm");
@@ -41,15 +40,6 @@ const flushIntervalMs = 100;
  * answers a tool result with one more tool call before writing, so one is too few; the cap stops it from looping.
  */
 const maxToolContinuations = 2;
-
-/** How many of the newest attached images are sent as pixels; the rest are only mentioned. */
-const maxImagesSent = 3;
-
-/** The attachments among the messages that go to the model as pixels: the newest few, since each costs tokens every turn. */
-export const sentAttachmentImageIds = (messages: Pick<Selectable<Message>, "attachmentImageId">[]): string[] =>
-    messages
-        .flatMap(message => (message.attachmentImageId === null ? [] : [message.attachmentImageId]))
-        .slice(-maxImagesSent);
 
 export type Generation = {conversationId: string; messageId: string};
 
@@ -589,8 +579,8 @@ export class Llm {
     }
 
     /**
-     * The conversation prompt with the applicable memories appended, plus the given message and those leading up to it,
-     * following the parent chain back, with the name macros filled in.
+     * The prompt for the next reply, assembled by the shared assembleContext and given the attachments that go as
+     * pixels embedded in.
      */
     private buildContext(
         conversation: Selectable<Conversation>,
@@ -598,10 +588,9 @@ export class Llm {
         /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
         canSeeImages: boolean
     ): Context {
-        const {name} = this.db.findUnique(
+        const {name: characterName} = this.db.findUnique(
             this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
         );
-        const names: MacroNames = {char: name, user: defaultUserName};
         const memories = activeMemories(this.db, conversation.characterId, conversation.id, parent.id);
         const imageKeywords = this.db
             .findAll(
@@ -618,31 +607,23 @@ export class Llm {
             )
         );
         const chain = tree.activePath(parent.id).map(entry => entry.message);
-        const sentImages = new Set(canSeeImages ? sentAttachmentImageIds(chain) : []);
+        const assembled = assembleContext({
+            conversation,
+            characterName,
+            chain,
+            memories: memories.map(memory => memory.content),
+            imageKeywords,
+            canSeeImages
+        });
 
-        const messages = chain.flatMap((message): LlmMessage[] => {
-            // Failed replies that produced nothing have no content to send along.
-            if (message.content === null) {
-                return [];
-            }
-            const content = resolveMacros(message.content, names);
-            const timestamp = parseDbTimestamp(message.createdAt).getTime();
-            if (message.role === "user") {
-                return [
-                    {
-                        role: "user",
-                        content: this.userContent(content, message.attachmentImageId, sentImages),
-                        timestamp
-                    }
-                ];
-            }
-            return [
-                {
+        const messages = assembled.messages.map((message): LlmMessage => {
+            if (message.role !== "user") {
+                return {
                     role: "assistant",
-                    content: [{type: "text", text: content}],
+                    content: [{type: "text", text: message.text}],
                     api: "",
                     provider: "",
-                    model: message.model ?? "",
+                    model: "",
                     usage: {
                         input: 0,
                         output: 0,
@@ -652,48 +633,28 @@ export class Llm {
                         cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0}
                     },
                     stopReason: "stop",
-                    timestamp
-                }
-            ];
+                    timestamp: message.timestamp
+                };
+            }
+            if (message.imageId === undefined) {
+                return {role: "user", content: message.text, timestamp: message.timestamp};
+            }
+            // The row is there as long as the id is: deleting an image nulls the reference.
+            const image = this.db.findUnique(
+                this.db.query.selectFrom("image").select(["mimeType", "data"]).where("id", "=", message.imageId)
+            );
+            return {
+                role: "user",
+                content: [
+                    {type: "text", text: message.text},
+                    {type: "image", data: toBase64(image.data), mimeType: image.mimeType}
+                ],
+                timestamp: message.timestamp
+            };
         });
 
-        // The immersion prompt goes last: models weight the end of the system prompt more, and that is where the
-        // commitment to keep going belongs.
-        const systemPrompt = [
-            conversation.prompt,
-            memoriesPrompt(memories.map(memory => memory.content)),
-            imagesPrompt(imageKeywords),
-            conversation.immersionPrompt
-        ]
-            .filter(part => part)
-            .join("\n\n");
-        return {
-            systemPrompt: systemPrompt === "" ? undefined : resolveMacros(systemPrompt, names),
-            messages,
-            tools: imageKeywords.length > 0 ? [rememberTool, showImageTool(imageKeywords)] : [rememberTool]
-        };
-    }
-
-    /** The user's text with the attached image alongside when it is among those sent, or a note about it when not. */
-    private userContent(
-        text: string,
-        attachmentImageId: string | null,
-        sentImages: Set<string>
-    ): UserMessage["content"] {
-        if (attachmentImageId === null) {
-            return text;
-        }
-        if (!sentImages.has(attachmentImageId)) {
-            return `${text}\n\n[The user attached an image here, which is not shown to you.]`;
-        }
-        // The row is there as long as the id is: deleting an image nulls the reference.
-        const image = this.db.findUnique(
-            this.db.query.selectFrom("image").select(["mimeType", "data"]).where("id", "=", attachmentImageId)
-        );
-        return [
-            {type: "text", text},
-            {type: "image", data: toBase64(image.data), mimeType: image.mimeType}
-        ];
+        const systemPrompt = assembled.systemParts.map(part => part.text).join("\n\n");
+        return {systemPrompt: systemPrompt === "" ? undefined : systemPrompt, messages, tools: assembled.tools};
     }
 
     private notify(): void {

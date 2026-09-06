@@ -1,0 +1,101 @@
+import type {Tool} from "@earendil-works/pi-ai";
+import type {Selectable} from "kysely";
+
+import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
+import {parseDbTimestamp} from "../data/timestamps.ts";
+import type {Conversation, Message} from "../db/schema.ts";
+
+import {imagesPrompt, showImageTool} from "./characterImages.ts";
+import {memoriesPrompt, rememberTool} from "./memories.ts";
+
+/** How many of the newest attached images are sent as pixels; the rest are only mentioned. */
+const maxImagesSent = 3;
+
+/** A quarter of the characters, A rough estimate: good enough to compare parts and watch a budget. */
+export const estimateTextTokens = (text: string): number => Math.ceil(text.length / 4);
+
+/** The attachments among the messages that go to the model as pixels: the newest few, since each costs tokens every turn. */
+export const sentAttachmentImageIds = (messages: Pick<Selectable<Message>, "attachmentImageId">[]): string[] =>
+    messages
+        .flatMap(message => (message.attachmentImageId === null ? [] : [message.attachmentImageId]))
+        .slice(-maxImagesSent);
+
+/** One layer of the system prompt, so the inspector can name where each bit came from. */
+type PromptPart = {label: string; text: string};
+
+/** A message as it goes to the model, macros resolved and its attachment either sent or only mentioned. */
+export type PromptMessage = {
+    role: "user" | "assistant";
+    text: string;
+    /** The attachment sent as pixels along with the text, undefined when there is none or the model cannot see it. */
+    imageId: string | undefined;
+    timestamp: number;
+};
+
+/** The whole prompt for a reply, the same thing whether it is sent or only looked at. */
+type AssembledContext = {
+    systemParts: PromptPart[];
+    messages: PromptMessage[];
+    tools: Tool[];
+};
+
+/**
+ * Assembles the prompt for a reply from plain data: the conversation's frozen prompt and immersion prompt, the memories
+ * that apply, the character images the model can show and the chain of messages, with the name macros resolved. Read by
+ * the reply generator to build the request and by the inspector to show what a reply would send.
+ */
+export const assembleContext = ({
+    conversation,
+    characterName,
+    chain,
+    memories,
+    imageKeywords,
+    canSeeImages
+}: {
+    conversation: Pick<Selectable<Conversation>, "prompt" | "immersionPrompt">;
+    characterName: string;
+    /** The reply's message and its chain of parents, newest last. */
+    chain: Pick<Selectable<Message>, "role" | "content" | "createdAt" | "attachmentImageId">[];
+    /** The memory contents that apply, in the order they go into the prompt. */
+    memories: string[];
+    imageKeywords: string[];
+    /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
+    canSeeImages: boolean;
+}): AssembledContext => {
+    const names: MacroNames = {char: characterName, user: defaultUserName};
+    const systemParts = (
+        [
+            {label: "Conversation prompt", text: conversation.prompt},
+            {label: "Memories", text: memoriesPrompt(memories) ?? ""},
+            {label: "Character images", text: imagesPrompt(imageKeywords) ?? ""},
+            {label: "Immersion prompt", text: conversation.immersionPrompt}
+        ] as PromptPart[]
+    )
+        .map(part => ({...part, text: part.text.trim()}))
+        .filter(part => part.text !== "")
+        .map(part => ({...part, text: resolveMacros(part.text, names)}));
+
+    const sentImages = new Set(canSeeImages ? sentAttachmentImageIds(chain) : []);
+    const messages = chain.flatMap<PromptMessage>(message => {
+        // Failed replies that produced nothing have no content to send along.
+        if (message.content === null) {
+            return [];
+        }
+        const timestamp = parseDbTimestamp(message.createdAt).getTime();
+        const imageId =
+            message.attachmentImageId !== null && sentImages.has(message.attachmentImageId)
+                ? message.attachmentImageId
+                : undefined;
+        let text = resolveMacros(message.content, names);
+        if (message.attachmentImageId !== null && imageId === undefined) {
+            text += "\n\n[The user attached an image here, which is not shown to you.]";
+        }
+        return [{role: message.role, text, imageId, timestamp}];
+    });
+
+    const tools: Tool[] = [rememberTool];
+    if (imageKeywords.length > 0) {
+        tools.push(showImageTool(imageKeywords));
+    }
+    return {systemParts, messages, tools};
+};
