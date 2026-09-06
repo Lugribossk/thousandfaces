@@ -13,7 +13,7 @@ import {errorMessage} from "../data/errors.ts";
 import {MessageTree} from "../data/messageTree.ts";
 import {dbNow} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
-import type {Connection, Conversation, Message} from "../db/schema.ts";
+import type {Connection, Conversation} from "../db/schema.ts";
 
 import {assembleContext, type AssembledContext} from "./assembleContext.ts";
 import {showImageToolName} from "./characterImages.ts";
@@ -43,6 +43,16 @@ const flushIntervalMs = 100;
 const maxToolContinuations = 2;
 
 export type Generation = {conversationId: string; messageId: string};
+
+/** What a new assistant message is generated from. */
+type GenerationRequest = {
+    /** The message the new one hangs below, null for a greeting. */
+    parentId: string | null;
+    /** The last message of the chain sent to the model: the parent for a reply, the draft for a rewrite. */
+    leafId: string;
+    /** Set when rewriting the draft at the leaf, empty for a substantially different take. */
+    rewriteDirection?: string;
+};
 
 export type ActiveModel =
     | {
@@ -114,21 +124,42 @@ export class Llm {
 
     /** Generates a reply to the given message with the active connection. Rejects while another reply is being generated. */
     async reply(parentMessageId: string): Promise<void> {
+        const parent = this.db.findUnique(
+            this.db.query.selectFrom("message").selectAll().where("id", "=", parentMessageId)
+        );
+        await this.generate(parent.conversationId, {parentId: parent.id, leafId: parent.id});
+    }
+
+    /**
+     * Rewrites an existing reply into a new sibling of it, from a user-supplied direction. An empty direction asks for
+     * a substantially different take. Streams like a reply, without tools, into the sibling row; the draft stays as a
+     * swipeable alternative. Rejects while another reply is being generated.
+     */
+    async rewrite(targetMessageId: string, direction: string): Promise<void> {
+        const target = this.db.findUnique(
+            this.db.query.selectFrom("message").selectAll().where("id", "=", targetMessageId)
+        );
+        await this.generate(target.conversationId, {
+            parentId: target.parentId,
+            leafId: target.id,
+            rewriteDirection: direction
+        });
+    }
+
+    /**
+     * Streams a new assistant message below the parent. The row is inserted before anything can fail, so the
+     * conversation shows the pending reply and a failure ends up as its error rather than a rejection.
+     */
+    private async generate(conversationId: string, request: GenerationRequest): Promise<void> {
         if (this.current) {
             throw new Error("A reply is already being generated.");
         }
 
         const connection = this.activeConnection();
-        const parent = this.db.findUnique(
-            this.db.query.selectFrom("message").selectAll().where("id", "=", parentMessageId)
-        );
-        const conversationId = parent.conversationId;
         const conversation = this.db.findUnique(
             this.db.query.selectFrom("conversation").selectAll().where("id", "=", conversationId)
         );
-
-        // Inserted first so the conversation shows the pending reply, also when it fails right away.
-        const messageId = this.insertReply(conversationId, parent.id, connection?.id ?? null);
+        const messageId = this.insertReply(conversationId, request.parentId, connection?.id ?? null);
         const abort = new AbortController();
         this.current = {generation: {conversationId, messageId}, abort};
         this.notify();
@@ -139,21 +170,22 @@ export class Llm {
             }
             const resolved = await this.resolveActive(connection, abort.signal);
             this.models.setProvider(resolved.provider);
-            const context = this.buildContext(conversation, parent, resolved.model.input.includes("image"));
+            const context = this.buildContext(conversation, request, resolved.model.input.includes("image"));
             resolved.prepare?.(context);
             log.debug(
-                "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages",
+                "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages, rewrite: {rewrite}",
                 {
                     messageId,
                     conversationId,
                     model: resolved.model.id,
-                    messages: context.messages.length
+                    messages: context.messages.length,
+                    rewrite: request.rewriteDirection !== undefined
                 }
             );
             await this.stream(messageId, resolved, context, connection, conversation, abort.signal);
         } catch (error) {
             const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
-            log.warn("Generating a reply failed: {message}", {message, error});
+            log.warn("Generating reply {messageId} failed: {message}", {messageId, message, error});
             this.resolvedCache = undefined;
             this.finish(messageId, {error: message});
         } finally {
@@ -580,34 +612,38 @@ export class Llm {
     }
 
     /**
-     * The prompt for the next reply, assembled by the shared assembleContext and given the attachments that go as
-     * pixels embedded in.
+     * The prompt for a generation, assembled by the shared assembleContext with the attachments that go as pixels
+     * embedded in. A rewrite sends the chain up to and including the draft, the scene the original was written
+     * against so a prefix cache of normal replies also covers it, followed by the instruction, and offers no tools.
      */
     private buildContext(
         conversation: Selectable<Conversation>,
-        parent: Selectable<Message>,
+        {leafId, rewriteDirection}: GenerationRequest,
         /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
         canSeeImages: boolean
     ): Context {
+        const rewriting = rewriteDirection !== undefined;
         const {name: characterName} = this.db.findUnique(
             this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
         );
-        const memories = activeMemories(this.db, conversation.characterId, conversation.id, parent.id);
-        const imageKeywords = this.db
-            .findAll(
-                this.db.query
-                    .selectFrom("characterImage")
-                    .select("keyword")
-                    .where("characterId", "=", conversation.characterId)
-                    .orderBy("createdAt")
-            )
-            .map(image => image.keyword.trim());
+        const memories = activeMemories(this.db, conversation.characterId, conversation.id, leafId);
+        const imageKeywords = rewriting
+            ? []
+            : this.db
+                  .findAll(
+                      this.db.query
+                          .selectFrom("characterImage")
+                          .select("keyword")
+                          .where("characterId", "=", conversation.characterId)
+                          .orderBy("createdAt")
+                  )
+                  .map(image => image.keyword.trim());
         const tree = new MessageTree(
             this.db.findAll(
                 this.db.query.selectFrom("message").selectAll().where("conversationId", "=", conversation.id)
             )
         );
-        const chain = tree.activePath(parent.id).map(entry => entry.message);
+        const chain = tree.activePath(leafId).map(entry => entry.message);
         const assembled = assembleContext({
             conversation,
             characterName,
@@ -617,10 +653,18 @@ export class Llm {
             canSeeImages
         });
         const systemPrompt = assembled.systemParts.map(part => part.text).join("\n\n");
+        const messages = this.toMessages(assembled);
+        if (rewriting) {
+            messages.push({
+                role: "user",
+                content: rewriteInstruction(characterName, rewriteDirection),
+                timestamp: Date.now()
+            });
+        }
         return {
             systemPrompt: systemPrompt === "" ? undefined : systemPrompt,
-            messages: this.toMessages(assembled),
-            tools: assembled.tools
+            messages,
+            tools: rewriting ? undefined : assembled.tools
         };
     }
 
@@ -633,7 +677,7 @@ export class Llm {
                     content: [{type: "text", text: message.text}],
                     api: "",
                     provider: "",
-                    model: "",
+                    model: message.model ?? "",
                     usage: {
                         input: 0,
                         output: 0,
@@ -662,97 +706,6 @@ export class Llm {
                 timestamp: message.timestamp
             };
         });
-    }
-
-    /**
-     * Rewrites an existing reply into a new sibling of it, from a user-supplied direction. An empty direction asks for
-     * a substantially different take. Streams like a reply, without tools, into the sibling row; the draft stays as a
-     * swipeable alternative.
-     */
-    async rewrite(targetMessageId: string, direction: string): Promise<void> {
-        if (this.current) {
-            throw new Error("A reply is already being generated.");
-        }
-        const target = this.db.findUnique(
-            this.db.query.selectFrom("message").selectAll().where("id", "=", targetMessageId)
-        );
-        const conversation = this.db.findUnique(
-            this.db.query.selectFrom("conversation").selectAll().where("id", "=", target.conversationId)
-        );
-        const connection = this.activeConnection();
-        if (!connection) {
-            throw new Error("No active connection. Pick one in the settings.");
-        }
-
-        // Inserted first so the rewrite shows up as a pending alternative, also when it fails right away.
-        const siblingId = this.insertReply(conversation.id, target.parentId, connection.id);
-        const abort = new AbortController();
-        this.current = {generation: {conversationId: conversation.id, messageId: siblingId}, abort};
-        this.notify();
-
-        try {
-            const resolved = await this.resolveActive(connection, abort.signal);
-            this.models.setProvider(resolved.provider);
-            const context = this.rewriteContext(
-                conversation,
-                target,
-                resolved.model.input.includes("image"),
-                direction
-            );
-            resolved.prepare?.(context);
-            log.debug("Rewriting {messageId} in conversation {conversationId} with {model} from {messages} messages", {
-                messageId: siblingId,
-                conversationId: conversation.id,
-                model: resolved.model.id,
-                messages: context.messages.length
-            });
-            await this.stream(siblingId, resolved, context, connection, conversation, abort.signal);
-        } catch (error) {
-            const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
-            log.warn("Rewriting {messageId} failed: {message}", {messageId: siblingId, message, error});
-            this.resolvedCache = undefined;
-            this.finish(siblingId, {error: message});
-        } finally {
-            this.current = undefined;
-            this.notify();
-        }
-    }
-
-    /** The rewrite prompt: the conversation up to the draft with the frozen prompt, plus the instruction. No tools. */
-    private rewriteContext(
-        conversation: Selectable<Conversation>,
-        target: Selectable<Message>,
-        canSeeImages: boolean,
-        direction: string
-    ): Context {
-        const {name: characterName} = this.db.findUnique(
-            this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
-        );
-        const memories = activeMemories(this.db, conversation.characterId, conversation.id, target.id);
-        const tree = new MessageTree(
-            this.db.findAll(
-                this.db.query.selectFrom("message").selectAll().where("conversationId", "=", conversation.id)
-            )
-        );
-        // The chain up to and including the draft: the scene the original was written against, so a prefix cache of
-        // normal replies also covers this request.
-        const chain = tree.activePath(target.id).map(entry => entry.message);
-        const assembled = assembleContext({
-            conversation,
-            characterName,
-            chain,
-            memories: memories.map(memory => memory.content),
-            imageKeywords: [],
-            canSeeImages
-        });
-        const systemPrompt = assembled.systemParts.map(part => part.text).join("\n\n");
-        return {
-            systemPrompt: systemPrompt === "" ? undefined : systemPrompt,
-            messages: [
-                ...this.toMessages(assembled),
-                {role: "user", content: rewriteInstruction(characterName, direction), timestamp: Date.now()}
-            ]
-        };
     }
 
     private notify(): void {

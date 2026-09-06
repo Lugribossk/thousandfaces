@@ -51,9 +51,12 @@ const InspectorContent = ({
     const llm = useLlm();
     const active = use(llm.activeModel());
 
-    const memories = activeMemories(db, conversation.characterId, conversation.id, conversation.activeLeafId ?? "").map(
-        memory => memory.content
-    );
+    // Memories apply when their source is on the active branch, so without an active leaf none do.
+    const memories = conversation.activeLeafId
+        ? activeMemories(db, conversation.characterId, conversation.id, conversation.activeLeafId).map(
+              memory => memory.content
+          )
+        : [];
     const imageKeywords = db
         .findAll(
             db.query

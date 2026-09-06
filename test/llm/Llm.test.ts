@@ -238,25 +238,26 @@ describe("Llm", () => {
 
             await new Llm(db, resolveFaux).rewrite(draft, "make it shorter");
 
-            const siblings = db
-                .findAll(
-                    db.query
-                        .selectFrom("message")
-                        .selectAll()
-                        .where("parentId", "=", first)
-                        .where("role", "=", "assistant")
-                        .where("completedAt", "is not", null)
-                        .orderBy("createdAt")
-                )
-                .map(message => message.content);
+            const siblings = db.findAll(
+                db.query
+                    .selectFrom("message")
+                    .select(["id", "content"])
+                    .where("parentId", "=", first)
+                    .where("role", "=", "assistant")
+                    .where("completedAt", "is not", null)
+            );
             // Sorted because the draft and its rewrite can share a subsecond timestamp.
-            expect(siblings.sort((a, b) => (a ?? "").localeCompare(b ?? ""))).toEqual(["Take one.", "Take two."]);
+            expect(siblings.map(sibling => sibling.content ?? "").sort((a, b) => a.localeCompare(b))).toEqual([
+                "Take one.",
+                "Take two."
+            ]);
             // The rewrite is the active leaf, the draft stays as a swipeable alternative.
+            const rewritten = siblings.find(sibling => sibling.content === "Take two.")!;
             expect(
                 db.findUnique(
                     db.query.selectFrom("conversation").select("activeLeafId").where("id", "=", conversationId)
                 ).activeLeafId
-            ).not.toBeNull();
+            ).toBe(rewritten.id);
             expect(seen!.system).toBe("You are Perseus.");
             expect(seen!.texts.at(-1)).toContain("Rewrite it following this direction: make it shorter");
             expect(seen!.texts.at(-1)).toContain("The last message above is the current draft of Perseus's reply.");

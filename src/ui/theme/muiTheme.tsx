@@ -1,4 +1,4 @@
-import {createTheme, type Theme} from "@mui/material";
+import {alpha, createTheme, type Theme} from "@mui/material";
 
 import {CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon} from "../icons/Icons.tsx";
 
@@ -42,6 +42,19 @@ export const createMuiTheme = ({mode, palette, typography, shape}: ThemeDefiniti
                         warning: <TriangleAlertIcon fontSize="inherit" />,
                         error: <CircleAlertIcon fontSize="inherit" />
                     }
+                },
+                // Mui's dark standard alerts darken the severity color by 90%, which is nearly black on a warm dark
+                // background like Umber's. A translucent tint of the severity color keeps the background's hue.
+                styleOverrides: {
+                    root: ({theme}) =>
+                        theme.palette.mode === "dark"
+                            ? Object.fromEntries(
+                                  (["success", "info", "warning", "error"] as const).map(severity => [
+                                      `&.MuiAlert-standard.MuiAlert-color${severity[0]!.toUpperCase()}${severity.slice(1)}`,
+                                      {backgroundColor: alpha(theme.palette[severity].main, 0.18)}
+                                  ])
+                              )
+                            : {}
                 }
             },
             MuiButton: {

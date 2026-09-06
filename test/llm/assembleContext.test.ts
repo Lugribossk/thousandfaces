@@ -8,6 +8,7 @@ const message = (role: "user" | "assistant", content: string | null, extra: Reco
     content,
     createdAt: "2026-09-06 12:00:00.000",
     attachmentImageId: null,
+    model: null,
     ...extra
 });
 

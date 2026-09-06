@@ -262,8 +262,8 @@ const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
                         fullWidth
                     />
                     <TextField
-                        label="System prompt"
-                        helperText="The roleplay framing copied into each new conversation."
+                        label="Roleplay prompt"
+                        helperText="The roleplay framing that starts the system prompt of each new conversation."
                         value={profile.roleplayPrompt}
                         onChange={roleplayPrompt => update({roleplayPrompt})}
                         multiline

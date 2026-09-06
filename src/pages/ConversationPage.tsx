@@ -257,13 +257,14 @@ const MessageBubble = memo(function MessageBubble({
                         <PencilIcon fontSize="inherit" />
                     </IconButton>
                 )}
+                {/* A failed reply without text has no draft to rewrite. */}
                 {!editing && !fromUser && !isRoot && (
                     <IconButton
                         title="Rewrite with direction"
                         size="small"
                         onClick={() => actions.current.rewrite(message)}
-                        disabled={busy || pending}
-                        sx={quiet(busy || pending)}
+                        disabled={busy || pending || message.content === null}
+                        sx={quiet(busy || pending || message.content === null)}
                         data-testid="rewrite-message"
                     >
                         <WandSparklesIcon fontSize="inherit" />
@@ -705,13 +706,14 @@ export const ConversationPage = () => {
     /** The message the composer's next send will rewrite, or null for normal chatting. */
     const [rewriteTarget, setRewriteTarget] = useState<Selectable<Message> | null>(null);
 
-    // Escape leaves rewrite mode, like the banner's cancel button.
+    // Escape leaves rewrite mode, like the banner's cancel button, unless it is closing a dialog.
     useEffect(() => {
         if (!rewriteTarget) {
             return;
         }
         const onKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
+            const inDialog = event.target instanceof Element && event.target.closest("[role=dialog]");
+            if (event.key === "Escape" && !inDialog) {
                 setRewriteTarget(null);
             }
         };

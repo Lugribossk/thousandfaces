@@ -11,7 +11,7 @@ import {memoriesPrompt, rememberTool} from "./memories.ts";
 /** How many of the newest attached images are sent as pixels; the rest are only mentioned. */
 const maxImagesSent = 3;
 
-/** A quarter of the characters, A rough estimate: good enough to compare parts and watch a budget. */
+/** A quarter of the characters: a rough estimate, good enough to compare parts and watch a budget. */
 export const estimateTextTokens = (text: string): number => Math.ceil(text.length / 4);
 
 /** The attachments among the messages that go to the model as pixels: the newest few, since each costs tokens every turn. */
@@ -29,6 +29,8 @@ export type PromptMessage = {
     text: string;
     /** The attachment sent as pixels along with the text, undefined when there is none or the model cannot see it. */
     imageId: string | undefined;
+    /** The model that wrote an assistant message, null for user messages. */
+    model: string | null;
     timestamp: number;
 };
 
@@ -55,7 +57,7 @@ export const assembleContext = ({
     conversation: Pick<Selectable<Conversation>, "prompt" | "immersionPrompt">;
     characterName: string;
     /** The reply's message and its chain of parents, newest last. */
-    chain: Pick<Selectable<Message>, "role" | "content" | "createdAt" | "attachmentImageId">[];
+    chain: Pick<Selectable<Message>, "role" | "content" | "createdAt" | "attachmentImageId" | "model">[];
     /** The memory contents that apply, in the order they go into the prompt. */
     memories: string[];
     imageKeywords: string[];
@@ -63,14 +65,12 @@ export const assembleContext = ({
     canSeeImages: boolean;
 }): AssembledContext => {
     const names: MacroNames = {char: characterName, user: defaultUserName};
-    const systemParts = (
-        [
-            {label: "Conversation prompt", text: conversation.prompt},
-            {label: "Memories", text: memoriesPrompt(memories) ?? ""},
-            {label: "Character images", text: imagesPrompt(imageKeywords) ?? ""},
-            {label: "Immersion prompt", text: conversation.immersionPrompt}
-        ] as PromptPart[]
-    )
+    const systemParts: PromptPart[] = [
+        {label: "Conversation prompt", text: conversation.prompt},
+        {label: "Memories", text: memoriesPrompt(memories) ?? ""},
+        {label: "Character images", text: imagesPrompt(imageKeywords) ?? ""},
+        {label: "Immersion prompt", text: conversation.immersionPrompt}
+    ]
         .map(part => ({...part, text: part.text.trim()}))
         .filter(part => part.text !== "")
         .map(part => ({...part, text: resolveMacros(part.text, names)}));
@@ -90,7 +90,7 @@ export const assembleContext = ({
         if (message.attachmentImageId !== null && imageId === undefined) {
             text += "\n\n[The user attached an image here, which is not shown to you.]";
         }
-        return [{role: message.role, text, imageId, timestamp}];
+        return [{role: message.role, text, imageId, model: message.model, timestamp}];
     });
 
     const tools: Tool[] = [rememberTool];
