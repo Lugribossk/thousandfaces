@@ -15,7 +15,7 @@ const LucideSvg = styled(SvgIcon)({
  */
 export const createIcon = (name: string, content: ReactNode): FunctionComponent<SvgIconProps> => {
     const Icon: FunctionComponent<SvgIconProps> & {muiName: string} = ({ref, ...props}) => (
-        <LucideSvg ref={ref} data-testid={`${name}Icon`} strokeWidth={2} {...props}>
+        <LucideSvg ref={ref} data-testid={`${name}Icon`} strokeWidth={1.5} {...props}>
             {content}
         </LucideSvg>
     );

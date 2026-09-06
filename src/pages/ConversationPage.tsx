@@ -1,8 +1,14 @@
 import {
+    Alert,
     Box,
+    Button,
+    CardContent,
     CircularProgress,
+    DialogActions,
+    DialogContent,
     Divider,
     IconButton,
+    MenuItem,
     Paper,
     Popover,
     Stack,
@@ -12,7 +18,7 @@ import {
 } from "@mui/material";
 import type {Selectable} from "kysely";
 import {memo, type RefObject, Suspense, use, useEffect, useRef, useState} from "react";
-import {useParams} from "wouter";
+import {useLocation, useParams} from "wouter";
 
 import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
 import {MessageTree, type PathEntry} from "../data/messageTree.ts";
@@ -20,14 +26,21 @@ import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Message} from "../db/schema.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
+import {suggestConversationName} from "../llm/suggestions.ts";
+import {CardHeader} from "../ui/CardHeader.tsx";
+import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
+import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
+import {useForm} from "../ui/form/useForm.ts";
 import {
     CheckIcon,
     ChevronLeftIcon,
     ChevronRightIcon,
+    EllipsisVerticalIcon,
     PencilIcon,
     RefreshCwIcon,
+    SparklesIcon,
     Trash2Icon,
     XIcon
 } from "../ui/icons/Icons.tsx";
@@ -36,6 +49,7 @@ import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
 import {MessageText} from "./MessageText.tsx";
 import {PageHeader} from "./PageHeader.tsx";
+import {ThinkingBlock} from "./ThinkingBlock.tsx";
 
 /** What the page does when a message's controls are used. */
 type MessageActions = {
@@ -142,14 +156,7 @@ const MessageBubble = memo(function MessageBubble({
                     }}
                 >
                     {message.thinking !== null && (
-                        <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{userSelect: "text"}}
-                            data-testid="message-thinking"
-                        >
-                            {message.thinking}
-                        </Typography>
+                        <ThinkingBlock thinking={message.thinking} streaming={pending && message.content === null} />
                     )}
                     {message.content !== null && <MessageText text={resolveMacros(message.content, names)} />}
                     {pending && empty && <CircularProgress size={16} data-testid="reply-pending" />}
@@ -165,7 +172,7 @@ const MessageBubble = memo(function MessageBubble({
                     )}
                 </Paper>
             )}
-            <Stack direction="row" sx={{alignItems: "center", alignSelf: "flex-start"}} data-testid="message-controls">
+            <Stack direction="row" sx={{alignItems: "center"}} data-testid="message-controls">
                 {editing && (
                     <>
                         <Tooltip title="Save">
@@ -211,13 +218,14 @@ const MessageBubble = memo(function MessageBubble({
                         </IconButton>
                     </>
                 )}
-                {!editing && canRegenerate && (
+                {/* Kept as an invisible placeholder on the user's messages so the icons line up across bubbles. */}
+                {!editing && !isRoot && (
                     <IconButton
                         size="small"
                         onClick={onRegenerate}
-                        disabled={busy}
-                        sx={quiet(busy)}
-                        data-testid="regenerate"
+                        disabled={busy || !canRegenerate}
+                        sx={{...quiet(busy), ...(canRegenerate ? {} : {visibility: "hidden"})}}
+                        data-testid={canRegenerate ? "regenerate" : undefined}
                     >
                         <RefreshCwIcon fontSize="inherit" />
                     </IconButton>
@@ -238,8 +246,8 @@ const MessageBubble = memo(function MessageBubble({
                         size="small"
                         onClick={onDelete}
                         disabled={busy}
-                        // Set apart from the other controls so it is harder to hit by mistake.
-                        sx={{ml: 2, ...quiet(busy)}}
+                        // At the far right, away from the other controls so it is harder to hit by mistake.
+                        sx={{ml: "auto", ...quiet(busy)}}
                         data-testid="delete-message"
                     >
                         <Trash2Icon fontSize="inherit" />
@@ -294,6 +302,9 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
                     value={fraction * 100}
                     size={24}
                     color={nearlyFull ? "error" : "primary"}
+                    // A faint full circle behind the arc, so the free part reads as the rest of the ring.
+                    enableTrackSlot
+                    sx={{"& .MuiCircularProgress-track": {color: "text.disabled"}}}
                 />
             </IconButton>
             <Popover
@@ -302,15 +313,14 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
                 onClose={() => setAnchor(null)}
                 anchorOrigin={{vertical: "bottom", horizontal: "right"}}
                 transformOrigin={{vertical: "top", horizontal: "right"}}
-                slotProps={{paper: {"data-testid": "context-usage-panel", sx: {p: 2, width: 280}} as object}}
+                slotProps={{paper: {"data-testid": "context-usage-panel", sx: {width: 280}} as object}}
             >
-                <Stack spacing={1.5}>
-                    <Box>
-                        <Typography variant="h3">Context usage</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                            {`${formatTokens(used)} of ${formatTokens(active.contextWindow)} tokens · ${Math.round(fraction * 100)}%`}
-                        </Typography>
-                    </Box>
+                {/* The popover's paper is the card itself. */}
+                <CardHeader
+                    title="Context usage"
+                    subheader={`${formatTokens(used)} of ${formatTokens(active.contextWindow)} tokens · ${Math.round(fraction * 100)}%`}
+                />
+                <CardContent component={Stack} spacing={1.5}>
                     <Stack direction="row" sx={{height: 8, borderRadius: 1, overflow: "hidden"}}>
                         {segments.map(segment => (
                             <Box
@@ -336,7 +346,7 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
                         Measured on the last reply. The split between the prompt and the conversation is estimated from
                         their lengths.
                     </Typography>
-                </Stack>
+                </CardContent>
             </Popover>
         </>
     );
@@ -399,8 +409,83 @@ const useFollowTail = (content: unknown) => {
     return {ref, onScroll};
 };
 
+const RenameConversationDialog = ({
+    conversationId,
+    name,
+    characterName,
+    messages,
+    onClose
+}: {
+    conversationId: string;
+    name: string;
+    characterName: string;
+    /** The active branch, which the suggested name is based on. */
+    messages: Selectable<Message>[];
+    onClose: () => void;
+}) => {
+    const db = useDb();
+    const llm = useLlm();
+    const [suggesting, setSuggesting] = useState(false);
+    const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
+    const form = useForm({
+        initialValues: {name},
+        validate: {name: value => value.trim() === "" && "The name cannot be empty."},
+        onSubmit: values => {
+            db.run(
+                db.query.updateTable("conversation").set({name: values.name.trim()}).where("id", "=", conversationId)
+            );
+            onClose();
+        }
+    });
+
+    const suggest = async () => {
+        setSuggesting(true);
+        setSuggestError(undefined);
+        try {
+            form.setValues({name: await suggestConversationName(llm, messages, characterName)});
+        } catch (error) {
+            setSuggestError(error instanceof Error ? error.message : String(error));
+        } finally {
+            setSuggesting(false);
+        }
+    };
+
+    return (
+        <DialogWithClose title="Rename conversation" onClose={onClose} testId="rename-conversation-dialog">
+            <DialogContent>
+                <Stack spacing={1}>
+                    <TextField {...form.field("name")} label="Name" autoFocus fullWidth testId="conversation-name" />
+                    {suggestError && (
+                        <Alert severity="error" onClose={() => setSuggestError(undefined)} data-testid="suggest-error">
+                            {suggestError}
+                        </Alert>
+                    )}
+                </Stack>
+            </DialogContent>
+            <DialogActions>
+                <Button
+                    variant="text"
+                    startIcon={<SparklesIcon />}
+                    onClick={() => void suggest()}
+                    loading={suggesting}
+                    disabled={form.submitting}
+                    sx={{mr: "auto"}}
+                    data-testid="suggest-conversation-name"
+                >
+                    Suggest
+                </Button>
+                <Button onClick={onClose}>Cancel</Button>
+                <Button variant="contained" {...form.submitButton} data-testid="save-conversation-name">
+                    Save
+                </Button>
+            </DialogActions>
+        </DialogWithClose>
+    );
+};
+
 export const ConversationPage = () => {
     const {conversationId} = useParams<{conversationId: string}>();
+    const [, navigate] = useLocation();
     const db = useDb("character", "conversation", "message");
     const llm = useLlm();
 
@@ -462,6 +547,18 @@ export const ConversationPage = () => {
         tx.commit();
     };
 
+    const [renaming, setRenaming] = useState(false);
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
+    /** The messages and their memories go with it through the cascading foreign keys. */
+    const deleteConversation = () => {
+        if (llm.generation?.conversationId === conversationId) {
+            llm.stop();
+        }
+        // Leave first, so the page is not rendered against a row that is gone.
+        navigate(`/characters/${conversation.characterId}`);
+        db.run(db.query.deleteFrom("conversation").where("id", "=", conversationId));
+    };
+
     // Refreshed every render so the memoized bubbles always reach the handlers closing over the current tree.
     const actions = useRef<MessageActions>({
         swipe: swipeTo,
@@ -496,7 +593,48 @@ export const ConversationPage = () => {
                 <Suspense>
                     <ContextUsage path={path} prompt={conversation.prompt} />
                 </Suspense>
+                <DropdownButton icon={<EllipsisVerticalIcon />} align="end" data-testid="conversation-menu">
+                    <MenuItem onClick={() => setRenaming(true)} data-testid="rename-conversation">
+                        Rename conversation
+                    </MenuItem>
+                    <MenuItem onClick={() => setConfirmingDelete(true)} data-testid="delete-conversation">
+                        Delete conversation
+                    </MenuItem>
+                </DropdownButton>
             </PageHeader>
+            {renaming && (
+                <RenameConversationDialog
+                    conversationId={conversationId}
+                    name={conversation.name}
+                    characterName={conversation.characterName}
+                    messages={path.map(entry => entry.message)}
+                    onClose={() => setRenaming(false)}
+                />
+            )}
+            {confirmingDelete && (
+                <DialogWithClose
+                    title="Delete conversation"
+                    onClose={() => setConfirmingDelete(false)}
+                    testId="delete-conversation-dialog"
+                >
+                    <DialogContent>
+                        <Typography>
+                            {`Delete "${conversation.name}" with all of its messages? Memories the character saved during it are removed too.`}
+                        </Typography>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={() => setConfirmingDelete(false)}>Cancel</Button>
+                        <Button
+                            variant="contained"
+                            color="error"
+                            onClick={deleteConversation}
+                            data-testid="confirm-delete-conversation"
+                        >
+                            Delete
+                        </Button>
+                    </DialogActions>
+                </DialogWithClose>
+            )}
             <ScrollArea ref={tail.ref} onScroll={tail.onScroll} spacing={1.5} padding={2} data-testid="messages">
                 {path.map(entry => (
                     <MessageBubble

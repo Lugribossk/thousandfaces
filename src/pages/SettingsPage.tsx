@@ -1,21 +1,11 @@
-import {
-    Box,
-    Button,
-    Card,
-    CardContent,
-    CardHeader,
-    IconButton,
-    MenuItem,
-    Stack,
-    Tooltip,
-    Typography
-} from "@mui/material";
+import {Box, Button, Card, CardContent, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
 import type {Selectable} from "kysely";
 import {useState} from "react";
 
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Connection, ModelProfile} from "../db/schema.ts";
 import {type ConnectionProvider, providerInfo} from "../llm/connections.ts";
+import {CardHeader} from "../ui/CardHeader.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
@@ -26,8 +16,6 @@ import {PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
 import {PageHeader} from "./PageHeader.tsx";
 
 const providers = Object.keys(providerInfo) as ConnectionProvider[];
-
-const cardHeaderSlots = {title: {variant: "h3"}, subheader: {variant: "caption"}} as const;
 
 const ConnectionCard = ({connection}: {connection: Selectable<Connection>}) => {
     const db = useDb("connection");
@@ -41,7 +29,6 @@ const ConnectionCard = ({connection}: {connection: Selectable<Connection>}) => {
             <CardHeader
                 title={connection.name}
                 subheader={label}
-                slotProps={cardHeaderSlots}
                 action={
                     <Tooltip title="Delete connection">
                         <IconButton
@@ -162,7 +149,6 @@ const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
             <CardHeader
                 title={profile.name}
                 subheader={profile.pattern}
-                slotProps={cardHeaderSlots}
                 action={
                     <Tooltip title="Delete profile">
                         <IconButton

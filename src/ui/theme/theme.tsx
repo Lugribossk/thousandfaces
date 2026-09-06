@@ -10,6 +10,8 @@ declare module "@mui/material/styles" {
     interface TypeText {
         /** Spoken lines in roleplay messages, set apart from the narration around them. */
         dialogue: string;
+        /** Actions in roleplay messages, the text between asterisks. */
+        action: string;
     }
 }
 
@@ -23,7 +25,7 @@ const palettes: Record<ColorSchemeMode, ThemeOptions["palette"]> = {
         info: {main: "#60a5fa", light: "#93c5fd", dark: "#3b82f6", contrastText: "#000000"},
         warning: {main: "#fbbf24", light: "#fcd34d", dark: "#f59e0b", contrastText: "#000000"},
         error: {main: "#f87171", light: "#fca5a5", dark: "#ef4444", contrastText: "#ffffff"},
-        text: {primary: "#e5e5e5", secondary: "#a1a1aa", dialogue: "#f2c179"},
+        text: {primary: "#e5e5e5", secondary: "#a1a1aa", dialogue: "#f2c179", action: "#b8a9e6"},
         background: {default: "#1a1a1a", paper: "#242428"},
         divider: "#3a3a40"
     },
@@ -34,7 +36,7 @@ const palettes: Record<ColorSchemeMode, ThemeOptions["palette"]> = {
         info: {main: "#0284c7", light: "#0ea5e9", dark: "#0369a1", contrastText: "#ffffff"},
         warning: {main: "#d97706", light: "#f59e0b", dark: "#b45309", contrastText: "#ffffff"},
         error: {main: "#dc2626", light: "#ef4444", dark: "#b91c1c", contrastText: "#ffffff"},
-        text: {primary: "#18181b", secondary: "#71717a", dialogue: "#9a5b00"},
+        text: {primary: "#18181b", secondary: "#71717a", dialogue: "#9a5b00", action: "#6b4fbb"},
         background: {default: "#f4f4f5", paper: "#ffffff"},
         divider: "#d4d4d8"
     }
@@ -57,29 +59,6 @@ const buildTheme = (mode: ColorSchemeMode): Theme =>
             button: {fontSize: 14, fontWeight: 500, lineHeight: 20 / 14, textTransform: "none"}
         },
         components: {
-            MuiCssBaseline: {
-                // The app fills the window, with the root a column for the page to grow in.
-                styleOverrides: {
-                    "html, body, #root": {height: "100%"},
-                    "#root": {display: "flex", flexDirection: "column"}
-                }
-            },
-            // Labels and controls are not selectable, so a drag over chrome never selects them. Text meant for reading or
-            // copying, like messages, opts back in.
-            MuiTypography: {styleOverrides: {root: {userSelect: "none"}}},
-            MuiButtonBase: {
-                // Anything clickable with an href navigates with the router.
-                defaultProps: {LinkComponent: MuiWouterLink},
-                styleOverrides: {root: {userSelect: "none"}}
-            },
-            MuiLink: {defaultProps: {component: MuiWouterLink, underline: "hover"}},
-            // Flat bordered surfaces throughout rather than shadows.
-            MuiPaper: {defaultProps: {variant: "outlined"}},
-            MuiButton: {defaultProps: {disableElevation: true}},
-            MuiTextField: {defaultProps: {size: "small"}},
-            MuiTooltip: {defaultProps: {enterDelay: 500}},
-            // Gaps rather than margins between the children, so a child's own margin is not doubled up.
-            MuiStack: {defaultProps: {useFlexGap: true}},
             MuiAlert: {
                 defaultProps: {
                     iconMapping: {
@@ -90,14 +69,147 @@ const buildTheme = (mode: ColorSchemeMode): Theme =>
                     }
                 }
             },
-            // Lucide's strokes are drawn for 24px, so they thicken a little when small and thin out when large.
-            MuiSvgIcon: {styleOverrides: {fontSizeSmall: {strokeWidth: 2.2}, fontSizeLarge: {strokeWidth: 1.6}}},
-            MuiIconButton: {
-                styleOverrides: {sizeSmall: {fontSize: 16, "& .MuiSvgIcon-root": {strokeWidth: 2.2}}}
+            MuiButton: {
+                defaultProps: {
+                    disableElevation: true
+                }
             },
-            MuiListItemIcon: {styleOverrides: {root: {minWidth: 36}}},
-            MuiCardContent: {styleOverrides: {root: {"&:last-child": {paddingBottom: 16}}}},
-            MuiDialogActions: {styleOverrides: {root: ({theme}) => ({padding: theme.spacing(1, 2, 2)})}}
+            MuiButtonBase: {
+                // Anything clickable with an href navigates with the router.
+                defaultProps: {
+                    LinkComponent: MuiWouterLink
+                },
+                styleOverrides: {
+                    root: {
+                        userSelect: "none"
+                    }
+                }
+            },
+            MuiCardActions: {
+                // Lined up with the content's 16px padding instead of Mui's 8px, with the content's bottom padding as
+                // the gap above.
+                styleOverrides: {
+                    root: ({theme}) => ({
+                        padding: theme.spacing(0, 2, 2)
+                    })
+                }
+            },
+            MuiCardContent: {
+                styleOverrides: {
+                    root: {
+                        "&:last-child": {
+                            paddingBottom: 16
+                        }
+                    }
+                }
+            },
+            MuiCssBaseline: {
+                // The app fills the window, with the root a column for the page to grow in.
+                styleOverrides: {
+                    "html, body, #root": {
+                        height: "100%"
+                    },
+                    "#root": {
+                        display: "flex",
+                        flexDirection: "column"
+                    }
+                }
+            },
+            MuiDialog: {
+                defaultProps: {
+                    fullWidth: true
+                }
+            },
+            MuiDialogActions: {
+                styleOverrides: {
+                    root: ({theme}) => ({
+                        padding: theme.spacing(1, 2, 2)
+                    })
+                }
+            },
+            MuiDialogContent: {
+                // Mui drops the top padding after a title, which clips the floating label of a field on the first row.
+                styleOverrides: {
+                    root: {
+                        ".MuiDialogTitle-root + &": {
+                            paddingTop: 8
+                        }
+                    }
+                }
+            },
+            MuiIconButton: {
+                styleOverrides: {
+                    sizeSmall: {
+                        padding: 6,
+                        fontSize: 16
+                        // "& .MuiSvgIcon-root": {
+                        //     strokeWidth: 2.2
+                        // }
+                    },
+                    sizeLarge: {
+                        padding: 8,
+                        fontSize: 32
+                        // "& .MuiSvgIcon-root": {
+                        //     strokeWidth: 1.6
+                        // }
+                    }
+                }
+            },
+            MuiLink: {
+                defaultProps: {
+                    component: MuiWouterLink,
+                    underline: "hover"
+                }
+            },
+            MuiListItemIcon: {
+                styleOverrides: {
+                    root: {
+                        minWidth: 36
+                    }
+                }
+            },
+            MuiPaper: {
+                // Flat bordered surfaces throughout rather than shadows.
+                defaultProps: {
+                    variant: "outlined"
+                }
+            },
+            MuiStack: {
+                // Gaps rather than margins between the children, so a child's own margin is not doubled up.
+                defaultProps: {
+                    useFlexGap: true
+                }
+            },
+            MuiSvgIcon: {
+                // Lucide's strokes are drawn for 24px, so they thicken a little when small and thin out when large.
+                // styleOverrides: {
+                //     fontSizeSmall: {
+                //         strokeWidth: 2.2
+                //     },
+                //     fontSizeLarge: {
+                //         strokeWidth: 1.6
+                //     }
+                // }
+            },
+            MuiTextField: {
+                defaultProps: {
+                    size: "small"
+                }
+            },
+            MuiTooltip: {
+                defaultProps: {
+                    enterDelay: 500
+                }
+            },
+            MuiTypography: {
+                // Labels and controls are not selectable, so a drag over chrome never selects them. Text meant for
+                // reading or copying, like messages, opts back in.
+                styleOverrides: {
+                    root: {
+                        userSelect: "none"
+                    }
+                }
+            }
         }
     });
 

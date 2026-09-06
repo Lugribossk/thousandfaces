@@ -13,10 +13,11 @@ import {
     Tooltip,
     Typography
 } from "@mui/material";
-import {useState} from "react";
+import {type DragEvent, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {exportCharacterCard, importCharacterCard} from "../characters/characterCard.ts";
+import {MessageTree} from "../data/messageTree.ts";
 import {formatDbTimestamp} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
@@ -39,29 +40,109 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
     const [, navigate] = useLocation();
     const [importing, setImporting] = useState(false);
     const [importError, setImportError] = useState<string | undefined>(undefined);
+    const [dropping, setDropping] = useState(false);
 
     const characters = db.findAll(db.query.selectFrom("character").selectAll().orderBy("name"));
 
+    /** Imports the cards and opens the last one. A bad file stops there, with the ones before it already imported. */
+    const importCards = (files: {name: string; data: Uint8Array}[]) => {
+        setImportError(undefined);
+        let lastId: string | undefined;
+        try {
+            for (const file of files) {
+                try {
+                    lastId = importCharacterCard(db, file.data, file.name);
+                } catch (error) {
+                    throw new Error(`${file.name}: ${error instanceof Error ? error.message : String(error)}`);
+                }
+            }
+        } catch (error) {
+            setImportError(error instanceof Error ? error.message : String(error));
+        }
+        if (lastId) {
+            navigate(`/characters/${lastId}`);
+        }
+    };
+
     const importCard = async () => {
         setImporting(true);
-        setImportError(undefined);
         try {
             const file = await window.files.openFile({
                 title: "Import a character card",
                 filters: [{name: "Character cards", extensions: ["png", "json"]}]
             });
             if (file) {
-                navigate(`/characters/${importCharacterCard(db, file.data, file.name)}`);
+                importCards([file]);
             }
-        } catch (error) {
-            setImportError(error instanceof Error ? error.message : String(error));
+        } finally {
+            setImporting(false);
+        }
+    };
+
+    const hasFiles = (event: DragEvent<HTMLElement>) => event.dataTransfer.types.includes("Files");
+    const onDrop = async (event: DragEvent<HTMLElement>) => {
+        event.preventDefault();
+        setDropping(false);
+        setImporting(true);
+        try {
+            const files = await Promise.all(
+                Array.from(event.dataTransfer.files).map(async file => ({
+                    name: file.name,
+                    data: new Uint8Array(await file.arrayBuffer())
+                }))
+            );
+            importCards(files);
         } finally {
             setImporting(false);
         }
     };
 
     return (
-        <Stack sx={{width: sidebarWidth, flexShrink: 0, borderRight: 1, borderColor: "divider"}}>
+        <Stack
+            onDragOver={event => {
+                if (hasFiles(event)) {
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = "copy";
+                    setDropping(true);
+                }
+            }}
+            // Leaving for a child element fires this too, so only a leave to outside the list ends the highlight.
+            onDragLeave={event => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                    setDropping(false);
+                }
+            }}
+            onDrop={event => void onDrop(event)}
+            sx={{
+                width: sidebarWidth,
+                flexShrink: 0,
+                borderRight: 1,
+                borderColor: "divider",
+                position: "relative"
+            }}
+            data-testid="character-sidebar"
+        >
+            {dropping && (
+                <Stack
+                    sx={{
+                        position: "absolute",
+                        inset: 0,
+                        zIndex: 1,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        bgcolor: "background.default",
+                        opacity: 0.9,
+                        outline: 2,
+                        outlineStyle: "solid",
+                        outlineColor: "primary.main",
+                        outlineOffset: -2,
+                        pointerEvents: "none"
+                    }}
+                    data-testid="drop-hint"
+                >
+                    <Typography color="primary">Drop character cards to import</Typography>
+                </Stack>
+            )}
             <PageHeader title="Characters" variant="h3">
                 <Tooltip title="UI gallery">
                     <IconButton href="/gallery">
@@ -98,16 +179,16 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
             {characters.length === 0 && <Empty>No characters yet.</Empty>}
             {characters.length > 0 && (
                 <ScrollArea padding={1} data-testid="character-list">
-                    <List disablePadding>
+                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
                         {characters.map(character => (
                             <ListItemButton
                                 key={character.id}
                                 href={`/characters/${character.id}`}
                                 selected={character.id === selectedId}
-                                sx={{borderRadius: 1}}
+                                sx={{borderRadius: 1, py: 1}}
                             >
-                                <ListItemIcon>
-                                    <Avatar imageId={character.avatarImageId} name={character.name} size={24} />
+                                <ListItemIcon sx={{minWidth: 52}}>
+                                    <Avatar imageId={character.avatarImageId} name={character.name} size={40} />
                                 </ListItemIcon>
                                 <ListItemText primary={character.name} slotProps={{primary: {noWrap: true}}} />
                             </ListItemButton>
@@ -138,6 +219,20 @@ const ConversationList = ({characterId}: {characterId: string}) => {
             .selectAll()
             .where("characterId", "=", characterId)
             .orderBy("createdAt", "desc")
+    );
+    // Only the messages on each conversation's active branch count, not the swiped-away alternatives.
+    const messages = db.findAll(
+        db.query
+            .selectFrom("message")
+            .selectAll()
+            .where("conversationId", "in", conversations.length > 0 ? conversations.map(c => c.id) : [""])
+    );
+    const messageCounts = new Map(
+        conversations.map(conversation => {
+            const tree = new MessageTree(messages.filter(message => message.conversationId === conversation.id));
+            const count = tree.activePath(conversation.activeLeafId).length;
+            return [conversation.id, `${count} ${count === 1 ? "message" : "messages"}`];
+        })
     );
     // The card is embedded in the avatar, which only PNG can carry.
     const canExport = character.avatarMimeType === "image/png";
@@ -211,7 +306,7 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                                 </ListItemIcon>
                                 <ListItemText
                                     primary={conversation.name}
-                                    secondary={formatDbTimestamp(conversation.createdAt)}
+                                    secondary={`${formatDbTimestamp(conversation.createdAt)} · ${messageCounts.get(conversation.id)}`}
                                     slotProps={{primary: {noWrap: true}, secondary: {noWrap: true}}}
                                 />
                             </ListItemButton>

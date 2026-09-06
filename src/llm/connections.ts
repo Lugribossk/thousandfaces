@@ -116,6 +116,25 @@ const resolveLlamacpp = async (connection: Selectable<Connection>, signal: Abort
     return {provider, model};
 };
 
+/** Something shaped like what the utility asked for, told apart by the output shape its system prompt describes. */
+const dummyUtilityAnswer = (context: Context): string => {
+    const system = context.systemPrompt ?? "";
+    const prompt = context.messages.at(-1)?.content;
+    const dummyScenario = (n: number) => ({
+        title: `Dummy scene ${n}`,
+        scenario: `Dummy scenario number ${n}, at dusk in a dummy setting. Nothing much happens in it, and the question is whether anything will.`,
+        opening: `*{{char}} looks up from the dummy scene.* "Ah, {{user}}. Scene ${n}, is it?"`
+    });
+    if (system.includes('"scenarios"')) {
+        const count = Number(/Propose (\d+)/.exec(typeof prompt === "string" ? prompt : "")?.[1] ?? 3);
+        return JSON.stringify({scenarios: Array.from({length: count}, (_, i) => dummyScenario(i + 1))});
+    }
+    if (system.includes("changed scenario")) {
+        return JSON.stringify({...dummyScenario(0), title: "Changed dummy scene"});
+    }
+    return "A dummy answer";
+};
+
 /** Scripted replies are queued on the handle, so the same one must be reused between generations. */
 const fauxHandles = new Map<string, FauxProviderHandle>();
 
@@ -131,6 +150,11 @@ const resolveFaux = (connection: Selectable<Connection>): ResolvedModel => {
         provider: handle.provider,
         model: handle.getModel(),
         prepare: context => {
+            // Utility completions have no tools and a long prompt, which is too much to echo back at 40 tokens/s.
+            if (!context.tools) {
+                handle.setResponses([fauxAssistantMessage(dummyUtilityAnswer(context))]);
+                return;
+            }
             const last = context.messages.at(-1);
             const prompt = last?.role === "user" && typeof last.content === "string" ? last.content : "";
             handle.setResponses([

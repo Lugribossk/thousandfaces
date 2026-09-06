@@ -388,6 +388,40 @@ describe("Llm", () => {
         expect(replies()[0].error).toContain("No active connection");
     });
 
+    describe("complete", () => {
+        it("answers a one-off prompt as text without touching the message table", async () => {
+            faux.setResponses([
+                context => fauxAssistantMessage(`${context.systemPrompt}|${context.messages[0]!.content as string}`)
+            ]);
+
+            const answer = await new Llm(db, resolveFaux).complete({systemPrompt: "Be brief.", prompt: "Name this"});
+
+            expect(answer).toBe("Be brief.|Name this");
+            expect(db.findAll(db.query.selectFrom("message").selectAll())).toHaveLength(0);
+        });
+
+        it("runs alongside a reply being generated", async () => {
+            const userId = insertMessage("user", "Hello");
+            faux.setResponses([fauxAssistantMessage("Hi there"), fauxAssistantMessage("A title")]);
+            const llm = new Llm(db, resolveFaux);
+
+            const generation = llm.reply(userId);
+            const answer = await llm.complete({prompt: "Name this"});
+            await generation;
+
+            expect(answer).toBe("A title");
+            expect(replies()[0].content).toBe("Hi there");
+        });
+
+        it("rejects when there is no active connection", async () => {
+            db.run(db.query.updateTable("setting").set({activeConnectionId: null}).where("id", "=", 1));
+
+            await expect(new Llm(db, resolveFaux).complete({prompt: "Name this"})).rejects.toThrow(
+                "No active connection"
+            );
+        });
+    });
+
     it("marks replies left unfinished by a previous run as failed", () => {
         db.run(db.query.insertInto("message").values({conversationId, role: "assistant", content: "Half a re"}));
 

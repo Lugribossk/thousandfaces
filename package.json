@@ -59,6 +59,7 @@
         "@types/node": "26.4.1",
         "@types/react": "19.2.18",
         "@types/react-dom": "19.2.7",
+        "@vitejs/plugin-react": "6.1.1",
         "electron": "44.2.0",
         "jsdom": "30.0.1",
         "kysely-codegen": "0.20.0",

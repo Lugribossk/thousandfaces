@@ -4,7 +4,6 @@ import {
     Card,
     CardActions,
     CardContent,
-    CardHeader,
     DialogActions,
     DialogContent,
     IconButton,
@@ -16,6 +15,7 @@ import {
 } from "@mui/material";
 import {type ReactNode, useState} from "react";
 
+import {CardHeader} from "../ui/CardHeader.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
@@ -260,7 +260,6 @@ export const GalleryPage = () => (
                     <CardHeader
                         title="Headline"
                         subheader="Subheader"
-                        slotProps={{title: {variant: "h3"}, subheader: {variant: "caption"}}}
                         action={
                             <IconButton>
                                 <PlusIcon />

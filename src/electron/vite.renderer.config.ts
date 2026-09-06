@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import react from "@vitejs/plugin-react";
 import {defineConfig} from "vite";
 
 // Serves the renderer in dev and builds it for main to serve on its own scheme, see main.ts. It has no Node access, so a
@@ -8,6 +9,7 @@ import {defineConfig} from "vite";
 export default defineConfig({
     // The renderer's entry is src/index.html.
     root: path.join(import.meta.dirname, ".."),
+    plugins: [react()],
     build: {
         outDir: "../target/electron/renderer",
         emptyOutDir: true,

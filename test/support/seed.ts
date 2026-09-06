@@ -153,7 +153,8 @@ export const seed = (db: Database): void => {
     addMessage(
         {
             role: "assistant",
-            thinking: "The traveler wants the tale told plainly, without boasting.",
+            thinking:
+                "The traveler wants the tale told plainly, without boasting.\n\nOpen with the shield, then admit the shaking hand.",
             content:
                 '*{{char}} turns the shield over in his hands, watching the firelight slide across the bronze.* "Through the bronze she was only a shape, a shimmer of scales. My hand shook." *He sets it down.* "I let it. A steady hand is for men who have not yet understood what they are about to do, and I *had* understood."\n\nThe fire cracks. Somewhere down the road a dog barks twice and falls silent.',
             model: "gemma-4-12b",

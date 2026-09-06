@@ -71,6 +71,15 @@ export const activeMemories = (
             .orderBy("memory.id")
     );
 
+/**
+ * The memories a conversation that has not started yet would begin with: those on the active branch of each of the
+ * character's conversations plus those added by hand. The ids that match nothing stand for the conversation to come.
+ */
+export const startingMemories = (
+    db: Database<Pick<DB, "conversation" | "memory" | "message">>,
+    characterId: string
+): Selectable<Memory>[] => activeMemories(db, characterId, "", "");
+
 /** The prompt section listing the memories, or undefined when there are none so nothing is appended. */
 export const memoriesPrompt = (contents: string[]): string | undefined => {
     if (contents.length === 0) {

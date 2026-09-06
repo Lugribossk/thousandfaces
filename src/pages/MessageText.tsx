@@ -1,8 +1,28 @@
 import {Typography} from "@mui/material";
 
-/** A message body. Plain for now, with the roleplay formatting from parseSpans to be applied later. */
+import {parseSpans, type SpanKind} from "../data/formatting.ts";
+
+// Narration is the plain text. Speech and actions each have their own color, and emphasis inside speech is bold in the
+// speech color.
+const spanSx: Record<SpanKind, object> = {
+    narration: {},
+    dialog: {color: "text.dialogue"},
+    action: {fontStyle: "italic", color: "text.action"},
+    emphasis: {fontWeight: "bold", color: "text.dialogue"}
+};
+
+/** A message body with the roleplay conventions from parseSpans styled. */
 export const MessageText = ({text, testId}: {text: string; testId?: string}) => (
     <Typography sx={{whiteSpace: "pre-wrap", overflowWrap: "anywhere", userSelect: "text"}} data-testid={testId}>
-        {text}
+        {parseSpans(text).map((span, index) => {
+            if (span.kind === "narration") {
+                return span.text;
+            }
+            return (
+                <Typography key={index} component="span" variant="inherit" sx={spanSx[span.kind]} data-span={span.kind}>
+                    {span.text}
+                </Typography>
+            );
+        })}
     </Typography>
 );

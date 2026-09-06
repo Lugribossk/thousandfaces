@@ -5,15 +5,18 @@ import {useLocation, useParams} from "wouter";
 import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
+import {startingMemories} from "../llm/memories.ts";
 import {matchModelProfile} from "../llm/modelProfiles.ts";
+import type {ScenarioSuggestion} from "../llm/scenarioCreator.ts";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
-import {ChevronLeftIcon, ChevronRightIcon} from "../ui/icons/Icons.tsx";
+import {ChevronLeftIcon, ChevronRightIcon, SparklesIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
 import {Composer} from "./Composer.tsx";
 import {PageHeader} from "./PageHeader.tsx";
+import {ScenarioCreatorDialog} from "./ScenarioCreatorDialog.tsx";
 
 /**
  * Sets up a conversation before it starts: the prompts are copied from the model profile and character into local state,
@@ -70,6 +73,7 @@ const ActiveModelCaption = () => {
 };
 
 type StartValues = {
+    name: string;
     systemPrompt: string;
     characterPrompt: string;
     scenario: string;
@@ -79,7 +83,7 @@ type StartValues = {
 };
 
 const NewConversationForm = ({characterId}: {characterId: string}) => {
-    const db = useDb("character", "conversation", "message", "modelProfile");
+    const db = useDb("character", "conversation", "memory", "message", "modelProfile");
     const llm = useLlm();
     const [, navigate] = useLocation();
 
@@ -97,10 +101,18 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
 
     const {greetings} = character;
     const [greetingIndex, setGreetingIndex] = useState(0);
+    const [creatingScenario, setCreatingScenario] = useState(false);
+    const {count: existing} = db.findUnique(
+        db.query
+            .selectFrom("conversation")
+            .select(eb => eb.fn.countAll<number>().as("count"))
+            .where("characterId", "=", characterId)
+    );
 
     // The composer's text is not a field, so it arrives as an override when submitting.
     const form = useForm({
         initialValues: {
+            name: `Conversation ${existing + 1}`,
             systemPrompt: profile?.prompt ?? "",
             characterPrompt: character.prompt,
             scenario: character.scenario,
@@ -108,8 +120,15 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
             greeting: greetings[0] ?? "",
             message: ""
         },
+        validate: {name: value => value.trim() === "" && "The name cannot be empty."},
         onSubmit: values => start(values)
     });
+
+    /** A suggested scenario fills in the name, scenario and greeting; the rest of the form stays as it is. */
+    const useScenario = (suggestion: ScenarioSuggestion) => {
+        form.setValues({name: suggestion.title, scenario: suggestion.scenario, greeting: suggestion.opening});
+        setCreatingScenario(false);
+    };
 
     /** Swaps in another of the character's greetings, discarding edits made to the current one. */
     const pickGreeting = (index: number) => {
@@ -117,7 +136,15 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
         form.setValues({greeting: greetings[index] ?? ""});
     };
 
-    const start = ({systemPrompt, characterPrompt, scenario, examples, greeting, message: content}: StartValues) => {
+    const start = ({
+        name,
+        systemPrompt,
+        characterPrompt,
+        scenario,
+        examples,
+        greeting,
+        message: content
+    }: StartValues) => {
         const prompt = [
             systemPrompt,
             characterPrompt,
@@ -129,18 +156,12 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
             .join("\n\n");
 
         using tx = db.transaction();
-        const {count} = db.findUnique(
-            db.query
-                .selectFrom("conversation")
-                .select(eb => eb.fn.countAll<number>().as("count"))
-                .where("characterId", "=", characterId)
-        );
         const {id} = db.run(
             db.query
                 .insertInto("conversation")
                 .values({
                     characterId,
-                    name: `Conversation ${count + 1}`,
+                    name: name.trim(),
                     prompt,
                     temperature: profile?.temperature ?? null,
                     samplingParams: profile?.samplingParams ?? null
@@ -190,6 +211,34 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     >
                         {active.error}
                     </Alert>
+                )}
+                <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                    <TextField label="Name" fullWidth testId="conversation-name" {...form.field("name")} />
+                    <Button
+                        variant="outlined"
+                        startIcon={<SparklesIcon />}
+                        onClick={() => setCreatingScenario(true)}
+                        disabled={form.submitting || !!active.error}
+                        sx={{flexShrink: 0}}
+                        data-testid="create-scenario"
+                    >
+                        Create scenario
+                    </Button>
+                </Stack>
+                {creatingScenario && (
+                    <ScenarioCreatorDialog
+                        input={{
+                            character: {
+                                name: character.name,
+                                prompt: form.values.characterPrompt,
+                                scenario: form.values.scenario,
+                                examples: form.values.examples
+                            },
+                            memories: startingMemories(db, characterId).map(memory => memory.content)
+                        }}
+                        onUse={useScenario}
+                        onClose={() => setCreatingScenario(false)}
+                    />
                 )}
                 <TextField
                     label="System prompt"

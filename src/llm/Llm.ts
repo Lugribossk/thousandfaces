@@ -127,6 +127,48 @@ export class Llm {
     }
 
     /**
+     * A one-off answer from the active connection for utilities like naming a conversation, returned as text and stored
+     * nowhere. Runs alongside a reply being generated, without tools or thinking. Rejects when it fails.
+     */
+    async complete({
+        systemPrompt,
+        prompt,
+        temperature,
+        maxTokens,
+        signal = new AbortController().signal
+    }: {
+        systemPrompt?: string;
+        prompt: string;
+        /** Left to the provider's default when not given. */
+        temperature?: number;
+        /** A ceiling on the answer, for answers that must be complete to be usable, like JSON. */
+        maxTokens?: number;
+        signal?: AbortSignal;
+    }): Promise<string> {
+        const connection = this.activeConnection();
+        if (!connection) {
+            throw new Error("No active connection. Pick one in the settings.");
+        }
+        const resolved = await this.resolveModel(connection, signal);
+        this.models.setProvider(resolved.provider);
+        const context: Context = {systemPrompt, messages: [{role: "user", content: prompt, timestamp: Date.now()}]};
+        resolved.prepare?.(context);
+        const message = await this.models.completeSimple(resolved.model, context, {
+            signal,
+            apiKey: connection.apiKey ?? undefined,
+            temperature,
+            maxTokens
+        });
+        if (message.stopReason === "error" || message.stopReason === "aborted") {
+            throw new Error(message.stopReason === "aborted" ? "Stopped." : (message.errorMessage ?? "Unknown error."));
+        }
+        return message.content
+            .map(block => (block.type === "text" ? block.text : ""))
+            .join("")
+            .trim();
+    }
+
+    /**
      * The model the active connection would use right now. Never rejects, failures come back as the error variant. The
      * same promise is returned as long as the connection is unchanged, so components can read it with React's use().
      */

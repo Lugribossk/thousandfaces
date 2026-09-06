@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
@@ -35,18 +36,19 @@ const stringArg = (value: string | boolean | undefined): string | undefined =>
  * mechanically: no scripts, frames or plugins from anywhere but our origin, and images only from local sources. Network
  * requests stay open since the LLM endpoints are whatever the user configured. The websocket is Vite's hot reload.
  */
-const contentSecurityPolicy = [
-    "default-src 'self'",
-    "script-src 'self'",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
-    "font-src 'self' data:",
-    `connect-src 'self' http: https:${built ? "" : " ws://localhost:*"}`,
-    "frame-src 'none'",
-    "object-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'"
-].join("; ");
+const contentSecurityPolicy = (inlineScriptHashes: string[]): string =>
+    [
+        "default-src 'self'",
+        ["script-src 'self'", ...inlineScriptHashes].join(" "),
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data:",
+        `connect-src 'self' http: https:${built ? "" : " ws://localhost:*"}`,
+        "frame-src 'none'",
+        "object-src 'none'",
+        "base-uri 'none'",
+        "form-action 'none'"
+    ].join("; ");
 
 /**
  * The built renderer is served on its own scheme rather than from file:, which has no proper origin: module scripts fail
@@ -55,7 +57,13 @@ const contentSecurityPolicy = [
 const appScheme = "app";
 protocol.registerSchemesAsPrivileged([{scheme: appScheme, privileges: {standard: true, secure: true}}]);
 
-const startDevServer = async (): Promise<string> => {
+type DevServer = {
+    url: string;
+    /** CSP hashes of the inline scripts Vite adds to the page, like the React Fast Refresh preamble. */
+    inlineScriptHashes: string[];
+};
+
+const startDevServer = async (): Promise<DevServer> => {
     // Imported here so a build can leave Vite out entirely.
     const {createServer} = await import("vite");
     const vite = await createServer({
@@ -66,7 +74,15 @@ const startDevServer = async (): Promise<string> => {
     if (!url) {
         throw new Error("Vite did not start");
     }
-    return url;
+    // The same transform the server applies when serving the page, so the hashes match what it sends.
+    const html = await vite.transformIndexHtml(
+        "/",
+        await fs.promises.readFile(path.join(import.meta.dirname, "index.html"), "utf8")
+    );
+    const inlineScriptHashes = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(
+        ([, body]) => `'sha256-${createHash("sha256").update(body!).digest("base64")}'`
+    );
+    return {url, inlineScriptHashes};
 };
 
 // The file dialogs and the reading and writing that goes with them, see fileBridge.ts.
@@ -96,8 +112,26 @@ ipcMain.handle(fileChannels.save, async (event, options: SaveFileOptions): Promi
 });
 
 app.whenReady().then(async () => {
+    let server: DevServer;
+    if (built) {
+        protocol.handle(appScheme, request => {
+            const {pathname} = new URL(request.url);
+            const file = path.join(rendererDir, pathname === "/" ? "index.html" : pathname);
+            // Only files under the renderer folder, in case of a path with .. in it.
+            if (!path.resolve(file).startsWith(rendererDir)) {
+                return new Response("Not found", {status: 404});
+            }
+            return net.fetch(pathToFileURL(file).toString());
+        });
+        server = {url: `${appScheme}://renderer/`, inlineScriptHashes: []};
+    } else {
+        server = await startDevServer();
+    }
+    const {url} = server;
+
+    const policy = contentSecurityPolicy(server.inlineScriptHashes);
     session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-        callback({responseHeaders: {...details.responseHeaders, "Content-Security-Policy": [contentSecurityPolicy]}});
+        callback({responseHeaders: {...details.responseHeaders, "Content-Security-Policy": [policy]}});
     });
 
     const dataDir = app.isPackaged
@@ -111,6 +145,7 @@ app.whenReady().then(async () => {
         width: 1024,
         height: 768,
         show: false,
+        backgroundColor: "#1a1a1a",
         webPreferences: {
             contextIsolation: true,
             // The preload needs Node for node:sqlite; the renderer itself gets none.
@@ -139,7 +174,12 @@ app.whenReady().then(async () => {
         }
         return {action: "deny"};
     });
-    win.webContents.on("will-navigate", event => event.preventDefault());
+    // Reloads count as navigation too, and Vite's full-reload fallback in dev needs those to go through.
+    win.webContents.on("will-navigate", (event, target) => {
+        if (new URL(target).origin !== new URL(url).origin) {
+            event.preventDefault();
+        }
+    });
     // Renderer output shows up in the terminal, so runs without the dev tools open are debuggable too.
     win.webContents.on("console-message", event => console.log(`[renderer ${event.level}]`, event.message));
     win.webContents.on("preload-error", (_event, preloadPath, error) =>
@@ -154,21 +194,6 @@ app.whenReady().then(async () => {
         win.once("ready-to-show", () => win.show());
     }
 
-    let url: string;
-    if (built) {
-        protocol.handle(appScheme, request => {
-            const {pathname} = new URL(request.url);
-            const file = path.join(rendererDir, pathname === "/" ? "index.html" : pathname);
-            // Only files under the renderer folder, in case of a path with .. in it.
-            if (!path.resolve(file).startsWith(rendererDir)) {
-                return new Response("Not found", {status: 404});
-            }
-            return net.fetch(pathToFileURL(file).toString());
-        });
-        url = `${appScheme}://renderer/`;
-    } else {
-        url = await startDevServer();
-    }
     // The router keeps the route in the hash, see Application.tsx.
     const route = stringArg(args.path);
     await win.loadURL(route ? `${url}#${route}` : url);
