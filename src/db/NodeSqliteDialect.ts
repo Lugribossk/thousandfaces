@@ -24,6 +24,10 @@ export class CamelCasePluginSync extends CamelCasePlugin {
     transformRowsSync(rows: unknown[]): any[] {
         return rows.map(row => this.mapRow(row as any));
     }
+
+    toCamelCase(identifier: string): string {
+        return this.camelCase(identifier);
+    }
 }
 
 export const executeCompiledQuery = (sqlite: SqliteHandle, compiledQuery: CompiledQuery) => {

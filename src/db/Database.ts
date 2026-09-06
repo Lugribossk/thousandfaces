@@ -128,7 +128,8 @@ export class Database<Schema = DB> {
         query: InsertQueryBuilder<A, B, C> | DeleteQueryBuilder<A, B, C> | UpdateQueryBuilder<A, B, D, C>
     ): Simplify<C> {
         const result = this.runQuery(query);
-        this.tableChanges.notify(mutatedTables(query.toOperationNode()));
+        // toOperationNode() has the plugins applied, so the names are snake_case while subscribers use the schema's camelCase.
+        this.tableChanges.notify(mutatedTables(query.toOperationNode()).map(table => this.camel.toCamelCase(table)));
         return result;
     }
 

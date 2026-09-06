@@ -149,6 +149,20 @@ describe("Database", () => {
             expect(listener).toHaveBeenCalledTimes(3);
         });
 
+        it("notifies subscribers of a table whose name is camelCased in the schema", () => {
+            const listener = vi.fn();
+            db.tableChanges.subscribe(["modelProfile"], listener);
+
+            db.run(db.query.insertInto("modelProfile").values({name: "Gemma", pattern: "gemma*", roleplayPrompt: ""}));
+            expect(listener).toHaveBeenCalledTimes(1);
+
+            db.run(db.query.updateTable("modelProfile").set({pattern: "gemma-4*"}).where("name", "=", "Gemma"));
+            expect(listener).toHaveBeenCalledTimes(2);
+
+            db.run(db.query.deleteFrom("modelProfile").where("name", "=", "Gemma"));
+            expect(listener).toHaveBeenCalledTimes(3);
+        });
+
         it("notifies when mutating through an aliased table", () => {
             insertCharacter("Perseus");
             const listener = vi.fn();
