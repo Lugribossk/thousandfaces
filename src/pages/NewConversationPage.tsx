@@ -9,15 +9,16 @@ import {useLlm} from "../llm/LlmProvider.ts";
 import {startingMemories} from "../llm/memories.ts";
 import {matchModelProfile} from "../llm/modelProfiles.ts";
 import type {ScenarioSuggestion} from "../llm/scenarioCreator.ts";
+import {PageHeader} from "../ui/PageHeader.tsx";
+import {Pager} from "../ui/Pager.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
-import {ChevronLeftIcon, ChevronRightIcon, SparklesIcon} from "../ui/icons/Icons.tsx";
+import {SparklesIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
 import {type Attachment, Composer} from "./Composer.tsx";
-import {PageHeader} from "./PageHeader.tsx";
 import {ScenarioCreatorDialog} from "./ScenarioCreatorDialog.tsx";
 
 /**
@@ -285,27 +286,12 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                             Greeting
                         </Typography>
                         {greetings.length > 1 && (
-                            <>
-                                <IconButton
-                                    size="small"
-                                    onClick={() => pickGreeting(greetingIndex - 1)}
-                                    disabled={greetingIndex === 0}
-                                    data-testid="previous-greeting"
-                                >
-                                    <ChevronLeftIcon fontSize="inherit" />
-                                </IconButton>
-                                <Typography variant="caption" data-testid="greeting-position">
-                                    {`${greetingIndex + 1} / ${greetings.length}`}
-                                </Typography>
-                                <IconButton
-                                    size="small"
-                                    onClick={() => pickGreeting(greetingIndex + 1)}
-                                    disabled={greetingIndex === greetings.length - 1}
-                                    data-testid="next-greeting"
-                                >
-                                    <ChevronRightIcon fontSize="inherit" />
-                                </IconButton>
-                            </>
+                            <Pager
+                                index={greetingIndex}
+                                count={greetings.length}
+                                onChange={pickGreeting}
+                                testId="greeting"
+                            />
                         )}
                     </Stack>
                     <TextField

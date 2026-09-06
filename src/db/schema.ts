@@ -170,15 +170,20 @@ export type ModelProfile = {
 export type Setting = {
     activeConnectionId: string | null;
     id: Generated<number>;
-    /** The UI theme in use. Null, e.g. after deleting it, falls back to the oldest theme. */
+    /**
+     * The UI theme in use. Null on a fresh database until the first start picks one for the system's light or dark
+     * preference; null otherwise falls back to the oldest theme.
+     */
     themeId: string | null;
 };
 
 /**
  * A UI theme: the colors and font as a JSON definition, see themeDefinition.ts. JSON rather than columns since the
- * shape follows Mui's palette and is only ever read whole; the app ships two and more are imported from JSON files.
+ * shape follows Mui's palette and is only ever read whole; the app ships four and more are imported from JSON files.
  */
 export type Theme = {
+    /** Whether the theme came with the app, which cannot be deleted or replaced by an import. */
+    builtin: Generated<0 | 1>;
     createdAt: Generated<string>;
     definition: ColumnType<ThemeDefinition, string, string>;
     id: Generated<string>;

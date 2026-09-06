@@ -1,7 +1,7 @@
 import {Box, ButtonBase, CircularProgress, Collapse, Typography} from "@mui/material";
 import {useState} from "react";
 
-import {BrainIcon, ChevronDownIcon, ChevronRightIcon} from "../ui/icons/Icons.tsx";
+import {BrainIcon, ChevronDownIcon, ChevronRightIcon} from "../icons/Icons.tsx";
 
 /**
  * A reply's thinking, collapsed to a one-line indicator since it is rarely worth reading. While the model is still

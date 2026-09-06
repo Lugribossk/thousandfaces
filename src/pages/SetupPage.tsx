@@ -2,10 +2,10 @@ import {Stack, Typography} from "@mui/material";
 import {useLocation} from "wouter";
 
 import {useDb} from "../db/DatabaseProvider.ts";
+import {PageHeader} from "../ui/PageHeader.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 
 import {ConnectionSetup} from "./ConnectionSetup.tsx";
-import {PageHeader} from "./PageHeader.tsx";
 
 /** The first thing a fresh install shows, since nothing works without a model to talk to. */
 export const SetupPage = () => {

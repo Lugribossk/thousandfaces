@@ -1,6 +1,6 @@
 import {Typography} from "@mui/material";
 
-import {parseSpans, type SpanKind} from "../data/formatting.ts";
+import {parseSpans, type SpanKind} from "../../data/formatting.ts";
 
 // Narration is the plain text. Speech and actions each have their own color, and emphasis inside speech is bold in the
 // speech color.

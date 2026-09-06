@@ -23,14 +23,15 @@ import {
     type ScenarioSuggestion,
     suggestScenarios
 } from "../llm/scenarioCreator.ts";
-import {CardHeader} from "../ui/CardHeader.tsx";
+import {CardSection} from "../ui/CardSection.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {SparklesIcon} from "../ui/icons/Icons.tsx";
+import {MessageText} from "../ui/message/MessageText.tsx";
 
-import {MessageText} from "./MessageText.tsx";
+import {SuggestionCard} from "./SuggestionCard.tsx";
 
 const counts = Array.from({length: maxSuggestionCount}, (_, i) => String(i + 1));
 
@@ -128,7 +129,7 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
                         </Alert>
                     )}
                     {suggestions.map((suggestion, index) => (
-                        <SuggestionCard
+                        <ScenarioSuggestionCard
                             // Suggestions have no ids, and a change replaces the one at the same index.
                             key={index}
                             suggestion={suggestion}
@@ -151,7 +152,7 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
     );
 };
 
-const SuggestionCard = ({
+const ScenarioSuggestionCard = ({
     suggestion,
     input,
     onRevised,
@@ -163,72 +164,24 @@ const SuggestionCard = ({
     onUse: () => void;
 }) => {
     const llm = useLlm();
-    const [instruction, setInstruction] = useState("");
-    const [revising, setRevising] = useState(false);
-    const [reviseError, setReviseError] = useState<string | undefined>(undefined);
-
-    const revise = async () => {
-        if (instruction.trim() === "") {
-            return;
-        }
-        setRevising(true);
-        setReviseError(undefined);
-        try {
-            onRevised(await reviseScenario(llm, input, suggestion, instruction));
-            setInstruction("");
-        } catch (error) {
-            setReviseError(errorMessage(error));
-        } finally {
-            setRevising(false);
-        }
-    };
 
     return (
-        <Card data-testid="scenario-suggestion">
-            <CardHeader title={suggestion.title} />
+        <SuggestionCard
+            title={suggestion.title}
+            changePlaceholder="Describe a change to this scenario"
+            onRevise={async instruction => onRevised(await reviseScenario(llm, input, suggestion, instruction))}
+            onUse={onUse}
+            testId="scenario-suggestion"
+        >
             <CardContent>
                 <Typography sx={{userSelect: "text"}}>{suggestion.scenario}</Typography>
             </CardContent>
             <Divider />
-            <CardContent component={Stack} spacing={0.5}>
-                <Typography variant="caption" color="text.secondary">
-                    Opening message
-                </Typography>
+            <CardSection label="Opening message">
                 <MessageText
                     text={resolveMacros(suggestion.opening, {char: input.character.name, user: defaultUserName})}
                 />
-            </CardContent>
-            {reviseError && (
-                <CardContent>
-                    <Alert severity="error" onClose={() => setReviseError(undefined)}>
-                        {reviseError}
-                    </Alert>
-                </CardContent>
-            )}
-            <Divider />
-            <CardActions sx={{pt: 2}}>
-                <TextField
-                    placeholder="Describe a change to this scenario"
-                    value={instruction}
-                    onChange={setInstruction}
-                    onSubmit={() => void revise()}
-                    disabled={revising}
-                    sx={{flexGrow: 1}}
-                    testId="change-instruction"
-                />
-                <Button
-                    variant="outlined"
-                    onClick={() => void revise()}
-                    loading={revising}
-                    disabled={instruction.trim() === ""}
-                    data-testid="change-suggestion"
-                >
-                    Change
-                </Button>
-                <Button variant="contained" onClick={onUse} disabled={revising} data-testid="use-suggestion">
-                    Use this
-                </Button>
-            </CardActions>
-        </Card>
+            </CardSection>
+        </SuggestionCard>
     );
 };

@@ -1,3 +1,6 @@
+// The fonts of the built-in serif themes, bundled so they work offline.
+import "@fontsource-variable/literata";
+import "@fontsource-variable/lora";
 import {StrictMode} from "react";
 import {createRoot} from "react-dom/client";
 
@@ -9,7 +12,11 @@ import "./electron/bridges.ts";
 import {bridgedSqlite} from "./electron/sqliteBridge.ts";
 import {Llm} from "./llm/Llm.ts";
 import {LlmProvider} from "./llm/LlmProvider.ts";
-import {configureLogging} from "./logging.ts";
+import {configureLogging, getLogger} from "./logging.ts";
+
+// The italics come separately, and the actions in messages are set in them.
+import "@fontsource-variable/literata/wght-italic.css";
+import "@fontsource-variable/lora/wght-italic.css";
 
 configureLogging();
 
@@ -18,6 +25,25 @@ await migrateDatabase(db);
 
 const llm = new Llm(db);
 llm.recoverInterrupted();
+
+// A fresh database has no theme picked; the first start takes the serif one matching the system's light or dark setting,
+// which Chromium reports through this media query.
+if (db.findUnique(db.query.selectFrom("setting").select("themeId")).themeId === null) {
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const theme = db.findOne(
+        db.query
+            .selectFrom("theme")
+            .select("id")
+            .where("name", "=", dark ? "Umber" : "Sepia")
+    );
+    if (theme) {
+        db.run(db.query.updateTable("setting").set({themeId: theme.id}).where("id", "=", 1));
+        getLogger("ui").info("First start on a {scheme} system, using the {theme} theme", {
+            scheme: dark ? "dark" : "light",
+            theme: dark ? "Umber" : "Sepia"
+        });
+    }
+}
 
 createRoot(document.getElementById("root")!).render(
     <StrictMode>

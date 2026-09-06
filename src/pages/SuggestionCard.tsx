@@ -1,0 +1,81 @@
+import {Alert, Button, Card, CardActions, CardContent, Divider} from "@mui/material";
+import {type ReactNode, useState} from "react";
+
+import {errorMessage} from "../data/errors.ts";
+import {CardHeader} from "../ui/CardHeader.tsx";
+import {TextField} from "../ui/form/TextField.tsx";
+
+type Props = {
+    title: string;
+    /** The suggestion's parts, typically CardSections with Dividers between them. */
+    children: ReactNode;
+    changePlaceholder: string;
+    /** Asks the model for a changed suggestion; the caller swaps it in. Rejecting shows the error on the card. */
+    onRevise: (instruction: string) => Promise<void>;
+    onUse: () => void;
+    testId: string;
+};
+
+/**
+ * A suggestion from the model, with a line of instruction at the bottom to have it changed, and a button to take it. What
+ * the suggestion is made of is up to the caller.
+ */
+export const SuggestionCard = ({title, children, changePlaceholder, onRevise, onUse, testId}: Props) => {
+    const [instruction, setInstruction] = useState("");
+    const [revising, setRevising] = useState(false);
+    const [reviseError, setReviseError] = useState<string | undefined>(undefined);
+
+    const revise = async () => {
+        if (instruction.trim() === "") {
+            return;
+        }
+        setRevising(true);
+        setReviseError(undefined);
+        try {
+            await onRevise(instruction);
+            setInstruction("");
+        } catch (error) {
+            setReviseError(errorMessage(error));
+        } finally {
+            setRevising(false);
+        }
+    };
+
+    return (
+        <Card data-testid={testId}>
+            <CardHeader title={title} />
+            {children}
+            {reviseError && (
+                <CardContent>
+                    <Alert severity="error" onClose={() => setReviseError(undefined)}>
+                        {reviseError}
+                    </Alert>
+                </CardContent>
+            )}
+            <Divider />
+            <CardActions sx={{pt: 2}}>
+                <TextField
+                    placeholder={changePlaceholder}
+                    value={instruction}
+                    onChange={setInstruction}
+                    onSubmit={() => void revise()}
+                    disabled={revising}
+                    sx={{flexGrow: 1}}
+                    testId="change-instruction"
+                />
+                <Button
+                    variant="outlined"
+                    onClick={() => void revise()}
+                    loading={revising}
+                    disabled={instruction.trim() === ""}
+                    data-testid="change-suggestion"
+                >
+                    Change
+                </Button>
+                <Button variant="contained" onClick={onUse} disabled={revising} data-testid="use-suggestion">
+                    Use this
+                </Button>
+            </CardActions>
+        </Card>
+    );
+};

@@ -33,6 +33,8 @@ import {estimateImageTokens} from "../llm/imageTokens.ts";
 import {suggestConversationName} from "../llm/suggestions.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
+import {PageHeader} from "../ui/PageHeader.tsx";
+import {Pager} from "../ui/Pager.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
@@ -40,8 +42,6 @@ import {useForm} from "../ui/form/useForm.ts";
 import {
     BookmarkIcon,
     CheckIcon,
-    ChevronLeftIcon,
-    ChevronRightIcon,
     EllipsisVerticalIcon,
     PencilIcon,
     RefreshCwIcon,
@@ -49,14 +49,13 @@ import {
     Trash2Icon,
     XIcon
 } from "../ui/icons/Icons.tsx";
+import {MessageText} from "../ui/message/MessageText.tsx";
+import {ThinkingBlock} from "../ui/message/ThinkingBlock.tsx";
 
 import {Avatar} from "./Avatar.tsx";
 import {type Attachment, Composer} from "./Composer.tsx";
 import {MemoriesDialog} from "./MemoriesDialog.tsx";
 import {MessageImage} from "./MessageImage.tsx";
-import {MessageText} from "./MessageText.tsx";
-import {PageHeader} from "./PageHeader.tsx";
-import {ThinkingBlock} from "./ThinkingBlock.tsx";
 
 /** What the page does when a message's controls are used. */
 type MessageActions = {
@@ -232,34 +231,14 @@ const MessageBubble = memo(function MessageBubble({
                 )}
                 {/* Swipe controls are shown even without alternatives so the other buttons stay put when one appears. */}
                 {!editing && !isRoot && (
-                    <>
-                        <IconButton
-                            size="small"
-                            onClick={() => onSwipe(siblings[index - 1]!)}
-                            disabled={index === 0 || busy}
-                            sx={quiet(index === 0 || busy)}
-                            data-testid="swipe-previous"
-                        >
-                            <ChevronLeftIcon fontSize="inherit" />
-                        </IconButton>
-                        <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={dim ? {opacity: theme.palette.action.disabledOpacity} : {}}
-                            data-testid="swipe-position"
-                        >
-                            {`${index + 1} / ${siblings.length}`}
-                        </Typography>
-                        <IconButton
-                            size="small"
-                            onClick={() => onSwipe(siblings[index + 1]!)}
-                            disabled={index === siblings.length - 1 || busy}
-                            sx={quiet(index === siblings.length - 1 || busy)}
-                            data-testid="swipe-next"
-                        >
-                            <ChevronRightIcon fontSize="inherit" />
-                        </IconButton>
-                    </>
+                    <Pager
+                        index={index}
+                        count={siblings.length}
+                        onChange={target => onSwipe(siblings[target]!)}
+                        disabled={busy}
+                        dim={dim}
+                        testId="swipe"
+                    />
                 )}
                 {/* Kept as an invisible placeholder on the user's messages so the icons line up across bubbles. */}
                 {!editing && !isRoot && (

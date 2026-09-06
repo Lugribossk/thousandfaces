@@ -2,7 +2,7 @@
     "$schema": "./theme.schema.json",
     "name": "Sepia",
     "mode": "light",
-    "typography": {"fontFamily": "Georgia, \"Times New Roman\", serif"},
+    "typography": {"fontFamily": "\"Lora Variable\", Georgia, \"Times New Roman\", serif"},
     "shape": {"borderRadius": 2},
     "palette": {
         "primary": {"main": "#8a5a2b", "light": "#a8743f", "dark": "#6b4420", "contrastText": "#ffffff"},

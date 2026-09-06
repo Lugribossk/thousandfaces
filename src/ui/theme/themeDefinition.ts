@@ -100,5 +100,38 @@ export const builtinThemes: ThemeFile[] = [
             background: {default: "#f4f4f5", paper: "#ffffff"},
             divider: "#d4d4d8"
         }
+    },
+    // The two serif themes use fonts bundled with the app, see renderer.tsx, with system serifs as fallbacks.
+    {
+        name: "Sepia",
+        mode: "light",
+        typography: {fontFamily: '"Lora Variable", Georgia, "Times New Roman", serif'},
+        shape: {borderRadius: 2},
+        palette: {
+            primary: {main: "#8a5a2b", light: "#a8743f", dark: "#6b4420", contrastText: "#ffffff"},
+            success: {main: "#5b7f3a", light: "#7a9c58", dark: "#43612a", contrastText: "#ffffff"},
+            info: {main: "#5a6f8a", light: "#7a8ea8", dark: "#43546a", contrastText: "#ffffff"},
+            warning: {main: "#b7791f", light: "#d0973f", dark: "#8d5c15", contrastText: "#ffffff"},
+            error: {main: "#a83a2b", light: "#c65a4a", dark: "#7f2a1f", contrastText: "#ffffff"},
+            text: {primary: "#3b2f24", secondary: "#7a6a5a", dialogue: "#7a3e12", action: "#5a4a8a"},
+            background: {default: "#f3ead9", paper: "#faf4e8"},
+            divider: "#d9ccb4"
+        }
+    },
+    {
+        name: "Umber",
+        mode: "dark",
+        typography: {fontFamily: '"Literata Variable", Georgia, "Times New Roman", serif'},
+        shape: {borderRadius: 2},
+        palette: {
+            primary: {main: "#d9a45b", light: "#e6bb7d", dark: "#b98436", contrastText: "#2b2622"},
+            success: {main: "#8fb573", light: "#a9c993", dark: "#6f9455", contrastText: "#1f1b17"},
+            info: {main: "#86a3c2", light: "#a3bbd4", dark: "#6683a3", contrastText: "#1f1b17"},
+            warning: {main: "#e0a83a", light: "#eabd65", dark: "#bf8a22", contrastText: "#1f1b17"},
+            error: {main: "#d9695a", light: "#e58a7e", dark: "#b64d3f", contrastText: "#ffffff"},
+            text: {primary: "#ece3d5", secondary: "#b3a595", dialogue: "#f0c27a", action: "#c9b8ef"},
+            background: {default: "#2b2622", paper: "#352f2a"},
+            divider: "#4d443c"
+        }
     }
 ];

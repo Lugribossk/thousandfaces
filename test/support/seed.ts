@@ -121,7 +121,14 @@ export const seed = (db: Database): void => {
             .insertInto("connection")
             .values({name: "llama.cpp", provider: "llamacpp", baseUrl: "http://localhost:9931", vision: 1})
     );
-    db.run(db.query.updateTable("setting").set({activeConnectionId: dummyConnectionId}).where("id", "=", 1));
+    // Pinned so screenshots do not depend on the machine's light or dark setting, which the first start would follow.
+    const {id: darkThemeId} = db.findUnique(db.query.selectFrom("theme").select("id").where("name", "=", "Dark"));
+    db.run(
+        db.query
+            .updateTable("setting")
+            .set({activeConnectionId: dummyConnectionId, themeId: darkThemeId})
+            .where("id", "=", 1)
+    );
 
     db.run(
         db.query.insertInto("conversation").values([

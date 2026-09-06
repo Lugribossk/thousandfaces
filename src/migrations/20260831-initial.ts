@@ -141,6 +141,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
             .addColumn("name", "text", col => col.notNull())
             .addColumn("definition", "text", col => col.notNull())
+            .addColumn("builtin", "integer", col => col.notNull().defaultTo(0))
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .modifyEnd(end)
             .execute();
@@ -204,17 +205,17 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema.createIndex("memory_character_id_idx").on("memory").column("character_id").execute();
         await tx.schema.createIndex("memory_source_message_id_idx").on("memory").column("source_message_id").execute();
 
-        // The built-in themes, with the first one in use. Their creation times are spaced so the fallback order is stable.
-        const themeIds = builtinThemes.map(() => crypto.randomUUID());
+        // The built-in themes. Their creation times are spaced so the fallback order is stable.
         for (const [index, theme] of builtinThemes.entries()) {
             const {name, ...definition} = theme;
-            await sql`insert into theme (id, name, definition, created_at)
-                values (${themeIds[index]}, ${name}, ${JSON.stringify(definition)}, datetime('now', ${`+${index} seconds`}, 'subsec'))`.execute(
+            await sql`insert into theme (name, definition, builtin, created_at)
+                values (${name}, ${JSON.stringify(definition)}, 1, datetime('now', ${`+${index} seconds`}, 'subsec'))`.execute(
                 tx
             );
         }
-        // No connection yet: the app asks the user to set one up first.
-        await sql`insert into setting (id, theme_id) values (1, ${themeIds[0]})`.execute(tx);
+        // No connection yet, the app asks the user to set one up first, and no theme until the first start picks one to
+        // match the system's light or dark preference, see renderer.tsx.
+        await sql`insert into setting (id) values (1)`.execute(tx);
 
         // Profiles for common model families with the sampling settings their vendors recommend.
         await sql`insert into model_profile (name, pattern, prompt, temperature, sampling_params) values

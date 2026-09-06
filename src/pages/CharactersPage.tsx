@@ -21,6 +21,8 @@ import {errorMessage} from "../data/errors.ts";
 import {MessageTree} from "../data/messageTree.ts";
 import {formatDbTimestamp} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
+import {EmptyState} from "../ui/EmptyState.tsx";
+import {PageHeader} from "../ui/PageHeader.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {DropdownButton} from "../ui/button/DropdownButton.tsx";
 import {
@@ -35,15 +37,8 @@ import {
 import {Avatar} from "./Avatar.tsx";
 import {CharacterCreatorDialog} from "./CharacterCreatorDialog.tsx";
 import {MemoriesDialog} from "./MemoriesDialog.tsx";
-import {PageHeader} from "./PageHeader.tsx";
 
 const sidebarWidth = 280;
-
-const Empty = ({children}: {children: string}) => (
-    <Stack sx={{flexGrow: 1, alignItems: "center", justifyContent: "center", p: 3}}>
-        <Typography color="text.secondary">{children}</Typography>
-    </Stack>
-);
 
 const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
     const db = useDb("character", "image");
@@ -144,11 +139,6 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                 </Stack>
             )}
             <PageHeader title="Characters" variant="h3">
-                <Tooltip title="UI gallery">
-                    <IconButton href="/gallery">
-                        <PaletteIcon />
-                    </IconButton>
-                </Tooltip>
                 <Tooltip title="Settings">
                     <IconButton href="/settings" data-testid="settings">
                         <SettingsIcon />
@@ -187,7 +177,7 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                     {importError}
                 </Alert>
             )}
-            {characters.length === 0 && <Empty>No characters yet.</Empty>}
+            {characters.length === 0 && <EmptyState>No characters yet.</EmptyState>}
             {characters.length > 0 && (
                 <ScrollArea padding={1} data-testid="character-list">
                     <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
@@ -311,7 +301,7 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                     onClose={() => setShowingMemories(false)}
                 />
             )}
-            {conversations.length === 0 && <Empty>No conversations yet.</Empty>}
+            {conversations.length === 0 && <EmptyState>No conversations yet.</EmptyState>}
             {conversations.length > 0 && (
                 <ScrollArea padding={1} data-testid="conversation-list">
                     <List disablePadding>
@@ -345,7 +335,7 @@ export const CharactersPage = () => {
         <Stack direction="row" sx={{flexGrow: 1, minHeight: 0}}>
             <CharacterList selectedId={characterId} />
             <Box sx={{display: "flex", flexDirection: "column", flexGrow: 1, minWidth: 0}}>
-                {!characterId && <Empty>Select a character to see its conversations.</Empty>}
+                {!characterId && <EmptyState>Select a character to see its conversations.</EmptyState>}
                 {characterId && <ConversationList characterId={characterId} />}
             </Box>
         </Stack>

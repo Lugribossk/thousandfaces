@@ -21,15 +21,15 @@ import type {Connection, ModelProfile} from "../db/schema.ts";
 import {hostedModels, type LlamacppModel, probeLlamacpp, providerInfo, providerLabel} from "../llm/connections.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
+import {PageHeader} from "../ui/PageHeader.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
+import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
-import {PlusIcon, Trash2Icon, UploadIcon} from "../ui/icons/Icons.tsx";
-import {parseThemeFile} from "../ui/theme/themeDefinition.ts";
+import {PaletteIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
 
 import {ConnectionSetup} from "./ConnectionSetup.tsx";
-import {PageHeader} from "./PageHeader.tsx";
 
 /** Asks the connection's llama.cpp server what it offers, a moment after the URL last changed since typing saves as it goes. */
 const useLlamacppModels = (connection: Selectable<Connection>): LlamacppModel[] => {
@@ -291,8 +291,6 @@ const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
 
 export const SettingsPage = () => {
     const db = useDb("connection", "modelProfile", "setting", "theme");
-    const [importing, setImporting] = useState(false);
-    const [importError, setImportError] = useState<string | undefined>(undefined);
     const [addingConnection, setAddingConnection] = useState(false);
 
     const setting = db.findUnique(db.query.selectFrom("setting").selectAll());
@@ -300,46 +298,6 @@ export const SettingsPage = () => {
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll().orderBy("createdAt"));
     const themes = db.findAll(db.query.selectFrom("theme").select(["id", "name"]).orderBy("createdAt"));
     const activeThemeId = setting.themeId ?? themes[0]?.id;
-
-    /** Deleting the theme in use moves the setting to the oldest remaining one, so it never points nowhere. */
-    const deleteTheme = (id: string) => {
-        using tx = db.transaction();
-        db.run(db.query.deleteFrom("theme").where("id", "=", id));
-        const next = themes.find(theme => theme.id !== id);
-        db.run(
-            db.query
-                .updateTable("setting")
-                .set({themeId: next?.id ?? null})
-                .where("id", "=", 1)
-        );
-        tx.commit();
-    };
-
-    /** Reads a theme file, checks it and adds it as the theme in use. */
-    const importTheme = async () => {
-        setImporting(true);
-        setImportError(undefined);
-        try {
-            const file = await window.files.openFile({
-                title: "Import a theme",
-                filters: [{name: "Theme files", extensions: ["json"]}]
-            });
-            if (file) {
-                const {name, ...definition} = parseThemeFile(JSON.parse(new TextDecoder().decode(file.data)));
-                const {id} = db.run(
-                    db.query
-                        .insertInto("theme")
-                        .values({name, definition: JSON.stringify(definition)})
-                        .returning("id")
-                );
-                db.run(db.query.updateTable("setting").set({themeId: id}).where("id", "=", 1));
-            }
-        } catch (error) {
-            setImportError(errorMessage(error));
-        } finally {
-            setImporting(false);
-        }
-    };
 
     const addProfile = () => {
         db.run(db.query.insertInto("modelProfile").values({name: "New profile", pattern: "*", prompt: ""}));
@@ -349,7 +307,7 @@ export const SettingsPage = () => {
         <Stack sx={{flexGrow: 1, minHeight: 0}}>
             <PageHeader title="Settings" backTo="/" />
             <ScrollArea spacing={2} padding={2}>
-                <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                <FieldRow>
                     <Select
                         label="Theme"
                         value={activeThemeId ?? ""}
@@ -363,28 +321,10 @@ export const SettingsPage = () => {
                             </MenuItem>
                         ))}
                     </Select>
-                    <Tooltip title="Import a theme from a JSON file, see docs/themes for an example">
-                        <IconButton onClick={() => void importTheme()} loading={importing} data-testid="import-theme">
-                            <UploadIcon />
-                        </IconButton>
-                    </Tooltip>
-                    <Tooltip title={themes.length > 1 ? "Delete the theme" : "The last theme cannot be deleted"}>
-                        <span>
-                            <IconButton
-                                onClick={() => activeThemeId && deleteTheme(activeThemeId)}
-                                disabled={themes.length <= 1}
-                                data-testid="delete-theme"
-                            >
-                                <Trash2Icon />
-                            </IconButton>
-                        </span>
-                    </Tooltip>
-                </Stack>
-                {importError && (
-                    <Alert severity="error" onClose={() => setImportError(undefined)} data-testid="import-theme-error">
-                        {importError}
-                    </Alert>
-                )}
+                    <Button variant="outlined" startIcon={<PaletteIcon />} href="/gallery" data-testid="themes">
+                        Themes
+                    </Button>
+                </FieldRow>
                 <Stack direction="row" spacing={1} sx={{alignItems: "center", mt: 2}}>
                     <Box sx={{flexGrow: 1}}>
                         <Typography variant="h3">Connections</Typography>

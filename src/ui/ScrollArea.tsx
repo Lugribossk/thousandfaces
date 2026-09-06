@@ -7,7 +7,11 @@ export type ScrollAreaProps = StackProps & {
     padding?: number;
 };
 
-/** The scrolling column that fills the rest of a page under its header. Only one per page should scroll. */
+/**
+ * The scrolling column that fills the space it is given, so a page's header, composer and the like stay put while the
+ * content scrolls. Nothing stops a page from having two side by side, like the character and conversation lists, but
+ * nested ones make for a bad time with the wheel.
+ */
 export const ScrollArea = ({padding = 0, sx, ...props}: ScrollAreaProps) => (
     <Stack
         {...props}

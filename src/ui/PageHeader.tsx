@@ -1,7 +1,7 @@
 import {Divider, IconButton, Stack, Typography} from "@mui/material";
 import type {ReactNode} from "react";
 
-import {ArrowLeftIcon} from "../ui/icons/Icons.tsx";
+import {ArrowLeftIcon} from "./icons/Icons.tsx";
 
 export type PageHeaderProps = {
     /** A string renders as a heading; pass a node for a title with a caption under it. */

@@ -50,8 +50,10 @@ const comments: Record<string, string> = {
     "modelProfile.pattern":
         'Case-insensitive glob over the model id, e.g. "gemma-4*". The longest matching pattern wins.',
     setting: "Global settings as a single row with id 1, so each setting is a typed column.",
-    "setting.themeId": "The UI theme in use. Null, e.g. after deleting it, falls back to the oldest theme.",
-    theme: "A UI theme: the colors and font as a JSON definition, see themeDefinition.ts. JSON rather than columns since the shape follows Mui's palette and is only ever read whole; the app ships two and more are imported from JSON files.",
+    "setting.themeId":
+        "The UI theme in use. Null on a fresh database until the first start picks one for the system's light or dark preference; null otherwise falls back to the oldest theme.",
+    theme: "A UI theme: the colors and font as a JSON definition, see themeDefinition.ts. JSON rather than columns since the shape follows Mui's palette and is only ever read whole; the app ships four and more are imported from JSON files.",
+    "theme.builtin": "Whether the theme came with the app, which cannot be deleted or replaced by an import.",
     "message.parentId":
         "The message this one replies to. The chain of parents is the conversation as the model sees it.",
     "message.thinking": "The model's reasoning before the reply, when the provider returns it separately.",
@@ -146,6 +148,7 @@ await generate({
             // SQLite has no boolean type; strict tables store them as 0/1 integers.
             "connection.thinking": "Generated<0 | 1>",
             "connection.vision": "Generated<0 | 1>",
+            "theme.builtin": "Generated<0 | 1>",
             // node:sqlite reads blobs as Uint8Array.
             "image.data": "Uint8Array",
             ...jsonColumnOverrides
