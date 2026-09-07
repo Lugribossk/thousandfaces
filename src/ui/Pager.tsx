@@ -36,7 +36,10 @@ export const Pager = ({index, count, onChange, disabled = false, dim = false, te
             <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={dim ? {opacity: theme.palette.action.disabledOpacity} : {}}
+                sx={{
+                    fontVariantNumeric: "tabular-nums",
+                    ...(dim ? {opacity: theme.palette.action.disabledOpacity} : {})
+                }}
                 data-testid={testId && `${testId}-position`}
             >
                 {`${index + 1} / ${count}`}

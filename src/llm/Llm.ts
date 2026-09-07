@@ -24,6 +24,7 @@ import {
     type ResolveModel,
     resolveModel as resolveConfiguredModel
 } from "./connections.ts";
+import {continueInstruction, joinContinuation} from "./continuation.ts";
 import {describeContext} from "./describeContext.ts";
 import {activeMemories, rememberTool} from "./memories.ts";
 import {matchModelProfile} from "./modelProfiles.ts";
@@ -45,15 +46,24 @@ const maxToolContinuations = 2;
 
 export type Generation = {conversationId: string; messageId: string};
 
-/** What a new assistant message is generated from. */
+/** What an assistant message is generated from. */
 type GenerationRequest = {
     /** The message the new one hangs below, null for a greeting. */
     parentId: string | null;
-    /** The last message of the chain sent to the model: the parent for a reply, the draft for a rewrite. */
+    /** The last message of the chain sent to the model: the parent for a reply, the reply itself for a rewrite or continuation. */
     leafId: string;
     /** Set when rewriting the draft at the leaf, empty for a substantially different take. */
     rewriteDirection?: string;
+    /** Set when continuing the reply at the leaf, which is then appended to instead of a new row being inserted. */
+    continuing?: boolean;
+    /** Whether a new reply becomes the conversation's active leaf. Defaults to yes. */
+    activate?: boolean;
 };
+
+/** What a message already holds when a generation appends to it, empty for a fresh reply. */
+type ExistingText = {content: string; thinking: string};
+
+const noText: ExistingText = {content: "", thinking: ""};
 
 export type ActiveModel =
     | {
@@ -123,12 +133,16 @@ export class Llm {
         }
     }
 
-    /** Generates a reply to the given message with the active connection. Rejects while another reply is being generated. */
-    async reply(parentMessageId: string): Promise<void> {
+    /**
+     * Generates a reply to the given message with the active connection. The reply becomes the active leaf unless told
+     * otherwise, which keeps the current branch on screen while another take is generated beside it. Rejects while another
+     * reply is being generated.
+     */
+    async reply(parentMessageId: string, {activate = true}: {activate?: boolean} = {}): Promise<void> {
         const parent = this.db.findUnique(
             this.db.query.selectFrom("message").selectAll().where("id", "=", parentMessageId)
         );
-        await this.generate(parent.conversationId, {parentId: parent.id, leafId: parent.id});
+        await this.generate(parent.conversationId, {parentId: parent.id, leafId: parent.id, activate});
     }
 
     /**
@@ -148,8 +162,21 @@ export class Llm {
     }
 
     /**
-     * Streams a new assistant message below the parent. The row is inserted before anything can fail, so the
-     * conversation shows the pending reply and a failure ends up as its error rather than a rejection.
+     * Continues an existing reply in place: the model gets the reply as it stands and writes on from there, and the
+     * continuation is appended to the row as it streams. Without tools, like a rewrite. Rejects while another reply is
+     * being generated.
+     */
+    async continue(targetMessageId: string): Promise<void> {
+        const target = this.db.findUnique(
+            this.db.query.selectFrom("message").selectAll().where("id", "=", targetMessageId)
+        );
+        await this.generate(target.conversationId, {parentId: target.parentId, leafId: target.id, continuing: true});
+    }
+
+    /**
+     * Streams an assistant message: a new one below the parent, or more of the one being continued. The row is inserted
+     * or reopened before anything can fail, so the conversation shows the pending reply and a failure ends up as its
+     * error rather than a rejection.
      */
     private async generate(conversationId: string, request: GenerationRequest): Promise<void> {
         if (this.current) {
@@ -160,7 +187,19 @@ export class Llm {
         const conversation = this.db.findUnique(
             this.db.query.selectFrom("conversation").selectAll().where("id", "=", conversationId)
         );
-        const messageId = this.insertReply(conversationId, request.parentId, connection?.id ?? null);
+        let messageId: string;
+        let existing = noText;
+        if (request.continuing) {
+            messageId = request.leafId;
+            existing = this.reopenReply(messageId, connection?.id ?? null);
+        } else {
+            messageId = this.insertReply(
+                conversationId,
+                request.parentId,
+                connection?.id ?? null,
+                request.activate ?? true
+            );
+        }
         const abort = new AbortController();
         this.current = {generation: {conversationId, messageId}, abort};
         this.notify();
@@ -174,21 +213,22 @@ export class Llm {
             const context = this.buildContext(conversation, request, resolved.model.input.includes("image"));
             resolved.prepare?.(context);
             log.debug(
-                "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages, rewrite: {rewrite}",
+                "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages, rewrite: {rewrite}, continue: {continue}",
                 {
                     messageId,
                     conversationId,
                     model: resolved.model.id,
                     messages: context.messages.length,
-                    rewrite: request.rewriteDirection !== undefined
+                    rewrite: request.rewriteDirection !== undefined,
+                    continue: request.continuing === true
                 }
             );
-            await this.stream(messageId, resolved, context, connection, conversation, abort.signal);
+            await this.stream(messageId, existing, resolved, context, connection, conversation, abort.signal);
         } catch (error) {
             const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
             log.warn("Generating reply {messageId} failed: {message}", {messageId, message, error});
             this.resolvedCache = undefined;
-            this.finish(messageId, {error: message});
+            this.finish(messageId, {...existing, error: message});
         } finally {
             this.current = undefined;
             this.notify();
@@ -373,8 +413,13 @@ export class Llm {
         return this.resolvedCache.promise;
     }
 
-    /** Adds the empty reply as a new branch below the parent and makes it the conversation's active leaf. */
-    private insertReply(conversationId: string, parentId: string | null, connectionId: string | null): string {
+    /** Adds the empty reply as a new branch below the parent, and makes it the conversation's active leaf when asked. */
+    private insertReply(
+        conversationId: string,
+        parentId: string | null,
+        connectionId: string | null,
+        activate: boolean
+    ): string {
         using tx = this.db.transaction();
         const {id} = this.db.run(
             this.db.query
@@ -382,9 +427,30 @@ export class Llm {
                 .values({conversationId, role: "assistant", parentId, connectionId})
                 .returning("id")
         );
-        this.db.run(this.db.query.updateTable("conversation").set({activeLeafId: id}).where("id", "=", conversationId));
+        if (activate) {
+            this.db.run(
+                this.db.query.updateTable("conversation").set({activeLeafId: id}).where("id", "=", conversationId)
+            );
+        }
         tx.commit();
         return id;
+    }
+
+    /**
+     * Puts a finished reply back into the pending state for a continuation and returns what it holds so far. A previous
+     * error is cleared, since the continuation is a fresh attempt at the same message.
+     */
+    private reopenReply(messageId: string, connectionId: string | null): ExistingText {
+        const message = this.db.findUnique(
+            this.db.query.selectFrom("message").select(["content", "thinking"]).where("id", "=", messageId)
+        );
+        this.db.run(
+            this.db.query
+                .updateTable("message")
+                .set({error: null, completedAt: null, connectionId})
+                .where("id", "=", messageId)
+        );
+        return {content: message.content ?? "", thinking: message.thinking ?? ""};
     }
 
     private activeConnection(): Selectable<Connection> | undefined {
@@ -397,20 +463,28 @@ export class Llm {
 
     private async stream(
         messageId: string,
+        /** What the message held before, which the streamed text is appended to. Empty for a fresh reply. */
+        existing: ExistingText,
         {model}: ResolvedModel,
         context: Context,
         connection: Selectable<Connection>,
         conversation: Selectable<Conversation>,
         signal: AbortSignal
     ): Promise<void> {
-        let content = "";
-        let thinking = "";
+        let streamed = "";
+        let streamedThinking = "";
         let responseModel = model.id;
-        let continuations = 0;
+        let toolContinuations = 0;
         const startedAt = Date.now();
+        // The reply as it should be stored: the existing text with the streamed text joined on.
+        const text = (): ExistingText => ({
+            content: joinContinuation(existing.content, streamed),
+            thinking: [existing.thinking, streamedThinking].filter(part => part !== "").join("\n\n")
+        });
         const scheduleFlush = () => {
             this.flushTimer ??= setTimeout(() => {
                 this.flushTimer = undefined;
+                const {content, thinking} = text();
                 this.db.run(
                     this.db.query
                         .updateTable("message")
@@ -447,21 +521,21 @@ export class Llm {
             for await (const event of events) {
                 switch (event.type) {
                     case "text_delta":
-                        content += event.delta;
+                        streamed += event.delta;
                         scheduleFlush();
                         break;
                     case "thinking_delta":
-                        thinking += event.delta;
+                        streamedThinking += event.delta;
                         scheduleFlush();
                         break;
                     case "done": {
                         responseModel = event.message.responseModel ?? event.message.model;
                         const results = this.runTools(messageId, conversation.characterId, event.message);
-                        if (results.length > 0 && content === "" && continuations < maxToolContinuations) {
-                            continuations++;
+                        if (results.length > 0 && streamed === "" && toolContinuations < maxToolContinuations) {
+                            toolContinuations++;
                             log.debug("Reply {messageId} only called tools, continuing ({continuations})", {
                                 messageId,
-                                continuations
+                                continuations: toolContinuations
                             });
                             context.messages.push(event.message, ...results);
                             next = request();
@@ -474,16 +548,11 @@ export class Llm {
                                 model: responseModel,
                                 seconds: elapsedSeconds(startedAt),
                                 usage: describeUsage(event.message),
-                                characters: content.length,
+                                characters: streamed.length,
                                 stopReason: event.message.stopReason
                             }
                         );
-                        this.finish(messageId, {
-                            content,
-                            thinking,
-                            model: responseModel,
-                            usage: toUsage(event.message)
-                        });
+                        this.finish(messageId, {...text(), model: responseModel, usage: toUsage(event.message)});
                         break;
                     }
                     case "error": {
@@ -499,13 +568,7 @@ export class Llm {
                             error
                         });
                         this.resolvedCache = undefined;
-                        this.finish(messageId, {
-                            content,
-                            thinking,
-                            model: responseModel,
-                            usage: toUsage(event.error),
-                            error
-                        });
+                        this.finish(messageId, {...text(), model: responseModel, usage: toUsage(event.error), error});
                         break;
                     }
                     default:
@@ -614,22 +677,23 @@ export class Llm {
 
     /**
      * The prompt for a generation, assembled by the shared assembleContext with the attachments that go as pixels
-     * embedded in. A rewrite sends the chain up to and including the draft, the scene the original was written
+     * embedded in. A rewrite or continuation sends the chain up to and including the reply, the scene it was written
      * against so a prefix cache of normal replies also covers it, followed by the instruction, and offers no tools.
      */
     private buildContext(
         conversation: Selectable<Conversation>,
-        {leafId, rewriteDirection}: GenerationRequest,
+        {leafId, rewriteDirection, continuing}: GenerationRequest,
         /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
         canSeeImages: boolean
     ): Context {
         const rewriting = rewriteDirection !== undefined;
+        const instructed = rewriting || continuing === true;
         const {name: characterName} = this.db.findUnique(
             this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
         );
         const userName = personaName(this.db, conversation.personaId);
         const memories = activeMemories(this.db, conversation.characterId, conversation.id, leafId);
-        const imageKeywords = rewriting
+        const imageKeywords = instructed
             ? []
             : this.db
                   .findAll(
@@ -663,11 +727,13 @@ export class Llm {
                 content: rewriteInstruction(characterName, rewriteDirection),
                 timestamp: Date.now()
             });
+        } else if (continuing) {
+            messages.push({role: "user", content: continueInstruction(characterName), timestamp: Date.now()});
         }
         return {
             systemPrompt: systemPrompt === "" ? undefined : systemPrompt,
             messages,
-            tools: rewriting ? undefined : assembled.tools
+            tools: instructed ? undefined : assembled.tools
         };
     }
 

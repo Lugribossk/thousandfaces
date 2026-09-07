@@ -168,6 +168,25 @@ describe("Llm", () => {
         expect(activeLeafId()).toBe(replies()[0].id);
     });
 
+    it("can leave the active leaf alone, for another take generated in the background", async () => {
+        const userId = insertMessage("user", "Hello");
+        const shown = insertMessage("assistant", "Take one", userId);
+        db.run(db.query.updateTable("conversation").set({activeLeafId: shown}).where("id", "=", conversationId));
+        faux.setResponses([fauxAssistantMessage("Take two")]);
+
+        await new Llm(db, resolveFaux).reply(userId, {activate: false});
+
+        expect(
+            db.findUnique(db.query.selectFrom("conversation").select("activeLeafId").where("id", "=", conversationId))
+                .activeLeafId
+        ).toBe(shown);
+        expect(
+            replies()
+                .map(reply => reply.content)
+                .sort((a, b) => a!.localeCompare(b!))
+        ).toEqual(["Take one", "Take two"]);
+    });
+
     it("sends the prompt and the parent chain as context", async () => {
         const first = insertMessage("user", "One");
         const second = insertMessage("assistant", "Two", first);
@@ -284,6 +303,55 @@ describe("Llm", () => {
             );
             expect(rewritten!.content).toContain("substantially different approach");
             expect(rewritten!.content).toContain("Rewrite it");
+        });
+    });
+
+    describe("continue", () => {
+        const contextTexts = (context: Context) =>
+            context.messages.map(message =>
+                typeof message.content === "string"
+                    ? message.content
+                    : message.content.map(block => (block.type === "text" ? block.text : "")).join("")
+            );
+
+        it("appends the continuation to the reply in place", async () => {
+            const first = insertMessage("user", "Hello");
+            const reply = insertMessage("assistant", "The fire cracks.", first);
+            db.run(db.query.updateTable("message").set({thinking: "Open quietly."}).where("id", "=", reply));
+            let seen: {texts: string[]; toolCount: number} | undefined;
+            faux.setResponses([
+                context => {
+                    seen = {texts: contextTexts(context), toolCount: context.tools?.length ?? 0};
+                    return fauxAssistantMessage([fauxThinking("Add the dog."), fauxText("Somewhere a dog barks.")]);
+                }
+            ]);
+            const llm = new Llm(db, resolveFaux);
+
+            const generation = llm.continue(reply);
+            // The same row goes pending again rather than a new one being added.
+            expect(llm.generation?.messageId).toBe(reply);
+            await generation;
+
+            expect(replies()).toHaveLength(1);
+            expect(replies()[0]).toMatchObject({
+                id: reply,
+                content: "The fire cracks. Somewhere a dog barks.",
+                thinking: "Open quietly.\n\nAdd the dog.",
+                error: null
+            });
+            expect(seen!.texts.at(-2)).toBe("The fire cracks.");
+            expect(seen!.texts.at(-1)).toContain("Perseus's reply so far");
+            expect(seen!.toolCount).toBe(0);
+        });
+
+        it("keeps the existing text when the continuation fails", async () => {
+            const first = insertMessage("user", "Hello");
+            const reply = insertMessage("assistant", "The fire cracks.", first);
+            faux.setResponses([fauxAssistantMessage("", {stopReason: "error", errorMessage: "Gone"})]);
+
+            await new Llm(db, resolveFaux).continue(reply);
+
+            expect(replies()[0]).toMatchObject({content: "The fire cracks.", error: "Gone"});
         });
     });
 

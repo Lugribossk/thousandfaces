@@ -37,6 +37,11 @@ export type Character = {
      * conversation.
      */
     scenario: Generated<string>;
+    /**
+     * A tagline or scenario name shown under the name, e.g. 'Slayer of Medusa'. Cards in the wild put it in the name
+     * after a separator, which import splits off; export joins it back with ' | '. Never sent to the model.
+     */
+    subtitle: Generated<string>;
 };
 
 /**

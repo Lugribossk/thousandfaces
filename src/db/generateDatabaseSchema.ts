@@ -15,6 +15,8 @@ import {jsonColumnImports, jsonColumns} from "./jsonColumns.ts";
 const comments: Record<string, string> = {
     character:
         "Who the model plays. Text fields may contain the {{char}} and {{user}} macros, which stay literal in the database and are resolved when sending and showing.",
+    "character.subtitle":
+        "A tagline or scenario name shown under the name, e.g. 'Slayer of Medusa'. Cards in the wild put it in the name after a separator, which import splits off; export joins it back with ' | '. Never sent to the model.",
     "character.prompt": "Describes the character to the model. Goes into the system prompt of each new conversation.",
     "character.scenario":
         "The situation the conversation starts in. Kept apart from the prompt since it is the part to vary per conversation.",

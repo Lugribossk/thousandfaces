@@ -59,6 +59,7 @@ describe("character cards", () => {
     it("folds the card fields into the app's", () => {
         expect(characterFromCard(v2Card)).toEqual({
             name: "Perseus",
+            subtitle: "",
             prompt: "Slayer of Medusa.\n\nWeary, heroic.",
             scenario: "A shrine outside Argos.",
             examples: "<START>\n{{user}}: Hi\n{{char}}: Hail.",
@@ -66,13 +67,26 @@ describe("character cards", () => {
         });
     });
 
+    it("splits a title off the card's name into the subtitle", () => {
+        const card = {...v2Card, data: {...v2Card.data, name: "Perseus | Slayer of Medusa"}};
+
+        expect(characterFromCard(card)).toMatchObject({name: "Perseus", subtitle: "Slayer of Medusa"});
+    });
+
     it("writes the fields back over the original card and keeps the rest", () => {
-        const fields = {name: "Perseus", prompt: "Edited.", scenario: "", examples: "", greetings: ["Hi", "Hello"]};
+        const fields = {
+            name: "Perseus",
+            subtitle: "Slayer of Medusa",
+            prompt: "Edited.",
+            scenario: "",
+            examples: "",
+            greetings: ["Hi", "Hello"]
+        };
 
         const card = cardFromCharacter(fields, v2Card);
 
         expect(card.data).toMatchObject({
-            name: "Perseus",
+            name: "Perseus | Slayer of Medusa",
             description: "Edited.",
             personality: "",
             scenario: "",
@@ -90,7 +104,10 @@ describe("character cards", () => {
     });
 
     it("makes a complete v2 card for characters without one", () => {
-        const card = cardFromCharacter({name: "New", prompt: "", scenario: "", examples: "", greetings: []}, null);
+        const card = cardFromCharacter(
+            {name: "New", subtitle: "", prompt: "", scenario: "", examples: "", greetings: []},
+            null
+        );
 
         expect(card.spec).toBe("chara_card_v2");
         expect(card.data).toMatchObject({

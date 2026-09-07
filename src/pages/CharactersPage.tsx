@@ -191,7 +191,11 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                                 <ListItemIcon sx={{minWidth: 52}}>
                                     <Avatar imageId={character.avatarImageId} name={character.name} size={40} />
                                 </ListItemIcon>
-                                <ListItemText primary={character.name} slotProps={{primary: {noWrap: true}}} />
+                                <ListItemText
+                                    primary={character.name}
+                                    secondary={character.subtitle || undefined}
+                                    slotProps={{primary: {noWrap: true}, secondary: {noWrap: true}}}
+                                />
                             </ListItemButton>
                         ))}
                     </List>
@@ -259,7 +263,18 @@ const ConversationList = ({characterId}: {characterId: string}) => {
     return (
         <>
             <PageHeader
-                title={character.name}
+                title={
+                    <Box sx={{flexGrow: 1, minWidth: 0}}>
+                        <Typography variant="h2" noWrap>
+                            {character.name}
+                        </Typography>
+                        {character.subtitle !== "" && (
+                            <Typography variant="caption" color="text.secondary" noWrap sx={{display: "block"}}>
+                                {character.subtitle}
+                            </Typography>
+                        )}
+                    </Box>
+                }
                 avatar={<Avatar imageId={character.avatarImageId} name={character.name} testId="character-avatar" />}
             >
                 <DropdownButton

@@ -63,6 +63,7 @@ export const testData = (db: Database): void => {
             {
                 id: seedIds.perseus,
                 name: "Perseus",
+                subtitle: "Slayer of Medusa",
                 prompt: "{{char}} is the slayer of Medusa, speaking in a heroic but weary tone.",
                 scenario: "{{user}} meets {{char}} at a roadside shrine outside Argos.",
                 examples: "<START>\n{{user}}: Who are you?\n{{char}}: A man who has looked at death through a mirror.",
@@ -76,6 +77,7 @@ export const testData = (db: Database): void => {
             {
                 id: seedIds.theseus,
                 name: "Theseus",
+                subtitle: "",
                 prompt: "You are Theseus.",
                 scenario: "",
                 examples: "",
@@ -84,6 +86,7 @@ export const testData = (db: Database): void => {
             {
                 id: seedIds.ariadne,
                 name: "Ariadne of Crete, keeper of the thread and daughter of Minos",
+                subtitle: "",
                 prompt: "You are Ariadne.",
                 scenario: "",
                 examples: "",

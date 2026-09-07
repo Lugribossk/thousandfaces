@@ -104,6 +104,7 @@ export const CharacterPage = () => {
     const form = useForm({
         initialValues: {
             name: character?.name ?? "",
+            subtitle: character?.subtitle ?? "",
             prompt: character?.prompt ?? "",
             scenario: character?.scenario ?? "",
             examples: character?.examples ?? "",
@@ -111,9 +112,10 @@ export const CharacterPage = () => {
             avatarImageId: originalImageId
         },
         validate: {name: value => !value.trim() && "A name is required."},
-        onSubmit: ({name, prompt, scenario, examples, greetings, avatarImageId}) => {
+        onSubmit: ({name, subtitle, prompt, scenario, examples, greetings, avatarImageId}) => {
             const values = {
                 name: name.trim(),
+                subtitle: subtitle.trim(),
                 prompt,
                 scenario,
                 examples,
@@ -195,6 +197,13 @@ export const CharacterPage = () => {
                     </Button>
                 </Stack>
                 <TextField label="Name" fullWidth testId="character-name" {...form.field("name")} />
+                <TextField
+                    label="Subtitle"
+                    helperText="A tagline or scenario name shown under the name. Only for you, the model never sees it."
+                    fullWidth
+                    testId="character-subtitle"
+                    {...form.field("subtitle")}
+                />
                 {/* No maxRows anywhere: a field scrolling inside the page would take the wheel from the page. */}
                 <TextField
                     label="Prompt"

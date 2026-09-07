@@ -3,6 +3,8 @@ import type {Database} from "../db/Database.ts";
 import type {DB} from "../db/schema.ts";
 import {readImageInfo} from "../images/imageInfo.ts";
 
+import {joinCardName, splitCardName} from "./cardName.ts";
+
 /**
  * A Tavern character card in its v2/v3 wrapper shape: a spec marker and the fields under `data`. Cards are kept verbatim
  * apart from the fields the app owns, so anything else in here passes through import and export untouched.
@@ -10,7 +12,14 @@ import {readImageInfo} from "../images/imageInfo.ts";
 export type CharacterCard = Record<string, unknown> & {data: Record<string, unknown>};
 
 /** The parts of a card the app has its own columns for. */
-export type CharacterFields = {name: string; prompt: string; scenario: string; examples: string; greetings: string[]};
+export type CharacterFields = {
+    name: string;
+    subtitle: string;
+    prompt: string;
+    scenario: string;
+    examples: string;
+    greetings: string[];
+};
 
 type CardDb = Database<Pick<DB, "character" | "image">>;
 
@@ -64,13 +73,14 @@ export const readCardFromPng = (text: Record<string, string>): CharacterCard | u
 /**
  * Maps a card onto the app's fields. Description and personality both just describe the character and every frontend
  * sends them back to back, so they are folded into one prompt. The card's own system prompt and post-history
- * instructions are deliberately left out: a card cannot know what suits the user's model.
+ * instructions are deliberately left out: a card cannot know what suits the user's model. A title tacked onto the name
+ * becomes the subtitle.
  */
 export const characterFromCard = ({data}: CharacterCard): CharacterFields => {
     const text = (key: string): string => (typeof data[key] === "string" ? data[key] : "");
     const alternates = Array.isArray(data.alternate_greetings) ? data.alternate_greetings : [];
     return {
-        name: text("name").trim(),
+        ...splitCardName(text("name")),
         prompt: [text("description"), text("personality")]
             .map(part => part.trim())
             .filter(part => part !== "")
@@ -85,8 +95,8 @@ export const characterFromCard = ({data}: CharacterCard): CharacterFields => {
 
 /**
  * Writes the app's fields back into the card the character came from, or into an empty v2 card. Every card field that
- * import reads is overwritten, and personality is cleared since it was folded into the prompt, so importing the result
- * again gives the same character.
+ * import reads is overwritten, personality is cleared since it was folded into the prompt, and the subtitle goes back
+ * onto the name, so importing the result again gives the same character.
  */
 export const cardFromCharacter = (fields: CharacterFields, card: Record<string, unknown> | null): CharacterCard => {
     const base = card ? parseCharacterCard(card) : {spec: "chara_card_v2", spec_version: "2.0", data: {}};
@@ -103,7 +113,7 @@ export const cardFromCharacter = (fields: CharacterFields, card: Record<string, 
             character_version: "",
             extensions: {},
             ...data,
-            name: fields.name,
+            name: joinCardName(fields.name, fields.subtitle),
             description: fields.prompt,
             personality: "",
             scenario: fields.scenario,

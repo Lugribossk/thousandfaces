@@ -28,6 +28,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .createTable("character")
             .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
             .addColumn("name", "text", col => col.notNull())
+            .addColumn("subtitle", "text", col => col.notNull().defaultTo(""))
             .addColumn("prompt", "text", col => col.notNull())
             .addColumn("scenario", "text", col => col.notNull().defaultTo(""))
             .addColumn("examples", "text", col => col.notNull().defaultTo(""))
@@ -240,7 +241,8 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         // The one persona every database starts with. Renaming it is how most people give the user their own name.
         await sql`insert into persona (name) values ('User')`.execute(tx);
 
-        // Profiles for common model families with the sampling settings their vendors recommend. The immersion prompt
+        // Profiles for common model families with the sampling settings their vendors recommend, plus a min_p floor for
+        // Gemma that cuts the improbable tail top_p and top_k let through at temperature 1. The immersion prompt
         // keeps the model inside the story and willing; what that takes differs per family, which is why it is a
         // profile setting at all.
         const immersionPrompt =
@@ -248,7 +250,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             "never moralize about what the characters do.";
         await sql`insert into model_profile (name, pattern, roleplay_prompt, immersion_prompt, temperature, sampling_params) values
             ('Gemma 4', 'gemma-4*', 'You are taking part in a roleplay. Stay in character and write in prose.', ${immersionPrompt}, 1.0,
-                '{"top_k": 64, "top_p": 0.95}'),
+                '{"top_k": 64, "top_p": 0.95, "min_p": 0.03}'),
             ('Qwen 3', '*qwen3*', 'You are taking part in a roleplay. Stay in character and write in prose.', ${immersionPrompt}, 0.6,
                 '{"top_k": 20, "top_p": 0.95, "min_p": 0}'),
             ('DeepSeek', 'deepseek*', 'You are taking part in a roleplay. Stay in character and write in prose.', ${immersionPrompt}, 1.3,

@@ -17,7 +17,7 @@ import {
     useTheme
 } from "@mui/material";
 import type {Selectable} from "kysely";
-import {memo, type RefObject, Suspense, use, useEffect, useRef, useState} from "react";
+import {memo, type MouseEvent, type RefObject, Suspense, use, useEffect, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {errorMessage} from "../data/errors.ts";
@@ -48,6 +48,7 @@ import {
     PencilIcon,
     RefreshCwIcon,
     SparklesIcon,
+    StepForwardIcon,
     Trash2Icon,
     WandSparklesIcon,
     XIcon
@@ -64,16 +65,19 @@ import {PromptInspectorDialog} from "./PromptInspectorDialog.tsx";
 /** What the page does when a message's controls are used. */
 type MessageActions = {
     swipe: (sibling: Selectable<Message>) => void;
-    regenerate: (message: Selectable<Message>) => void;
+    /** Generates another take. Without activating it, the branch on screen stays and the take is there to swipe to. */
+    regenerate: (message: Selectable<Message>, activate: boolean) => void;
     delete: (message: Selectable<Message>) => void;
     edit: (message: Selectable<Message>, content: string) => void;
     /** Puts the composer into rewrite mode for the message, whose send becomes a model rewrite of it. */
     rewrite: (message: Selectable<Message>) => void;
+    /** Has the model write on from where the reply stops, appending to it. */
+    continue: (message: Selectable<Message>) => void;
 };
 
 type MessageBubbleProps = {
     entry: PathEntry;
-    /** Disables the controls, since only one reply is generated at a time. */
+    /** Disables the controls that would start or change a generation, since only one reply is generated at a time. */
     busy: boolean;
     /** The last message shows its controls in full, the others dim them until hovered. */
     latest: boolean;
@@ -113,7 +117,9 @@ const MessageBubble = memo(function MessageBubble({
 }: MessageBubbleProps) {
     const theme = useTheme();
     const onSwipe = (sibling: Selectable<Message>) => actions.current.swipe(sibling);
-    const onRegenerate = () => actions.current.regenerate(message);
+    // Holding any modifier key generates the take in the background, without switching to it.
+    const onRegenerate = (event: MouseEvent<HTMLElement>) =>
+        actions.current.regenerate(message, !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey));
     const onDelete = () => actions.current.delete(message);
     const onEdit = (content: string) => actions.current.edit(message, content);
     const [draft, setDraft] = useState<string | undefined>(undefined);
@@ -235,13 +241,13 @@ const MessageBubble = memo(function MessageBubble({
                         </Tooltip>
                     </>
                 )}
-                {/* Swipe controls are shown even without alternatives so the other buttons stay put when one appears. */}
+                {/* Swipe controls are shown even without alternatives so the other buttons stay put when one appears.
+                    Swiping works while a reply is generated: it only changes what is shown, the reply streams on. */}
                 {!editing && !isRoot && (
                     <Pager
                         index={index}
                         count={siblings.length}
                         onChange={target => onSwipe(siblings[target]!)}
-                        disabled={busy}
                         dim={dim}
                         testId="swipe"
                     />
@@ -275,7 +281,7 @@ const MessageBubble = memo(function MessageBubble({
                     reply below it, the reply to it - the way back after the last reply was deleted. */}
                 {!editing && (!fromUser ? !isRoot : childCount === 0) && (
                     <IconButton
-                        title={fromUser ? "Generate a reply" : "Regenerate"}
+                        title={`${fromUser ? "Generate a reply" : "Regenerate"} (hold a modifier key to stay on this one)`}
                         size="small"
                         onClick={onRegenerate}
                         disabled={busy}
@@ -283,6 +289,19 @@ const MessageBubble = memo(function MessageBubble({
                         data-testid="regenerate"
                     >
                         {fromUser ? <MessageCirclePlusIcon fontSize="inherit" /> : <RefreshCwIcon fontSize="inherit" />}
+                    </IconButton>
+                )}
+                {/* Only the last reply, since extending an earlier one would change what the messages after it answered.
+                    Last in the row so the buttons before it line up with the other messages'. The greeting counts too. */}
+                {!editing && !fromUser && latest && (
+                    <IconButton
+                        title="Continue"
+                        size="small"
+                        onClick={() => actions.current.continue(message)}
+                        disabled={busy || pending || message.content === null}
+                        data-testid="continue-message"
+                    >
+                        <StepForwardIcon fontSize="inherit" />
                     </IconButton>
                 )}
                 {!editing && !isRoot && (
@@ -739,15 +758,18 @@ export const ConversationPage = () => {
         regenerate: () => {},
         delete: deleteMessage,
         edit: editMessage,
-        rewrite: () => {}
+        rewrite: () => {},
+        continue: () => {}
     });
     actions.current = {
         swipe: swipeTo,
         // A user turn is answered directly; an assistant turn's alternative hangs off the user turn before it.
-        regenerate: message => void llm.reply(message.role === "user" ? message.id : message.parentId!),
+        regenerate: (message, activate) =>
+            void llm.reply(message.role === "user" ? message.id : message.parentId!, {activate}),
         delete: deleteMessage,
         edit: editMessage,
-        rewrite: setRewriteTarget
+        rewrite: setRewriteTarget,
+        continue: message => void llm.continue(message.id)
     };
 
     return (
