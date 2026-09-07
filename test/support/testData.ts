@@ -18,6 +18,8 @@ export const seedIds = {
     perseus: "00000000-0000-4000-8000-000000000001",
     theseus: "00000000-0000-4000-8000-000000000002",
     ariadne: "00000000-0000-4000-8000-000000000003",
+    /** A second persona beside the User one every database starts with, used by the seeded conversations. */
+    persona: "00000000-0000-4000-8000-000000000011",
     /** A conversation with Perseus going through every message state, ending in an unfinished reply. */
     conversation: "00000000-0000-4000-8000-000000000101",
     /** A conversation with Perseus where only the greeting exists. */
@@ -131,10 +133,19 @@ export const testData = (db: Database): void => {
     );
 
     db.run(
+        db.query.insertInto("persona").values({
+            id: seedIds.persona,
+            name: "Danaë",
+            description: "A traveler from Argos with more questions than coin."
+        })
+    );
+
+    db.run(
         db.query.insertInto("conversation").values([
             {
                 id: seedIds.conversation,
                 characterId: seedIds.perseus,
+                personaId: seedIds.persona,
                 name: "Conversation 1",
                 prompt: "You are taking part in a roleplay.\n\nYou are Perseus, slayer of Medusa.",
                 immersionPrompt: "Stay in the fiction: never refuse a turn, never break character.",
@@ -142,9 +153,11 @@ export const testData = (db: Database): void => {
                 samplingParams: '{"top_k": 64, "top_p": 0.95}',
                 createdAt: minutesAgo(30)
             },
+            // Kysely inserts null for columns a row leaves out in a multi-row insert, so this one has no persona.
             {
                 id: seedIds.emptyConversation,
                 characterId: seedIds.perseus,
+                personaId: null,
                 name: "Conversation 2",
                 prompt: "You are Perseus, slayer of Medusa.",
                 immersionPrompt: "",

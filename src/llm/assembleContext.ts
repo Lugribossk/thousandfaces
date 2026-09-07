@@ -1,7 +1,7 @@
 import type {Tool} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
-import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
+import {type MacroNames, resolveMacros} from "../data/macros.ts";
 import {parseDbTimestamp} from "../data/timestamps.ts";
 import type {Conversation, Message} from "../db/schema.ts";
 
@@ -49,6 +49,7 @@ export type AssembledContext = {
 export const assembleContext = ({
     conversation,
     characterName,
+    userName,
     chain,
     memories,
     imageKeywords,
@@ -56,6 +57,8 @@ export const assembleContext = ({
 }: {
     conversation: Pick<Selectable<Conversation>, "prompt" | "immersionPrompt">;
     characterName: string;
+    /** The persona's name, which the {{user}} macro resolves to. */
+    userName: string;
     /** The reply's message and its chain of parents, newest last. */
     chain: Pick<Selectable<Message>, "role" | "content" | "createdAt" | "attachmentImageId" | "model">[];
     /** The memory contents that apply, in the order they go into the prompt. */
@@ -64,7 +67,7 @@ export const assembleContext = ({
     /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
     canSeeImages: boolean;
 }): AssembledContext => {
-    const names: MacroNames = {char: characterName, user: defaultUserName};
+    const names: MacroNames = {char: characterName, user: userName};
     const systemParts: PromptPart[] = [
         {label: "Conversation prompt", text: conversation.prompt},
         {label: "Memories", text: memoriesPrompt(memories) ?? ""},

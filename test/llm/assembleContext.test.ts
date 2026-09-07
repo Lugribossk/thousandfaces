@@ -17,6 +17,7 @@ describe("assembleContext", () => {
         const assembled = assembleContext({
             conversation,
             characterName: "Perseus",
+            userName: "Danaë",
             chain: [message("user", "Hello")],
             memories: [],
             imageKeywords: [],
@@ -34,6 +35,7 @@ describe("assembleContext", () => {
         const assembled = assembleContext({
             conversation: {prompt: "You are {{char}} talking to {{user}}.", immersionPrompt: ""},
             characterName: "Perseus",
+            userName: "Danaë",
             chain: [message("user", "Hello {{char}}")],
             memories: ["{{user}} is brave."],
             imageKeywords: [],
@@ -41,8 +43,8 @@ describe("assembleContext", () => {
         });
 
         expect(assembled.systemParts).toEqual([
-            {label: "Conversation prompt", text: "You are Perseus talking to User."},
-            {label: "Memories", text: "What Perseus remembers from earlier:\n- User is brave."}
+            {label: "Conversation prompt", text: "You are Perseus talking to Danaë."},
+            {label: "Memories", text: "What Perseus remembers from earlier:\n- Danaë is brave."}
         ]);
         expect(assembled.messages[0].text).toBe("Hello Perseus");
     });
@@ -58,6 +60,7 @@ describe("assembleContext", () => {
         const send = assembleContext({
             conversation,
             characterName: "P",
+            userName: "U",
             chain,
             memories: [],
             imageKeywords: [],
@@ -71,6 +74,7 @@ describe("assembleContext", () => {
         const blind = assembleContext({
             conversation,
             characterName: "P",
+            userName: "U",
             chain,
             memories: [],
             imageKeywords: [],
@@ -84,6 +88,7 @@ describe("assembleContext", () => {
         const assembled = assembleContext({
             conversation,
             characterName: "Perseus",
+            userName: "Danaë",
             chain: [message("user", "Hello"), message("assistant", null)],
             memories: [],
             imageKeywords: ["the shield"],

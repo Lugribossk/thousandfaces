@@ -14,7 +14,7 @@ import {
 import {useState} from "react";
 
 import {errorMessage} from "../data/errors.ts";
-import {defaultUserName, resolveMacros} from "../data/macros.ts";
+import {resolveMacros} from "../data/macros.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {
     maxSuggestionCount,
@@ -179,7 +179,7 @@ const ScenarioSuggestionCard = ({
             <Divider />
             <CardSection label="Opening message">
                 <MessageText
-                    text={resolveMacros(suggestion.opening, {char: input.character.name, user: defaultUserName})}
+                    text={resolveMacros(suggestion.opening, {char: input.character.name, user: input.user.name})}
                 />
             </CardSection>
         </SuggestionCard>

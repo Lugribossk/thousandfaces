@@ -9,5 +9,5 @@ export const resolveMacros = (text: string, {char, user}: MacroNames): string =>
         name.toLowerCase() === "char" ? char : user
     );
 
-/** The user's name until personas exist. */
-export const defaultUserName = "User";
+/** The user's name where no persona is at hand: a conversation whose persona was deleted, or previews outside one. */
+export const fallbackUserName = "User";

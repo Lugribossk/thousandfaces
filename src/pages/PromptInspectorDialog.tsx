@@ -2,7 +2,7 @@ import {CircularProgress, DialogContent, Stack, Typography} from "@mui/material"
 import type {Selectable} from "kysely";
 import {Suspense, use} from "react";
 
-import {defaultUserName} from "../data/macros.ts";
+import type {MacroNames} from "../data/macros.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Conversation, Message} from "../db/schema.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
@@ -35,16 +35,16 @@ const PartText = ({text}: {text: string}) => (
     </Typography>
 );
 
-const messageLabel = (message: PromptMessage, characterName: string): string =>
-    message.role === "user" ? defaultUserName : characterName;
+const messageLabel = (message: PromptMessage, names: MacroNames): string =>
+    message.role === "user" ? names.user : names.char;
 
 const InspectorContent = ({
     conversation,
-    characterName,
+    names,
     path
 }: {
     conversation: Selectable<Conversation>;
-    characterName: string;
+    names: MacroNames;
     path: Selectable<Message>[];
 }) => {
     const db = useDb("characterImage", "conversation", "image", "memory", "message");
@@ -68,7 +68,8 @@ const InspectorContent = ({
         .map(image => image.keyword.trim());
     const assembled = assembleContext({
         conversation,
-        characterName,
+        characterName: names.char,
+        userName: names.user,
         chain: path,
         memories,
         imageKeywords,
@@ -111,7 +112,7 @@ const InspectorContent = ({
             ))}
             {assembled.messages.map((message, index) => (
                 <Stack key={index} spacing={0.5}>
-                    <PartCaption label={messageLabel(message, characterName)} tokens={messageTokens(message)} />
+                    <PartCaption label={messageLabel(message, names)} tokens={messageTokens(message)} />
                     <PartText text={message.text} />
                     {message.imageId && (
                         <Typography variant="caption" color="text.secondary">
@@ -141,12 +142,13 @@ const InspectorContent = ({
 /** What the next reply would send the model: the system prompt's parts, the active branch and the tools. */
 export const PromptInspectorDialog = ({
     conversation,
-    characterName,
+    names,
     path,
     onClose
 }: {
     conversation: Selectable<Conversation>;
-    characterName: string;
+    /** The character's and the persona's names, which the macros resolve to. */
+    names: MacroNames;
     /** The active branch, whose end the next reply answers. */
     path: Selectable<Message>[];
     onClose: () => void;
@@ -155,7 +157,7 @@ export const PromptInspectorDialog = ({
         <DialogContent sx={{display: "flex"}}>
             {/* The model is only needed for the image decision and the context size; errors leave both out. */}
             <Suspense fallback={<CircularProgress sx={{m: "auto"}} />}>
-                <InspectorContent conversation={conversation} characterName={characterName} path={path} />
+                <InspectorContent conversation={conversation} names={names} path={path} />
             </Suspense>
         </DialogContent>
     </DialogWithClose>

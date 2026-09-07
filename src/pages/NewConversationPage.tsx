@@ -1,21 +1,24 @@
-import {Alert, Box, Button, CircularProgress, Divider, IconButton, Stack, Typography} from "@mui/material";
+import {Alert, Box, Button, CircularProgress, Divider, MenuItem, Stack, Typography} from "@mui/material";
 import {Suspense, use, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
+import {fallbackUserName} from "../data/macros.ts";
 import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {storeImageFile} from "../images/storeImageFile.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {startingMemories} from "../llm/memories.ts";
 import {matchModelProfile} from "../llm/modelProfiles.ts";
+import {defaultPersonaId, personaPromptPart} from "../llm/personas.ts";
 import type {ScenarioSuggestion} from "../llm/scenarioCreator.ts";
 import {PageHeader} from "../ui/PageHeader.tsx";
 import {Pager} from "../ui/Pager.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {FieldRow} from "../ui/form/FieldRow.tsx";
+import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
-import {SparklesIcon} from "../ui/icons/Icons.tsx";
+import {SparklesIcon, UserIcon} from "../ui/icons/Icons.tsx";
 
 import {Avatar} from "./Avatar.tsx";
 import {type Attachment, Composer} from "./Composer.tsx";
@@ -80,6 +83,10 @@ type StartValues = {
     systemPrompt: string;
     immersionPrompt: string;
     characterPrompt: string;
+    /** Undefined only when every persona has been deleted while this page is open. */
+    personaId: string | undefined;
+    /** The persona's description as it goes into the prompt, editable for this conversation. */
+    persona: string;
     scenario: string;
     examples: string;
     greeting: string;
@@ -88,7 +95,7 @@ type StartValues = {
 };
 
 const NewConversationForm = ({characterId}: {characterId: string}) => {
-    const db = useDb("character", "conversation", "image", "memory", "message", "modelProfile");
+    const db = useDb("character", "conversation", "image", "memory", "message", "modelProfile", "persona");
     const llm = useLlm();
     const [, navigate] = useLocation();
 
@@ -104,6 +111,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll());
     const profile = active.modelNames ? matchModelProfile(profiles, active.modelNames) : undefined;
 
+    const personas = db.findAll(db.query.selectFrom("persona").selectAll().orderBy("createdAt"));
     const {greetings} = character;
     const [greetingIndex, setGreetingIndex] = useState(0);
     const [creatingScenario, setCreatingScenario] = useState(false);
@@ -114,6 +122,8 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
             .where("characterId", "=", characterId)
     );
 
+    // Only the first render's value is used, like the other initial values.
+    const initialPersonaId = defaultPersonaId(db, characterId);
     // The composer's text is not a field, so it arrives as an override when submitting.
     const form = useForm<StartValues>({
         initialValues: {
@@ -121,6 +131,8 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
             systemPrompt: profile?.roleplayPrompt ?? "",
             immersionPrompt: profile?.immersionPrompt ?? "",
             characterPrompt: character.prompt,
+            personaId: initialPersonaId,
+            persona: personas.find(persona => persona.id === initialPersonaId)?.description ?? "",
             scenario: character.scenario,
             examples: character.examples,
             greeting: greetings[0] ?? "",
@@ -130,6 +142,16 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
         validate: {name: value => value.trim() === "" && "The name cannot be empty."},
         onSubmit: values => start(values)
     });
+    // The picked persona may have been deleted from the personas page meanwhile; the select must not show a stale id.
+    const personaId = personas.some(persona => persona.id === form.values.personaId)
+        ? form.values.personaId
+        : personas[0]?.id;
+    const personaName = personas.find(persona => persona.id === personaId)?.name ?? fallbackUserName;
+
+    /** Switching persona replaces the description, discarding edits made for the previous one. */
+    const pickPersona = (id: string) => {
+        form.setValues({personaId: id, persona: personas.find(persona => persona.id === id)?.description ?? ""});
+    };
 
     /** A suggested scenario fills in the name, scenario and greeting; the rest of the form stays as it is. */
     const useScenario = (suggestion: ScenarioSuggestion) => {
@@ -148,6 +170,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
         systemPrompt,
         immersionPrompt,
         characterPrompt,
+        persona,
         scenario,
         examples,
         greeting,
@@ -157,6 +180,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
         const prompt = [
             systemPrompt,
             characterPrompt,
+            personaPromptPart(persona),
             scenario.trim() === "" ? "" : `Scenario: ${scenario}`,
             examples.trim() === "" ? "" : `Example dialogue:\n${examples}`
         ]
@@ -170,6 +194,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                 .insertInto("conversation")
                 .values({
                     characterId,
+                    personaId: personaId ?? null,
                     name: name.trim(),
                     prompt,
                     immersionPrompt: immersionPrompt.trim(),
@@ -245,6 +270,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                                 scenario: form.values.scenario,
                                 examples: form.values.examples
                             },
+                            user: {name: personaName, description: form.values.persona},
                             memories: startingMemories(db, characterId).map(memory => memory.content)
                         }}
                         onUse={useScenario}
@@ -276,6 +302,40 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     fullWidth
                     testId="character-prompt"
                     {...form.field("characterPrompt")}
+                />
+                <FieldRow>
+                    <Select
+                        label="Persona"
+                        value={personaId ?? ""}
+                        onChange={pickPersona}
+                        disabled={form.submitting}
+                        sx={{minWidth: 240}}
+                        testId="persona"
+                    >
+                        {personas.map(persona => (
+                            <MenuItem key={persona.id} value={persona.id}>
+                                {persona.name}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                    <Button
+                        variant="outlined"
+                        startIcon={<UserIcon />}
+                        href="/personas"
+                        sx={{flexShrink: 0}}
+                        data-testid="personas"
+                    >
+                        Personas
+                    </Button>
+                </FieldRow>
+                <TextField
+                    label="Persona description"
+                    helperText={`Who ${personaName} is, for the model. Copied from the persona; changes here only apply to this conversation.`}
+                    multiline
+                    minRows={1}
+                    fullWidth
+                    testId="persona-description"
+                    {...form.field("persona")}
                 />
                 <TextField
                     label="Scenario"

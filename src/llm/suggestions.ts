@@ -1,5 +1,6 @@
 import type {Selectable} from "kysely";
 
+import type {MacroNames} from "../data/macros.ts";
 import type {Message} from "../db/schema.ts";
 
 import type {Llm} from "./Llm.ts";
@@ -7,10 +8,10 @@ import type {Llm} from "./Llm.ts";
 /** Long conversations are cut down to what fits comfortably in a small local model's context. */
 const maxTranscriptChars = 6000;
 
-const transcript = (messages: Selectable<Message>[], characterName: string): string => {
+const transcript = (messages: Selectable<Message>[], names: MacroNames): string => {
     const lines = messages
         .filter(message => message.content !== null)
-        .map(message => `${message.role === "user" ? "User" : characterName}: ${message.content}`);
+        .map(message => `${message.role === "user" ? names.user : names.char}: ${message.content}`);
     const text = lines.join("\n\n");
     return text.length > maxTranscriptChars ? `${text.slice(0, maxTranscriptChars)}\n\n[...]` : text;
 };
@@ -19,14 +20,14 @@ const transcript = (messages: Selectable<Message>[], characterName: string): str
 export const suggestConversationName = async (
     llm: Llm,
     messages: Selectable<Message>[],
-    characterName: string,
+    names: MacroNames,
     signal?: AbortSignal
 ): Promise<string> => {
     const answer = await llm.complete({
         systemPrompt:
             "You title roleplay conversations. Answer with only the title: at most six words, no quotes, no trailing " +
             "punctuation.",
-        prompt: transcript(messages, characterName),
+        prompt: transcript(messages, names),
         signal
     });
     // Small models tend to quote the title or add a line of commentary anyway.

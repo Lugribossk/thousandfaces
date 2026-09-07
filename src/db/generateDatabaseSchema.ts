@@ -28,10 +28,16 @@ const comments: Record<string, string> = {
         "Extra images of a character, such as expressions or places, that the model can show in a reply with the show_image tool. The tool is only offered when the character has some.",
     "characterImage.keyword":
         "What the model picks the image by, e.g. 'smiling' or 'the harbor'. Shown to the model as the tool's choices.",
+    persona:
+        "Who the user plays. The name resolves the {{user}} macro wherever it is shown or sent, and the description is copied into the prompt of each new conversation. A database always has at least one; the app blocks deleting the last.",
+    "persona.description":
+        "Who the user is, for the model. Goes into the system prompt of each new conversation and is left out when empty.",
     conversation:
         "Everything that steers a conversation is copied into it when it starts and frozen from then on, so the rest of the schema is only read at that point.",
     "conversation.prompt":
-        "The main body of the system prompt as sent to the model: the model profile's roleplay prompt plus the character prompt, scenario and examples.",
+        "The main body of the system prompt as sent to the model: the model profile's roleplay prompt plus the character prompt, persona description, scenario and examples.",
+    "conversation.personaId":
+        "Whose name resolves {{user}} in this conversation. Only the name is read live, the description is frozen into the prompt. Null, after the persona was deleted, shows as User.",
     "conversation.immersionPrompt":
         "Keeps the model inside the story and cooperative. Kept apart from the prompt so it can go last in the system prompt, after memories and images.",
     "conversation.temperature": "Sampling temperature, null for the provider's default.",

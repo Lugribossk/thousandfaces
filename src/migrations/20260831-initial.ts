@@ -68,6 +68,20 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .execute();
 
         await tx.schema
+            .createTable("persona")
+            .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("name", "text", col => col.notNull())
+            .addColumn("description", "text", col => col.notNull().defaultTo(""))
+            .addColumn("avatar_image_id", "text")
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .addForeignKeyConstraint("persona_image_fk", ["avatar_image_id"], "image", ["id"], fk =>
+                fk.onDelete("set null")
+            )
+            .modifyEnd(end)
+            .execute();
+        await tx.schema.createIndex("persona_avatar_image_id_idx").on("persona").column("avatar_image_id").execute();
+
+        await tx.schema
             .createTable("conversation")
             .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
             .addColumn("name", "text", col => col.notNull())
@@ -75,11 +89,15 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("temperature", "real")
             .addColumn("sampling_params", "text")
             .addColumn("character_id", "text", col => col.notNull())
+            .addColumn("persona_id", "text")
             .addColumn("immersion_prompt", "text", col => col.notNull().defaultTo(""))
             .addColumn("active_leaf_id", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("conversation_character_fk", ["character_id"], "character", ["id"], fk =>
                 fk.onDelete("cascade")
+            )
+            .addForeignKeyConstraint("conversation_persona_fk", ["persona_id"], "persona", ["id"], fk =>
+                fk.onDelete("set null")
             )
             // SQLite only resolves the referenced table when rows are written, so the message table can come later.
             .addForeignKeyConstraint("conversation_active_leaf_fk", ["active_leaf_id"], "message", ["id"], fk =>
@@ -92,6 +110,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .on("conversation")
             .column("character_id")
             .execute();
+        await tx.schema.createIndex("conversation_persona_id_idx").on("conversation").column("persona_id").execute();
 
         await tx.schema
             .createTable("connection")
@@ -218,6 +237,8 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         // No connection yet, the app asks the user to set one up first, and no theme until the first start picks one to
         // match the system's light or dark preference, see renderer.tsx.
         await sql`insert into setting (id) values (1)`.execute(tx);
+        // The one persona every database starts with. Renaming it is how most people give the user their own name.
+        await sql`insert into persona (name) values ('User')`.execute(tx);
 
         // Profiles for common model families with the sampling settings their vendors recommend. The immersion prompt
         // keeps the model inside the story and willing; what that takes differs per family, which is why it is a
@@ -244,6 +265,7 @@ export const down = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema.dropTable("model_profile").execute();
         await tx.schema.dropTable("connection").execute();
         await tx.schema.dropTable("conversation").execute();
+        await tx.schema.dropTable("persona").execute();
         await tx.schema.dropTable("character_image").execute();
         await tx.schema.dropTable("character").execute();
         await tx.schema.dropTable("image").execute();

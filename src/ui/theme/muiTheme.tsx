@@ -31,7 +31,7 @@ export const createMuiTheme = ({mode, palette, typography, shape}: ThemeDefiniti
             body1: {fontSize: 14, lineHeight: 20 / 14},
             body2: {fontSize: 13, lineHeight: 18 / 13},
             caption: {fontSize: 12, lineHeight: 16 / 12},
-            button: {fontSize: 14, fontWeight: 500, lineHeight: 20 / 14, textTransform: "none"}
+            button: {fontSize: 14, fontWeight: 500, lineHeight: 20 / 14, textTransform: "none", whiteSpace: "nowrap"}
         },
         components: {
             MuiAlert: {

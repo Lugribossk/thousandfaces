@@ -13,6 +13,7 @@ export default defineConfig({
     build: {
         outDir: "../target/electron/renderer",
         emptyOutDir: true,
-        target: "chrome152"
+        target: "chrome152",
+        chunkSizeWarningLimit: Infinity
     }
 });

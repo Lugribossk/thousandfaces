@@ -8,6 +8,8 @@ import {CharacterPage} from "./pages/CharacterPage.tsx";
 import {CharactersPage} from "./pages/CharactersPage.tsx";
 import {ConversationPage} from "./pages/ConversationPage.tsx";
 import {NewConversationPage} from "./pages/NewConversationPage.tsx";
+import {PersonaPage} from "./pages/PersonaPage.tsx";
+import {PersonasPage} from "./pages/PersonasPage.tsx";
 import {SettingsPage} from "./pages/SettingsPage.tsx";
 import {SetupPage} from "./pages/SetupPage.tsx";
 import {ThemesPage} from "./pages/ThemesPage.tsx";
@@ -35,6 +37,9 @@ export const Application = () => (
                     <Route path="/characters/:characterId/edit" component={CharacterPage} />
                     <Route path="/characters/:characterId/new" component={NewConversationPage} />
                     <Route path="/conversations/:conversationId" component={ConversationPage} />
+                    <Route path="/personas" component={PersonasPage} />
+                    <Route path="/personas/new" component={PersonaPage} />
+                    <Route path="/personas/:personaId/edit" component={PersonaPage} />
                     <Route path="/themes" component={ThemesPage} />
                     <Route path="/settings" component={SettingsPage} />
                     <Route>

@@ -15,7 +15,7 @@ import {
 import {Fragment, type ReactNode, useState} from "react";
 
 import {errorMessage} from "../data/errors.ts";
-import {defaultUserName, resolveMacros} from "../data/macros.ts";
+import {fallbackUserName, resolveMacros} from "../data/macros.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {
     type CharacterSuggestion,
@@ -147,7 +147,8 @@ const CharacterSuggestionCard = ({
     onUse: () => void;
 }) => {
     const llm = useLlm();
-    const names = {char: suggestion.name, user: defaultUserName};
+    // Characters are not made for one persona, so the preview uses the plain name.
+    const names = {char: suggestion.name, user: fallbackUserName};
 
     return (
         <SuggestionCard

@@ -27,6 +27,7 @@ import {
 import {describeContext} from "./describeContext.ts";
 import {activeMemories, rememberTool} from "./memories.ts";
 import {matchModelProfile} from "./modelProfiles.ts";
+import {personaName} from "./personas.ts";
 import {rewriteInstruction} from "./rewrite.ts";
 
 const log = getLogger("llm");
@@ -626,6 +627,7 @@ export class Llm {
         const {name: characterName} = this.db.findUnique(
             this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
         );
+        const userName = personaName(this.db, conversation.personaId);
         const memories = activeMemories(this.db, conversation.characterId, conversation.id, leafId);
         const imageKeywords = rewriting
             ? []
@@ -647,6 +649,7 @@ export class Llm {
         const assembled = assembleContext({
             conversation,
             characterName,
+            userName,
             chain,
             memories: memories.map(memory => memory.content),
             imageKeywords,

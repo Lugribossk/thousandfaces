@@ -21,7 +21,7 @@ import {memo, type RefObject, Suspense, use, useEffect, useRef, useState} from "
 import {useLocation, useParams} from "wouter";
 
 import {errorMessage} from "../data/errors.ts";
-import {defaultUserName, type MacroNames, resolveMacros} from "../data/macros.ts";
+import {type MacroNames, resolveMacros} from "../data/macros.ts";
 import {MessageTree, type PathEntry} from "../data/messageTree.ts";
 import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
@@ -30,6 +30,7 @@ import {storeImageFile} from "../images/storeImageFile.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
 import {sentAttachmentImageIds} from "../llm/assembleContext.ts";
 import {estimateImageTokens} from "../llm/imageTokens.ts";
+import {personaName} from "../llm/personas.ts";
 import {suggestConversationName} from "../llm/suggestions.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
@@ -77,7 +78,7 @@ type MessageBubbleProps = {
     /** The last message shows its controls in full, the others dim them until hovered. */
     latest: boolean;
     /** For showing the name macros resolved. The stored text keeps them. */
-    characterName: string;
+    names: MacroNames;
     /** Behind a ref so the bubbles can be memoized while the handlers still see the current page state. */
     actions: RefObject<MessageActions>;
     /** The memories the model saved with this reply, so a save does not go unnoticed and can be checked in the dialog. */
@@ -91,7 +92,8 @@ type MessageBubbleProps = {
 const sameBubble = (a: MessageBubbleProps, b: MessageBubbleProps): boolean =>
     a.busy === b.busy &&
     a.latest === b.latest &&
-    a.characterName === b.characterName &&
+    a.names.char === b.names.char &&
+    a.names.user === b.names.user &&
     a.entry.index === b.entry.index &&
     a.entry.childCount === b.entry.childCount &&
     a.entry.siblings.length === b.entry.siblings.length &&
@@ -105,12 +107,11 @@ const MessageBubble = memo(function MessageBubble({
     entry: {message, siblings, index, childCount},
     busy,
     latest,
-    characterName,
+    names,
     actions,
     memories
 }: MessageBubbleProps) {
     const theme = useTheme();
-    const names: MacroNames = {char: characterName, user: defaultUserName};
     const onSwipe = (sibling: Selectable<Message>) => actions.current.swipe(sibling);
     const onRegenerate = () => actions.current.regenerate(message);
     const onDelete = () => actions.current.delete(message);
@@ -550,13 +551,14 @@ const useFollowTail = (content: unknown) => {
 const RenameConversationDialog = ({
     conversationId,
     name,
-    characterName,
+    names,
     messages,
     onClose
 }: {
     conversationId: string;
     name: string;
-    characterName: string;
+    /** Who speaks in the transcript the suggested name is based on. */
+    names: MacroNames;
     /** The active branch, which the suggested name is based on. */
     messages: Selectable<Message>[];
     onClose: () => void;
@@ -580,7 +582,7 @@ const RenameConversationDialog = ({
         setSuggesting(true);
         setSuggestError(undefined);
         try {
-            form.setValues({name: await suggestConversationName(llm, messages, characterName)});
+            form.setValues({name: await suggestConversationName(llm, messages, names)});
         } catch (error) {
             setSuggestError(errorMessage(error));
         } finally {
@@ -627,7 +629,7 @@ const noMemories: MessageBubbleProps["memories"] = [];
 export const ConversationPage = () => {
     const {conversationId} = useParams<{conversationId: string}>();
     const [, navigate] = useLocation();
-    const db = useDb("character", "conversation", "memory", "message");
+    const db = useDb("character", "conversation", "memory", "message", "persona");
     const llm = useLlm();
 
     const conversation = db.findUnique(
@@ -638,6 +640,7 @@ export const ConversationPage = () => {
             .select(["character.name as characterName", "character.avatarImageId as characterAvatarImageId"])
             .where("conversation.id", "=", conversationId)
     );
+    const names: MacroNames = {char: conversation.characterName, user: personaName(db, conversation.personaId)};
     const tree = new MessageTree(
         db.findAll(db.query.selectFrom("message").selectAll().where("conversationId", "=", conversationId))
     );
@@ -793,7 +796,7 @@ export const ConversationPage = () => {
             {inspectingPrompt && (
                 <PromptInspectorDialog
                     conversation={conversation}
-                    characterName={conversation.characterName}
+                    names={names}
                     path={path.map(entry => entry.message)}
                     onClose={() => setInspectingPrompt(false)}
                 />
@@ -802,7 +805,7 @@ export const ConversationPage = () => {
                 <RenameConversationDialog
                     conversationId={conversationId}
                     name={conversation.name}
-                    characterName={conversation.characterName}
+                    names={names}
                     messages={path.map(entry => entry.message)}
                     onClose={() => setRenaming(false)}
                 />
@@ -838,7 +841,7 @@ export const ConversationPage = () => {
                         entry={entry}
                         busy={busy}
                         latest={entry === path.at(-1)}
-                        characterName={conversation.characterName}
+                        names={names}
                         actions={actions}
                         memories={memoriesByMessage.get(entry.message.id) ?? noMemories}
                     />

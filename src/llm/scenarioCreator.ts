@@ -20,6 +20,8 @@ export type ScenarioCharacter = {
 
 export type ScenarioInput = {
     character: ScenarioCharacter;
+    /** The persona the user plays, so the scenes fit who they are. An empty description leaves the user's role open. */
+    user: {name: string; description: string};
     /** What the character remembers from earlier conversations, for suggestions that build on shared history. */
     memories: string[];
 };
@@ -64,7 +66,7 @@ The character stays who the sheet says they are; the circumstances are what chan
 Reply with only the changed scenario as a JSON object of this shape and nothing else:
 {"title": "...", "scenario": "...", "opening": "..."}`;
 
-const sheet = ({character, memories}: ScenarioInput): string => {
+const sheet = ({character, user, memories}: ScenarioInput): string => {
     const parts = [`Character: ${character.name}`];
     if (character.prompt.trim() !== "") {
         parts.push(`Description:\n${character.prompt.trim()}`);
@@ -75,7 +77,11 @@ const sheet = ({character, memories}: ScenarioInput): string => {
     if (character.examples.trim() !== "") {
         parts.push(`Example dialogue:\n${character.examples.trim()}`);
     }
-    parts.push("About the user: nothing is known, leave the user's role open.");
+    if (user.description.trim() === "") {
+        parts.push(`About the user, ${user.name}: nothing else is known, leave the user's role open.`);
+    } else {
+        parts.push(`About the user, ${user.name}:\n${user.description.trim()}`);
+    }
     // Nothing is said when there are none: claiming a first meeting could contradict what the character sheet sets up.
     if (memories.length > 0) {
         parts.push(

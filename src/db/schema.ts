@@ -95,8 +95,13 @@ export type Conversation = {
     immersionPrompt: Generated<string>;
     name: string;
     /**
+     * Whose name resolves {{user}} in this conversation. Only the name is read live, the description is frozen into the
+     * prompt. Null, after the persona was deleted, shows as User.
+     */
+    personaId: string | null;
+    /**
      * The main body of the system prompt as sent to the model: the model profile's roleplay prompt plus the character
-     * prompt, scenario and examples.
+     * prompt, persona description, scenario and examples.
      */
     prompt: string;
     /** JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k. */
@@ -180,6 +185,21 @@ export type ModelProfile = {
     temperature: number | null;
 };
 
+/**
+ * Who the user plays. The name resolves the {{user}} macro wherever it is shown or sent, and the description is copied
+ * into the prompt of each new conversation. A database always has at least one; the app blocks deleting the last.
+ */
+export type Persona = {
+    avatarImageId: string | null;
+    createdAt: Generated<string>;
+    /**
+     * Who the user is, for the model. Goes into the system prompt of each new conversation and is left out when empty.
+     */
+    description: Generated<string>;
+    id: Generated<string>;
+    name: string;
+};
+
 /** Global settings as a single row with id 1, so each setting is a typed column. */
 export type Setting = {
     activeConnectionId: string | null;
@@ -213,6 +233,7 @@ export type DB = {
     memory: Memory;
     message: Message;
     modelProfile: ModelProfile;
+    persona: Persona;
     setting: Setting;
     theme: Theme;
 };

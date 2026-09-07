@@ -27,7 +27,7 @@ import {Checkbox} from "../ui/form/Checkbox.tsx";
 import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
-import {PaletteIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
+import {PaletteIcon, PlusIcon, Trash2Icon, UserIcon} from "../ui/icons/Icons.tsx";
 
 import {ConnectionSetup} from "./ConnectionSetup.tsx";
 
@@ -336,6 +336,15 @@ export const SettingsPage = () => {
                         Themes
                     </Button>
                 </FieldRow>
+                <Button
+                    variant="outlined"
+                    startIcon={<UserIcon />}
+                    href="/personas"
+                    sx={{alignSelf: "flex-start"}}
+                    data-testid="personas"
+                >
+                    Personas
+                </Button>
                 <Stack direction="row" spacing={1} sx={{alignItems: "center", mt: 2}}>
                     <Box sx={{flexGrow: 1}}>
                         <Typography variant="h3">Connections</Typography>

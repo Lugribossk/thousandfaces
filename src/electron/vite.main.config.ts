@@ -22,6 +22,7 @@ export default defineConfig({
             external: ["electron", "vite", ...builtinModules, ...builtinModules.map(name => `node:${name}`)],
             // Electron only loads an ES module preload from an .mjs file.
             output: {entryFileNames: "[name].mjs"}
-        }
+        },
+        chunkSizeWarningLimit: Infinity
     }
 });
