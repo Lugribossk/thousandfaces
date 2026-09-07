@@ -34,6 +34,24 @@ const comments: Record<string, string> = {
         "Who the user plays. The name resolves the {{user}} macro wherever it is shown or sent, and the description is copied into the prompt of each new conversation. A database always has at least one; the app blocks deleting the last.",
     "persona.description":
         "Who the user is, for the model. Goes into the system prompt of each new conversation and is left out when empty.",
+    lorebook:
+        "A set of lore entries, SillyTavern's World Info: background facts injected into the prompt when the recent messages mention their keywords. Linked to characters through character_lorebook; there is no standalone UI for books yet.",
+    "lorebook.raw":
+        "The book-level fields of the imported book that the app does not use, verbatim, so an export keeps them. Null for books made in the app.",
+    loreEntry: "One fact of a lorebook. Content may contain the {{char}} and {{user}} macros.",
+    "loreEntry.keys":
+        "JSON array of the keywords that activate the entry when one appears in the recent messages, or regexes when use_regex is set.",
+    "loreEntry.secondaryKeys":
+        "JSON array of keywords that further narrow the activation together with selective_logic. Ignored when empty.",
+    "loreEntry.selectiveLogic":
+        "How the secondary keys apply once a key matched: and_any (any of them present), and_all (all present), not_any (none present) or not_all (not all present).",
+    "loreEntry.comment": "A title for the entry, for the editor only.",
+    "loreEntry.constant": "Always active, without a keyword match.",
+    "loreEntry.order":
+        "Higher goes later in the lore part, closer to the chat, and survives the token budget over lower ones. 100 by default like SillyTavern.",
+    "loreEntry.raw":
+        "The imported entry's fields the app does not honor, like position, probability and timers, verbatim, so an export keeps them. Null for entries made in the app.",
+    characterLorebook: "Links a lorebook to a character, whose conversations then scan the book's entries.",
     conversation:
         "Everything that steers a conversation is copied into it when it starts and frozen from then on, so the rest of the schema is only read at that point.",
     "conversation.prompt":
@@ -162,6 +180,10 @@ await generate({
             "connection.thinking": "Generated<0 | 1>",
             "connection.vision": "Generated<0 | 1>",
             "theme.builtin": "Generated<0 | 1>",
+            "lore_entry.constant": "Generated<0 | 1>",
+            "lore_entry.enabled": "Generated<0 | 1>",
+            "lore_entry.use_regex": "Generated<0 | 1>",
+            "lore_entry.selective_logic": "Generated<'and_any' | 'and_all' | 'not_any' | 'not_all'>",
             // node:sqlite reads blobs as Uint8Array.
             "image.data": "Uint8Array",
             ...jsonColumnOverrides

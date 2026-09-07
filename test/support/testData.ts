@@ -100,6 +100,40 @@ export const testData = (db: Database): void => {
             .insertInto("characterImage")
             .values({characterId: seedIds.perseus, imageId: perseusShieldImageId, keyword: "the shield"})
     );
+    // A lorebook for Perseus: one entry always sent, one only when the Gorgon comes up.
+    const {id: lorebookId} = db.run(
+        db.query.insertInto("lorebook").values({name: "The Argolid", description: ""}).returning("id")
+    );
+    db.run(
+        db.query.insertInto("loreEntry").values([
+            {
+                lorebookId,
+                keys: "[]",
+                secondaryKeys: "[]",
+                comment: "Argos",
+                content: "Argos is ruled by King Acrisius, who fears a prophecy that his grandson will kill him.",
+                constant: 1,
+                enabled: 1,
+                useRegex: 0,
+                order: 100,
+                raw: null
+            },
+            {
+                lorebookId,
+                keys: '["Gorgon", "Medusa"]',
+                secondaryKeys: "[]",
+                comment: "Medusa",
+                content:
+                    "Medusa was one of three Gorgon sisters. Her gaze turns the living to stone, which is why {{char}} only ever looked at her through the polished shield.",
+                constant: 0,
+                enabled: 1,
+                useRegex: 0,
+                order: 100,
+                raw: null
+            }
+        ])
+    );
+    db.run(db.query.insertInto("characterLorebook").values({characterId: seedIds.perseus, lorebookId}));
     // An image the user attached to a message, a plain green square.
     const {id: attachmentImageId} = db.run(
         db.query

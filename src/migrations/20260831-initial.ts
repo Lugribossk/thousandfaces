@@ -69,6 +69,59 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .execute();
 
         await tx.schema
+            .createTable("lorebook")
+            .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("name", "text", col => col.notNull())
+            .addColumn("description", "text", col => col.notNull().defaultTo(""))
+            .addColumn("raw", "text")
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .modifyEnd(end)
+            .execute();
+
+        await tx.schema
+            .createTable("lore_entry")
+            .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("lorebook_id", "text", col => col.notNull())
+            .addColumn("keys", "text", col => col.notNull().defaultTo("[]"))
+            .addColumn("secondary_keys", "text", col => col.notNull().defaultTo("[]"))
+            .addColumn("selective_logic", "text", col => col.notNull().defaultTo("and_any"))
+            .addColumn("content", "text", col => col.notNull().defaultTo(""))
+            .addColumn("comment", "text", col => col.notNull().defaultTo(""))
+            .addColumn("constant", "integer", col => col.notNull().defaultTo(0))
+            .addColumn("enabled", "integer", col => col.notNull().defaultTo(1))
+            .addColumn("use_regex", "integer", col => col.notNull().defaultTo(0))
+            .addColumn("order", "integer", col => col.notNull().defaultTo(100))
+            .addColumn("raw", "text")
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .addForeignKeyConstraint("lore_entry_lorebook_fk", ["lorebook_id"], "lorebook", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
+            .modifyEnd(end)
+            .execute();
+        await tx.schema.createIndex("lore_entry_lorebook_id_idx").on("lore_entry").column("lorebook_id").execute();
+
+        // Which lorebooks a character's conversations draw on. A book can be linked to several characters.
+        await tx.schema
+            .createTable("character_lorebook")
+            .addColumn("character_id", "text", col => col.notNull())
+            .addColumn("lorebook_id", "text", col => col.notNull())
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .addPrimaryKeyConstraint("character_lorebook_pk", ["character_id", "lorebook_id"])
+            .addForeignKeyConstraint("character_lorebook_character_fk", ["character_id"], "character", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
+            .addForeignKeyConstraint("character_lorebook_lorebook_fk", ["lorebook_id"], "lorebook", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
+            .modifyEnd(end)
+            .execute();
+        await tx.schema
+            .createIndex("character_lorebook_lorebook_id_idx")
+            .on("character_lorebook")
+            .column("lorebook_id")
+            .execute();
+
+        await tx.schema
             .createTable("persona")
             .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
             .addColumn("name", "text", col => col.notNull())
@@ -268,6 +321,9 @@ export const down = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema.dropTable("connection").execute();
         await tx.schema.dropTable("conversation").execute();
         await tx.schema.dropTable("persona").execute();
+        await tx.schema.dropTable("character_lorebook").execute();
+        await tx.schema.dropTable("lore_entry").execute();
+        await tx.schema.dropTable("lorebook").execute();
         await tx.schema.dropTable("character_image").execute();
         await tx.schema.dropTable("character").execute();
         await tx.schema.dropTable("image").execute();

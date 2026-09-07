@@ -4,6 +4,7 @@ import type {DB} from "../db/schema.ts";
 import {readImageInfo} from "../images/imageInfo.ts";
 
 import {joinCardName, splitCardName} from "./cardName.ts";
+import {characterBookFromDb, importLorebook, parseLorebook} from "./lorebook.ts";
 
 /**
  * A Tavern character card in its v2/v3 wrapper shape: a spec marker and the fields under `data`. Cards are kept verbatim
@@ -21,7 +22,7 @@ export type CharacterFields = {
     greetings: string[];
 };
 
-type CardDb = Database<Pick<DB, "character" | "image">>;
+type CardDb = Database<Pick<DB, "character" | "characterLorebook" | "image" | "loreEntry" | "lorebook">>;
 
 /** The PNG text chunk keywords cards are stored under, newest spec first. */
 const chunkKeywords = ["ccv3", "chara"];
@@ -193,12 +194,20 @@ export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: stri
     if (fields.name === "") {
         throw new Error("The character card has no name.");
     }
-    return db.run(
+    using tx = db.transaction();
+    const {id} = db.run(
         db.query
             .insertInto("character")
             .values({...fields, greetings: JSON.stringify(fields.greetings), card: JSON.stringify(card), avatarImageId})
             .returning("id")
-    ).id;
+    );
+    // The embedded lorebook becomes a book of its own, linked to the character, named after it when the book has no name.
+    if (typeof card.data.character_book === "object" && card.data.character_book !== null) {
+        const book = parseLorebook(card.data.character_book);
+        importLorebook(db, {...book, name: book.name || fields.name}, id);
+    }
+    tx.commit();
+    return id;
 };
 
 /** The character as a card PNG. Needs a PNG avatar to embed the card in; other formats cannot carry it. */
@@ -211,5 +220,13 @@ export const exportCharacterCard = (db: CardDb, characterId: string): Uint8Array
     if (!avatar || avatar.mimeType !== "image/png") {
         throw new Error("Exporting needs a PNG avatar image to put the card in.");
     }
-    return embedCardInPng(avatar.data, cardFromCharacter(character, character.card));
+    const card = cardFromCharacter(character, character.card);
+    // The linked lore replaces whatever book the card came with, and a card whose lore was deleted loses it.
+    const characterBook = characterBookFromDb(db, characterId);
+    if (characterBook) {
+        card.data.character_book = characterBook;
+    } else {
+        delete card.data.character_book;
+    }
+    return embedCardInPng(avatar.data, card);
 };

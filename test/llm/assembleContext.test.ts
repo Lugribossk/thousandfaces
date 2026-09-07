@@ -19,6 +19,7 @@ describe("assembleContext", () => {
             characterName: "Perseus",
             userName: "Danaë",
             chain: [message("user", "Hello")],
+            lore: [],
             memories: [],
             imageKeywords: [],
             canSeeImages: false
@@ -37,6 +38,7 @@ describe("assembleContext", () => {
             characterName: "Perseus",
             userName: "Danaë",
             chain: [message("user", "Hello {{char}}")],
+            lore: [],
             memories: ["{{user}} is brave."],
             imageKeywords: [],
             canSeeImages: false
@@ -47,6 +49,43 @@ describe("assembleContext", () => {
             {label: "Memories", text: "What Perseus remembers from earlier:\n- Danaë is brave."}
         ]);
         expect(assembled.messages[0].text).toBe("Hello Perseus");
+    });
+
+    it("puts the lore the newest messages call for after the conversation prompt", () => {
+        const lore = (content: string, keys: string[]) => ({
+            keys,
+            secondaryKeys: [],
+            selectiveLogic: "and_any" as const,
+            content,
+            constant: 0 as const,
+            useRegex: 0 as const,
+            order: 100
+        });
+        const assembled = assembleContext({
+            conversation,
+            characterName: "Perseus",
+            userName: "Danaë",
+            chain: [
+                message("user", "Old talk of Argos"),
+                message("assistant", "Yes."),
+                message("user", "A"),
+                message("assistant", "B"),
+                message("user", "C"),
+                message("assistant", "Well, {{user}}?")
+            ],
+            lore: [lore("Argos lore.", ["Argos"]), lore("{{char}} lore.", ["Danaë"])],
+            memories: [],
+            imageKeywords: [],
+            canSeeImages: false
+        });
+
+        // Argos is beyond the scanned messages; the persona name matches because macros are resolved before scanning.
+        expect(assembled.systemParts.map(part => part.label)).toEqual([
+            "Conversation prompt",
+            "Lore",
+            "Immersion prompt"
+        ]);
+        expect(assembled.systemParts[1].text).toBe("Background on the world and its people:\n\nPerseus lore.");
     });
 
     it("sends the newest attachments as pixels and only mentions the rest", () => {
@@ -62,6 +101,7 @@ describe("assembleContext", () => {
             characterName: "P",
             userName: "U",
             chain,
+            lore: [],
             memories: [],
             imageKeywords: [],
             canSeeImages: true
@@ -76,6 +116,7 @@ describe("assembleContext", () => {
             characterName: "P",
             userName: "U",
             chain,
+            lore: [],
             memories: [],
             imageKeywords: [],
             canSeeImages: false
@@ -90,6 +131,7 @@ describe("assembleContext", () => {
             characterName: "Perseus",
             userName: "Danaë",
             chain: [message("user", "Hello"), message("assistant", null)],
+            lore: [],
             memories: [],
             imageKeywords: ["the shield"],
             canSeeImages: false

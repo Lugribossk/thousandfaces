@@ -26,6 +26,7 @@ import {
 } from "./connections.ts";
 import {continueInstruction, joinContinuation} from "./continuation.ts";
 import {describeContext} from "./describeContext.ts";
+import {characterLore} from "./lore.ts";
 import {activeMemories, rememberTool} from "./memories.ts";
 import {matchModelProfile} from "./modelProfiles.ts";
 import {personaName} from "./personas.ts";
@@ -715,6 +716,7 @@ export class Llm {
             characterName,
             userName,
             chain,
+            lore: characterLore(this.db, conversation.characterId),
             memories: memories.map(memory => memory.content),
             imageKeywords,
             canSeeImages

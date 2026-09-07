@@ -206,7 +206,7 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
 };
 
 const ConversationList = ({characterId}: {characterId: string}) => {
-    const db = useDb("character", "conversation", "image", "message");
+    const db = useDb("character", "characterLorebook", "conversation", "image", "loreEntry", "lorebook", "message");
     const [exporting, setExporting] = useState(false);
     const [exportError, setExportError] = useState<string | undefined>(undefined);
     const [showingMemories, setShowingMemories] = useState(false);
@@ -285,6 +285,9 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                 >
                     <MenuItem onClick={() => setShowingMemories(true)} data-testid="show-memories">
                         Memories
+                    </MenuItem>
+                    <MenuItem href={`/characters/${characterId}/lore`} data-testid="show-lore">
+                        Lore
                     </MenuItem>
                     <MenuItem onClick={() => void exportCard()} disabled={!canExport} data-testid="export-character">
                         {canExport ? "Export character card" : "Export character card (needs a PNG avatar)"}

@@ -6,13 +6,11 @@ import {parseDbTimestamp} from "../data/timestamps.ts";
 import type {Conversation, Message} from "../db/schema.ts";
 
 import {imagesPrompt, showImageTool} from "./characterImages.ts";
+import {type LoreCandidate, lorePrompt, loreScanDepth, selectLore} from "./lore.ts";
 import {memoriesPrompt, rememberTool} from "./memories.ts";
 
 /** How many of the newest attached images are sent as pixels; the rest are only mentioned. */
 const maxImagesSent = 3;
-
-/** A quarter of the characters: a rough estimate, good enough to compare parts and watch a budget. */
-export const estimateTextTokens = (text: string): number => Math.ceil(text.length / 4);
 
 /** The attachments among the messages that go to the model as pixels: the newest few, since each costs tokens every turn. */
 export const sentAttachmentImageIds = (messages: Pick<Selectable<Message>, "attachmentImageId">[]): string[] =>
@@ -42,15 +40,17 @@ export type AssembledContext = {
 };
 
 /**
- * Assembles the prompt for a reply from plain data: the conversation's frozen prompt and immersion prompt, the memories
- * that apply, the character images the model can show and the chain of messages, with the name macros resolved. Read by
- * the reply generator to build the request and by the inspector to show what a reply would send.
+ * Assembles the prompt for a reply from plain data: the conversation's frozen prompt and immersion prompt, the lore
+ * the recent messages call for, the memories that apply, the character images the model can show and the chain of
+ * messages, with the name macros resolved. Read by the reply generator to build the request and by the inspector to
+ * show what a reply would send.
  */
 export const assembleContext = ({
     conversation,
     characterName,
     userName,
     chain,
+    lore,
     memories,
     imageKeywords,
     canSeeImages
@@ -61,6 +61,8 @@ export const assembleContext = ({
     userName: string;
     /** The reply's message and its chain of parents, newest last. */
     chain: Pick<Selectable<Message>, "role" | "content" | "createdAt" | "attachmentImageId" | "model">[];
+    /** The enabled lore entries of the character's books, of which the newest messages pick the ones sent. */
+    lore: LoreCandidate[];
     /** The memory contents that apply, in the order they go into the prompt. */
     memories: string[];
     imageKeywords: string[];
@@ -68,8 +70,14 @@ export const assembleContext = ({
     canSeeImages: boolean;
 }): AssembledContext => {
     const names: MacroNames = {char: characterName, user: userName};
+    // Keywords are looked for with the names filled in, so a persona's name in a key works.
+    const scannedText = chain
+        .slice(-loreScanDepth)
+        .map(message => resolveMacros(message.content ?? "", names))
+        .join("\n");
     const systemParts: PromptPart[] = [
         {label: "Conversation prompt", text: conversation.prompt},
+        {label: "Lore", text: lorePrompt(selectLore(lore, scannedText)) ?? ""},
         {label: "Memories", text: memoriesPrompt(memories) ?? ""},
         {label: "Character images", text: imagesPrompt(imageKeywords) ?? ""},
         {label: "Immersion prompt", text: conversation.immersionPrompt}

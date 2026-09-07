@@ -57,6 +57,13 @@ export type CharacterImage = {
     keyword: string;
 };
 
+/** Links a lorebook to a character, whose conversations then scan the book's entries. */
+export type CharacterLorebook = {
+    characterId: string;
+    createdAt: Generated<string>;
+    lorebookId: string;
+};
+
 /** An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider. */
 export type Connection = {
     apiKey: string | null;
@@ -122,6 +129,58 @@ export type Image = {
     id: Generated<string>;
     mimeType: string;
     width: number;
+};
+
+/**
+ * A set of lore entries, SillyTavern's World Info: background facts injected into the prompt when the recent messages
+ * mention their keywords. Linked to characters through character_lorebook; there is no standalone UI for books yet.
+ */
+export type Lorebook = {
+    createdAt: Generated<string>;
+    description: Generated<string>;
+    id: Generated<string>;
+    name: string;
+    /**
+     * The book-level fields of the imported book that the app does not use, verbatim, so an export keeps them. Null for
+     * books made in the app.
+     */
+    raw: ColumnType<Record<string, unknown> | null, string | null, string | null>;
+};
+
+/** One fact of a lorebook. Content may contain the {{char}} and {{user}} macros. */
+export type LoreEntry = {
+    /** A title for the entry, for the editor only. */
+    comment: Generated<string>;
+    /** Always active, without a keyword match. */
+    constant: Generated<0 | 1>;
+    content: Generated<string>;
+    createdAt: Generated<string>;
+    enabled: Generated<0 | 1>;
+    id: Generated<string>;
+    /**
+     * JSON array of the keywords that activate the entry when one appears in the recent messages, or regexes when
+     * use_regex is set.
+     */
+    keys: ColumnType<string[], string, string>;
+    lorebookId: string;
+    /**
+     * Higher goes later in the lore part, closer to the chat, and survives the token budget over lower ones. 100 by
+     * default like SillyTavern.
+     */
+    order: Generated<number>;
+    /**
+     * The imported entry's fields the app does not honor, like position, probability and timers, verbatim, so an export
+     * keeps them. Null for entries made in the app.
+     */
+    raw: ColumnType<Record<string, unknown> | null, string | null, string | null>;
+    /** JSON array of keywords that further narrow the activation together with selective_logic. Ignored when empty. */
+    secondaryKeys: ColumnType<string[], string, string>;
+    /**
+     * How the secondary keys apply once a key matched: and_any (any of them present), and_all (all present), not_any
+     * (none present) or not_all (not all present).
+     */
+    selectiveLogic: Generated<"and_any" | "and_all" | "not_any" | "not_all">;
+    useRegex: Generated<0 | 1>;
 };
 
 /**
@@ -232,9 +291,12 @@ export type Theme = {
 export type DB = {
     character: Character;
     characterImage: CharacterImage;
+    characterLorebook: CharacterLorebook;
     connection: Connection;
     conversation: Conversation;
     image: Image;
+    lorebook: Lorebook;
+    loreEntry: LoreEntry;
     memory: Memory;
     message: Message;
     modelProfile: ModelProfile;

@@ -16,11 +16,16 @@ import {
  */
 export const jsonColumns: Record<string, Record<string, string>> = {
     character: {greetings: "string[]", card: "Record<string, unknown> | null"},
+    lorebook: {raw: "Record<string, unknown> | null"},
+    loreEntry: {keys: "string[]", secondaryKeys: "string[]", raw: "Record<string, unknown> | null"},
     theme: {definition: "ThemeDefinition"}
 };
 
 /** Imports the generated schema needs for the types named above, relative to src/db. */
 export const jsonColumnImports = ['import type {ThemeDefinition} from "../ui/theme/themeDefinition.ts";'];
+
+/** The camelCase plugin has already renamed the identifiers in a built query's node tree; the rows come back camelCase. */
+const camelCase = (name: string): string => name.replace(/_([a-z])/g, (_match, letter: string) => letter.toUpperCase());
 
 /**
  * The result keys of a select query that hold JSON columns, worked out from which tables it selects from and how the
@@ -35,9 +40,10 @@ export const jsonResultKeys = (node: OperationNode): string[] => {
     const tables = new Map<string, string>();
     const addTable = (table: OperationNode) => {
         if (TableNode.is(table)) {
-            tables.set(table.table.identifier.name, table.table.identifier.name);
+            const name = camelCase(table.table.identifier.name);
+            tables.set(name, name);
         } else if (AliasNode.is(table) && TableNode.is(table.node) && IdentifierNode.is(table.alias)) {
-            tables.set(table.alias.name, table.node.table.identifier.name);
+            tables.set(camelCase(table.alias.name), camelCase(table.node.table.identifier.name));
         }
     };
     node.from?.froms.forEach(addTable);
@@ -51,7 +57,7 @@ export const jsonResultKeys = (node: OperationNode): string[] => {
         return matches.length === 1 ? matches[0] : undefined;
     };
     const resolve = (table: TableNode | undefined, column: string): string | undefined =>
-        table ? tables.get(table.table.identifier.name) : tableOfColumn(column);
+        table ? tables.get(camelCase(table.table.identifier.name)) : tableOfColumn(column);
 
     const keys = new Set<string>();
     for (const {selection} of node.selections) {
@@ -67,12 +73,12 @@ export const jsonResultKeys = (node: OperationNode): string[] => {
             let column: string | undefined;
             if (ReferenceNode.is(inner) && ColumnNode.is(inner.column)) {
                 table = inner.table;
-                column = inner.column.column.name;
+                column = camelCase(inner.column.column.name);
             } else if (ColumnNode.is(inner)) {
-                column = inner.column.name;
+                column = camelCase(inner.column.name);
             }
             if (column !== undefined && columnsOf(resolve(table, column)).includes(column)) {
-                keys.add(alias && IdentifierNode.is(alias) ? alias.name : column);
+                keys.add(alias && IdentifierNode.is(alias) ? camelCase(alias.name) : column);
             }
         }
     }

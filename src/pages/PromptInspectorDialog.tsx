@@ -6,9 +6,11 @@ import type {MacroNames} from "../data/macros.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Conversation, Message} from "../db/schema.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
-import {assembleContext, estimateTextTokens, type PromptMessage} from "../llm/assembleContext.ts";
+import {assembleContext, type PromptMessage} from "../llm/assembleContext.ts";
 import {estimateImageTokens} from "../llm/imageTokens.ts";
+import {characterLore} from "../llm/lore.ts";
 import {activeMemories} from "../llm/memories.ts";
+import {estimateTextTokens} from "../llm/textTokens.ts";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 
@@ -47,7 +49,7 @@ const InspectorContent = ({
     names: MacroNames;
     path: Selectable<Message>[];
 }) => {
-    const db = useDb("characterImage", "conversation", "image", "memory", "message");
+    const db = useDb("characterImage", "characterLorebook", "conversation", "image", "loreEntry", "memory", "message");
     const llm = useLlm();
     const active = use(llm.activeModel());
 
@@ -71,6 +73,7 @@ const InspectorContent = ({
         characterName: names.char,
         userName: names.user,
         chain: path,
+        lore: characterLore(db, conversation.characterId),
         memories,
         imageKeywords,
         canSeeImages: active.acceptsImages ?? false

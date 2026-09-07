@@ -153,6 +153,45 @@ describe("character cards", () => {
             expect(exported?.data).toMatchObject({name: "Perseus", creator_notes: "Works best with big models."});
         });
 
+        it("imports an embedded character_book as a linked lorebook and exports it back", () => {
+            const card = {
+                ...v2Card,
+                data: {
+                    ...v2Card.data,
+                    character_book: {
+                        name: "",
+                        entries: [{id: 0, keys: ["Gorgon"], content: "Stone gaze.", enabled: true, insertion_order: 5}]
+                    }
+                }
+            };
+            const id = importCharacterCard(db, createPng(4, 4, {text: {chara: encode(card)}}), "perseus.png");
+
+            const books = db.findAll(
+                db.query
+                    .selectFrom("lorebook")
+                    .innerJoin("characterLorebook", "characterLorebook.lorebookId", "lorebook.id")
+                    .selectAll("lorebook")
+                    .where("characterLorebook.characterId", "=", id)
+            );
+            // Named after the character when the book has no name.
+            expect(books.map(book => book.name)).toEqual(["Perseus"]);
+            expect(db.findAll(db.query.selectFrom("loreEntry").selectAll())).toMatchObject([
+                {keys: ["Gorgon"], content: "Stone gaze.", order: 5}
+            ]);
+
+            db.run(db.query.updateTable("loreEntry").set({content: "Edited."}));
+            const exported = readCardFromPng(readImageInfo(exportCharacterCard(db, id))!.text)!;
+            expect(exported.data.character_book).toMatchObject({
+                name: "Perseus",
+                entries: [{keys: ["Gorgon"], content: "Edited.", insertion_order: 5}]
+            });
+
+            // Without lore the export drops the book the card came with.
+            db.run(db.query.deleteFrom("lorebook"));
+            const bare = readCardFromPng(readImageInfo(exportCharacterCard(db, id))!.text)!;
+            expect(bare.data).not.toHaveProperty("character_book");
+        });
+
         it("imports bare JSON cards without an avatar", () => {
             const id = importCharacterCard(db, Buffer.from(JSON.stringify(v2Card)), "perseus.json");
 
