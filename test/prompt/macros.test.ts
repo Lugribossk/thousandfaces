@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {resolveMacros} from "../../src/data/macros.ts";
+import {resolveMacros} from "../../src/prompt/macros.ts";
 
 const names = {char: "Perseus", user: "Bo"};
 

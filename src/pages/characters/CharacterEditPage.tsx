@@ -2,16 +2,15 @@ import {Alert, Button, IconButton, Stack, Tooltip, Typography} from "@mui/materi
 import {useState} from "react";
 import {useLocation, useParams} from "wouter";
 
-import {useDb} from "../db/DatabaseProvider.ts";
-import {StoredImage} from "../images/StoredImage.tsx";
-import {imageFileFilters, storeImageFile} from "../images/storeImageFile.ts";
-import {PageHeader} from "../ui/PageHeader.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
-import {TextField} from "../ui/form/TextField.tsx";
-import {useForm} from "../ui/form/useForm.ts";
-import {ImageIcon, ImagePlusIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
-
-import {PortraitAvatar} from "./PortraitAvatar.tsx";
+import {useDb} from "../../db/DatabaseProvider.ts";
+import {StoredImage} from "../../images/StoredImage.tsx";
+import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
+import {PageHeader} from "../../ui/PageHeader.tsx";
+import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {useForm} from "../../ui/form/useForm.ts";
+import {ImageIcon, ImagePlusIcon, PlusIcon, Trash2Icon} from "../../ui/icons/Icons.tsx";
+import {PortraitAvatar} from "../PortraitAvatar.tsx";
 
 /**
  * The character's extra images with their keywords, saved as they are changed since the images are stored when picked

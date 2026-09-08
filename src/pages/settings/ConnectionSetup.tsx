@@ -12,18 +12,18 @@ import {
 import type {Selectable} from "kysely";
 import {useEffect, useState} from "react";
 
-import {errorMessage} from "../data/errors.ts";
-import {useDb} from "../db/DatabaseProvider.ts";
-import type {Connection} from "../db/schema.ts";
-import {useActiveModelStore} from "../llm/ActiveModelProvider.ts";
-import {hostedModels, providerInfo, providerLabel} from "../llm/connections.ts";
-import {defaultLlamacppUrls, type LlamacppModel, probeLlamacpp} from "../llm/llamacpp.ts";
-import {Checkbox} from "../ui/form/Checkbox.tsx";
-import {FieldRow} from "../ui/form/FieldRow.tsx";
-import {Select} from "../ui/form/Select.tsx";
-import {TextField} from "../ui/form/TextField.tsx";
-import {useForm} from "../ui/form/useForm.ts";
-import {ArrowLeftIcon} from "../ui/icons/Icons.tsx";
+import {errorMessage} from "../../data/errors.ts";
+import {useDb} from "../../db/DatabaseProvider.ts";
+import type {Connection} from "../../db/schema.ts";
+import {useActiveModelStore} from "../../llm/ActiveModelProvider.ts";
+import {hostedModels, providerInfo, providerLabel} from "../../llm/connections.ts";
+import {defaultLlamacppUrls, type LlamacppModel, probeLlamacpp} from "../../llm/llamacpp.ts";
+import {Checkbox} from "../../ui/form/Checkbox.tsx";
+import {FieldRow} from "../../ui/form/FieldRow.tsx";
+import {Select} from "../../ui/form/Select.tsx";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {useForm} from "../../ui/form/useForm.ts";
+import {ArrowLeftIcon} from "../../ui/icons/Icons.tsx";
 
 const descriptions: Record<string, string> = {
     llamacpp: "A llama.cpp server on this machine or one nearby. Free, private, and as fast as your hardware.",

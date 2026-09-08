@@ -2,17 +2,17 @@ import {CircularProgress, DialogContent, Stack, Typography} from "@mui/material"
 import type {Selectable} from "kysely";
 import {Suspense} from "react";
 
-import type {MacroNames} from "../data/macros.ts";
-import {useDb} from "../db/DatabaseProvider.ts";
-import type {Conversation, Message} from "../db/schema.ts";
-import {useActiveModel} from "../llm/ActiveModelProvider.ts";
-import {estimateImageTokens} from "../llm/imageTokens.ts";
-import {estimateTextTokens, formatTokens} from "../llm/textTokens.ts";
-import {assembleContext, type PromptMessage} from "../prompt/assembleContext.ts";
-import {characterLore} from "../prompt/lore.ts";
-import {activeMemories} from "../prompt/memories.ts";
-import {DialogWithClose} from "../ui/DialogWithClose.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
+import {useDb} from "../../db/DatabaseProvider.ts";
+import type {Conversation, Message} from "../../db/schema.ts";
+import {useActiveModel} from "../../llm/ActiveModelProvider.ts";
+import {estimateImageTokens} from "../../llm/imageTokens.ts";
+import {estimateTextTokens, formatTokens} from "../../llm/textTokens.ts";
+import {assembleContext, type PromptMessage} from "../../prompt/assembleContext.ts";
+import {characterLore} from "../../prompt/lore.ts";
+import type {MacroNames} from "../../prompt/macros.ts";
+import {activeMemories} from "../../prompt/memories.ts";
+import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
+import {ScrollArea} from "../../ui/ScrollArea.tsx";
 
 /** A section caption with what the part costs, left and right. */
 const PartCaption = ({label, tokens}: {label: string; tokens: number}) => (

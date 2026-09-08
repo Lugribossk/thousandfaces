@@ -2,27 +2,27 @@ import {Alert, Box, Button, CircularProgress, Divider, MenuItem, Stack, Typograp
 import {Suspense, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
-import {fallbackUserName} from "../data/macros.ts";
-import {dbNow} from "../data/timestamps.ts";
-import {useDb} from "../db/DatabaseProvider.ts";
-import {storeImageFile} from "../images/storeImageFile.ts";
-import {useActiveModel} from "../llm/ActiveModelProvider.ts";
-import {useLlm} from "../llm/LlmProvider.ts";
-import {startingMemories} from "../prompt/memories.ts";
-import {matchModelProfile} from "../prompt/modelProfiles.ts";
-import {defaultPersonaId, personaPromptPart} from "../prompt/personas.ts";
-import type {ScenarioSuggestion} from "../prompt/scenarioCreator.ts";
-import {PageHeader} from "../ui/PageHeader.tsx";
-import {Pager} from "../ui/Pager.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
-import {FieldRow} from "../ui/form/FieldRow.tsx";
-import {Select} from "../ui/form/Select.tsx";
-import {TextField} from "../ui/form/TextField.tsx";
-import {useForm} from "../ui/form/useForm.ts";
-import {SparklesIcon, UserIcon} from "../ui/icons/Icons.tsx";
+import {dbNow} from "../../data/timestamps.ts";
+import {useDb} from "../../db/DatabaseProvider.ts";
+import {storeImageFile} from "../../images/storeImageFile.ts";
+import {useActiveModel} from "../../llm/ActiveModelProvider.ts";
+import {useLlm} from "../../llm/LlmProvider.ts";
+import {fallbackUserName} from "../../prompt/macros.ts";
+import {startingMemories} from "../../prompt/memories.ts";
+import {matchModelProfile} from "../../prompt/modelProfiles.ts";
+import {defaultPersonaId, personaPromptPart} from "../../prompt/personas.ts";
+import type {ScenarioSuggestion} from "../../prompt/scenarioCreator.ts";
+import {PageHeader} from "../../ui/PageHeader.tsx";
+import {Pager} from "../../ui/Pager.tsx";
+import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {FieldRow} from "../../ui/form/FieldRow.tsx";
+import {Select} from "../../ui/form/Select.tsx";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {useForm} from "../../ui/form/useForm.ts";
+import {SparklesIcon, UserIcon} from "../../ui/icons/Icons.tsx";
+import {PortraitAvatar} from "../PortraitAvatar.tsx";
 
 import {type Attachment, Composer} from "./Composer.tsx";
-import {PortraitAvatar} from "./PortraitAvatar.tsx";
 import {ScenarioCreatorDialog} from "./ScenarioCreatorDialog.tsx";
 
 /**

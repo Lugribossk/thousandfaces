@@ -1,9 +1,9 @@
 import type {Selectable} from "kysely";
 
-import type {MacroNames} from "../data/macros.ts";
 import type {Message} from "../db/schema.ts";
 
 import type {Completer} from "./Completer.ts";
+import type {MacroNames} from "./macros.ts";
 
 /** Long conversations are cut down to what fits comfortably in a small local model's context. */
 const maxTranscriptChars = 6000;

@@ -1,6 +1,7 @@
-import {fallbackUserName} from "../data/macros.ts";
 import type {Database} from "../db/Database.ts";
 import type {DB} from "../db/schema.ts";
+
+import {fallbackUserName} from "./macros.ts";
 
 /** The name {{user}} resolves to in a conversation. Read live, so renaming the persona applies to old text too. */
 export const personaName = (db: Database<Pick<DB, "persona">>, personaId: string | null): string => {

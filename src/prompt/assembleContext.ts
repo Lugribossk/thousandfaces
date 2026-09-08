@@ -1,12 +1,12 @@
 import type {Tool} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
-import {type MacroNames, resolveMacros} from "../data/macros.ts";
 import {parseDbTimestamp} from "../data/timestamps.ts";
 import type {Conversation, Message} from "../db/schema.ts";
 
 import {imagesPrompt, showImageTool} from "./characterImages.ts";
 import {type LoreCandidate, lorePrompt, loreScanDepth, selectLore} from "./lore.ts";
+import {type MacroNames, resolveMacros} from "./macros.ts";
 import {memoriesPrompt, rememberTool} from "./memories.ts";
 
 /** How many of the newest attached images are sent as pixels; the rest are only mentioned. */

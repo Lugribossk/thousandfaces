@@ -1,11 +1,11 @@
 import {Box, IconButton, Stack, Tooltip} from "@mui/material";
 import {type DragEvent, type ReactNode, Suspense, useEffect, useMemo, useState} from "react";
 
-import {shrinkImage} from "../images/shrinkImage.ts";
-import {imageFileFilters} from "../images/storeImageFile.ts";
-import {useActiveModel} from "../llm/ActiveModelProvider.ts";
-import {TextField} from "../ui/form/TextField.tsx";
-import {PaperclipIcon, SendIcon, SquareIcon, XIcon} from "../ui/icons/Icons.tsx";
+import {shrinkImage} from "../../images/shrinkImage.ts";
+import {imageFileFilters} from "../../images/storeImageFile.ts";
+import {useActiveModel} from "../../llm/ActiveModelProvider.ts";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {PaperclipIcon, SendIcon, SquareIcon, XIcon} from "../../ui/icons/Icons.tsx";
 
 /** An image file picked or dropped to go with the message. */
 export type Attachment = {name: string; data: Uint8Array};

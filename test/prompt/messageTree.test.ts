@@ -1,8 +1,8 @@
 import type {Selectable} from "kysely";
 import {describe, expect, it} from "vitest";
 
-import {MessageTree} from "../../src/data/messageTree.ts";
 import type {Message} from "../../src/db/schema.ts";
+import {MessageTree} from "../../src/prompt/messageTree.ts";
 
 const message = (id: string, parentId: string | null, createdAt: string): Selectable<Message> => ({
     id,

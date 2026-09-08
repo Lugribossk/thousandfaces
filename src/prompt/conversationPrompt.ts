@@ -2,7 +2,6 @@ import type {Context, Message as LlmMessage} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
 import {toBase64} from "../data/bytes.ts";
-import {MessageTree} from "../data/messageTree.ts";
 import type {Database} from "../db/Database.ts";
 import type {Conversation} from "../db/schema.ts";
 
@@ -10,6 +9,7 @@ import {type AssembledContext, assembleContext} from "./assembleContext.ts";
 import {continueInstruction} from "./continuation.ts";
 import {characterLore} from "./lore.ts";
 import {activeMemories} from "./memories.ts";
+import {MessageTree} from "./messageTree.ts";
 import {personaName} from "./personas.ts";
 import {rewriteInstruction} from "./rewrite.ts";
 

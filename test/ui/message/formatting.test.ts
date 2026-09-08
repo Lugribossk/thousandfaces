@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {parseSpans} from "../../src/data/formatting.ts";
+import {parseSpans} from "../../../src/ui/message/formatting.ts";
 
 describe("parseSpans", () => {
     it("keeps plain text as narration", () => {

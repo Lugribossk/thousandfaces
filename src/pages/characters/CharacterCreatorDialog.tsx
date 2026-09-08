@@ -1,37 +1,24 @@
-import {
-    Alert,
-    Box,
-    Button,
-    Card,
-    CardActions,
-    CardContent,
-    CircularProgress,
-    DialogContent,
-    Divider,
-    MenuItem,
-    Stack,
-    Typography
-} from "@mui/material";
-import {Fragment, type ReactNode, useState} from "react";
+import {Alert, Button, CircularProgress, DialogContent, Divider, MenuItem, Stack, Typography} from "@mui/material";
+import {useState} from "react";
 
-import {errorMessage} from "../data/errors.ts";
-import {fallbackUserName, resolveMacros} from "../data/macros.ts";
-import {useLlm} from "../llm/LlmProvider.ts";
+import {errorMessage} from "../../data/errors.ts";
+import {useLlm} from "../../llm/LlmProvider.ts";
 import {
     type CharacterSuggestion,
     maxCharacterSuggestionCount,
     reviseCharacter,
     suggestCharacters
-} from "../prompt/characterCreator.ts";
-import {CardSection} from "../ui/CardSection.tsx";
-import {DialogWithClose} from "../ui/DialogWithClose.tsx";
-import {SuggestionCard} from "../ui/SuggestionCard.tsx";
-import {FieldRow} from "../ui/form/FieldRow.tsx";
-import {Select} from "../ui/form/Select.tsx";
-import {TextField} from "../ui/form/TextField.tsx";
-import {SparklesIcon} from "../ui/icons/Icons.tsx";
-import {ExampleDialogue} from "../ui/message/ExampleDialogue.tsx";
-import {MessageText} from "../ui/message/MessageText.tsx";
+} from "../../prompt/characterCreator.ts";
+import {fallbackUserName, resolveMacros} from "../../prompt/macros.ts";
+import {CardSection} from "../../ui/CardSection.tsx";
+import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
+import {SuggestionCard} from "../../ui/SuggestionCard.tsx";
+import {FieldRow} from "../../ui/form/FieldRow.tsx";
+import {Select} from "../../ui/form/Select.tsx";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {SparklesIcon} from "../../ui/icons/Icons.tsx";
+import {ExampleDialogue} from "../../ui/message/ExampleDialogue.tsx";
+import {MessageText} from "../../ui/message/MessageText.tsx";
 
 const counts = Array.from({length: maxCharacterSuggestionCount}, (_, i) => String(i + 1));
 

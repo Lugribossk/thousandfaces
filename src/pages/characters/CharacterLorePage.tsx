@@ -15,19 +15,19 @@ import type {Selectable, Updateable} from "kysely";
 import {useState} from "react";
 import {useParams} from "wouter";
 
-import {importLorebook, parseLorebook} from "../characters/lorebook.ts";
-import {errorMessage} from "../data/errors.ts";
-import {useDb} from "../db/DatabaseProvider.ts";
-import type {LoreEntry, Lorebook} from "../db/schema.ts";
-import {CardHeader} from "../ui/CardHeader.tsx";
-import {EmptyState} from "../ui/EmptyState.tsx";
-import {PageHeader} from "../ui/PageHeader.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
-import {DropdownButton} from "../ui/button/DropdownButton.tsx";
-import {Checkbox} from "../ui/form/Checkbox.tsx";
-import {Select} from "../ui/form/Select.tsx";
-import {TextField} from "../ui/form/TextField.tsx";
-import {PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
+import {importLorebook, parseLorebook} from "../../characters/lorebook.ts";
+import {errorMessage} from "../../data/errors.ts";
+import {useDb} from "../../db/DatabaseProvider.ts";
+import type {LoreEntry, Lorebook} from "../../db/schema.ts";
+import {CardHeader} from "../../ui/CardHeader.tsx";
+import {EmptyState} from "../../ui/EmptyState.tsx";
+import {PageHeader} from "../../ui/PageHeader.tsx";
+import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
+import {Checkbox} from "../../ui/form/Checkbox.tsx";
+import {Select} from "../../ui/form/Select.tsx";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {PlusIcon, Trash2Icon} from "../../ui/icons/Icons.tsx";
 
 const logicLabels = {
     and_any: "and any of",

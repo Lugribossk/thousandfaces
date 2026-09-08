@@ -1,0 +1,89 @@
+import {Alert, Button, DialogActions, DialogContent, Stack} from "@mui/material";
+import type {Selectable} from "kysely";
+import {useState} from "react";
+
+import {errorMessage} from "../../data/errors.ts";
+import {useDb} from "../../db/DatabaseProvider.ts";
+import type {Message} from "../../db/schema.ts";
+import {useLlm} from "../../llm/LlmProvider.ts";
+import type {MacroNames} from "../../prompt/macros.ts";
+import {suggestConversationName} from "../../prompt/suggestions.ts";
+import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {useForm} from "../../ui/form/useForm.ts";
+import {SparklesIcon} from "../../ui/icons/Icons.tsx";
+
+export const RenameConversationDialog = ({
+    conversationId,
+    name,
+    names,
+    messages,
+    onClose
+}: {
+    conversationId: string;
+    name: string;
+    /** Who speaks in the transcript the suggested name is based on. */
+    names: MacroNames;
+    /** The active branch, which the suggested name is based on. */
+    messages: Selectable<Message>[];
+    onClose: () => void;
+}) => {
+    const db = useDb();
+    const llm = useLlm();
+    const [suggesting, setSuggesting] = useState(false);
+    const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
+    const form = useForm({
+        initialValues: {name},
+        validate: {name: value => value.trim() === "" && "The name cannot be empty."},
+        onSubmit: values => {
+            db.run(
+                db.query.updateTable("conversation").set({name: values.name.trim()}).where("id", "=", conversationId)
+            );
+            onClose();
+        }
+    });
+
+    const suggest = async () => {
+        setSuggesting(true);
+        setSuggestError(undefined);
+        try {
+            form.setValues({name: await suggestConversationName(llm, messages, names)});
+        } catch (error) {
+            setSuggestError(errorMessage(error));
+        } finally {
+            setSuggesting(false);
+        }
+    };
+
+    return (
+        <DialogWithClose title="Rename conversation" onClose={onClose} testId="rename-conversation-dialog">
+            <DialogContent>
+                <Stack spacing={1}>
+                    <TextField {...form.field("name")} label="Name" autoFocus fullWidth testId="conversation-name" />
+                    {suggestError && (
+                        <Alert severity="error" onClose={() => setSuggestError(undefined)} data-testid="suggest-error">
+                            {suggestError}
+                        </Alert>
+                    )}
+                </Stack>
+            </DialogContent>
+            <DialogActions>
+                <Button
+                    variant="text"
+                    startIcon={<SparklesIcon />}
+                    onClick={() => void suggest()}
+                    loading={suggesting}
+                    disabled={form.submitting}
+                    sx={{mr: "auto"}}
+                    data-testid="suggest-conversation-name"
+                >
+                    Suggest
+                </Button>
+                <Button onClick={onClose}>Cancel</Button>
+                <Button variant="contained" {...form.submitButton} data-testid="save-conversation-name">
+                    Save
+                </Button>
+            </DialogActions>
+        </DialogWithClose>
+    );
+};

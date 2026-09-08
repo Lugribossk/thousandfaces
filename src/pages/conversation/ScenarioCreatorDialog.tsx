@@ -1,8 +1,6 @@
 import {
     Alert,
     Button,
-    Card,
-    CardActions,
     CardContent,
     CircularProgress,
     DialogContent,
@@ -13,24 +11,24 @@ import {
 } from "@mui/material";
 import {useState} from "react";
 
-import {errorMessage} from "../data/errors.ts";
-import {resolveMacros} from "../data/macros.ts";
-import {useLlm} from "../llm/LlmProvider.ts";
+import {errorMessage} from "../../data/errors.ts";
+import {useLlm} from "../../llm/LlmProvider.ts";
+import {resolveMacros} from "../../prompt/macros.ts";
 import {
     maxSuggestionCount,
     reviseScenario,
     type ScenarioInput,
     type ScenarioSuggestion,
     suggestScenarios
-} from "../prompt/scenarioCreator.ts";
-import {CardSection} from "../ui/CardSection.tsx";
-import {DialogWithClose} from "../ui/DialogWithClose.tsx";
-import {SuggestionCard} from "../ui/SuggestionCard.tsx";
-import {Checkbox} from "../ui/form/Checkbox.tsx";
-import {Select} from "../ui/form/Select.tsx";
-import {TextField} from "../ui/form/TextField.tsx";
-import {SparklesIcon} from "../ui/icons/Icons.tsx";
-import {MessageText} from "../ui/message/MessageText.tsx";
+} from "../../prompt/scenarioCreator.ts";
+import {CardSection} from "../../ui/CardSection.tsx";
+import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
+import {SuggestionCard} from "../../ui/SuggestionCard.tsx";
+import {Checkbox} from "../../ui/form/Checkbox.tsx";
+import {Select} from "../../ui/form/Select.tsx";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {SparklesIcon} from "../../ui/icons/Icons.tsx";
+import {MessageText} from "../../ui/message/MessageText.tsx";
 
 const counts = Array.from({length: maxSuggestionCount}, (_, i) => String(i + 1));
 

@@ -1,8 +1,8 @@
 import {ButtonBase, Dialog} from "@mui/material";
 import {useState} from "react";
 
-import {useDb} from "../db/DatabaseProvider.ts";
-import {StoredImage} from "../images/StoredImage.tsx";
+import {useDb} from "../../db/DatabaseProvider.ts";
+import {StoredImage} from "../../images/StoredImage.tsx";
 
 const maxWidth = 320;
 const maxHeight = 240;

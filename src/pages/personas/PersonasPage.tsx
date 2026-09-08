@@ -1,13 +1,12 @@
 import {Button, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip} from "@mui/material";
 import type {Selectable} from "kysely";
 
-import {useDb} from "../db/DatabaseProvider.ts";
-import type {Persona} from "../db/schema.ts";
-import {PageHeader} from "../ui/PageHeader.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
-import {PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
-
-import {PortraitAvatar} from "./PortraitAvatar.tsx";
+import {useDb} from "../../db/DatabaseProvider.ts";
+import type {Persona} from "../../db/schema.ts";
+import {PageHeader} from "../../ui/PageHeader.tsx";
+import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {PlusIcon, Trash2Icon} from "../../ui/icons/Icons.tsx";
+import {PortraitAvatar} from "../PortraitAvatar.tsx";
 
 /** The personas the user can play. Each new conversation picks one and copies its description into its prompt. */
 export const PersonasPage = () => {

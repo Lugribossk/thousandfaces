@@ -2,15 +2,14 @@ import {Alert, Button, Stack, Typography} from "@mui/material";
 import {useState} from "react";
 import {useLocation, useParams} from "wouter";
 
-import {useDb} from "../db/DatabaseProvider.ts";
-import {imageFileFilters, storeImageFile} from "../images/storeImageFile.ts";
-import {PageHeader} from "../ui/PageHeader.tsx";
-import {ScrollArea} from "../ui/ScrollArea.tsx";
-import {TextField} from "../ui/form/TextField.tsx";
-import {useForm} from "../ui/form/useForm.ts";
-import {ImageIcon} from "../ui/icons/Icons.tsx";
-
-import {PortraitAvatar} from "./PortraitAvatar.tsx";
+import {useDb} from "../../db/DatabaseProvider.ts";
+import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
+import {PageHeader} from "../../ui/PageHeader.tsx";
+import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {useForm} from "../../ui/form/useForm.ts";
+import {ImageIcon} from "../../ui/icons/Icons.tsx";
+import {PortraitAvatar} from "../PortraitAvatar.tsx";
 
 /** Creates or edits a persona, laid out like the character page. Nothing is written until saved, except images. */
 export const PersonaEditPage = () => {
