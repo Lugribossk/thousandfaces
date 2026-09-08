@@ -11,6 +11,8 @@ import {createDatabase, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/DatabaseProvider.ts";
 import "./electron/bridges.ts";
 import {bridgedSqlite} from "./electron/sqliteBridge.ts";
+import {ActiveModelProvider} from "./llm/ActiveModelProvider.ts";
+import {ActiveModelStore} from "./llm/ActiveModelStore.ts";
 import {Llm} from "./llm/Llm.ts";
 import {LlmProvider} from "./llm/LlmProvider.ts";
 
@@ -23,7 +25,8 @@ configureLogging();
 const db = createDatabase(bridgedSqlite(window.sqlite));
 await migrateDatabase(db);
 
-const llm = new Llm(db);
+const activeModel = new ActiveModelStore(db);
+const llm = new Llm(db, activeModel);
 llm.recoverInterrupted();
 
 // A fresh database has no theme picked; the first start takes the serif one matching the system's light or dark setting,
@@ -48,11 +51,13 @@ if (db.findUnique(db.query.selectFrom("setting").select("themeId")).themeId === 
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
         <DatabaseProvider value={db}>
-            <LlmProvider value={llm}>
-                <SettingsThemeProvider>
-                    <Application />
-                </SettingsThemeProvider>
-            </LlmProvider>
+            <ActiveModelProvider value={activeModel}>
+                <LlmProvider value={llm}>
+                    <SettingsThemeProvider>
+                        <Application />
+                    </SettingsThemeProvider>
+                </LlmProvider>
+            </ActiveModelProvider>
         </DatabaseProvider>
     </StrictMode>
 );

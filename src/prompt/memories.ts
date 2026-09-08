@@ -1,8 +1,13 @@
 import {type Tool, Type} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
+import {getLogger} from "../app/logging.ts";
 import type {Database} from "../db/Database.ts";
 import type {DB, Memory} from "../db/schema.ts";
+
+import type {ToolResult} from "./tools.ts";
+
+const log = getLogger("prompt");
 
 /**
  * Lets the model save a memory while replying. The description carries the instructions since the conversation prompt
@@ -16,6 +21,21 @@ export const rememberTool: Tool = {
     parameters: Type.Object({
         content: Type.String({description: "The fact, in one or two sentences."})
     })
+};
+
+/** Saves what the model asked to remember, tied to the reply it was said in so it follows the active branch. */
+export const remember = (
+    db: Database<Pick<DB, "memory">>,
+    messageId: string,
+    characterId: string,
+    content: unknown
+): ToolResult => {
+    if (typeof content !== "string" || content.trim() === "") {
+        return {text: "Nothing to remember: content must be a non-empty string.", isError: true};
+    }
+    db.run(db.query.insertInto("memory").values({characterId, sourceMessageId: messageId, content: content.trim()}));
+    log.debug("Remembered: {content}", {content});
+    return {text: "Remembered.", isError: false};
 };
 
 /**

@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {continueInstruction, joinContinuation} from "../../src/llm/continuation.ts";
+import {continueInstruction, joinContinuation} from "../../src/prompt/continuation.ts";
 
 describe("continueInstruction", () => {
     it("names the character and asks for only the continuation", () => {

@@ -1,5 +1,6 @@
-import type {Llm} from "./Llm.ts";
-import {parseObjects, textField} from "./jsonAnswer.ts";
+import {parseObjects, textField} from "../llm/jsonAnswer.ts";
+
+import type {Completer} from "./Completer.ts";
 
 /**
  * A suggested opening scenario, shaped like the fields of a character card: the scenario is a paragraph of prose and the
@@ -93,7 +94,7 @@ const sheet = ({character, user, memories}: ScenarioInput): string => {
 
 /** Asks for several distinct scenarios at once. The wish, when given, is a requirement on all of them. */
 export const suggestScenarios = async (
-    llm: Llm,
+    llm: Completer,
     input: ScenarioInput,
     {wish, count}: {wish: string; count: number},
     /** Gets the scenarios finished so far while the answer streams in. */
@@ -128,7 +129,7 @@ export const suggestScenarios = async (
 
 /** Applies a change to one suggestion. Stateless: the current suggestion goes along, so earlier changes are kept. */
 export const reviseScenario = async (
-    llm: Llm,
+    llm: Completer,
     input: ScenarioInput,
     suggestion: ScenarioSuggestion,
     instruction: string,

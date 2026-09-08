@@ -8,7 +8,7 @@ export type PageHeaderProps = {
     title: ReactNode;
     /** Where the back button goes. No button without it. */
     backTo?: string;
-    /** Shown before the title, e.g. an Avatar. */
+    /** Shown before the title, e.g. a PortraitAvatar. */
     avatar?: ReactNode;
     /** Shown at the trailing edge. */
     children?: ReactNode;

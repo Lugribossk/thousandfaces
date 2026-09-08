@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {type LoreCandidate, lorePrompt, loreTokenBudget, selectLore} from "../../src/llm/lore.ts";
+import {type LoreCandidate, lorePrompt, loreTokenBudget, selectLore} from "../../src/prompt/lore.ts";
 
 const entry = (overrides: Partial<LoreCandidate>): LoreCandidate => ({
     keys: [],

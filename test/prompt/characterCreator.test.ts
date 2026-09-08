@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {parseSuggestions} from "../../src/llm/characterCreator.ts";
+import {parseSuggestions} from "../../src/prompt/characterCreator.ts";
 
 const suggestion = (name: string) => ({
     name,

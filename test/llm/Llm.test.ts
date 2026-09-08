@@ -5,8 +5,9 @@ import {beforeEach, describe, expect, it} from "vitest";
 import {dbNow} from "../../src/data/timestamps.ts";
 import type {Database} from "../../src/db/Database.ts";
 import type {Message} from "../../src/db/schema.ts";
+import {ActiveModelStore} from "../../src/llm/ActiveModelStore.ts";
 import {Llm} from "../../src/llm/Llm.ts";
-import type {ResolveModel} from "../../src/llm/connections.ts";
+import type {ResolveModel} from "../../src/llm/ResolvedModel.ts";
 import {createTestDatabase} from "../support/utils.tsx";
 
 describe("Llm", () => {
@@ -16,6 +17,7 @@ describe("Llm", () => {
     // Fast enough for tests while still streaming in several deltas.
     const faux = fauxProvider({tokensPerSecond: 2000});
     const resolveFaux: ResolveModel = async () => ({provider: faux.provider, model: faux.getModel()});
+    const createLlm = (resolve: ResolveModel = resolveFaux) => new Llm(db, new ActiveModelStore(db, resolve));
 
     const replies = () =>
         db.findAll(
@@ -61,7 +63,7 @@ describe("Llm", () => {
     it("streams the reply into a message row and completes it", async () => {
         const userId = insertMessage("user", "Hello");
         faux.setResponses([fauxAssistantMessage([fauxThinking("Greet back."), fauxText("Hello there, traveler.")])]);
-        const llm = new Llm(db, resolveFaux);
+        const llm = createLlm();
 
         const generation = llm.reply(userId);
         expect(llm.generation?.conversationId).toBe(conversationId);
@@ -86,7 +88,7 @@ describe("Llm", () => {
         const userId = insertMessage("user", "Hello there, how are you doing today?");
         faux.setResponses([fauxAssistantMessage("I am doing well, thank you for asking.")]);
 
-        await new Llm(db, resolveFaux).reply(userId);
+        await createLlm().reply(userId);
 
         const [reply] = replies();
         expect(reply.promptTokens).toBeGreaterThan(0);
@@ -99,10 +101,10 @@ describe("Llm", () => {
             resolutions++;
             return resolveFaux(...args);
         };
-        const llm = new Llm(db, counting);
+        const llm = createLlm(counting);
         const userId = insertMessage("user", "Hello");
 
-        await llm.activeModel();
+        await llm.activeModel.promise();
         faux.setResponses([fauxAssistantMessage("Hi"), fauxAssistantMessage("A name")]);
         await llm.reply(userId);
         await llm.complete({prompt: "Name this"});
@@ -115,14 +117,8 @@ describe("Llm", () => {
         expect(resolutions).toBe(2);
     });
 
-    it("exposes the active model's context window", async () => {
-        const active = await new Llm(db, resolveFaux).activeModel();
-
-        expect(active).toMatchObject({modelId: faux.getModel().id, contextWindow: faux.getModel().contextWindow});
-    });
-
     it("gives the matched profile's immersion prompt for the creators", async () => {
-        const llm = new Llm(db, resolveFaux);
+        const llm = createLlm();
         expect(await llm.immersionPrompt()).toBe("");
 
         db.run(
@@ -147,7 +143,7 @@ describe("Llm", () => {
         const userId = insertMessage("user", "Hello");
         faux.setResponses([context => fauxAssistantMessage(context.systemPrompt ?? "")]);
 
-        await new Llm(db, resolveFaux).reply(userId);
+        await createLlm().reply(userId);
 
         expect(replies()[0].content).toBe("You are Perseus.\n\nNever break character.");
     });
@@ -155,7 +151,7 @@ describe("Llm", () => {
     it("makes the reply the conversation's active leaf as soon as it starts", async () => {
         const userId = insertMessage("user", "Hello");
         faux.setResponses([fauxAssistantMessage("Hi")]);
-        const llm = new Llm(db, resolveFaux);
+        const llm = createLlm();
 
         const generation = llm.reply(userId);
         const activeLeafId = () =>
@@ -174,7 +170,7 @@ describe("Llm", () => {
         db.run(db.query.updateTable("conversation").set({activeLeafId: shown}).where("id", "=", conversationId));
         faux.setResponses([fauxAssistantMessage("Take two")]);
 
-        await new Llm(db, resolveFaux).reply(userId, {activate: false});
+        await createLlm().reply(userId, {activate: false});
 
         expect(
             db.findUnique(db.query.selectFrom("conversation").select("activeLeafId").where("id", "=", conversationId))
@@ -204,7 +200,7 @@ describe("Llm", () => {
             }
         ]);
 
-        await new Llm(db, resolveFaux).reply(third);
+        await createLlm().reply(third);
 
         // Looked up by parent since the seeded reply may share its millisecond timestamp with the generated one.
         const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", third));
@@ -226,7 +222,7 @@ describe("Llm", () => {
             }
         ]);
 
-        await new Llm(db, resolveFaux).reply(userId);
+        await createLlm().reply(userId);
 
         expect(replies()[0].content).toBe("You are Perseus talking to User.|Hello Perseus");
     });
@@ -255,7 +251,7 @@ describe("Llm", () => {
                 }
             ]);
 
-            await new Llm(db, resolveFaux).rewrite(draft, "make it shorter");
+            await createLlm().rewrite(draft, "make it shorter");
 
             const siblings = db.findAll(
                 db.query
@@ -290,7 +286,7 @@ describe("Llm", () => {
             const draft = insertMessage("assistant", "Take one.", first);
             faux.setResponses([context => fauxAssistantMessage(contextTexts(context).at(-1)!)]);
 
-            await new Llm(db, resolveFaux).rewrite(draft, "");
+            await createLlm().rewrite(draft, "");
 
             // Looked up by id so the same-millisecond draft is not picked up.
             const rewritten = db.findOne(
@@ -325,7 +321,7 @@ describe("Llm", () => {
                     return fauxAssistantMessage([fauxThinking("Add the dog."), fauxText("Somewhere a dog barks.")]);
                 }
             ]);
-            const llm = new Llm(db, resolveFaux);
+            const llm = createLlm();
 
             const generation = llm.continue(reply);
             // The same row goes pending again rather than a new one being added.
@@ -349,7 +345,7 @@ describe("Llm", () => {
             const reply = insertMessage("assistant", "The fire cracks.", first);
             faux.setResponses([fauxAssistantMessage("", {stopReason: "error", errorMessage: "Gone"})]);
 
-            await new Llm(db, resolveFaux).continue(reply);
+            await createLlm().continue(reply);
 
             expect(replies()[0]).toMatchObject({content: "The fire cracks.", error: "Gone"});
         });
@@ -370,7 +366,7 @@ describe("Llm", () => {
             addMemory("{{user}} is allergic to shellfish.", second);
             echoSystemPrompt();
 
-            await new Llm(db, resolveFaux).reply(third);
+            await createLlm().reply(third);
 
             const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", third));
             expect(reply.content).toBe(
@@ -387,7 +383,7 @@ describe("Llm", () => {
             addMemory("From the swiped-away branch", swipedAway);
             echoSystemPrompt();
 
-            await new Llm(db, resolveFaux).reply(next);
+            await createLlm().reply(next);
 
             const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", next));
             expect(reply.content).toContain("From the kept branch");
@@ -435,7 +431,7 @@ describe("Llm", () => {
             const userId = insertMessage("user", "Hello");
             echoSystemPrompt();
 
-            await new Llm(db, resolveFaux).reply(userId);
+            await createLlm().reply(userId);
 
             const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", userId));
             expect(reply.content).toContain("From the earlier conversation's active branch");
@@ -453,7 +449,7 @@ describe("Llm", () => {
                 ])
             ]);
 
-            await new Llm(db, resolveFaux).reply(userId);
+            await createLlm().reply(userId);
 
             const [reply] = replies();
             expect(reply.content).toBe("Well met, Bo.");
@@ -473,7 +469,7 @@ describe("Llm", () => {
                 }
             ]);
 
-            await new Llm(db, resolveFaux).reply(userId);
+            await createLlm().reply(userId);
 
             expect(replies()).toHaveLength(1);
             expect(replies()[0].content).toBe("Well met, Bo. (Remembered.)");
@@ -488,7 +484,7 @@ describe("Llm", () => {
                 });
             faux.setResponses([onlyTool(), onlyTool(), onlyTool(), fauxAssistantMessage("Never sent")]);
 
-            await new Llm(db, resolveFaux).reply(userId);
+            await createLlm().reply(userId);
 
             const [reply] = replies();
             expect(reply.content).toBeNull();
@@ -506,7 +502,7 @@ describe("Llm", () => {
                 ])
             ]);
 
-            await new Llm(db, resolveFaux).reply(userId);
+            await createLlm().reply(userId);
 
             expect(replies()[0]).toMatchObject({content: "Hi.", error: null});
             expect(memories()).toHaveLength(0);
@@ -526,7 +522,7 @@ describe("Llm", () => {
                 fauxAssistantMessage(`${options?.temperature}|${JSON.stringify(options?.samplingParams)}`)
         ]);
 
-        await new Llm(db, resolveFaux).reply(userId);
+        await createLlm().reply(userId);
 
         expect(replies()[0].content).toBe('0.3|{"top_k":5}');
     });
@@ -535,7 +531,7 @@ describe("Llm", () => {
         db.run(db.query.updateTable("conversation").set({samplingParams: "top_k=5"}).where("id", "=", conversationId));
         const userId = insertMessage("user", "Hello");
 
-        await new Llm(db, resolveFaux).reply(userId);
+        await createLlm().reply(userId);
 
         expect(replies()[0].error).toContain("not valid JSON");
     });
@@ -543,7 +539,7 @@ describe("Llm", () => {
     it("rejects a second generation while one is running", async () => {
         const userId = insertMessage("user", "Hello");
         faux.setResponses([fauxAssistantMessage("Hi")]);
-        const llm = new Llm(db, resolveFaux);
+        const llm = createLlm();
 
         const generation = llm.reply(userId);
         await expect(llm.reply(userId)).rejects.toThrow("already being generated");
@@ -556,7 +552,7 @@ describe("Llm", () => {
         const userId = insertMessage("user", "Tell me a long story");
         const story = "Once upon a time ".repeat(200);
         faux.setResponses([fauxAssistantMessage(fauxText(story))]);
-        const llm = new Llm(db, resolveFaux);
+        const llm = createLlm();
 
         const generation = llm.reply(userId);
         await new Promise(resolve => setTimeout(resolve, 50));
@@ -574,7 +570,7 @@ describe("Llm", () => {
             throw new Error("Connection refused");
         };
 
-        await new Llm(db, failing).reply(userId);
+        await createLlm(failing).reply(userId);
 
         expect(replies()).toHaveLength(1);
         expect(replies()[0]).toMatchObject({content: null, error: "Connection refused"});
@@ -584,7 +580,7 @@ describe("Llm", () => {
         db.run(db.query.updateTable("setting").set({activeConnectionId: null}).where("id", "=", 1));
         const userId = insertMessage("user", "Hello");
 
-        await new Llm(db, resolveFaux).reply(userId);
+        await createLlm().reply(userId);
 
         expect(replies()[0].error).toContain("No active connection");
     });
@@ -603,7 +599,7 @@ describe("Llm", () => {
             faux.setResponses([
                 context => fauxAssistantMessage(String(context.tools?.map(tool => tool.name).join(",")))
             ]);
-            await new Llm(db, resolveFaux).reply(userId);
+            await createLlm().reply(userId);
             expect(replies()[0].content).toBe("remember");
 
             const imageId = insertImage();
@@ -611,7 +607,7 @@ describe("Llm", () => {
             faux.setResponses([
                 fauxAssistantMessage([fauxText("Like this."), fauxToolCall("show_image", {keyword: "smiling"})])
             ]);
-            await new Llm(db, resolveFaux).reply(userId);
+            await createLlm().reply(userId);
 
             const shown = replies().at(-1)!;
             expect(shown.content).toBe("Like this.");
@@ -641,12 +637,12 @@ describe("Llm", () => {
                 provider: faux.provider,
                 model: {...faux.getModel(), input: ["text"]}
             });
-            await new Llm(db, blind).reply(userId);
+            await createLlm(blind).reply(userId);
             expect(replies()[0].content).toContain("not shown to you");
 
             // The dummy model takes images.
             echoFirstContent();
-            await new Llm(db, resolveFaux).reply(userId);
+            await createLlm().reply(userId);
             expect(replies().at(-1)!.content).toBe("text,image");
         });
 
@@ -676,7 +672,7 @@ describe("Llm", () => {
                     )
             ]);
 
-            await new Llm(db, resolveFaux).reply(parentId!);
+            await createLlm().reply(parentId!);
 
             expect(replies()[0].content).toBe("text,text,pixels,pixels,pixels");
         });
@@ -688,7 +684,7 @@ describe("Llm", () => {
                 context => fauxAssistantMessage(`${context.systemPrompt}|${context.messages[0]!.content as string}`)
             ]);
 
-            const answer = await new Llm(db, resolveFaux).complete({systemPrompt: "Be brief.", prompt: "Name this"});
+            const answer = await createLlm().complete({systemPrompt: "Be brief.", prompt: "Name this"});
 
             expect(answer).toBe("Be brief.|Name this");
             expect(db.findAll(db.query.selectFrom("message").selectAll())).toHaveLength(0);
@@ -698,7 +694,7 @@ describe("Llm", () => {
             faux.setResponses([fauxAssistantMessage("word ".repeat(60))]);
             const partials: string[] = [];
 
-            const answer = await new Llm(db, resolveFaux).complete({prompt: "Go", onPartial: p => partials.push(p)});
+            const answer = await createLlm().complete({prompt: "Go", onPartial: p => partials.push(p)});
 
             expect(partials.length).toBeGreaterThan(0);
             expect(partials.at(-1)!.length).toBeLessThanOrEqual(answer.length + 1);
@@ -708,7 +704,7 @@ describe("Llm", () => {
         it("runs alongside a reply being generated", async () => {
             const userId = insertMessage("user", "Hello");
             faux.setResponses([fauxAssistantMessage("Hi there"), fauxAssistantMessage("A title")]);
-            const llm = new Llm(db, resolveFaux);
+            const llm = createLlm();
 
             const generation = llm.reply(userId);
             const answer = await llm.complete({prompt: "Name this"});
@@ -721,16 +717,14 @@ describe("Llm", () => {
         it("rejects when there is no active connection", async () => {
             db.run(db.query.updateTable("setting").set({activeConnectionId: null}).where("id", "=", 1));
 
-            await expect(new Llm(db, resolveFaux).complete({prompt: "Name this"})).rejects.toThrow(
-                "No active connection"
-            );
+            await expect(createLlm().complete({prompt: "Name this"})).rejects.toThrow("No active connection");
         });
     });
 
     it("marks replies left unfinished by a previous run as failed", () => {
         db.run(db.query.insertInto("message").values({conversationId, role: "assistant", content: "Half a re"}));
 
-        new Llm(db, resolveFaux).recoverInterrupted();
+        createLlm().recoverInterrupted();
 
         const [reply] = replies();
         expect(reply.content).toBe("Half a re");

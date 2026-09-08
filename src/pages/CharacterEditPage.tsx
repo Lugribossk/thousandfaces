@@ -11,7 +11,7 @@ import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
 import {ImageIcon, ImagePlusIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
 
-import {Avatar} from "./Avatar.tsx";
+import {PortraitAvatar} from "./PortraitAvatar.tsx";
 
 /**
  * The character's extra images with their keywords, saved as they are changed since the images are stored when picked
@@ -88,7 +88,7 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
  * Creates or edits a character. A page rather than a dialog so the long text fields can grow freely instead of scrolling
  * inside a scrolling dialog. Nothing is written until saved, except images, which are stored when picked.
  */
-export const CharacterPage = () => {
+export const CharacterEditPage = () => {
     // Without an id the page creates a new character.
     const {characterId} = useParams<{characterId?: string}>();
     const db = useDb("character", "image");
@@ -184,7 +184,12 @@ export const CharacterPage = () => {
             </PageHeader>
             <ScrollArea spacing={2} padding={2} data-testid="character-form">
                 <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
-                    <Avatar imageId={avatarImageId} name={form.values.name} size={64} testId="character-avatar" />
+                    <PortraitAvatar
+                        imageId={avatarImageId}
+                        name={form.values.name}
+                        size={64}
+                        testId="character-avatar"
+                    />
                     <Button
                         variant="outlined"
                         startIcon={<ImageIcon />}

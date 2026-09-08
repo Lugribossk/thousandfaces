@@ -2,8 +2,7 @@ import type {Selectable} from "kysely";
 
 import type {Database} from "../db/Database.ts";
 import type {DB, LoreEntry} from "../db/schema.ts";
-
-import {estimateTextTokens} from "./textTokens.ts";
+import {estimateTextTokens} from "../llm/textTokens.ts";
 
 /** What the keyword scan needs of an entry. */
 export type LoreCandidate = Pick<

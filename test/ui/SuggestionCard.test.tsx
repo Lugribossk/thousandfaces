@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {describe, expect, it, vi} from "vitest";
 
-import {SuggestionCard} from "../../src/pages/SuggestionCard.tsx";
+import {SuggestionCard} from "../../src/ui/SuggestionCard.tsx";
 import {render} from "../support/utils.tsx";
 
 const renderCard = (onRevise: (instruction: string) => Promise<void>, onUse = () => {}) =>

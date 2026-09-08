@@ -17,7 +17,7 @@ import {
     useTheme
 } from "@mui/material";
 import type {Selectable} from "kysely";
-import {memo, type MouseEvent, type RefObject, Suspense, use, useEffect, useRef, useState} from "react";
+import {memo, type MouseEvent, type RefObject, Suspense, useEffect, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {errorMessage} from "../data/errors.ts";
@@ -27,11 +27,13 @@ import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Message} from "../db/schema.ts";
 import {storeImageFile} from "../images/storeImageFile.ts";
+import {useActiveModel, useActiveModelStore} from "../llm/ActiveModelProvider.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
-import {sentAttachmentImageIds} from "../llm/assembleContext.ts";
 import {estimateImageTokens} from "../llm/imageTokens.ts";
-import {personaName} from "../llm/personas.ts";
-import {suggestConversationName} from "../llm/suggestions.ts";
+import {formatTokens} from "../llm/textTokens.ts";
+import {sentAttachmentImageIds} from "../prompt/assembleContext.ts";
+import {personaName} from "../prompt/personas.ts";
+import {suggestConversationName} from "../prompt/suggestions.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {PageHeader} from "../ui/PageHeader.tsx";
@@ -56,10 +58,10 @@ import {
 import {MessageText} from "../ui/message/MessageText.tsx";
 import {ThinkingBlock} from "../ui/message/ThinkingBlock.tsx";
 
-import {Avatar} from "./Avatar.tsx";
 import {type Attachment, Composer} from "./Composer.tsx";
 import {MemoriesDialog} from "./MemoriesDialog.tsx";
 import {MessageImage} from "./MessageImage.tsx";
+import {PortraitAvatar} from "./PortraitAvatar.tsx";
 import {PromptInspectorDialog} from "./PromptInspectorDialog.tsx";
 
 /** What the page does when a message's controls are used. */
@@ -320,19 +322,14 @@ const MessageBubble = memo(function MessageBubble({
     );
 }, sameBubble);
 
-/** Rounds to thousands above that, e.g. 12.3k, since the exact count changes on every reply. */
-const formatTokens = (tokens: number): string =>
-    tokens < 1000 ? String(tokens) : `${(tokens / 1000).toFixed(tokens < 10000 ? 1 : 0)}k`;
-
 /**
  * How full the model's context is, as a ring that opens a breakdown. Taken from the last reply on the visible branch that
  * reported its token usage: the prompt for the next reply will be roughly that reply's prompt plus the reply itself.
  */
 const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
     const theme = useTheme();
-    const llm = useLlm();
     const db = useDb("image");
-    const active = use(llm.activeModel());
+    const active = useActiveModel();
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     const measuredIndex = path.findLastIndex(entry => entry.message.promptTokens !== null);
     if (active.contextWindow === undefined || measuredIndex === -1) {
@@ -434,23 +431,18 @@ const ContextUsage = ({path, prompt}: {path: PathEntry[]; prompt: string}) => {
 
 /** Says so above the composer when the active connection cannot be used, e.g. llama.cpp is not running, before sending fails. */
 const ActiveModelBanner = () => {
-    const llm = useLlm();
-    const active = use(llm.activeModel());
-    const [, rerender] = useState(0);
+    const activeModel = useActiveModelStore();
+    const active = useActiveModel();
     if (!active.error) {
         return null;
     }
-    const retry = () => {
-        llm.forgetActiveModel();
-        rerender(n => n + 1);
-    };
     return (
         <Alert
             severity="warning"
             square
             action={
                 <Stack direction="row" spacing={1}>
-                    <Button color="inherit" size="small" onClick={retry}>
+                    <Button color="inherit" size="small" onClick={() => activeModel.forget()}>
                         Retry
                     </Button>
                     <Button color="inherit" size="small" href="/settings">
@@ -664,13 +656,17 @@ export const ConversationPage = () => {
         db.findAll(db.query.selectFrom("message").selectAll().where("conversationId", "=", conversationId))
     );
     const path = tree.activePath(conversation.activeLeafId);
-    // One query for the whole branch rather than one per bubble on every streamed update.
+    // One query for the whole conversation rather than one per bubble on every streamed update. Bubbles only look up
+    // their own message, so memories on swiped-away branches are simply never read. Filtering by conversation keeps the
+    // SQL the same on every render, where a list of path ids would prepare a new statement per branch length.
     const memoriesByMessage = Map.groupBy(
         db.findAll(
             db.query
                 .selectFrom("memory")
                 .select(["id", "content", "sourceMessageId"])
-                .where("sourceMessageId", "in", path.length > 0 ? path.map(entry => entry.message.id) : [""])
+                .where("sourceMessageId", "in", eb =>
+                    eb.selectFrom("message").select("message.id").where("message.conversationId", "=", conversationId)
+                )
                 .orderBy("createdAt")
         ),
         memory => memory.sourceMessageId
@@ -776,7 +772,9 @@ export const ConversationPage = () => {
         <Stack sx={{flexGrow: 1, minHeight: 0}}>
             <PageHeader
                 backTo={`/characters/${conversation.characterId}`}
-                avatar={<Avatar imageId={conversation.characterAvatarImageId} name={conversation.characterName} />}
+                avatar={
+                    <PortraitAvatar imageId={conversation.characterAvatarImageId} name={conversation.characterName} />
+                }
                 title={
                     <Box sx={{flexGrow: 1, minWidth: 0}}>
                         <Typography variant="h3" noWrap>

@@ -1,5 +1,6 @@
-import type {Llm} from "./Llm.ts";
-import {parseObjects, textField, textListField} from "./jsonAnswer.ts";
+import {parseObjects, textField, textListField} from "../llm/jsonAnswer.ts";
+
+import type {Completer} from "./Completer.ts";
 
 /** A suggested character, shaped like the fields of the character form. */
 export type CharacterSuggestion = {
@@ -45,7 +46,7 @@ Reply with only the changed character as a JSON object of this shape and nothing
 
 /** Asks for several distinct characters at once. The wish, when given, is a requirement on all of them. */
 export const suggestCharacters = async (
-    llm: Llm,
+    llm: Completer,
     {wish, count}: {wish: string; count: number},
     /** Gets the characters finished so far while the answer streams in. */
     onPartial?: (suggestions: CharacterSuggestion[]) => void,
@@ -78,7 +79,7 @@ export const suggestCharacters = async (
 
 /** Applies a change to one suggestion. Stateless: the current suggestion goes along, so earlier changes are kept. */
 export const reviseCharacter = async (
-    llm: Llm,
+    llm: Completer,
     suggestion: CharacterSuggestion,
     instruction: string,
     signal?: AbortSignal

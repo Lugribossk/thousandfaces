@@ -1,16 +1,17 @@
 import {Alert, Box, Button, CircularProgress, Divider, MenuItem, Stack, Typography} from "@mui/material";
-import {Suspense, use, useState} from "react";
+import {Suspense, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {fallbackUserName} from "../data/macros.ts";
 import {dbNow} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {storeImageFile} from "../images/storeImageFile.ts";
+import {useActiveModel} from "../llm/ActiveModelProvider.ts";
 import {useLlm} from "../llm/LlmProvider.ts";
-import {startingMemories} from "../llm/memories.ts";
-import {matchModelProfile} from "../llm/modelProfiles.ts";
-import {defaultPersonaId, personaPromptPart} from "../llm/personas.ts";
-import type {ScenarioSuggestion} from "../llm/scenarioCreator.ts";
+import {startingMemories} from "../prompt/memories.ts";
+import {matchModelProfile} from "../prompt/modelProfiles.ts";
+import {defaultPersonaId, personaPromptPart} from "../prompt/personas.ts";
+import type {ScenarioSuggestion} from "../prompt/scenarioCreator.ts";
 import {PageHeader} from "../ui/PageHeader.tsx";
 import {Pager} from "../ui/Pager.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
@@ -20,8 +21,8 @@ import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
 import {SparklesIcon, UserIcon} from "../ui/icons/Icons.tsx";
 
-import {Avatar} from "./Avatar.tsx";
 import {type Attachment, Composer} from "./Composer.tsx";
+import {PortraitAvatar} from "./PortraitAvatar.tsx";
 import {ScenarioCreatorDialog} from "./ScenarioCreatorDialog.tsx";
 
 /**
@@ -38,7 +39,7 @@ export const NewConversationPage = () => {
         <Stack sx={{flexGrow: 1, minHeight: 0}}>
             <PageHeader
                 backTo={`/characters/${characterId}`}
-                avatar={<Avatar imageId={character.avatarImageId} name={character.name} />}
+                avatar={<PortraitAvatar imageId={character.avatarImageId} name={character.name} />}
                 title={
                     <Box sx={{flexGrow: 1, minWidth: 0}}>
                         <Typography variant="h3">New conversation</Typography>
@@ -64,8 +65,7 @@ export const NewConversationPage = () => {
 /** Which connection, model and profile the conversation will be started with. */
 const ActiveModelCaption = () => {
     const db = useDb("modelProfile");
-    const llm = useLlm();
-    const active = use(llm.activeModel());
+    const active = useActiveModel();
     if (!active.connection || !active.modelId) {
         return null;
     }
@@ -100,12 +100,8 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
     const [, navigate] = useLocation();
 
     // Suspends until the active connection has told us which model it serves, since that picks the profile.
-    const active = use(llm.activeModel());
-    const [, rerender] = useState(0);
-    const retry = () => {
-        llm.forgetActiveModel();
-        rerender(n => n + 1);
-    };
+    const active = useActiveModel();
+    const retry = () => llm.activeModel.forget();
 
     const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll());

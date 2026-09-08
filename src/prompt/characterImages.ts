@@ -1,5 +1,13 @@
 import {type Tool, Type} from "@earendil-works/pi-ai";
 
+import {getLogger} from "../app/logging.ts";
+import type {Database} from "../db/Database.ts";
+import type {DB} from "../db/schema.ts";
+
+import type {ToolResult} from "./tools.ts";
+
+const log = getLogger("prompt");
+
 export const showImageToolName = "show_image";
 
 /**
@@ -27,3 +35,28 @@ export const showImageTool = (keywords: string[]): Tool => ({
         )
     })
 });
+
+/** Attaches the character image with the keyword to the reply. A later call in the same reply replaces the earlier. */
+export const showImage = (
+    db: Database<Pick<DB, "characterImage" | "message">>,
+    messageId: string,
+    characterId: string,
+    keyword: unknown
+): ToolResult => {
+    const image =
+        typeof keyword === "string"
+            ? db.findOne(
+                  db.query
+                      .selectFrom("characterImage")
+                      .select("imageId")
+                      .where("characterId", "=", characterId)
+                      .where("keyword", "=", keyword)
+              )
+            : undefined;
+    if (!image) {
+        return {text: `There is no image with the keyword ${JSON.stringify(keyword)}.`, isError: true};
+    }
+    db.run(db.query.updateTable("message").set({shownImageId: image.imageId}).where("id", "=", messageId));
+    log.debug("Showing the image {keyword}", {keyword});
+    return {text: "The image is shown with your reply.", isError: false};
+};

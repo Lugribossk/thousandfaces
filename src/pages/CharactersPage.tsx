@@ -18,7 +18,6 @@ import {useLocation, useParams} from "wouter";
 
 import {exportCharacterCard, importCharacterCard} from "../characters/characterCard.ts";
 import {errorMessage} from "../data/errors.ts";
-import {MessageTree} from "../data/messageTree.ts";
 import {formatDbTimestamp} from "../data/timestamps.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import {EmptyState} from "../ui/EmptyState.tsx";
@@ -34,9 +33,9 @@ import {
     SettingsIcon
 } from "../ui/icons/Icons.tsx";
 
-import {Avatar} from "./Avatar.tsx";
 import {CharacterCreatorDialog} from "./CharacterCreatorDialog.tsx";
 import {MemoriesDialog} from "./MemoriesDialog.tsx";
+import {PortraitAvatar} from "./PortraitAvatar.tsx";
 
 const sidebarWidth = 280;
 
@@ -189,7 +188,7 @@ const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
                                 sx={{borderRadius: 1, py: 1}}
                             >
                                 <ListItemIcon sx={{minWidth: 52}}>
-                                    <Avatar imageId={character.avatarImageId} name={character.name} size={40} />
+                                    <PortraitAvatar imageId={character.avatarImageId} name={character.name} size={40} />
                                 </ListItemIcon>
                                 <ListItemText
                                     primary={character.name}
@@ -226,19 +225,30 @@ const ConversationList = ({characterId}: {characterId: string}) => {
             .where("characterId", "=", characterId)
             .orderBy("createdAt", "desc")
     );
-    // Only the messages on each conversation's active branch count, not the swiped-away alternatives.
-    const messages = db.findAll(
-        db.query
-            .selectFrom("message")
-            .selectAll()
-            .where("conversationId", "in", conversations.length > 0 ? conversations.map(c => c.id) : [""])
-    );
+    // Only the messages on each conversation's active branch count, not the swiped-away alternatives. Walking up from
+    // the leaf in SQL avoids loading every message of every conversation just to count them.
     const messageCounts = new Map(
-        conversations.map(conversation => {
-            const tree = new MessageTree(messages.filter(message => message.conversationId === conversation.id));
-            const count = tree.activePath(conversation.activeLeafId).length;
-            return [conversation.id, `${count} ${count === 1 ? "message" : "messages"}`];
-        })
+        db
+            .findAll(
+                db.query
+                    .withRecursive("path(conversationId, id, parentId)", qb =>
+                        qb
+                            .selectFrom("conversation")
+                            .innerJoin("message", "message.id", "conversation.activeLeafId")
+                            .select(["conversation.id as conversationId", "message.id", "message.parentId"])
+                            .where("conversation.characterId", "=", characterId)
+                            .unionAll(qb =>
+                                qb
+                                    .selectFrom("path")
+                                    .innerJoin("message", "message.id", "path.parentId")
+                                    .select(["path.conversationId", "message.id", "message.parentId"])
+                            )
+                    )
+                    .selectFrom("path")
+                    .select(["path.conversationId", eb => eb.fn.countAll<number>().as("count")])
+                    .groupBy("path.conversationId")
+            )
+            .map(({conversationId, count}) => [conversationId, count])
     );
     // The card is embedded in the avatar, which only PNG can carry.
     const canExport = character.avatarMimeType === "image/png";
@@ -275,7 +285,9 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                         )}
                     </Box>
                 }
-                avatar={<Avatar imageId={character.avatarImageId} name={character.name} testId="character-avatar" />}
+                avatar={
+                    <PortraitAvatar imageId={character.avatarImageId} name={character.name} testId="character-avatar" />
+                }
             >
                 <DropdownButton
                     icon={<EllipsisVerticalIcon />}
@@ -323,22 +335,25 @@ const ConversationList = ({characterId}: {characterId: string}) => {
             {conversations.length > 0 && (
                 <ScrollArea padding={1} data-testid="conversation-list">
                     <List disablePadding>
-                        {conversations.map(conversation => (
-                            <ListItemButton
-                                key={conversation.id}
-                                href={`/conversations/${conversation.id}`}
-                                sx={{borderRadius: 1}}
-                            >
-                                <ListItemIcon>
-                                    <MessageSquareIcon />
-                                </ListItemIcon>
-                                <ListItemText
-                                    primary={conversation.name}
-                                    secondary={`${formatDbTimestamp(conversation.createdAt)} · ${messageCounts.get(conversation.id)}`}
-                                    slotProps={{primary: {noWrap: true}, secondary: {noWrap: true}}}
-                                />
-                            </ListItemButton>
-                        ))}
+                        {conversations.map(conversation => {
+                            const count = messageCounts.get(conversation.id) ?? 0;
+                            return (
+                                <ListItemButton
+                                    key={conversation.id}
+                                    href={`/conversations/${conversation.id}`}
+                                    sx={{borderRadius: 1}}
+                                >
+                                    <ListItemIcon>
+                                        <MessageSquareIcon />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        primary={conversation.name}
+                                        secondary={`${formatDbTimestamp(conversation.createdAt)} · ${count} ${count === 1 ? "message" : "messages"}`}
+                                        slotProps={{primary: {noWrap: true}, secondary: {noWrap: true}}}
+                                    />
+                                </ListItemButton>
+                            );
+                        })}
                     </List>
                 </ScrollArea>
             )}

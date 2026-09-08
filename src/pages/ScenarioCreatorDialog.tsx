@@ -22,16 +22,15 @@ import {
     type ScenarioInput,
     type ScenarioSuggestion,
     suggestScenarios
-} from "../llm/scenarioCreator.ts";
+} from "../prompt/scenarioCreator.ts";
 import {CardSection} from "../ui/CardSection.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
+import {SuggestionCard} from "../ui/SuggestionCard.tsx";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {SparklesIcon} from "../ui/icons/Icons.tsx";
 import {MessageText} from "../ui/message/MessageText.tsx";
-
-import {SuggestionCard} from "./SuggestionCard.tsx";
 
 const counts = Array.from({length: maxSuggestionCount}, (_, i) => String(i + 1));
 

@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {rewriteInstruction} from "../../src/llm/rewrite.ts";
+import {rewriteInstruction} from "../../src/prompt/rewrite.ts";
 
 describe("rewriteInstruction", () => {
     it("passes a direction through", () => {

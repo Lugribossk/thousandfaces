@@ -4,12 +4,12 @@ import {Redirect, Route, Router, Switch} from "wouter";
 import {useHashLocation} from "wouter/use-hash-location";
 
 import {useDb} from "./db/DatabaseProvider.ts";
+import {CharacterEditPage} from "./pages/CharacterEditPage.tsx";
 import {CharacterLorePage} from "./pages/CharacterLorePage.tsx";
-import {CharacterPage} from "./pages/CharacterPage.tsx";
 import {CharactersPage} from "./pages/CharactersPage.tsx";
 import {ConversationPage} from "./pages/ConversationPage.tsx";
 import {NewConversationPage} from "./pages/NewConversationPage.tsx";
-import {PersonaPage} from "./pages/PersonaPage.tsx";
+import {PersonaEditPage} from "./pages/PersonaEditPage.tsx";
 import {PersonasPage} from "./pages/PersonasPage.tsx";
 import {SettingsPage} from "./pages/SettingsPage.tsx";
 import {SetupPage} from "./pages/SetupPage.tsx";
@@ -33,15 +33,15 @@ export const Application = () => (
                 <Switch>
                     <Route path="/" component={HomePage} />
                     <Route path="/setup" component={SetupPage} />
-                    <Route path="/characters/new" component={CharacterPage} />
+                    <Route path="/characters/new" component={CharacterEditPage} />
                     <Route path="/characters/:characterId" component={CharactersPage} />
-                    <Route path="/characters/:characterId/edit" component={CharacterPage} />
+                    <Route path="/characters/:characterId/edit" component={CharacterEditPage} />
                     <Route path="/characters/:characterId/lore" component={CharacterLorePage} />
                     <Route path="/characters/:characterId/new" component={NewConversationPage} />
                     <Route path="/conversations/:conversationId" component={ConversationPage} />
                     <Route path="/personas" component={PersonasPage} />
-                    <Route path="/personas/new" component={PersonaPage} />
-                    <Route path="/personas/:personaId/edit" component={PersonaPage} />
+                    <Route path="/personas/new" component={PersonaEditPage} />
+                    <Route path="/personas/:personaId/edit" component={PersonaEditPage} />
                     <Route path="/themes" component={ThemesPage} />
                     <Route path="/settings" component={SettingsPage} />
                     <Route>

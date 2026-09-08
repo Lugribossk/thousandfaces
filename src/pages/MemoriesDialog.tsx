@@ -2,7 +2,7 @@ import {Button, DialogContent, IconButton, Stack, Tooltip, Typography} from "@mu
 import {useState} from "react";
 
 import {useDb} from "../db/DatabaseProvider.ts";
-import {activeMemories, startingMemories} from "../llm/memories.ts";
+import {activeMemories, startingMemories} from "../prompt/memories.ts";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {TextField} from "../ui/form/TextField.tsx";

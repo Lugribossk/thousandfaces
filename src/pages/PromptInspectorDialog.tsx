@@ -1,22 +1,18 @@
 import {CircularProgress, DialogContent, Stack, Typography} from "@mui/material";
 import type {Selectable} from "kysely";
-import {Suspense, use} from "react";
+import {Suspense} from "react";
 
 import type {MacroNames} from "../data/macros.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Conversation, Message} from "../db/schema.ts";
-import {useLlm} from "../llm/LlmProvider.ts";
-import {assembleContext, type PromptMessage} from "../llm/assembleContext.ts";
+import {useActiveModel} from "../llm/ActiveModelProvider.ts";
 import {estimateImageTokens} from "../llm/imageTokens.ts";
-import {characterLore} from "../llm/lore.ts";
-import {activeMemories} from "../llm/memories.ts";
-import {estimateTextTokens} from "../llm/textTokens.ts";
+import {estimateTextTokens, formatTokens} from "../llm/textTokens.ts";
+import {assembleContext, type PromptMessage} from "../prompt/assembleContext.ts";
+import {characterLore} from "../prompt/lore.ts";
+import {activeMemories} from "../prompt/memories.ts";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
-
-/** Rounds to thousands above that, e.g. 12.3k, since the exact count changes on every reply. */
-const formatTokens = (tokens: number): string =>
-    tokens < 1000 ? String(tokens) : `${(tokens / 1000).toFixed(tokens < 10000 ? 1 : 0)}k`;
 
 /** A section caption with what the part costs, left and right. */
 const PartCaption = ({label, tokens}: {label: string; tokens: number}) => (
@@ -50,8 +46,7 @@ const InspectorContent = ({
     path: Selectable<Message>[];
 }) => {
     const db = useDb("characterImage", "characterLorebook", "conversation", "image", "loreEntry", "memory", "message");
-    const llm = useLlm();
-    const active = use(llm.activeModel());
+    const active = useActiveModel();
 
     // Memories apply when their source is on the active branch, so without an active leaf none do.
     const memories = conversation.activeLeafId

@@ -39,7 +39,7 @@ shield" and "a wry smile", four user messages, the first asking outright to see 
 - With only the tool offered and no mention in the system prompt, the model never called it: 0 of 4 with thinking off, 0 of 4
   with thinking on (and the first thinking reply took 130 s).
 - With one sentence in the system prompt listing the keywords and saying when to show one (`imagesPrompt` in
-  `src/llm/characterImages.ts`), thinking off: shield shown for "Show me the shield" and for the road-to-Argos reply that
+  `src/prompt/characterImages.ts`), thinking off: shield shown for "Show me the shield" and for the road-to-Argos reply that
   leans the shield against a rock, none for the two unrelated questions. Sensible behaviour, no over-use.
 
 So for this model a tool has to be mentioned in the system prompt to be used at all; the tool list by itself does not register.

@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {assembleContext} from "../../src/llm/assembleContext.ts";
+import {assembleContext} from "../../src/prompt/assembleContext.ts";
 
 const conversation = {prompt: "You are Perseus.", immersionPrompt: "Never break character."};
 const message = (role: "user" | "assistant", content: string | null, extra: Record<string, unknown> = {}) => ({

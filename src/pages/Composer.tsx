@@ -1,9 +1,9 @@
 import {Box, IconButton, Stack, Tooltip} from "@mui/material";
-import {type DragEvent, type ReactNode, Suspense, use, useEffect, useMemo, useState} from "react";
+import {type DragEvent, type ReactNode, Suspense, useEffect, useMemo, useState} from "react";
 
 import {shrinkImage} from "../images/shrinkImage.ts";
 import {imageFileFilters} from "../images/storeImageFile.ts";
-import {useLlm} from "../llm/LlmProvider.ts";
+import {useActiveModel} from "../llm/ActiveModelProvider.ts";
 import {TextField} from "../ui/form/TextField.tsx";
 import {PaperclipIcon, SendIcon, SquareIcon, XIcon} from "../ui/icons/Icons.tsx";
 
@@ -212,7 +212,6 @@ const ComposerField = ({
 
 /** The field once the active model is known, which decides whether attaching is on. Suspends until then. */
 const AttachableComposerField = ({attach, ...props}: Omit<FieldProps, "onFile"> & {attach: FieldProps["onFile"]}) => {
-    const llm = useLlm();
-    const active = use(llm.activeModel());
+    const active = useActiveModel();
     return <ComposerField {...props} onFile={active.acceptsImages ? attach : undefined} />;
 };

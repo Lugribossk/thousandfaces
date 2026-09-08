@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {matchModelProfile} from "../../src/llm/modelProfiles.ts";
+import {matchModelProfile} from "../../src/prompt/modelProfiles.ts";
 
 describe("matchModelProfile", () => {
     const profiles = [

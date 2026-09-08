@@ -22,17 +22,16 @@ import {
     maxCharacterSuggestionCount,
     reviseCharacter,
     suggestCharacters
-} from "../llm/characterCreator.ts";
+} from "../prompt/characterCreator.ts";
 import {CardSection} from "../ui/CardSection.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
+import {SuggestionCard} from "../ui/SuggestionCard.tsx";
 import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {SparklesIcon} from "../ui/icons/Icons.tsx";
 import {ExampleDialogue} from "../ui/message/ExampleDialogue.tsx";
 import {MessageText} from "../ui/message/MessageText.tsx";
-
-import {SuggestionCard} from "./SuggestionCard.tsx";
 
 const counts = Array.from({length: maxCharacterSuggestionCount}, (_, i) => String(i + 1));
 

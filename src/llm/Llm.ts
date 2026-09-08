@@ -14,23 +14,16 @@ import {MessageTree} from "../data/messageTree.ts";
 import {dbNow} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
 import type {Connection, Conversation} from "../db/schema.ts";
+import type {Completion} from "../prompt/Completer.ts";
+import {joinContinuation} from "../prompt/continuation.ts";
+import {conversationPrompt} from "../prompt/conversationPrompt.ts";
+import {matchModelProfile} from "../prompt/modelProfiles.ts";
+import {parseSamplingParams} from "../prompt/samplingParams.ts";
+import {runTools} from "../prompt/tools.ts";
 
-import {assembleContext, type AssembledContext} from "./assembleContext.ts";
-import {showImageToolName} from "./characterImages.ts";
-import {
-    hostedModels,
-    type LoadedModel,
-    type ResolvedModel,
-    type ResolveModel,
-    resolveModel as resolveConfiguredModel
-} from "./connections.ts";
-import {continueInstruction, joinContinuation} from "./continuation.ts";
+import type {ActiveModelStore} from "./ActiveModelStore.ts";
+import type {ResolvedModel} from "./ResolvedModel.ts";
 import {describeContext} from "./describeContext.ts";
-import {characterLore} from "./lore.ts";
-import {activeMemories, rememberTool} from "./memories.ts";
-import {matchModelProfile} from "./modelProfiles.ts";
-import {personaName} from "./personas.ts";
-import {rewriteInstruction} from "./rewrite.ts";
 
 const log = getLogger("llm");
 /** The complete prompts as they go out, at trace level so nothing shows them by default, see logging.ts. */
@@ -66,27 +59,6 @@ type ExistingText = {content: string; thinking: string};
 
 const noText: ExistingText = {content: "", thinking: ""};
 
-export type ActiveModel =
-    | {
-          connection: Selectable<Connection>;
-          modelId: string;
-          /** The id plus any other name the model goes by, like a llama.cpp alias, for matching model profiles. */
-          modelNames: string[];
-          /** Undefined when the provider does not know it, e.g. llama.cpp's router before it has loaded the model. */
-          contextWindow: number | undefined;
-          /** Whether images attached to messages reach the model. */
-          acceptsImages: boolean;
-          error?: undefined;
-      }
-    | {
-          connection: Selectable<Connection> | undefined;
-          modelId?: undefined;
-          modelNames?: undefined;
-          contextWindow?: undefined;
-          acceptsImages?: undefined;
-          error: string;
-      };
-
 /** How many tokens a reply and the prompt leading up to it took, when the provider reports it. */
 type Usage = {promptTokens: number; completionTokens: number};
 
@@ -96,19 +68,17 @@ type Usage = {promptTokens: number; completionTokens: number};
  * the message rows through useDb().
  */
 export class Llm {
+    /** Which model the requests go to, shared with the components that show it. */
+    readonly activeModel: ActiveModelStore;
     private readonly db: Database;
-    private readonly resolveModel: ResolveModel;
     private readonly models = createModels();
     private readonly listeners = new Set<() => void>();
     private current: {generation: Generation; abort: AbortController} | undefined;
     private flushTimer: ReturnType<typeof setTimeout> | undefined;
-    /** Both keyed on the connection row, so a changed connection resolves again. */
-    private resolvedCache: {key: string; promise: Promise<ResolvedModel>} | undefined;
-    private activeModelCache: {key: string; promise: Promise<ActiveModel>} | undefined;
 
-    constructor(db: Database, resolveModel: ResolveModel = resolveConfiguredModel) {
+    constructor(db: Database, activeModel: ActiveModelStore) {
         this.db = db;
-        this.resolveModel = resolveModel;
+        this.activeModel = activeModel;
     }
 
     /** The reply being generated right now, if any. Same object until it changes, so it works as a store snapshot. */
@@ -184,7 +154,7 @@ export class Llm {
             throw new Error("A reply is already being generated.");
         }
 
-        const connection = this.activeConnection();
+        const connection = this.activeModel.connection();
         const conversation = this.db.findUnique(
             this.db.query.selectFrom("conversation").selectAll().where("id", "=", conversationId)
         );
@@ -206,12 +176,9 @@ export class Llm {
         this.notify();
 
         try {
-            if (!connection) {
-                throw new Error("No active connection. Pick one in the settings.");
-            }
-            const resolved = await this.resolveActive(connection, abort.signal);
+            const {resolved} = await this.activeModel.resolveActive(abort.signal);
             this.models.setProvider(resolved.provider);
-            const context = this.buildContext(conversation, request, resolved.model.input.includes("image"));
+            const context = conversationPrompt(this.db, conversation, request, resolved.model.input.includes("image"));
             resolved.prepare?.(context);
             log.debug(
                 "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages, rewrite: {rewrite}, continue: {continue}",
@@ -224,11 +191,11 @@ export class Llm {
                     continue: request.continuing === true
                 }
             );
-            await this.stream(messageId, existing, resolved, context, connection, conversation, abort.signal);
+            await this.stream(messageId, existing, resolved, context, connection!, conversation, abort.signal);
         } catch (error) {
             const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
             log.warn("Generating reply {messageId} failed: {message}", {messageId, message, error});
-            this.resolvedCache = undefined;
+            this.activeModel.forget();
             this.finish(messageId, {...existing, error: message});
         } finally {
             this.current = undefined;
@@ -252,22 +219,8 @@ export class Llm {
         maxTokens,
         onPartial,
         signal = new AbortController().signal
-    }: {
-        systemPrompt?: string;
-        prompt: string;
-        /** Left to the provider's default when not given. */
-        temperature?: number;
-        /** A ceiling on the answer, for answers that must be complete to be usable, like JSON. */
-        maxTokens?: number;
-        /** Gets the answer so far while it streams in, at most every flush interval, for showing progress. */
-        onPartial?: (text: string) => void;
-        signal?: AbortSignal;
-    }): Promise<string> {
-        const connection = this.activeConnection();
-        if (!connection) {
-            throw new Error("No active connection. Pick one in the settings.");
-        }
-        const resolved = await this.resolveActive(connection, signal);
+    }: Completion): Promise<string> {
+        const {connection, resolved} = await this.activeModel.resolveActive(signal);
         this.models.setProvider(resolved.provider);
         const context: Context = {systemPrompt, messages: [{role: "user", content: prompt, timestamp: Date.now()}]};
         resolved.prepare?.(context);
@@ -311,107 +264,16 @@ export class Llm {
     }
 
     /**
-     * The model the active connection would use right now. Never rejects, failures come back as the error variant. The
-     * same promise is returned as long as the connection is unchanged, so components can read it with React's use().
-     */
-    activeModel(): Promise<ActiveModel> {
-        const connection = this.activeConnection();
-        const key = JSON.stringify(connection ?? null);
-        if (this.activeModelCache?.key !== key) {
-            const promise = connection
-                ? this.resolveActive(connection, new AbortController().signal).then(
-                      (resolved): ActiveModel => ({
-                          connection,
-                          modelId: resolved.model.id,
-                          modelNames: [...new Set([resolved.model.id, resolved.model.name])],
-                          contextWindow: resolved.model.contextWindow || undefined,
-                          acceptsImages: resolved.model.input.includes("image")
-                      }),
-                      (error: unknown): ActiveModel => ({connection, error: errorMessage(error)})
-                  )
-                : Promise.resolve<ActiveModel>({connection, error: "No active connection. Pick one in the settings."});
-            this.activeModelCache = {key, promise};
-        }
-        return this.activeModelCache.promise;
-    }
-
-    /**
-     * Checks a connection before it is saved: resolves its model, which for llama.cpp means reaching the server, and asks
-     * hosted providers for a few tokens since a bad key or model only shows up on an actual request. Costs a fraction of a
-     * cent there. Rejects with the reason.
-     */
-    async testConnection(connection: Selectable<Connection>, signal: AbortSignal): Promise<LoadedModel> {
-        const resolved = await this.resolveModel(connection, signal);
-        if (hostedModels(connection.provider)) {
-            this.models.setProvider(resolved.provider);
-            const context: Context = {
-                messages: [{role: "user", content: "Reply with the word OK.", timestamp: Date.now()}]
-            };
-            const events = this.models.streamSimple(resolved.model, context, {
-                signal,
-                apiKey: connection.apiKey ?? undefined,
-                maxTokens: 8
-            });
-            // The stream has to be read to the end for the result to be there; what it says does not matter.
-            for await (const event of events) {
-                void event;
-            }
-            const message = await events.result();
-            if (message.stopReason === "error" || message.stopReason === "aborted") {
-                throw new Error(message.errorMessage ?? "The request failed.");
-            }
-        }
-        log.info("Connection test passed for {model} from the {provider} connection", {
-            model: resolved.model.id,
-            provider: connection.provider
-        });
-        return {modelId: resolved.model.id, contextWindow: resolved.model.contextWindow || undefined};
-    }
-
-    /** Drops the cached model so the next call asks the connection again. */
-    forgetActiveModel(): void {
-        this.resolvedCache = undefined;
-        this.activeModelCache = undefined;
-    }
-
-    /**
      * The immersion prompt of the profile matching the active model, empty when there is no connection, no profile or
      * none matched. The character and scenario creators append it so their content does not get hedged away.
      */
     async immersionPrompt(): Promise<string> {
-        const active = await this.activeModel();
+        const active = await this.activeModel.promise();
         if (!active.modelNames) {
             return "";
         }
         const profiles = this.db.findAll(this.db.query.selectFrom("modelProfile").selectAll());
         return matchModelProfile(profiles, active.modelNames)?.immersionPrompt ?? "";
-    }
-
-    /**
-     * The connection's provider and model, resolved once and reused by replies, completions and activeModel(), since
-     * llama.cpp is asked over the network which model it serves. A failed resolution is not kept, and a failed generation
-     * drops it too in case the server has switched models since.
-     */
-    private resolveActive(connection: Selectable<Connection>, signal: AbortSignal): Promise<ResolvedModel> {
-        const key = JSON.stringify(connection);
-        if (this.resolvedCache?.key !== key) {
-            const promise = this.resolveModel(connection, signal);
-            this.resolvedCache = {key, promise};
-            promise.then(
-                ({model}) =>
-                    log.info("Using {model} from the {provider} connection, context {context}", {
-                        model: model.id,
-                        provider: connection.provider,
-                        context: model.contextWindow ? `${model.contextWindow} tokens` : "unknown"
-                    }),
-                () => {
-                    if (this.resolvedCache?.promise === promise) {
-                        this.resolvedCache = undefined;
-                    }
-                }
-            );
-        }
-        return this.resolvedCache.promise;
     }
 
     /** Adds the empty reply as a new branch below the parent, and makes it the conversation's active leaf when asked. */
@@ -452,14 +314,6 @@ export class Llm {
                 .where("id", "=", messageId)
         );
         return {content: message.content ?? "", thinking: message.thinking ?? ""};
-    }
-
-    private activeConnection(): Selectable<Connection> | undefined {
-        const {activeConnectionId} = this.db.findUnique(this.db.query.selectFrom("setting").selectAll());
-        if (activeConnectionId === null) {
-            return undefined;
-        }
-        return this.db.findOne(this.db.query.selectFrom("connection").selectAll().where("id", "=", activeConnectionId));
     }
 
     private async stream(
@@ -531,7 +385,7 @@ export class Llm {
                         break;
                     case "done": {
                         responseModel = event.message.responseModel ?? event.message.model;
-                        const results = this.runTools(messageId, conversation.characterId, event.message);
+                        const results = runTools(this.db, messageId, conversation.characterId, event.message);
                         if (results.length > 0 && streamed === "" && toolContinuations < maxToolContinuations) {
                             toolContinuations++;
                             log.debug("Reply {messageId} only called tools, continuing ({continuations})", {
@@ -568,7 +422,7 @@ export class Llm {
                             seconds: elapsedSeconds(startedAt),
                             error
                         });
-                        this.resolvedCache = undefined;
+                        this.activeModel.forget();
                         this.finish(messageId, {...text(), model: responseModel, usage: toUsage(event.error), error});
                         break;
                     }
@@ -581,70 +435,6 @@ export class Llm {
             }
             events = next;
         }
-    }
-
-    /**
-     * Carries out the tool calls in a finished reply and returns their results, in the shape the model expects when the
-     * conversation continues. Unknown tools get an error result rather than failing the reply.
-     */
-    private runTools(messageId: string, characterId: string, message: AssistantMessage): LlmMessage[] {
-        return message.content
-            .filter((block): block is ToolCall => block.type === "toolCall")
-            .map(call => {
-                const result = this.runTool(messageId, characterId, call);
-                return {
-                    role: "toolResult",
-                    toolCallId: call.id,
-                    toolName: call.name,
-                    content: [{type: "text", text: result.text}],
-                    isError: result.isError,
-                    timestamp: Date.now()
-                };
-            });
-    }
-
-    private runTool(messageId: string, characterId: string, call: ToolCall): {text: string; isError: boolean} {
-        log.debug("The model called {name} with {arguments}", {name: call.name, arguments: call.arguments});
-        if (call.name === showImageToolName) {
-            return this.showImage(messageId, characterId, call.arguments.keyword);
-        }
-        if (call.name !== rememberTool.name) {
-            log.warn("The model called the unknown tool {name}.", {name: call.name});
-            return {text: `Unknown tool "${call.name}".`, isError: true};
-        }
-        const content = call.arguments.content;
-        if (typeof content !== "string" || content.trim() === "") {
-            return {text: "Nothing to remember: content must be a non-empty string.", isError: true};
-        }
-        this.db.run(
-            this.db.query
-                .insertInto("memory")
-                .values({characterId, sourceMessageId: messageId, content: content.trim()})
-        );
-        log.debug("Remembered: {content}", {content});
-        return {text: "Remembered.", isError: false};
-    }
-
-    /** Attaches the character image with the keyword to the reply. A later call in the same reply replaces the earlier. */
-    private showImage(messageId: string, characterId: string, keyword: unknown): {text: string; isError: boolean} {
-        const image =
-            typeof keyword === "string"
-                ? this.db.findOne(
-                      this.db.query
-                          .selectFrom("characterImage")
-                          .select("imageId")
-                          .where("characterId", "=", characterId)
-                          .where("keyword", "=", keyword)
-                  )
-                : undefined;
-        if (!image) {
-            return {text: `There is no image with the keyword ${JSON.stringify(keyword)}.`, isError: true};
-        }
-        this.db.run(
-            this.db.query.updateTable("message").set({shownImageId: image.imageId}).where("id", "=", messageId)
-        );
-        log.debug("Showing the image {keyword}", {keyword});
-        return {text: "The image is shown with your reply.", isError: false};
     }
 
     /** Writes the final state of the reply. Empty text is stored as null so the UI can tell nothing was produced. */
@@ -676,109 +466,6 @@ export class Llm {
         );
     }
 
-    /**
-     * The prompt for a generation, assembled by the shared assembleContext with the attachments that go as pixels
-     * embedded in. A rewrite or continuation sends the chain up to and including the reply, the scene it was written
-     * against so a prefix cache of normal replies also covers it, followed by the instruction, and offers no tools.
-     */
-    private buildContext(
-        conversation: Selectable<Conversation>,
-        {leafId, rewriteDirection, continuing}: GenerationRequest,
-        /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
-        canSeeImages: boolean
-    ): Context {
-        const rewriting = rewriteDirection !== undefined;
-        const instructed = rewriting || continuing === true;
-        const {name: characterName} = this.db.findUnique(
-            this.db.query.selectFrom("character").select("name").where("id", "=", conversation.characterId)
-        );
-        const userName = personaName(this.db, conversation.personaId);
-        const memories = activeMemories(this.db, conversation.characterId, conversation.id, leafId);
-        const imageKeywords = instructed
-            ? []
-            : this.db
-                  .findAll(
-                      this.db.query
-                          .selectFrom("characterImage")
-                          .select("keyword")
-                          .where("characterId", "=", conversation.characterId)
-                          .orderBy("createdAt")
-                  )
-                  .map(image => image.keyword.trim());
-        const tree = new MessageTree(
-            this.db.findAll(
-                this.db.query.selectFrom("message").selectAll().where("conversationId", "=", conversation.id)
-            )
-        );
-        const chain = tree.activePath(leafId).map(entry => entry.message);
-        const assembled = assembleContext({
-            conversation,
-            characterName,
-            userName,
-            chain,
-            lore: characterLore(this.db, conversation.characterId),
-            memories: memories.map(memory => memory.content),
-            imageKeywords,
-            canSeeImages
-        });
-        const systemPrompt = assembled.systemParts.map(part => part.text).join("\n\n");
-        const messages = this.toMessages(assembled);
-        if (rewriting) {
-            messages.push({
-                role: "user",
-                content: rewriteInstruction(characterName, rewriteDirection),
-                timestamp: Date.now()
-            });
-        } else if (continuing) {
-            messages.push({role: "user", content: continueInstruction(characterName), timestamp: Date.now()});
-        }
-        return {
-            systemPrompt: systemPrompt === "" ? undefined : systemPrompt,
-            messages,
-            tools: instructed ? undefined : assembled.tools
-        };
-    }
-
-    /** The assembled messages as pi-ai messages, with the attachments that go as pixels embedded in. */
-    private toMessages(assembled: AssembledContext): LlmMessage[] {
-        return assembled.messages.map((message): LlmMessage => {
-            if (message.role !== "user") {
-                return {
-                    role: "assistant",
-                    content: [{type: "text", text: message.text}],
-                    api: "",
-                    provider: "",
-                    model: message.model ?? "",
-                    usage: {
-                        input: 0,
-                        output: 0,
-                        cacheRead: 0,
-                        cacheWrite: 0,
-                        totalTokens: 0,
-                        cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0}
-                    },
-                    stopReason: "stop",
-                    timestamp: message.timestamp
-                };
-            }
-            if (message.imageId === undefined) {
-                return {role: "user", content: message.text, timestamp: message.timestamp};
-            }
-            // The row is there as long as the id is: deleting an image nulls the reference.
-            const image = this.db.findUnique(
-                this.db.query.selectFrom("image").select(["mimeType", "data"]).where("id", "=", message.imageId)
-            );
-            return {
-                role: "user",
-                content: [
-                    {type: "text", text: message.text},
-                    {type: "image", data: toBase64(image.data), mimeType: image.mimeType}
-                ],
-                timestamp: message.timestamp
-            };
-        });
-    }
-
     private notify(): void {
         for (const listener of this.listeners) {
             listener();
@@ -803,20 +490,4 @@ const elapsedSeconds = (startedAt: number): string => ((Date.now() - startedAt) 
 const describeUsage = (message: AssistantMessage): string => {
     const usage = toUsage(message);
     return usage ? `${usage.promptTokens} prompt + ${usage.completionTokens} completion tokens` : "no usage reported";
-};
-
-const parseSamplingParams = (json: string | null): Record<string, unknown> | undefined => {
-    if (json === null || json.trim() === "") {
-        return undefined;
-    }
-    let parsed: unknown;
-    try {
-        parsed = JSON.parse(json);
-    } catch {
-        throw new Error("The conversation's sampling parameters are not valid JSON.");
-    }
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-        throw new Error("The conversation's sampling parameters must be a JSON object.");
-    }
-    return parsed as Record<string, unknown>;
 };

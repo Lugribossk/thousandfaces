@@ -7,7 +7,7 @@ import {PageHeader} from "../ui/PageHeader.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
 
-import {Avatar} from "./Avatar.tsx";
+import {PortraitAvatar} from "./PortraitAvatar.tsx";
 
 /** The personas the user can play. Each new conversation picks one and copies its description into its prompt. */
 export const PersonasPage = () => {
@@ -41,7 +41,7 @@ export const PersonasPage = () => {
                             data-testid="persona"
                         >
                             <ListItemIcon sx={{minWidth: 52}}>
-                                <Avatar imageId={persona.avatarImageId} name={persona.name} size={40} />
+                                <PortraitAvatar imageId={persona.avatarImageId} name={persona.name} size={40} />
                             </ListItemIcon>
                             <ListItemText
                                 primary={persona.name}

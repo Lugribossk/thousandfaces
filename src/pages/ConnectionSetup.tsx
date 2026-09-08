@@ -15,15 +15,9 @@ import {useEffect, useState} from "react";
 import {errorMessage} from "../data/errors.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Connection} from "../db/schema.ts";
-import {useLlm} from "../llm/LlmProvider.ts";
-import {
-    defaultLlamacppUrls,
-    hostedModels,
-    type LlamacppModel,
-    probeLlamacpp,
-    providerInfo,
-    providerLabel
-} from "../llm/connections.ts";
+import {useActiveModelStore} from "../llm/ActiveModelProvider.ts";
+import {hostedModels, providerInfo, providerLabel} from "../llm/connections.ts";
+import {defaultLlamacppUrls, type LlamacppModel, probeLlamacpp} from "../llm/llamacpp.ts";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
 import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {Select} from "../ui/form/Select.tsx";
@@ -83,7 +77,7 @@ const ConnectionForm = ({
     onDone: (connectionId: string) => void;
 }) => {
     const db = useDb("connection", "setting");
-    const llm = useLlm();
+    const activeModel = useActiveModelStore();
     const fields = providerInfo[provider]?.fields ?? [];
     const models = hostedModels(provider);
     /** What the chosen llama.cpp server offers; with several, one has to be picked. */
@@ -122,7 +116,7 @@ const ConnectionForm = ({
         onSubmit: async values => {
             const {createdAt, ...row} = toRow(values);
             if (!values.skipTest) {
-                await llm.testConnection({...row, createdAt}, new AbortController().signal);
+                await activeModel.testConnection({...row, createdAt}, new AbortController().signal);
             }
             using tx = db.transaction();
             db.run(db.query.insertInto("connection").values(row));

@@ -3,7 +3,7 @@ import type {Selectable} from "kysely";
 import type {MacroNames} from "../data/macros.ts";
 import type {Message} from "../db/schema.ts";
 
-import type {Llm} from "./Llm.ts";
+import type {Completer} from "./Completer.ts";
 
 /** Long conversations are cut down to what fits comfortably in a small local model's context. */
 const maxTranscriptChars = 6000;
@@ -18,7 +18,7 @@ const transcript = (messages: Selectable<Message>[], names: MacroNames): string 
 
 /** Asks the model for a short title for the conversation so far. */
 export const suggestConversationName = async (
-    llm: Llm,
+    llm: Completer,
     messages: Selectable<Message>[],
     names: MacroNames,
     signal?: AbortSignal

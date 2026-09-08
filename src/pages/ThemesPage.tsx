@@ -50,7 +50,7 @@ import {
 import {MessageText} from "../ui/message/MessageText.tsx";
 import {parseThemeFile} from "../ui/theme/themeDefinition.ts";
 
-import {Avatar} from "./Avatar.tsx";
+import {PortraitAvatar} from "./PortraitAvatar.tsx";
 
 const lorem =
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
@@ -413,9 +413,9 @@ export const ThemesPage = () => {
 
                 <Section title="Avatar">
                     <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
-                        <Avatar imageId={null} name="Perseus" />
-                        <Avatar imageId={null} name="Ariadne" size={32} />
-                        <Avatar imageId={null} name="Theseus" size={64} />
+                        <PortraitAvatar imageId={null} name="Perseus" />
+                        <PortraitAvatar imageId={null} name="Ariadne" size={32} />
+                        <PortraitAvatar imageId={null} name="Theseus" size={64} />
                     </Stack>
                 </Section>
 

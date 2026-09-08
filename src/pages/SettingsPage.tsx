@@ -18,7 +18,9 @@ import {useEffect, useState} from "react";
 import {errorMessage} from "../data/errors.ts";
 import {useDb} from "../db/DatabaseProvider.ts";
 import type {Connection, ModelProfile} from "../db/schema.ts";
-import {hostedModels, type LlamacppModel, probeLlamacpp, providerInfo, providerLabel} from "../llm/connections.ts";
+import {hostedModels, providerInfo, providerLabel} from "../llm/connections.ts";
+import {type LlamacppModel, probeLlamacpp} from "../llm/llamacpp.ts";
+import {parseSamplingParams} from "../prompt/samplingParams.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {PageHeader} from "../ui/PageHeader.tsx";
@@ -208,13 +210,14 @@ const parseTemperature = (text: string): number | null | undefined => {
     return Number.isFinite(value) ? value : undefined;
 };
 
-const parseJsonObject = (text: string): string | null | undefined => {
+/** The text as typed when it is valid sampling parameters, so the row keeps the user's formatting. */
+const validSamplingParams = (text: string): string | null | undefined => {
     if (text.trim() === "") {
         return null;
     }
     try {
-        const parsed: unknown = JSON.parse(text);
-        return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? text : undefined;
+        parseSamplingParams(text);
+        return text;
     } catch {
         return undefined;
     }
@@ -231,7 +234,7 @@ const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
     const samplingParams = parsedField(
         profile.samplingParams,
         text => text,
-        parseJsonObject,
+        validSamplingParams,
         value => update({samplingParams: value})
     );
 

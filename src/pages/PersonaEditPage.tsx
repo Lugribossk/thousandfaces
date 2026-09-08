@@ -10,10 +10,10 @@ import {TextField} from "../ui/form/TextField.tsx";
 import {useForm} from "../ui/form/useForm.ts";
 import {ImageIcon} from "../ui/icons/Icons.tsx";
 
-import {Avatar} from "./Avatar.tsx";
+import {PortraitAvatar} from "./PortraitAvatar.tsx";
 
 /** Creates or edits a persona, laid out like the character page. Nothing is written until saved, except images. */
-export const PersonaPage = () => {
+export const PersonaEditPage = () => {
     // Without an id the page creates a new persona.
     const {personaId} = useParams<{personaId?: string}>();
     const db = useDb("image", "persona");
@@ -89,7 +89,7 @@ export const PersonaPage = () => {
             </PageHeader>
             <ScrollArea spacing={2} padding={2} data-testid="persona-form">
                 <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
-                    <Avatar imageId={avatarImageId} name={form.values.name} size={64} testId="persona-avatar" />
+                    <PortraitAvatar imageId={avatarImageId} name={form.values.name} size={64} testId="persona-avatar" />
                     <Button
                         variant="outlined"
                         startIcon={<ImageIcon />}
