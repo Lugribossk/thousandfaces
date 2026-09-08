@@ -97,7 +97,7 @@ export const parseJsonColumns = (rows: Record<string, unknown>[], keys: string[]
                 try {
                     row[key] = JSON.parse(value);
                 } catch (error) {
-                    throw new Error(`Column "${key}" holds invalid JSON: ${(error as Error).message}`);
+                    throw new Error(`Column "${key}" holds invalid JSON: ${(error as Error).message}`, {cause: error});
                 }
             }
         }

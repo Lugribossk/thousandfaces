@@ -16,7 +16,7 @@ describe("Checkbox", () => {
 
     it("toggles when the label is clicked", async () => {
         const onChange = vi.fn();
-        const view = render(<Checkbox value={true} onChange={onChange} label="Verbose" testId="verbose" />);
+        const view = render(<Checkbox value onChange={onChange} label="Verbose" testId="verbose" />);
 
         await view.user.click(view.getByText("Verbose"));
 

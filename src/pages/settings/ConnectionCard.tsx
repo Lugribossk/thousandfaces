@@ -20,6 +20,8 @@ const useLlamacppModels = (connection: Selectable<Connection>): LlamacppModel[] 
     const {provider, baseUrl} = connection;
     useEffect(() => {
         if (provider !== "llamacpp" || !baseUrl) {
+            // Clearing what an earlier URL offered is part of syncing with the server, not derivable during render.
+            // oxlint-disable-next-line react/set-state-in-effect
             setOffered([]);
             return;
         }

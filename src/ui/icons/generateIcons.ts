@@ -15,10 +15,10 @@ const outFile = path.join(import.meta.dirname, "Icons.tsx");
 // so key by component name and only allow collisions with identical content.
 const icons = new Map<string, string>();
 
-for (const file of fs.readdirSync(iconsDir).filter(file => file.endsWith(".svg"))) {
+for (const file of fs.readdirSync(iconsDir).filter(entry => entry.endsWith(".svg"))) {
     const name = path
         .basename(file, ".svg")
-        .replace(/^(\w)|(-\w)/g, s => (s.length === 1 ? s : s[1]).toLocaleUpperCase());
+        .replace(/^(\w)|(-\w)/g, s => (s.length === 1 ? s : s.slice(1)).toLocaleUpperCase());
 
     const svg = fs.readFileSync(path.join(iconsDir, file), "utf8");
 
@@ -38,7 +38,7 @@ for (const file of fs.readdirSync(iconsDir).filter(file => file.endsWith(".svg")
     // Attributes with dashes become their JSX names.
     content = content.replace(
         /(\w+)-(\w+)=/g,
-        (_match, a: string, b: string) => `${a}${b[0]!.toUpperCase()}${b.slice(1)}=`
+        (_match, a: string, b: string) => `${a}${b.charAt(0).toUpperCase()}${b.slice(1)}=`
     );
     // Simplify coordinates with many decimals.
     content = content.replace(/\d+\.\d{4,}/g, s => parseFloat(s).toFixed(2));

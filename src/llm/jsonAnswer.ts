@@ -104,7 +104,7 @@ const salvageObjects = (text: string, isWanted: (record: JsonRecord) => boolean)
 
 /** The field as a trimmed string, or empty when it is missing or not a string. */
 export const textField = (record: JsonRecord, field: string): string =>
-    typeof record[field] === "string" ? (record[field] as string).trim() : "";
+    typeof record[field] === "string" ? record[field].trim() : "";
 
 /** The field as the non-empty strings in it, or nothing when it is missing or not an array. */
 export const textListField = (record: JsonRecord, field: string): string[] =>

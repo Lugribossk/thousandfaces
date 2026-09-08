@@ -130,8 +130,8 @@ const toJsDoc = (comment: string, indent: string): string[] => {
 const addComments = (source: string): string => {
     const lines = source.split("\n");
     for (const [key, comment] of Object.entries(comments)) {
-        const [table, column] = key.split(".");
-        const typeName = table!.charAt(0).toUpperCase() + table!.slice(1);
+        const [table = "", column] = key.split(".");
+        const typeName = table.charAt(0).toUpperCase() + table.slice(1);
         const typeLine = lines.findIndex(line => line.startsWith(`export type ${typeName} = {`));
         if (typeLine === -1) {
             throw new Error(`No generated type for table "${table}" to comment.`);

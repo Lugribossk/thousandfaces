@@ -257,44 +257,46 @@ const LlamacppServers = ({
 }) => {
     const [probes, setProbes] = useState<Probe[]>(() => defaultLlamacppUrls.map(url => ({url, state: "probing"})));
 
-    const probe = (url: string) => {
-        setProbes(previous => [...previous.filter(probe => probe.url !== url), {url, state: "probing"}]);
+    /** Asks the server and records the answer against its row, which is already shown as probing. */
+    const ask = (url: string) =>
         void probeLlamacpp(url).then(
             offered =>
-                setProbes(previous => previous.map(probe => (probe.url === url ? {url, state: offered} : probe))),
+                setProbes(previous => previous.map(entry => (entry.url === url ? {url, state: offered} : entry))),
             (cause: unknown) =>
                 setProbes(previous =>
-                    previous.map(probe => (probe.url === url ? {url, state: {error: errorMessage(cause)}} : probe))
+                    previous.map(entry => (entry.url === url ? {url, state: {error: errorMessage(cause)}} : entry))
                 )
         );
+    const probe = (url: string) => {
+        setProbes(previous => [...previous.filter(entry => entry.url !== url), {url, state: "probing"}]);
+        ask(url);
     };
+    // Once, for the default servers, which start out as probing; the field's button probes the rest.
     useEffect(() => {
         for (const url of defaultLlamacppUrls) {
-            probe(url);
+            ask(url);
         }
-        // Once, for the default servers; the field's button probes the rest.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const pick = (probe: Probe) => {
-        onChange(probe.url);
-        if (Array.isArray(probe.state)) {
-            onFound(probe.state);
+    const pick = (entry: Probe) => {
+        onChange(entry.url);
+        if (Array.isArray(entry.state)) {
+            onFound(entry.state);
         }
     };
 
     return (
         <Stack spacing={1}>
             <List disablePadding dense data-testid="llamacpp-servers">
-                {probes.map(probe => (
+                {probes.map(entry => (
                     <ListItemButton
-                        key={probe.url}
-                        selected={probe.url === value}
-                        onClick={() => pick(probe)}
+                        key={entry.url}
+                        selected={entry.url === value}
+                        onClick={() => pick(entry)}
                         disabled={disabled}
                     >
-                        <ListItemText primary={probe.url} secondary={describeProbe(probe)} />
-                        {probe.state === "probing" && <CircularProgress size={16} />}
+                        <ListItemText primary={entry.url} secondary={describeProbe(entry)} />
+                        {entry.state === "probing" && <CircularProgress size={16} />}
                     </ListItemButton>
                 ))}
             </List>
@@ -335,10 +337,10 @@ const describeProbe = ({state}: Probe): string => {
     if (!Array.isArray(state)) {
         return "Not reachable";
     }
-    if (state.length === 1) {
-        const [model] = state;
-        const context = model!.contextWindow ? `${model!.contextWindow.toLocaleString()} tokens of context` : "";
-        return [model!.id, context].filter(part => part).join(", ");
+    const [model] = state;
+    if (model && state.length === 1) {
+        const context = model.contextWindow ? `${model.contextWindow.toLocaleString()} tokens of context` : "";
+        return [model.id, context].filter(part => part).join(", ");
     }
-    return `${state.length} models: ${state.map(model => model.alias ?? model.id).join(", ")}`;
+    return `${state.length} models: ${state.map(offered => offered.alias ?? offered.id).join(", ")}`;
 };

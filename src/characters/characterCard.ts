@@ -139,7 +139,7 @@ export const embedCardInPng = (png: Uint8Array, card: CharacterCard): Uint8Array
         const length = view.getUint32(offset);
         const type = latin1.decode(png.subarray(offset + 4, offset + 8));
         const chunk = png.subarray(offset, offset + 12 + length);
-        const keyword = type === "tEXt" ? latin1.decode(chunk.subarray(8, 8 + length)).split("\0")[0] : "";
+        const keyword = type === "tEXt" ? latin1.decode(chunk.subarray(8, 8 + length)).split("\0")[0]! : "";
         if (type === "IEND") {
             parts.push(
                 textChunk("chara", {...card, spec: "chara_card_v2", spec_version: "2.0"}),
@@ -217,7 +217,7 @@ export const exportCharacterCard = (db: CardDb, characterId: string): Uint8Array
         character.avatarImageId === null
             ? undefined
             : db.findOne(db.query.selectFrom("image").selectAll().where("id", "=", character.avatarImageId));
-    if (!avatar || avatar.mimeType !== "image/png") {
+    if (avatar?.mimeType !== "image/png") {
         throw new Error("Exporting needs a PNG avatar image to put the card in.");
     }
     const card = cardFromCharacter(character, character.card);

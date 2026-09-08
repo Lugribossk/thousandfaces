@@ -6,7 +6,7 @@ import {render} from "../../support/utils.tsx";
 
 describe("MessageText", () => {
     it("marks speech, actions and emphasis, leaving narration plain", () => {
-        const view = render(<MessageText text={'He nods. *She sits.* "Well, I *did* say so."'} testId="text" />);
+        const view = render(<MessageText text='He nods. *She sits.* "Well, I *did* say so."' testId="text" />);
 
         const spans = [...view.getByTestId("text").querySelectorAll("[data-span]")].map(span => [
             span.getAttribute("data-span"),

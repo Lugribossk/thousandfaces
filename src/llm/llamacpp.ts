@@ -66,7 +66,7 @@ export const probeLlamacpp = async (baseUrl: string, signal?: AbortSignal): Prom
             throw error;
         }
         // Chromium only says "Failed to fetch" about a connection that was refused or timed out.
-        throw new Error(`No llama.cpp server answered at ${baseUrl.trim()}.`);
+        throw new Error(`No llama.cpp server answered at ${baseUrl.trim()}.`, {cause: error});
     }
     if (!response.ok) {
         throw new Error(`Listing models failed with HTTP ${response.status}.`);

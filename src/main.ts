@@ -129,7 +129,7 @@ const startDevServer = async (): Promise<DevServer> => {
         await fs.promises.readFile(path.join(import.meta.dirname, "index.html"), "utf8")
     );
     const inlineScriptHashes = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(
-        ([, body]) => `'sha256-${createHash("sha256").update(body!).digest("base64")}'`
+        ([, body = ""]) => `'sha256-${createHash("sha256").update(body).digest("base64")}'`
     );
     return {url, inlineScriptHashes};
 };
@@ -160,7 +160,7 @@ ipcMain.handle(fileChannels.save, async (event, options: SaveFileOptions): Promi
     return true;
 });
 
-app.whenReady().then(async () => {
+void app.whenReady().then(async () => {
     if (!singleInstance) {
         return;
     }
@@ -248,9 +248,9 @@ app.whenReady().then(async () => {
     }
 
     // Links open in the system browser, and the window itself only ever shows our page.
-    win.webContents.setWindowOpenHandler(({url}) => {
-        if (url.startsWith("https://")) {
-            void shell.openExternal(url);
+    win.webContents.setWindowOpenHandler(({url: link}) => {
+        if (link.startsWith("https://")) {
+            void shell.openExternal(link);
         }
         return {action: "deny"};
     });
@@ -265,8 +265,8 @@ app.whenReady().then(async () => {
     win.webContents.on("preload-error", (_event, preloadPath, error) =>
         log("error", "Preload failed:", preloadPath, error)
     );
-    win.webContents.on("did-fail-load", (_event, code, description, url) =>
-        log("error", "Load failed:", code, description, url)
+    win.webContents.on("did-fail-load", (_event, code, description, failedUrl) =>
+        log("error", "Load failed:", code, description, failedUrl)
     );
     win.webContents.on("did-finish-load", () => log("info", "Loaded", win.webContents.getURL()));
     app.on("second-instance", () => {

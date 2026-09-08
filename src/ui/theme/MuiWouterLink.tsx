@@ -22,4 +22,4 @@ export const MuiWouterLink: FunctionComponent<MuiLinkProps> = ({ref, href, ...re
  * component for an href by itself, so this does: a MenuItem with `href="/settings"` navigates like the rest.
  */
 export const MenuItemRoot: FunctionComponent<{href?: string} & Record<string, unknown>> = ({href, ...rest}) =>
-    href ? <MuiWouterLink href={href} {...(rest as object)} /> : <li {...(rest as object)} />;
+    href ? <MuiWouterLink href={href} {...rest} /> : <li {...rest} />;

@@ -71,215 +71,222 @@ const sameBubble = (a: MessageBubbleProps, b: MessageBubbleProps): boolean =>
         key => a.entry.message[key] === b.entry.message[key]
     );
 
-export const MessageBubble = memo(function MessageBubble({
-    entry: {message, siblings, index, childCount},
-    busy,
-    latest,
-    names,
-    actions,
-    memories
-}: MessageBubbleProps) {
-    const theme = useTheme();
-    const onSwipe = (sibling: Selectable<Message>) => actions.current.swipe(sibling);
-    // Holding any modifier key generates the take in the background, without switching to it.
-    const onRegenerate = (event: MouseEvent<HTMLElement>) =>
-        actions.current.regenerate(message, !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey));
-    const onDelete = () => actions.current.delete(message);
-    const onEdit = (content: string) => actions.current.edit(message, content);
-    const [draft, setDraft] = useState<string | undefined>(undefined);
-    const fromUser = message.role === "user";
-    const pending = message.completedAt === null;
-    // Nothing to show yet while the model is still thinking or connecting.
-    const empty = message.content === null && message.thinking === null;
-    // The greeting is the root of the conversation: nothing to regenerate it from, and deleting it would empty the tree.
-    const isRoot = message.parentId === null;
-    const editing = draft !== undefined;
-    // Controls on older messages are kept quiet at the disabled opacity, lighting up on hover. Disabled ones already
-    // have that opacity, so putting it on the enabled ones keeps the row even instead of compounding on a dimmed row.
-    const dim = !latest && !editing;
-    const quiet = (disabled: boolean) =>
-        dim && !disabled ? {opacity: theme.palette.action.disabledOpacity, "&:hover": {opacity: 1}} : {};
+export const MessageBubble = memo(
+    ({entry: {message, siblings, index, childCount}, busy, latest, names, actions, memories}: MessageBubbleProps) => {
+        const theme = useTheme();
+        const onSwipe = (sibling: Selectable<Message>) => actions.current.swipe(sibling);
+        // Holding any modifier key generates the take in the background, without switching to it.
+        const onRegenerate = (event: MouseEvent<HTMLElement>) =>
+            actions.current.regenerate(message, !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey));
+        const onDelete = () => actions.current.delete(message);
+        const onEdit = (content: string) => actions.current.edit(message, content);
+        const [draft, setDraft] = useState<string | undefined>(undefined);
+        const fromUser = message.role === "user";
+        const pending = message.completedAt === null;
+        // Nothing to show yet while the model is still thinking or connecting.
+        const empty = message.content === null && message.thinking === null;
+        // The greeting is the root of the conversation: nothing to regenerate it from, and deleting it would empty the tree.
+        const isRoot = message.parentId === null;
+        const editing = draft !== undefined;
+        // Controls on older messages are kept quiet at the disabled opacity, lighting up on hover. Disabled ones already
+        // have that opacity, so putting it on the enabled ones keeps the row even instead of compounding on a dimmed row.
+        const dim = !latest && !editing;
+        const quiet = (disabled: boolean) =>
+            dim && !disabled ? {opacity: theme.palette.action.disabledOpacity, "&:hover": {opacity: 1}} : {};
 
-    const saveEdit = () => {
-        const content = draft?.trim() ?? "";
-        if (content === "") {
-            return;
-        }
-        setDraft(undefined);
-        if (content !== message.content) {
-            onEdit(content);
-        }
-    };
+        const saveEdit = () => {
+            const content = draft?.trim() ?? "";
+            if (content === "") {
+                return;
+            }
+            setDraft(undefined);
+            if (content !== message.content) {
+                onEdit(content);
+            }
+        };
 
-    return (
-        <Stack spacing={0.25} sx={{width: "100%"}}>
-            <Typography variant="caption" color="text.secondary" sx={{fontWeight: theme.typography.fontWeightMedium}}>
-                {fromUser ? names.user : names.char}
-            </Typography>
-            {editing && (
-                <TextField
-                    value={draft}
-                    onChange={setDraft}
-                    onSubmit={saveEdit}
-                    multiline
-                    minRows={1}
-                    maxRows={12}
-                    autoFocus
-                    fullWidth
-                    testId="message-editor"
-                />
-            )}
-            {!editing && (
-                <Paper
-                    data-testid={`message-${message.role}`}
-                    sx={{
-                        py: 1,
-                        px: 1.5,
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 0.5,
-                        // The user's messages sit flat on the page, the character's are raised.
-                        ...(fromUser ? {bgcolor: "background.default"} : {})
-                    }}
+        return (
+            <Stack spacing={0.25} sx={{width: "100%"}}>
+                <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{fontWeight: theme.typography.fontWeightMedium}}
                 >
-                    {message.thinking !== null && (
-                        <ThinkingBlock thinking={message.thinking} streaming={pending && message.content === null} />
-                    )}
-                    {message.attachmentImageId !== null && (
-                        <MessageImage imageId={message.attachmentImageId} testId="message-attachment" />
-                    )}
-                    {message.shownImageId !== null && (
-                        <MessageImage imageId={message.shownImageId} testId="message-shown-image" />
-                    )}
-                    {message.content !== null && <MessageText text={resolveMacros(message.content, names)} />}
-                    {memories.length > 0 && (
-                        <Tooltip
-                            title={
-                                <Stack spacing={0.5}>
-                                    {memories.map(memory => (
-                                        <span key={memory.id}>{resolveMacros(memory.content, names)}</span>
-                                    ))}
-                                </Stack>
-                            }
-                        >
-                            <Stack
-                                direction="row"
-                                spacing={0.5}
-                                sx={{alignItems: "center", color: "text.secondary", alignSelf: "flex-start"}}
-                                data-testid="message-memories"
-                            >
-                                <BookmarkIcon fontSize="inherit" />
-                                <Typography variant="caption">
-                                    {memories.length === 1
-                                        ? "Remembered something"
-                                        : `Remembered ${memories.length} things`}
-                                </Typography>
-                            </Stack>
-                        </Tooltip>
-                    )}
-                    {pending && empty && <CircularProgress size={16} data-testid="reply-pending" />}
-                    {message.error !== null && (
-                        <Typography
-                            variant="caption"
-                            color="error.main"
-                            sx={{userSelect: "text"}}
-                            data-testid="message-error"
-                        >
-                            {message.error}
-                        </Typography>
-                    )}
-                </Paper>
-            )}
-            <Stack direction="row" sx={{alignItems: "center"}} data-testid="message-controls">
+                    {fromUser ? names.user : names.char}
+                </Typography>
                 {editing && (
-                    <>
-                        <Tooltip title="Save">
-                            <IconButton size="small" onClick={saveEdit} data-testid="save-edit">
-                                <CheckIcon fontSize="inherit" />
-                            </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Cancel">
-                            <IconButton size="small" onClick={() => setDraft(undefined)} data-testid="cancel-edit">
-                                <XIcon fontSize="inherit" />
-                            </IconButton>
-                        </Tooltip>
-                    </>
-                )}
-                {/* Swipe controls are shown even without alternatives so the other buttons stay put when one appears.
-                    Swiping works while a reply is generated: it only changes what is shown, the reply streams on. */}
-                {!editing && !isRoot && (
-                    <Pager
-                        index={index}
-                        count={siblings.length}
-                        onChange={target => onSwipe(siblings[target]!)}
-                        dim={dim}
-                        testId="swipe"
+                    <TextField
+                        value={draft}
+                        onChange={setDraft}
+                        onSubmit={saveEdit}
+                        multiline
+                        minRows={1}
+                        maxRows={12}
+                        autoFocus
+                        fullWidth
+                        testId="message-editor"
                     />
                 )}
                 {!editing && (
-                    <IconButton
-                        title="Edit"
-                        size="small"
-                        onClick={() => setDraft(message.content ?? "")}
-                        disabled={busy || pending}
-                        sx={quiet(busy || pending)}
-                        data-testid="edit-message"
+                    <Paper
+                        data-testid={`message-${message.role}`}
+                        sx={{
+                            py: 1,
+                            px: 1.5,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 0.5,
+                            // The user's messages sit flat on the page, the character's are raised.
+                            ...(fromUser ? {bgcolor: "background.default"} : {})
+                        }}
                     >
-                        <PencilIcon fontSize="inherit" />
-                    </IconButton>
+                        {message.thinking !== null && (
+                            <ThinkingBlock
+                                thinking={message.thinking}
+                                streaming={pending && message.content === null}
+                            />
+                        )}
+                        {message.attachmentImageId !== null && (
+                            <MessageImage imageId={message.attachmentImageId} testId="message-attachment" />
+                        )}
+                        {message.shownImageId !== null && (
+                            <MessageImage imageId={message.shownImageId} testId="message-shown-image" />
+                        )}
+                        {message.content !== null && <MessageText text={resolveMacros(message.content, names)} />}
+                        {memories.length > 0 && (
+                            <Tooltip
+                                title={
+                                    <Stack spacing={0.5}>
+                                        {memories.map(memory => (
+                                            <span key={memory.id}>{resolveMacros(memory.content, names)}</span>
+                                        ))}
+                                    </Stack>
+                                }
+                            >
+                                <Stack
+                                    direction="row"
+                                    spacing={0.5}
+                                    sx={{alignItems: "center", color: "text.secondary", alignSelf: "flex-start"}}
+                                    data-testid="message-memories"
+                                >
+                                    <BookmarkIcon fontSize="inherit" />
+                                    <Typography variant="caption">
+                                        {memories.length === 1
+                                            ? "Remembered something"
+                                            : `Remembered ${memories.length} things`}
+                                    </Typography>
+                                </Stack>
+                            </Tooltip>
+                        )}
+                        {pending && empty && <CircularProgress size={16} data-testid="reply-pending" />}
+                        {message.error !== null && (
+                            <Typography
+                                variant="caption"
+                                color="error.main"
+                                sx={{userSelect: "text"}}
+                                data-testid="message-error"
+                            >
+                                {message.error}
+                            </Typography>
+                        )}
+                    </Paper>
                 )}
-                {/* A failed reply without text has no draft to rewrite. */}
-                {!editing && !fromUser && !isRoot && (
-                    <IconButton
-                        title="Rewrite with direction"
-                        size="small"
-                        onClick={() => actions.current.rewrite(message)}
-                        disabled={busy || pending || message.content === null}
-                        sx={quiet(busy || pending || message.content === null)}
-                        data-testid="rewrite-message"
-                    >
-                        <WandSparklesIcon fontSize="inherit" />
-                    </IconButton>
-                )}
-                {/* On an assistant message another take of the reply before it; on an orphaned user turn, one with no
+                <Stack direction="row" sx={{alignItems: "center"}} data-testid="message-controls">
+                    {editing && (
+                        <>
+                            <Tooltip title="Save">
+                                <IconButton size="small" onClick={saveEdit} data-testid="save-edit">
+                                    <CheckIcon fontSize="inherit" />
+                                </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Cancel">
+                                <IconButton size="small" onClick={() => setDraft(undefined)} data-testid="cancel-edit">
+                                    <XIcon fontSize="inherit" />
+                                </IconButton>
+                            </Tooltip>
+                        </>
+                    )}
+                    {/* Swipe controls are shown even without alternatives so the other buttons stay put when one appears.
+                    Swiping works while a reply is generated: it only changes what is shown, the reply streams on. */}
+                    {!editing && !isRoot && (
+                        <Pager
+                            index={index}
+                            count={siblings.length}
+                            onChange={target => onSwipe(siblings[target]!)}
+                            dim={dim}
+                            testId="swipe"
+                        />
+                    )}
+                    {!editing && (
+                        <IconButton
+                            title="Edit"
+                            size="small"
+                            onClick={() => setDraft(message.content ?? "")}
+                            disabled={busy || pending}
+                            sx={quiet(busy || pending)}
+                            data-testid="edit-message"
+                        >
+                            <PencilIcon fontSize="inherit" />
+                        </IconButton>
+                    )}
+                    {/* A failed reply without text has no draft to rewrite. */}
+                    {!editing && !fromUser && !isRoot && (
+                        <IconButton
+                            title="Rewrite with direction"
+                            size="small"
+                            onClick={() => actions.current.rewrite(message)}
+                            disabled={busy || pending || message.content === null}
+                            sx={quiet(busy || pending || message.content === null)}
+                            data-testid="rewrite-message"
+                        >
+                            <WandSparklesIcon fontSize="inherit" />
+                        </IconButton>
+                    )}
+                    {/* On an assistant message another take of the reply before it; on an orphaned user turn, one with no
                     reply below it, the reply to it - the way back after the last reply was deleted. */}
-                {!editing && (!fromUser ? !isRoot : childCount === 0) && (
-                    <IconButton
-                        title={`${fromUser ? "Generate a reply" : "Regenerate"} (hold a modifier key to stay on this one)`}
-                        size="small"
-                        onClick={onRegenerate}
-                        disabled={busy}
-                        sx={quiet(busy)}
-                        data-testid="regenerate"
-                    >
-                        {fromUser ? <MessageCirclePlusIcon fontSize="inherit" /> : <RefreshCwIcon fontSize="inherit" />}
-                    </IconButton>
-                )}
-                {/* Only the last reply, since extending an earlier one would change what the messages after it answered.
+                    {!editing && (!fromUser ? !isRoot : childCount === 0) && (
+                        <IconButton
+                            title={`${fromUser ? "Generate a reply" : "Regenerate"} (hold a modifier key to stay on this one)`}
+                            size="small"
+                            onClick={onRegenerate}
+                            disabled={busy}
+                            sx={quiet(busy)}
+                            data-testid="regenerate"
+                        >
+                            {fromUser ? (
+                                <MessageCirclePlusIcon fontSize="inherit" />
+                            ) : (
+                                <RefreshCwIcon fontSize="inherit" />
+                            )}
+                        </IconButton>
+                    )}
+                    {/* Only the last reply, since extending an earlier one would change what the messages after it answered.
                     Last in the row so the buttons before it line up with the other messages'. The greeting counts too. */}
-                {!editing && !fromUser && latest && (
-                    <IconButton
-                        title="Continue"
-                        size="small"
-                        onClick={() => actions.current.continue(message)}
-                        disabled={busy || pending || message.content === null}
-                        data-testid="continue-message"
-                    >
-                        <StepForwardIcon fontSize="inherit" />
-                    </IconButton>
-                )}
-                {!editing && !isRoot && (
-                    <IconButton
-                        size="small"
-                        onClick={onDelete}
-                        disabled={busy}
-                        sx={{ml: "auto", ...quiet(busy)}}
-                        data-testid="delete-message"
-                    >
-                        <Trash2Icon fontSize="inherit" />
-                    </IconButton>
-                )}
+                    {!editing && !fromUser && latest && (
+                        <IconButton
+                            title="Continue"
+                            size="small"
+                            onClick={() => actions.current.continue(message)}
+                            disabled={busy || pending || message.content === null}
+                            data-testid="continue-message"
+                        >
+                            <StepForwardIcon fontSize="inherit" />
+                        </IconButton>
+                    )}
+                    {!editing && !isRoot && (
+                        <IconButton
+                            size="small"
+                            onClick={onDelete}
+                            disabled={busy}
+                            sx={{ml: "auto", ...quiet(busy)}}
+                            data-testid="delete-message"
+                        >
+                            <Trash2Icon fontSize="inherit" />
+                        </IconButton>
+                    )}
+                </Stack>
             </Stack>
-        </Stack>
-    );
-}, sameBubble);
+        );
+    },
+    sameBubble
+);

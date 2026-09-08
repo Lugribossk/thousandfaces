@@ -46,7 +46,7 @@ export const CharacterList = ({selectedId}: {selectedId: string | undefined}) =>
                 try {
                     lastId = importCharacterCard(db, file.data, file.name);
                 } catch (error) {
-                    throw new Error(`${file.name}: ${errorMessage(error)}`);
+                    throw new Error(`${file.name}: ${errorMessage(error)}`, {cause: error});
                 }
             }
         } catch (error) {

@@ -48,7 +48,7 @@ describe("assembleContext", () => {
             {label: "Conversation prompt", text: "You are Perseus talking to Danaë."},
             {label: "Memories", text: "What Perseus remembers from earlier:\n- Danaë is brave."}
         ]);
-        expect(assembled.messages[0].text).toBe("Hello Perseus");
+        expect(assembled.messages[0]!.text).toBe("Hello Perseus");
     });
 
     it("puts the lore the newest messages call for after the conversation prompt", () => {
@@ -85,7 +85,7 @@ describe("assembleContext", () => {
             "Lore",
             "Immersion prompt"
         ]);
-        expect(assembled.systemParts[1].text).toBe("Background on the world and its people:\n\nPerseus lore.");
+        expect(assembled.systemParts[1]!.text).toBe("Background on the world and its people:\n\nPerseus lore.");
     });
 
     it("sends the newest attachments as pixels and only mentions the rest", () => {
@@ -108,8 +108,8 @@ describe("assembleContext", () => {
         });
         // The newest three go as pixels, the rest only as a note.
         expect(send.messages.map(m => m.imageId)).toEqual([undefined, undefined, "a2", "a3", "a4"]);
-        expect(send.messages[0].text).toBe("First\n\n[The user attached an image here, which is not shown to you.]");
-        expect(send.messages[4].text).toBe("Fourth");
+        expect(send.messages[0]!.text).toBe("First\n\n[The user attached an image here, which is not shown to you.]");
+        expect(send.messages[4]!.text).toBe("Fourth");
 
         const blind = assembleContext({
             conversation,

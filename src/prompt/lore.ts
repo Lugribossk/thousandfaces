@@ -45,10 +45,10 @@ export const characterLore = (
 
 /** A key written as /pattern/flags, SillyTavern's way of marking a regex key; anything else is a bare pattern. */
 const regexKey = (key: string): RegExp | undefined => {
-    const slashed = key.match(/^\/(.+)\/([a-z]*)$/);
+    const [, pattern, flags] = key.match(/^\/(.+)\/([a-z]*)$/) ?? [];
     try {
-        return slashed
-            ? new RegExp(slashed[1]!, slashed[2]!.includes("i") ? slashed[2]! : `${slashed[2]!}i`)
+        return pattern !== undefined && flags !== undefined
+            ? new RegExp(pattern, flags.includes("i") ? flags : `${flags}i`)
             : new RegExp(key, "i");
     } catch {
         return undefined;

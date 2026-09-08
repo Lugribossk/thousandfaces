@@ -68,10 +68,12 @@ export const MemoriesDialog = ({characterId, characterName, conversationId, onCl
         group.memories.push(memory);
         groups.set(key, group);
     }
-    const ordered = [...groups.entries()].sort(([a, groupA], [b, groupB]) => {
-        const rank = (key: string) => (key === "here" ? 0 : key === "hand" ? 2 : 1);
-        return rank(a) - rank(b) || groupA.title.localeCompare(groupB.title);
-    });
+    // This conversation first, then the other conversations, then the ones added by hand.
+    const groupRank: Record<string, number> = {here: 0, hand: 2};
+    const ordered = [...groups.entries()].sort(
+        ([a, groupA], [b, groupB]) =>
+            (groupRank[a] ?? 1) - (groupRank[b] ?? 1) || groupA.title.localeCompare(groupB.title)
+    );
 
     const update = (id: string, content: string) =>
         db.run(db.query.updateTable("memory").set({content}).where("id", "=", id));

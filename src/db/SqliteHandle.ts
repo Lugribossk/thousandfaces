@@ -57,7 +57,7 @@ export const openSqlite = (filename: string): SqliteHandle => {
             const statement = prepare(sql);
             if (statement.columns().length > 0) {
                 return {
-                    rows: statement.all(...parameters) as Record<string, unknown>[],
+                    rows: statement.all(...parameters),
                     changes: 0,
                     lastInsertRowid: 0
                 };

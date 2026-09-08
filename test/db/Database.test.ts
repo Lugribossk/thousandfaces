@@ -1,7 +1,7 @@
 import {InsertResult} from "kysely";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 
-import {createDatabase, type Database, migrateDatabase} from "../../src/db/Database.ts";
+import {createDatabase, type Database} from "../../src/db/Database.ts";
 import {openSqlite} from "../../src/db/SqliteHandle.ts";
 import {createTestDatabase} from "../support/utils.tsx";
 
@@ -51,7 +51,7 @@ describe("Database", () => {
         const result = db.run(db.query.insertInto("character").values(characterValues("Perseus")));
 
         expect(result).toBeInstanceOf(InsertResult);
-        expect((result as unknown as InsertResult).numInsertedOrUpdatedRows).toBe(1n);
+        expect(result.numInsertedOrUpdatedRows).toBe(1n);
     });
 
     it("findOne returns the first row or undefined", () => {
@@ -186,64 +186,69 @@ describe("Database", () => {
     });
 
     describe("transaction()", () => {
-        let db: Database;
-        const count = (): number => db.sqlite.execute("SELECT count(*) AS n FROM t", []).rows[0]!.n as number;
+        // A bare database without the migrations, since the tests only need one table of their own.
+        let bare: Database;
+        const count = (): number => bare.sqlite.execute("SELECT count(*) AS n FROM t", []).rows[0]!.n as number;
 
         beforeEach(() => {
-            db = createDatabase(openSqlite(":memory:"));
-            db.sqlite.exec("CREATE TABLE t (id INTEGER PRIMARY KEY)");
+            bare = createDatabase(openSqlite(":memory:"));
+            bare.sqlite.exec("CREATE TABLE t (id INTEGER PRIMARY KEY)");
         });
 
         it("commits when commit() is called", () => {
             {
-                using tx = db.transaction();
-                db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+                using tx = bare.transaction();
+                bare.sqlite.exec("INSERT INTO t (id) VALUES (1)");
                 tx.commit();
             }
             expect(count()).toBe(1);
-            expect(db.sqlite.isTransaction()).toBe(false);
+            expect(bare.sqlite.isTransaction()).toBe(false);
         });
 
         it("rolls back when commit() is not called", () => {
             {
-                using _tx = db.transaction();
-                db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+                // The binding is only there to be disposed at the end of the block.
+                // oxlint-disable-next-line no-unused-vars
+                using _tx = bare.transaction();
+                bare.sqlite.exec("INSERT INTO t (id) VALUES (1)");
             }
             expect(count()).toBe(0);
-            expect(db.sqlite.isTransaction()).toBe(false);
+            expect(bare.sqlite.isTransaction()).toBe(false);
         });
 
         it("rolls back when the block throws", () => {
             expect(() => {
-                using _tx = db.transaction();
-                db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+                // oxlint-disable-next-line no-unused-vars
+                using _tx = bare.transaction();
+                bare.sqlite.exec("INSERT INTO t (id) VALUES (1)");
                 throw new Error("boom");
             }).toThrow("boom");
             expect(count()).toBe(0);
-            expect(db.sqlite.isTransaction()).toBe(false);
+            expect(bare.sqlite.isTransaction()).toBe(false);
         });
 
         it("nested scope uses a savepoint: inner rollback keeps outer work", () => {
             {
-                using outer = db.transaction();
-                db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+                using outer = bare.transaction();
+                bare.sqlite.exec("INSERT INTO t (id) VALUES (1)");
                 {
-                    using _inner = db.transaction();
-                    db.sqlite.exec("INSERT INTO t (id) VALUES (2)");
+                    // oxlint-disable-next-line no-unused-vars
+                    using _inner = bare.transaction();
+                    bare.sqlite.exec("INSERT INTO t (id) VALUES (2)");
                     // no commit → inner rolls back to its savepoint
                 }
                 outer.commit();
             }
             expect(count()).toBe(1);
-            expect(db.sqlite.isTransaction()).toBe(false);
+            expect(bare.sqlite.isTransaction()).toBe(false);
         });
 
         it("nested scope commits release into the outer transaction", () => {
             {
-                using outer = db.transaction();
+                using outer = bare.transaction();
                 {
-                    using inner = db.transaction();
-                    db.sqlite.exec("INSERT INTO t (id) VALUES (1)");
+                    using inner = bare.transaction();
+                    bare.sqlite.exec("INSERT INTO t (id) VALUES (1)");
                     inner.commit();
                 }
                 outer.commit();

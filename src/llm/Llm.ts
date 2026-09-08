@@ -1,14 +1,7 @@
-import {
-    type AssistantMessage,
-    type Context,
-    createModels,
-    type Message as LlmMessage,
-    type ToolCall
-} from "@earendil-works/pi-ai";
+import {type AssistantMessage, type Context, createModels} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
 import {getLogger} from "../app/logging.ts";
-import {toBase64} from "../data/bytes.ts";
 import {errorMessage} from "../data/errors.ts";
 import {dbNow} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
@@ -16,7 +9,6 @@ import type {Connection, Conversation} from "../db/schema.ts";
 import type {Completion} from "../prompt/Completer.ts";
 import {joinContinuation} from "../prompt/continuation.ts";
 import {conversationPrompt} from "../prompt/conversationPrompt.ts";
-import {MessageTree} from "../prompt/messageTree.ts";
 import {matchModelProfile} from "../prompt/modelProfiles.ts";
 import {parseSamplingParams} from "../prompt/samplingParams.ts";
 import {runTools} from "../prompt/tools.ts";

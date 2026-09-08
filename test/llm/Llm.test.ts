@@ -75,7 +75,7 @@ describe("Llm", () => {
         await generation;
 
         expect(llm.generation).toBeUndefined();
-        const [reply] = replies();
+        const reply = replies()[0]!;
         expect(reply).toMatchObject({
             content: "Hello there, traveler.",
             thinking: "Greet back.",
@@ -90,7 +90,7 @@ describe("Llm", () => {
 
         await createLlm().reply(userId);
 
-        const [reply] = replies();
+        const reply = replies()[0]!;
         expect(reply.promptTokens).toBeGreaterThan(0);
         expect(reply.completionTokens).toBeGreaterThan(0);
     });
@@ -145,7 +145,7 @@ describe("Llm", () => {
 
         await createLlm().reply(userId);
 
-        expect(replies()[0].content).toBe("You are Perseus.\n\nNever break character.");
+        expect(replies()[0]!.content).toBe("You are Perseus.\n\nNever break character.");
     });
 
     it("makes the reply the conversation's active leaf as soon as it starts", async () => {
@@ -161,7 +161,7 @@ describe("Llm", () => {
 
         await generation;
 
-        expect(activeLeafId()).toBe(replies()[0].id);
+        expect(activeLeafId()).toBe(replies()[0]!.id);
     });
 
     it("can leave the active leaf alone, for another take generated in the background", async () => {
@@ -224,7 +224,7 @@ describe("Llm", () => {
 
         await createLlm().reply(userId);
 
-        expect(replies()[0].content).toBe("You are Perseus talking to User.|Hello Perseus");
+        expect(replies()[0]!.content).toBe("You are Perseus talking to User.|Hello Perseus");
     });
 
     describe("rewrite", () => {
@@ -451,7 +451,7 @@ describe("Llm", () => {
 
             await createLlm().reply(userId);
 
-            const [reply] = replies();
+            const reply = replies()[0]!;
             expect(reply.content).toBe("Well met, Bo.");
             expect(memories()).toMatchObject([{content: "The user's name is Bo.", sourceMessageId: reply.id}]);
         });
@@ -472,7 +472,7 @@ describe("Llm", () => {
             await createLlm().reply(userId);
 
             expect(replies()).toHaveLength(1);
-            expect(replies()[0].content).toBe("Well met, Bo. (Remembered.)");
+            expect(replies()[0]!.content).toBe("Well met, Bo. (Remembered.)");
             expect(memories()).toHaveLength(1);
         });
 
@@ -486,7 +486,7 @@ describe("Llm", () => {
 
             await createLlm().reply(userId);
 
-            const [reply] = replies();
+            const reply = replies()[0]!;
             expect(reply.content).toBeNull();
             expect(reply.error).toBeNull();
             expect(memories()).toHaveLength(3);
@@ -524,7 +524,7 @@ describe("Llm", () => {
 
         await createLlm().reply(userId);
 
-        expect(replies()[0].content).toBe('0.3|{"top_k":5}');
+        expect(replies()[0]!.content).toBe('0.3|{"top_k":5}');
     });
 
     it("fails the reply when the sampling parameters are not valid JSON", async () => {
@@ -533,7 +533,7 @@ describe("Llm", () => {
 
         await createLlm().reply(userId);
 
-        expect(replies()[0].error).toContain("not valid JSON");
+        expect(replies()[0]!.error).toContain("not valid JSON");
     });
 
     it("rejects a second generation while one is running", async () => {
@@ -559,7 +559,7 @@ describe("Llm", () => {
         llm.stop();
         await generation;
 
-        const [reply] = replies();
+        const reply = replies()[0]!;
         expect(reply.error).toBe("Stopped.");
         expect(reply.content?.length ?? 0).toBeLessThan(story.length);
     });
@@ -582,7 +582,7 @@ describe("Llm", () => {
 
         await createLlm().reply(userId);
 
-        expect(replies()[0].error).toContain("No active connection");
+        expect(replies()[0]!.error).toContain("No active connection");
     });
 
     describe("images", () => {
@@ -600,7 +600,7 @@ describe("Llm", () => {
                 context => fauxAssistantMessage(String(context.tools?.map(tool => tool.name).join(",")))
             ]);
             await createLlm().reply(userId);
-            expect(replies()[0].content).toBe("remember");
+            expect(replies()[0]!.content).toBe("remember");
 
             const imageId = insertImage();
             db.run(db.query.insertInto("characterImage").values({characterId, imageId, keyword: "smiling"}));
@@ -638,7 +638,7 @@ describe("Llm", () => {
                 model: {...faux.getModel(), input: ["text"]}
             });
             await createLlm(blind).reply(userId);
-            expect(replies()[0].content).toContain("not shown to you");
+            expect(replies()[0]!.content).toContain("not shown to you");
 
             // The dummy model takes images.
             echoFirstContent();
@@ -674,7 +674,7 @@ describe("Llm", () => {
 
             await createLlm().reply(parentId!);
 
-            expect(replies()[0].content).toBe("text,text,pixels,pixels,pixels");
+            expect(replies()[0]!.content).toBe("text,text,pixels,pixels,pixels");
         });
     });
 
@@ -711,7 +711,7 @@ describe("Llm", () => {
             await generation;
 
             expect(answer).toBe("A title");
-            expect(replies()[0].content).toBe("Hi there");
+            expect(replies()[0]!.content).toBe("Hi there");
         });
 
         it("rejects when there is no active connection", async () => {
@@ -726,7 +726,7 @@ describe("Llm", () => {
 
         createLlm().recoverInterrupted();
 
-        const [reply] = replies();
+        const reply = replies()[0]!;
         expect(reply.content).toBe("Half a re");
         expect(reply.error).toContain("Interrupted");
     });

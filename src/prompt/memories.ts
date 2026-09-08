@@ -71,8 +71,8 @@ export const activeMemories = (
                             )
                         ])
                     )
-                    .unionAll(qb =>
-                        qb
+                    .unionAll(step =>
+                        step
                             .selectFrom("message")
                             .innerJoin("path", "path.parentId", "message.id")
                             .select(["message.id", "message.parentId"])

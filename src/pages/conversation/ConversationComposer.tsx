@@ -54,6 +54,13 @@ export const ConversationComposer = ({
         void llm.rewrite(rewrite!.id, content);
     };
 
+    let placeholder: string | undefined;
+    if (rewrite) {
+        placeholder = `e.g. "more terse", "he refuses first" - empty for a different approach`;
+    } else if (busy && !generatingHere) {
+        placeholder = "A reply is being generated elsewhere";
+    }
+
     return (
         <>
             {rewrite && (
@@ -75,13 +82,7 @@ export const ConversationComposer = ({
                 disabled={busy}
                 allowEmpty={!!rewrite}
                 sendIcon={rewrite ? <WandSparklesIcon /> : undefined}
-                placeholder={
-                    rewrite
-                        ? `e.g. "more terse", "he refuses first" - empty for a different approach`
-                        : busy && !generatingHere
-                          ? "A reply is being generated elsewhere"
-                          : undefined
-                }
+                placeholder={placeholder}
                 onStop={generatingHere ? () => llm.stop() : undefined}
             />
         </>

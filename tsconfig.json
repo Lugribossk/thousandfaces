@@ -17,6 +17,7 @@
         "noImplicitOverride": true,
         "noImplicitReturns": true,
         "noImplicitThis": true,
+        "noUncheckedIndexedAccess": true,
         "noUncheckedSideEffectImports": true,
         "outDir": "./target/tsc",
         "resolveJsonModule": true,

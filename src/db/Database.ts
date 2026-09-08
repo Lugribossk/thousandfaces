@@ -150,7 +150,7 @@ export class Database<Schema = DB> {
             if ("returning" in compiledQuery.query && compiledQuery.query.returning) {
                 return result.rows[0];
             }
-            return new UpdateResult(result.numAffectedRows ?? BigInt(0), undefined) as any;
+            return new UpdateResult(result.numAffectedRows, undefined) as any;
         }
         if (query instanceof DeleteQueryBuilder) {
             const compiledQuery = query.compile();
@@ -158,7 +158,7 @@ export class Database<Schema = DB> {
             if ("returning" in compiledQuery.query && compiledQuery.query.returning) {
                 return result.rows[0];
             }
-            return new DeleteResult(result.numAffectedRows ?? BigInt(0)) as any;
+            return new DeleteResult(result.numAffectedRows) as any;
         }
         throw new Error("Unknown query type");
     }

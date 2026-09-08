@@ -50,7 +50,7 @@ export const createMuiTheme = ({mode, palette, typography, shape}: ThemeDefiniti
                         theme.palette.mode === "dark"
                             ? Object.fromEntries(
                                   (["success", "info", "warning", "error"] as const).map(severity => [
-                                      `&.MuiAlert-standard.MuiAlert-color${severity[0]!.toUpperCase()}${severity.slice(1)}`,
+                                      `&.MuiAlert-standard.MuiAlert-color${severity.charAt(0).toUpperCase()}${severity.slice(1)}`,
                                       {backgroundColor: alpha(theme.palette[severity].main, 0.18)}
                                   ])
                               )

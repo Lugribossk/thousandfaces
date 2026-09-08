@@ -10,7 +10,7 @@ import {TextField} from "../../ui/form/TextField.tsx";
 import {Trash2Icon} from "../../ui/icons/Icons.tsx";
 
 /** Number and JSON fields keep the text being typed locally and only write it to the row once it parses. */
-const parsedField = <T,>(
+const useParsedField = <T,>(
     stored: T | null,
     format: (value: T) => string,
     parse: (text: string) => T | null | undefined,
@@ -58,10 +58,10 @@ export const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>})
 
     const update = (values: Partial<Selectable<ModelProfile>>) =>
         db.run(db.query.updateTable("modelProfile").set(values).where("id", "=", profile.id));
-    const temperature = parsedField(profile.temperature, String, parseTemperature, value =>
+    const temperature = useParsedField(profile.temperature, String, parseTemperature, value =>
         update({temperature: value})
     );
-    const samplingParams = parsedField(
+    const samplingParams = useParsedField(
         profile.samplingParams,
         text => text,
         validSamplingParams,

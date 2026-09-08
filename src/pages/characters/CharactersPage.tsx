@@ -63,8 +63,8 @@ const ConversationList = ({characterId}: {characterId: string}) => {
                             .innerJoin("message", "message.id", "conversation.activeLeafId")
                             .select(["conversation.id as conversationId", "message.id", "message.parentId"])
                             .where("conversation.characterId", "=", characterId)
-                            .unionAll(qb =>
-                                qb
+                            .unionAll(step =>
+                                step
                                     .selectFrom("path")
                                     .innerJoin("message", "message.id", "path.parentId")
                                     .select(["path.conversationId", "message.id", "message.parentId"])
