@@ -10,10 +10,8 @@ import {CharactersPage} from "./pages/characters/CharactersPage.tsx";
 import {ConversationPage} from "./pages/conversation/ConversationPage.tsx";
 import {NewConversationPage} from "./pages/conversation/NewConversationPage.tsx";
 import {PersonaEditPage} from "./pages/personas/PersonaEditPage.tsx";
-import {PersonasPage} from "./pages/personas/PersonasPage.tsx";
 import {SettingsPage} from "./pages/settings/SettingsPage.tsx";
 import {SetupPage} from "./pages/settings/SetupPage.tsx";
-import {ThemesPage} from "./pages/themes/ThemesPage.tsx";
 import {ErrorBoundary} from "./ui/ErrorBoundary.tsx";
 
 /** A fresh install lands on the setup page until it has a connection, since nothing else works without one. */
@@ -39,11 +37,12 @@ export const Application = () => (
                     <Route path="/characters/:characterId/lore" component={CharacterLorePage} />
                     <Route path="/characters/:characterId/new" component={NewConversationPage} />
                     <Route path="/conversations/:conversationId" component={ConversationPage} />
-                    <Route path="/personas" component={PersonasPage} />
-                    <Route path="/personas/new" component={PersonaEditPage} />
-                    <Route path="/personas/:personaId/edit" component={PersonaEditPage} />
-                    <Route path="/themes" component={ThemesPage} />
-                    <Route path="/settings" component={SettingsPage} />
+                    <Route path="/settings/personas/new" component={PersonaEditPage} />
+                    <Route path="/settings/personas/:personaId/edit" component={PersonaEditPage} />
+                    <Route path="/settings/:category" component={SettingsPage} />
+                    <Route path="/settings">
+                        <Redirect to="/settings/connections" replace />
+                    </Route>
                     <Route>
                         <Redirect to="/" replace />
                     </Route>

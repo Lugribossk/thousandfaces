@@ -222,8 +222,8 @@ void app.whenReady().then(async () => {
 
     const headless = !!args.headless;
     const win = new BrowserWindow({
-        width: 1024,
-        height: 768,
+        width: 1280,
+        height: 1024,
         show: false,
         backgroundColor: "#1a1a1a",
         webPreferences: {

@@ -1,4 +1,4 @@
-import {Button, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip} from "@mui/material";
+import {Button, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Tooltip} from "@mui/material";
 import type {Selectable} from "kysely";
 
 import {useDb} from "../../db/DatabaseProvider.ts";
@@ -8,8 +8,11 @@ import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {PlusIcon, Trash2Icon} from "../../ui/icons/Icons.tsx";
 import {PortraitAvatar} from "../PortraitAvatar.tsx";
 
-/** The personas the user can play. Each new conversation picks one and copies its description into its prompt. */
-export const PersonasPage = () => {
+/**
+ * The settings category with the personas the user can play. Each new conversation picks one and copies its
+ * description into its prompt.
+ */
+export const PersonasSection = () => {
     const db = useDb("image", "persona");
     const personas = db.findAll(db.query.selectFrom("persona").selectAll().orderBy("createdAt"));
 
@@ -24,9 +27,14 @@ export const PersonasPage = () => {
     };
 
     return (
-        <Stack sx={{flexGrow: 1, minHeight: 0}} data-testid="personas-page">
-            <PageHeader title="Personas" backTo="/settings">
-                <Button variant="outlined" startIcon={<PlusIcon />} href="/personas/new" data-testid="add-persona">
+        <>
+            <PageHeader title="Personas" variant="h3">
+                <Button
+                    variant="outlined"
+                    startIcon={<PlusIcon />}
+                    href="/settings/personas/new"
+                    data-testid="add-persona"
+                >
                     Add
                 </Button>
             </PageHeader>
@@ -35,7 +43,7 @@ export const PersonasPage = () => {
                     {personas.map(persona => (
                         <ListItemButton
                             key={persona.id}
-                            href={`/personas/${persona.id}/edit`}
+                            href={`/settings/personas/${persona.id}/edit`}
                             sx={{borderRadius: 1, py: 1}}
                             data-testid="persona"
                         >
@@ -69,6 +77,6 @@ export const PersonasPage = () => {
                     ))}
                 </List>
             </ScrollArea>
-        </Stack>
+        </>
     );
 };

@@ -1,4 +1,4 @@
-import {Alert, Button, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
+import {Alert, Button, Divider, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
 import {useState} from "react";
 
 import {errorMessage} from "../../data/errors.ts";
@@ -13,10 +13,10 @@ import {parseThemeFile} from "../../ui/theme/themeDefinition.ts";
 import {ThemeShowcase} from "./ThemeShowcase.tsx";
 
 /**
- * Where themes are picked, imported and deleted, showing the theme on the custom components and the common Mui ones so
- * it can be judged by eye.
+ * The settings category where themes are picked, imported and deleted, showing the theme on the custom components and
+ * the common Mui ones so it can be judged by eye.
  */
-export const ThemesPage = () => {
+export const ThemesSection = () => {
     const db = useDb("setting", "theme");
     const [importing, setImporting] = useState(false);
     const [fileError, setFileError] = useState<string | undefined>(undefined);
@@ -106,70 +106,77 @@ export const ThemesPage = () => {
     };
 
     return (
-        <Stack sx={{flexGrow: 1, minHeight: 0}}>
-            <PageHeader title="Themes" backTo="/">
-                <FieldRow sx={{alignItems: "center"}}>
-                    <Select
-                        value={activeTheme?.id ?? ""}
-                        onChange={id => db.run(db.query.updateTable("setting").set({themeId: id}).where("id", "=", 1))}
-                        sx={{minWidth: 200}}
-                        testId="theme"
-                    >
-                        {themes.map(theme => (
-                            <MenuItem key={theme.id} value={theme.id}>
-                                {theme.name}
-                            </MenuItem>
-                        ))}
-                    </Select>
-                    <Tooltip title="Import a theme from a JSON file, replacing one of the same name">
-                        <Button
-                            variant="outlined"
-                            startIcon={<UploadIcon />}
-                            onClick={() => void importTheme()}
-                            loading={importing}
-                            data-testid="import-theme"
-                        >
-                            Import
-                        </Button>
-                    </Tooltip>
-                    <Tooltip title="Save the theme as a JSON file, to change and import under another name">
-                        <Button
-                            variant="outlined"
-                            startIcon={<DownloadIcon />}
-                            onClick={() => void exportTheme()}
-                            data-testid="export-theme"
-                        >
-                            Export
-                        </Button>
-                    </Tooltip>
-                    <Tooltip
-                        title={activeTheme?.builtin === 1 ? "Built-in themes cannot be deleted" : "Delete the theme"}
-                    >
-                        <span>
-                            <IconButton
-                                onClick={() => activeTheme && deleteTheme(activeTheme.id)}
-                                disabled={!activeTheme || activeTheme.builtin === 1}
-                                data-testid="delete-theme"
-                            >
-                                <Trash2Icon />
-                            </IconButton>
-                        </span>
-                    </Tooltip>
-                </FieldRow>
-            </PageHeader>
+        <>
+            <PageHeader title="Themes" variant="h3" />
             {fileError && (
                 <Alert severity="error" square onClose={() => setFileError(undefined)} data-testid="theme-file-error">
                     {fileError}
                 </Alert>
             )}
             <ScrollArea spacing={3} padding={3}>
-                <Typography color="text.secondary" sx={{maxWidth: 720}}>
-                    A theme is a JSON file that describes the colors and font to use. In the themes folder next to the
-                    app there is a theme.schema.json file, which an editor can use to ensure the structure is correct.
-                    See sepia.json in the same folder for an example.
-                </Typography>
+                <Stack spacing={2}>
+                    <FieldRow>
+                        <Select
+                            label="Theme"
+                            value={activeTheme?.id ?? ""}
+                            onChange={id =>
+                                db.run(db.query.updateTable("setting").set({themeId: id}).where("id", "=", 1))
+                            }
+                            sx={{minWidth: 200}}
+                            testId="theme"
+                        >
+                            {themes.map(theme => (
+                                <MenuItem key={theme.id} value={theme.id}>
+                                    {theme.name}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                        <Tooltip title="Import a theme from a JSON file, replacing one of the same name">
+                            <Button
+                                variant="outlined"
+                                startIcon={<UploadIcon />}
+                                onClick={() => void importTheme()}
+                                loading={importing}
+                                data-testid="import-theme"
+                            >
+                                Import
+                            </Button>
+                        </Tooltip>
+                        <Tooltip title="Save the theme as a JSON file, to change and import under another name">
+                            <Button
+                                variant="outlined"
+                                startIcon={<DownloadIcon />}
+                                onClick={() => void exportTheme()}
+                                data-testid="export-theme"
+                            >
+                                Export
+                            </Button>
+                        </Tooltip>
+                        <Tooltip
+                            title={
+                                activeTheme?.builtin === 1 ? "Built-in themes cannot be deleted" : "Delete the theme"
+                            }
+                        >
+                            <span>
+                                <IconButton
+                                    onClick={() => activeTheme && deleteTheme(activeTheme.id)}
+                                    disabled={!activeTheme || activeTheme.builtin === 1}
+                                    data-testid="delete-theme"
+                                >
+                                    <Trash2Icon />
+                                </IconButton>
+                            </span>
+                        </Tooltip>
+                    </FieldRow>
+                    <Typography color="text.secondary" sx={{maxWidth: 720}}>
+                        A theme is a JSON file that describes the colors and font to use. In the themes folder next to
+                        the app there is a theme.schema.json file, which an editor can use to ensure the structure is
+                        correct. See sepia.json in the same folder for an example.
+                    </Typography>
+                </Stack>
+                <Divider />
                 <ThemeShowcase />
             </ScrollArea>
-        </Stack>
+        </>
     );
 };

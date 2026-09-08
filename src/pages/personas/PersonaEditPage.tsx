@@ -23,7 +23,7 @@ export const PersonaEditPage = () => {
         ? db.findUnique(db.query.selectFrom("persona").selectAll().where("id", "=", personaId))
         : undefined;
     const originalImageId = persona?.avatarImageId ?? null;
-    const backTo = "/personas";
+    const backTo = "/settings/personas";
 
     const form = useForm({
         initialValues: {

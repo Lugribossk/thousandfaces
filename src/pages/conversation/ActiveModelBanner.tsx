@@ -18,8 +18,8 @@ export const ActiveModelBanner = () => {
                     <Button color="inherit" size="small" onClick={() => activeModel.forget()}>
                         Retry
                     </Button>
-                    <Button color="inherit" size="small" href="/settings">
-                        Settings
+                    <Button color="inherit" size="small" href="/settings/connections">
+                        Connections
                     </Button>
                 </Stack>
             }

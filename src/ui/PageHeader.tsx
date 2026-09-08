@@ -19,7 +19,9 @@ export type PageHeaderProps = {
 /** The row at the top of every page, with a divider under it. */
 export const PageHeader = ({title, backTo, avatar, children, variant = "h2"}: PageHeaderProps) => (
     <>
-        <Stack direction="row" spacing={1} sx={{alignItems: "center", px: 2, py: 1.5}}>
+        {/* 64px is a 40px icon button plus the padding, so headers are the same height whether or not they have one
+            and a sidebar's lines up with the one of the pane beside it. */}
+        <Stack direction="row" spacing={1} sx={{alignItems: "center", minHeight: 64, px: 2, py: 1.5}}>
             {backTo && (
                 <IconButton href={backTo} data-testid="back">
                     <ArrowLeftIcon />

@@ -317,7 +317,7 @@ const NewConversationForm = ({characterId}: {characterId: string}) => {
                     <Button
                         variant="outlined"
                         startIcon={<UserIcon />}
-                        href="/personas"
+                        href="/settings/personas"
                         sx={{flexShrink: 0}}
                         data-testid="personas"
                     >
