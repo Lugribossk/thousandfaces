@@ -1,4 +1,4 @@
-import {Box, Button, DialogActions, DialogContent, Divider, MenuItem, Stack, Typography} from "@mui/material";
+import {Button, Container, DialogActions, DialogContent, Divider, MenuItem, Stack, Typography} from "@mui/material";
 import type {Selectable} from "kysely";
 import {Suspense, useEffect, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
@@ -7,20 +7,19 @@ import {dbNow} from "../../data/timestamps.ts";
 import {useDb} from "../../db/DatabaseProvider.ts";
 import type {Message} from "../../db/schema.ts";
 import {useLlm} from "../../llm/LlmProvider.ts";
-import type {MacroNames} from "../../prompt/macros.ts";
+import {fallbackUserName, type MacroNames} from "../../prompt/macros.ts";
 import {MessageTree} from "../../prompt/messageTree.ts";
-import {personaName} from "../../prompt/personas.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {EllipsisVerticalIcon} from "../../ui/icons/Icons.tsx";
 import {MemoriesDialog} from "../MemoriesDialog.tsx";
-import {PortraitAvatar} from "../PortraitAvatar.tsx";
 
 import {ActiveModelBanner} from "./ActiveModelBanner.tsx";
 import {ContextUsage} from "./ContextUsage.tsx";
 import {ConversationComposer} from "./ConversationComposer.tsx";
+import {ConversationLayout} from "./ConversationLayout.tsx";
 import {type MessageActions, MessageBubble, noMemories} from "./MessageBubble.tsx";
 import {PromptInspectorDialog} from "./PromptInspectorDialog.tsx";
 import {RenameConversationDialog} from "./RenameConversationDialog.tsx";
@@ -37,10 +36,24 @@ export const ConversationPage = () => {
             .selectFrom("conversation")
             .innerJoin("character", "character.id", "conversation.characterId")
             .selectAll("conversation")
-            .select(["character.name as characterName", "character.avatarImageId as characterAvatarImageId"])
+            .select([
+                "character.name as characterName",
+                "character.subtitle as characterSubtitle",
+                "character.avatarImageId as characterAvatarImageId"
+            ])
             .where("conversation.id", "=", conversationId)
     );
-    const names: MacroNames = {char: conversation.characterName, user: personaName(db, conversation.personaId)};
+    // Read live, so renaming the persona applies to old conversations too; a deleted one shows as User without an image.
+    const persona =
+        conversation.personaId === null
+            ? undefined
+            : db.findOne(
+                  db.query
+                      .selectFrom("persona")
+                      .select(["name", "avatarImageId"])
+                      .where("id", "=", conversation.personaId)
+              );
+    const names: MacroNames = {char: conversation.characterName, user: persona?.name ?? fallbackUserName};
     const tree = new MessageTree(
         db.findAll(db.query.selectFrom("message").selectAll().where("conversationId", "=", conversationId))
     );
@@ -158,23 +171,16 @@ export const ConversationPage = () => {
     };
 
     return (
-        <Stack sx={{flexGrow: 1, minHeight: 0}}>
-            <PageHeader
-                backTo={`/characters/${conversation.characterId}`}
-                avatar={
-                    <PortraitAvatar imageId={conversation.characterAvatarImageId} name={conversation.characterName} />
-                }
-                title={
-                    <Box sx={{flexGrow: 1, minWidth: 0}}>
-                        <Typography variant="h3" noWrap>
-                            {conversation.name}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                            {conversation.characterName}
-                        </Typography>
-                    </Box>
-                }
-            >
+        <ConversationLayout
+            character={{
+                name: conversation.characterName,
+                subtitle: conversation.characterSubtitle,
+                avatarImageId: conversation.characterAvatarImageId
+            }}
+            persona={{name: names.user, avatarImageId: persona?.avatarImageId ?? null}}
+            backTo={`/characters/${conversation.characterId}`}
+        >
+            <PageHeader title={conversation.name} variant="h3">
                 {/* Nothing is shown until the model is known, or if the connection fails, since the composer reports that. */}
                 <Suspense>
                     <ContextUsage path={path} prompt={conversation.prompt} />
@@ -243,31 +249,43 @@ export const ConversationPage = () => {
                     </DialogActions>
                 </DialogWithClose>
             )}
-            <ScrollArea ref={tail.ref} onScroll={tail.onScroll} spacing={1.5} padding={2} data-testid="messages">
-                {path.map(entry => (
-                    <MessageBubble
-                        key={entry.message.id}
-                        entry={entry}
-                        busy={busy}
-                        latest={entry === path.at(-1)}
-                        names={names}
-                        actions={actions}
-                        memories={memoriesByMessage.get(entry.message.id) ?? noMemories}
-                    />
-                ))}
+            <ScrollArea
+                ref={tail.ref}
+                onScroll={tail.onScroll}
+                padding={2}
+                sx={{scrollbarGutter: "stable"}}
+                data-testid="messages"
+            >
+                <Container maxWidth="md" disableGutters>
+                    <Stack spacing={1.5}>
+                        {path.map(entry => (
+                            <MessageBubble
+                                key={entry.message.id}
+                                entry={entry}
+                                busy={busy}
+                                latest={entry === path.at(-1)}
+                                names={names}
+                                actions={actions}
+                                memories={memoriesByMessage.get(entry.message.id) ?? noMemories}
+                            />
+                        ))}
+                    </Stack>
+                </Container>
             </ScrollArea>
             <Divider />
             {/* Shows nothing until the model is known, and stays out of the way when it is fine. */}
             <Suspense>
                 <ActiveModelBanner />
             </Suspense>
-            <ConversationComposer
-                conversationId={conversationId}
-                parentId={path.at(-1)?.message.id ?? null}
-                characterName={conversation.characterName}
-                rewrite={rewriteTarget}
-                onCancelRewrite={() => setRewriteTarget(null)}
-            />
-        </Stack>
+            <Container maxWidth="md" disableGutters>
+                <ConversationComposer
+                    conversationId={conversationId}
+                    parentId={path.at(-1)?.message.id ?? null}
+                    characterName={conversation.characterName}
+                    rewrite={rewriteTarget}
+                    onCancelRewrite={() => setRewriteTarget(null)}
+                />
+            </Container>
+        </ConversationLayout>
     );
 };
