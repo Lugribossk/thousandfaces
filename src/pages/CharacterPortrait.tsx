@@ -1,7 +1,10 @@
-import {Avatar} from "@mui/material";
+import {Avatar, ButtonBase} from "@mui/material";
+import {useState} from "react";
 
 import {useDb} from "../db/DatabaseProvider.ts";
 import {StoredImage} from "../images/StoredImage.tsx";
+
+import {ImageLightbox} from "./ImageLightbox.tsx";
 
 /** Taller images than 3:5 are cropped from the top rather than running down the whole sidebar. */
 const maxAspect = 5 / 3;
@@ -16,9 +19,13 @@ type CharacterPortraitProps = {
     testId?: string;
 };
 
-/** A character image at the given width in its own proportions, so a portrait is seen whole, or its initial on a plate. */
+/**
+ * A character image at the given width in its own proportions, so a portrait is seen whole, or its initial on a plate.
+ * Clicking the image opens it as large as the window allows, which also shows what a crop left out.
+ */
 export const CharacterPortrait = ({imageId, name, width, testId}: CharacterPortraitProps) => {
     const db = useDb("image");
+    const [open, setOpen] = useState(false);
     const image =
         imageId === null
             ? undefined
@@ -26,7 +33,21 @@ export const CharacterPortrait = ({imageId, name, width, testId}: CharacterPortr
 
     if (image) {
         const height = Math.round(width * Math.min(image.height / image.width, maxAspect));
-        return <StoredImage imageId={imageId!} width={width} height={height} align="top" testId={testId} />;
+        return (
+            <>
+                <ButtonBase onClick={() => setOpen(true)} sx={{display: "block"}} data-testid={testId}>
+                    <StoredImage imageId={imageId!} width={width} height={height} align="top" />
+                </ButtonBase>
+                {open && (
+                    <ImageLightbox
+                        imageId={imageId!}
+                        width={image.width}
+                        height={image.height}
+                        onClose={() => setOpen(false)}
+                    />
+                )}
+            </>
+        );
     }
     return (
         <Avatar

@@ -14,12 +14,12 @@ import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {EllipsisVerticalIcon} from "../../ui/icons/Icons.tsx";
+import {CharacterLayout} from "../CharacterLayout.tsx";
 import {MemoriesDialog} from "../MemoriesDialog.tsx";
 
 import {ActiveModelBanner} from "./ActiveModelBanner.tsx";
 import {ContextUsage} from "./ContextUsage.tsx";
 import {ConversationComposer} from "./ConversationComposer.tsx";
-import {ConversationLayout} from "./ConversationLayout.tsx";
 import {type MessageActions, MessageBubble, noMemories} from "./MessageBubble.tsx";
 import {PromptInspectorDialog} from "./PromptInspectorDialog.tsx";
 import {RenameConversationDialog} from "./RenameConversationDialog.tsx";
@@ -171,8 +171,9 @@ export const ConversationPage = () => {
     };
 
     return (
-        <ConversationLayout
+        <CharacterLayout
             character={{
+                id: conversation.characterId,
                 name: conversation.characterName,
                 subtitle: conversation.characterSubtitle,
                 avatarImageId: conversation.characterAvatarImageId
@@ -181,7 +182,6 @@ export const ConversationPage = () => {
             backTo={`/characters/${conversation.characterId}`}
         >
             <PageHeader title={conversation.name} variant="h3">
-                {/* Nothing is shown until the model is known, or if the connection fails, since the composer reports that. */}
                 <Suspense>
                     <ContextUsage path={path} prompt={conversation.prompt} />
                 </Suspense>
@@ -286,6 +286,6 @@ export const ConversationPage = () => {
                     onCancelRewrite={() => setRewriteTarget(null)}
                 />
             </Container>
-        </ConversationLayout>
+        </CharacterLayout>
     );
 };

@@ -6,6 +6,7 @@ import {useHashLocation} from "wouter/use-hash-location";
 import {useDb} from "./db/DatabaseProvider.ts";
 import {CharacterEditPage} from "./pages/characters/CharacterEditPage.tsx";
 import {CharacterLorePage} from "./pages/characters/CharacterLorePage.tsx";
+import {CharacterPage} from "./pages/characters/CharacterPage.tsx";
 import {CharactersPage} from "./pages/characters/CharactersPage.tsx";
 import {ConversationPage} from "./pages/conversation/ConversationPage.tsx";
 import {NewConversationPage} from "./pages/conversation/NewConversationPage.tsx";
@@ -32,7 +33,7 @@ export const Application = () => (
                     <Route path="/" component={HomePage} />
                     <Route path="/setup" component={SetupPage} />
                     <Route path="/characters/new" component={CharacterEditPage} />
-                    <Route path="/characters/:characterId" component={CharactersPage} />
+                    <Route path="/characters/:characterId" component={CharacterPage} />
                     <Route path="/characters/:characterId/edit" component={CharacterEditPage} />
                     <Route path="/characters/:characterId/lore" component={CharacterLorePage} />
                     <Route path="/characters/:characterId/new" component={NewConversationPage} />

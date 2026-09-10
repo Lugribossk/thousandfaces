@@ -1,13 +1,13 @@
 import {
     Alert,
-    IconButton,
-    List,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
+    Avatar,
+    Box,
+    Button,
+    Card,
+    CardActionArea,
+    CardContent,
     MenuItem,
     Stack,
-    Tooltip,
     Typography
 } from "@mui/material";
 import {type DragEvent, useState} from "react";
@@ -16,20 +16,58 @@ import {useLocation} from "wouter";
 import {importCharacterCard} from "../../characters/characterCard.ts";
 import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/DatabaseProvider.ts";
+import {StoredImage} from "../../images/StoredImage.tsx";
 import {EmptyState} from "../../ui/EmptyState.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {PlusIcon, SettingsIcon} from "../../ui/icons/Icons.tsx";
-import {PortraitAvatar} from "../PortraitAvatar.tsx";
 
 import {CharacterCreatorDialog} from "./CharacterCreatorDialog.tsx";
 
-const sidebarWidth = 280;
+/** The narrowest a card gets; the grid fits as many as the width allows and stretches them evenly. */
+const cardWidth = 180;
 
-/** The sidebar with every character, where new ones are created, suggested or imported by picking or dropping cards. */
-export const CharacterList = ({selectedId}: {selectedId: string | undefined}) => {
-    const db = useDb("character", "image");
+/**
+ * A character as a portrait plate with the name under it. The plate is always 2:3 and the text always two lines, so the
+ * cards line up whatever the images' proportions, with wider images cropped to the middle and taller ones to the top.
+ */
+const CharacterCard = ({
+    character
+}: {
+    character: {id: string; name: string; subtitle: string; avatarImageId: string | null};
+}) => (
+    <Card>
+        <CardActionArea href={`/characters/${character.id}`} data-testid="character-card">
+            <Box sx={{aspectRatio: "2 / 3", display: "flex"}}>
+                {character.avatarImageId !== null && (
+                    <StoredImage imageId={character.avatarImageId} width="100%" height="100%" align="top" />
+                )}
+                {character.avatarImageId === null && (
+                    <Avatar
+                        variant="square"
+                        sx={{width: "100%", height: "100%", fontSize: "4rem", bgcolor: "primary.main"}}
+                    >
+                        {character.name.trim().charAt(0).toUpperCase()}
+                    </Avatar>
+                )}
+            </Box>
+            <CardContent sx={{py: 1.5}}>
+                <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3}}>
+                    {character.name}
+                </Typography>
+                {/* Kept as a line even when empty, so the cards stay the same height. */}
+                <Typography variant="body2" color="text.secondary" noWrap>
+                    {character.subtitle.trim() === "" ? " " : character.subtitle}
+                </Typography>
+            </CardContent>
+        </CardActionArea>
+    </Card>
+);
+
+/** Every character, where new ones are created, suggested or imported by picking or dropping cards. */
+export const CharacterList = () => {
+    const db = useDb("character", "characterLorebook", "image", "loreEntry", "lorebook");
     const [, navigate] = useLocation();
     const [importError, setImportError] = useState<string | undefined>(undefined);
     const [dropping, setDropping] = useState(false);
@@ -52,7 +90,7 @@ export const CharacterList = ({selectedId}: {selectedId: string | undefined}) =>
         } catch (error) {
             setImportError(errorMessage(error));
         }
-        if (lastId) {
+        if (lastId && files.length === 1) {
             navigate(`/characters/${lastId}`);
         }
     };
@@ -96,14 +134,8 @@ export const CharacterList = ({selectedId}: {selectedId: string | undefined}) =>
                 }
             }}
             onDrop={event => void onDrop(event)}
-            sx={{
-                width: sidebarWidth,
-                flexShrink: 0,
-                borderRight: 1,
-                borderColor: "divider",
-                position: "relative"
-            }}
-            data-testid="character-sidebar"
+            sx={{flexGrow: 1, minHeight: 0, position: "relative"}}
+            data-testid="characters-page"
         >
             {dropping && (
                 <Stack
@@ -127,12 +159,10 @@ export const CharacterList = ({selectedId}: {selectedId: string | undefined}) =>
                 </Stack>
             )}
             <PageHeader title="Characters" variant="h3">
-                <Tooltip title="Settings">
-                    <IconButton href="/settings" data-testid="settings">
-                        <SettingsIcon />
-                    </IconButton>
-                </Tooltip>
-                <DropdownButton icon={<PlusIcon />} align="end" data-testid="add-character">
+                <Button variant="outlined" startIcon={<SettingsIcon />} href="/settings" data-testid="settings">
+                    Settings
+                </Button>
+                <DropdownButton label="Add character" startIcon={<PlusIcon />} align="end" data-testid="add-character">
                     <MenuItem href="/characters/new" data-testid="new-character">
                         New character
                     </MenuItem>
@@ -167,26 +197,18 @@ export const CharacterList = ({selectedId}: {selectedId: string | undefined}) =>
             )}
             {characters.length === 0 && <EmptyState>No characters yet.</EmptyState>}
             {characters.length > 0 && (
-                <ScrollArea padding={1} data-testid="character-list">
-                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
+                <ScrollArea padding={2} data-testid="character-list">
+                    <Box
+                        sx={{
+                            display: "grid",
+                            gridTemplateColumns: `repeat(auto-fill, minmax(${cardWidth}px, 1fr))`,
+                            gap: 2
+                        }}
+                    >
                         {characters.map(character => (
-                            <ListItemButton
-                                key={character.id}
-                                href={`/characters/${character.id}`}
-                                selected={character.id === selectedId}
-                                sx={{borderRadius: 1, py: 1}}
-                            >
-                                <ListItemIcon sx={{minWidth: 52}}>
-                                    <PortraitAvatar imageId={character.avatarImageId} name={character.name} size={40} />
-                                </ListItemIcon>
-                                <ListItemText
-                                    primary={character.name}
-                                    secondary={character.subtitle || undefined}
-                                    slotProps={{primary: {noWrap: true}, secondary: {noWrap: true}}}
-                                />
-                            </ListItemButton>
+                            <CharacterCard key={character.id} character={character} />
                         ))}
-                    </List>
+                    </Box>
                 </ScrollArea>
             )}
         </Stack>

@@ -1,4 +1,4 @@
-import {Alert, Button, CircularProgress, Container, Divider, MenuItem, Stack, Typography} from "@mui/material";
+import {Alert, Box, Button, CircularProgress, Container, MenuItem, Stack, Typography} from "@mui/material";
 import {Suspense, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
@@ -21,8 +21,8 @@ import {Select} from "../../ui/form/Select.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {useForm} from "../../ui/form/useForm.ts";
 import {SparklesIcon, UserIcon} from "../../ui/icons/Icons.tsx";
+import {CharacterLayout} from "../CharacterLayout.tsx";
 
-import {ConversationLayout} from "./ConversationLayout.tsx";
 import {ScenarioCreatorDialog} from "./ScenarioCreatorDialog.tsx";
 
 /**
@@ -42,18 +42,12 @@ export const NewConversationPage = () => {
     const persona = personas.find(entry => entry.id === pickedPersonaId) ?? personas[0];
 
     return (
-        <ConversationLayout
+        <CharacterLayout
             character={character}
             persona={{name: persona?.name ?? fallbackUserName, avatarImageId: persona?.avatarImageId ?? null}}
             backTo={`/characters/${characterId}`}
         >
-            <PageHeader title="New conversation" variant="h3">
-                {/* Shows nothing until the model is known, and nothing at all on failure since the form reports that. */}
-                <Suspense>
-                    <ActiveModelCaption />
-                </Suspense>
-            </PageHeader>
-            {/* Only the form waits for the model, so the header stays put while it loads. Errors go to the app's boundary. */}
+            {/* The form brings its own header, since the Start button in it needs the form. Errors go to the app's boundary. */}
             <Suspense fallback={<CircularProgress sx={{m: "auto"}} />}>
                 <NewConversationForm
                     characterId={characterId}
@@ -61,11 +55,11 @@ export const NewConversationPage = () => {
                     onPickPersona={setPickedPersonaId}
                 />
             </Suspense>
-        </ConversationLayout>
+        </CharacterLayout>
     );
 };
 
-/** Which connection, model and profile the conversation will be started with. */
+/** Which connection, model and profile the conversation will be started with; nothing on failure, the form reports that. */
 const ActiveModelCaption = () => {
     const db = useDb("modelProfile");
     const active = useActiveModel();
@@ -208,6 +202,33 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
 
     return (
         <>
+            <PageHeader
+                title={
+                    // As tall as the header's buttons whatever the font, so the divider lines up with the sidebar's.
+                    <Box
+                        sx={{
+                            flexGrow: 1,
+                            minWidth: 0,
+                            height: 40,
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "center"
+                        }}
+                    >
+                        <Typography variant="h3" sx={{lineHeight: 1.2}}>
+                            New conversation
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" sx={{display: "block", lineHeight: 1.2}}>
+                            Changes to prompts only apply to this conversation.
+                        </Typography>
+                    </Box>
+                }
+            >
+                <ActiveModelCaption />
+                <Button variant="contained" data-testid="start-conversation" {...form.submitButton}>
+                    Start
+                </Button>
+            </PageHeader>
             <ScrollArea padding={2} sx={{scrollbarGutter: "stable"}} data-testid="new-conversation-form">
                 <Container maxWidth="md" disableGutters>
                     <Stack spacing={1}>
@@ -349,17 +370,6 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                     </Stack>
                 </Container>
             </ScrollArea>
-            <Divider />
-            <Container maxWidth="md" disableGutters>
-                <Stack direction="row" spacing={2} sx={{justifyContent: "space-between", alignItems: "center", p: 2}}>
-                    <Typography variant="caption" color="text.secondary">
-                        Changes to prompts only apply to this conversation.
-                    </Typography>
-                    <Button variant="contained" data-testid="start-conversation" {...form.submitButton}>
-                        Start
-                    </Button>
-                </Stack>
-            </Container>
         </>
     );
 };

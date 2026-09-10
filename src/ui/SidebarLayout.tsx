@@ -1,0 +1,42 @@
+import {Stack} from "@mui/material";
+import type {ReactNode} from "react";
+
+import {PageHeader} from "./PageHeader.tsx";
+
+const sidebarWidth = 280;
+const sidebarBorderWidth = 1;
+/** What is left for the sidebar's content, since the width includes the border. */
+export const sidebarInnerWidth = sidebarWidth - sidebarBorderWidth;
+
+export type SidebarLayoutProps = {
+    /** The sidebar header's title. */
+    title: string;
+    /** Where the sidebar header's back button goes. No button without it. */
+    backTo?: string;
+    /** Shown at the trailing edge of the sidebar header. */
+    headerActions?: ReactNode;
+    /** The sidebar below its header, e.g. a ScrollArea with a list. */
+    sidebar: ReactNode;
+    sidebarTestId?: string;
+    /** The main column: its own header, content and whatever sits under it. */
+    children: ReactNode;
+};
+
+/**
+ * A fixed sidebar with a header beside the main column. The sidebar has the header with the back button, so the header in
+ * the main column only needs the page's own title, and the two line up at the same height.
+ */
+export const SidebarLayout = ({title, backTo, headerActions, sidebar, sidebarTestId, children}: SidebarLayoutProps) => (
+    <Stack direction="row" sx={{flexGrow: 1, minHeight: 0}}>
+        <Stack
+            sx={{width: sidebarWidth, flexShrink: 0, borderRight: sidebarBorderWidth, borderColor: "divider"}}
+            data-testid={sidebarTestId}
+        >
+            <PageHeader title={title} backTo={backTo} variant="h3">
+                {headerActions}
+            </PageHeader>
+            {sidebar}
+        </Stack>
+        <Stack sx={{flexGrow: 1, minWidth: 0}}>{children}</Stack>
+    </Stack>
+);
