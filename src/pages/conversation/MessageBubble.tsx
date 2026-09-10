@@ -40,7 +40,7 @@ type MessageBubbleProps = {
     entry: PathEntry;
     /** Disables the controls that would start or change a generation, since only one reply is generated at a time. */
     busy: boolean;
-    /** The last message shows its controls in full, the others dim them until hovered. */
+    /** The last message always shows its controls, the others only while hovered. */
     latest: boolean;
     /** For showing the name macros resolved. The stored text keeps them. */
     names: MacroNames;
@@ -88,11 +88,9 @@ export const MessageBubble = memo(
         // The greeting is the root of the conversation: nothing to regenerate it from, and deleting it would empty the tree.
         const isRoot = message.parentId === null;
         const editing = draft !== undefined;
-        // Controls on older messages are kept quiet at the disabled opacity, lighting up on hover. Disabled ones already
-        // have that opacity, so putting it on the enabled ones keeps the row even instead of compounding on a dimmed row.
-        const dim = !latest && !editing;
-        const quiet = (disabled: boolean) =>
-            dim && !disabled ? {opacity: theme.palette.action.disabledOpacity, "&:hover": {opacity: 1}} : {};
+        // Older messages keep their controls out of sight until the mouse is over the message or a control has focus.
+        // The row keeps its height either way, so hovering does not shift the messages below.
+        const hideControls = !latest && !editing;
 
         const saveEdit = () => {
             const content = draft?.trim() ?? "";
@@ -106,7 +104,13 @@ export const MessageBubble = memo(
         };
 
         return (
-            <Stack spacing={0.25} sx={{width: "100%"}}>
+            <Stack
+                spacing={0.25}
+                sx={{
+                    width: "100%",
+                    "&:hover .message-controls, &:focus-within .message-controls": {opacity: 1}
+                }}
+            >
                 <Typography
                     variant="caption"
                     color="text.secondary"
@@ -191,7 +195,18 @@ export const MessageBubble = memo(
                         )}
                     </Paper>
                 )}
-                <Stack direction="row" sx={{alignItems: "center"}} data-testid="message-controls">
+                <Stack
+                    direction="row"
+                    className="message-controls"
+                    sx={{
+                        alignItems: "center",
+                        // Tighter buttons than the default small ones, so the row takes less of the space between messages.
+                        "& .MuiIconButton-root": {p: 0.5},
+                        opacity: hideControls ? 0 : 1,
+                        transition: theme.transitions.create("opacity", {duration: theme.transitions.duration.shorter})
+                    }}
+                    data-testid="message-controls"
+                >
                     {editing && (
                         <>
                             <Tooltip title="Save">
@@ -213,7 +228,6 @@ export const MessageBubble = memo(
                             index={index}
                             count={siblings.length}
                             onChange={target => onSwipe(siblings[target]!)}
-                            dim={dim}
                             testId="swipe"
                         />
                     )}
@@ -223,7 +237,6 @@ export const MessageBubble = memo(
                             size="small"
                             onClick={() => setDraft(message.content ?? "")}
                             disabled={busy || pending}
-                            sx={quiet(busy || pending)}
                             data-testid="edit-message"
                         >
                             <PencilIcon fontSize="inherit" />
@@ -236,7 +249,6 @@ export const MessageBubble = memo(
                             size="small"
                             onClick={() => actions.current.rewrite(message)}
                             disabled={busy || pending || message.content === null}
-                            sx={quiet(busy || pending || message.content === null)}
                             data-testid="rewrite-message"
                         >
                             <WandSparklesIcon fontSize="inherit" />
@@ -250,7 +262,6 @@ export const MessageBubble = memo(
                             size="small"
                             onClick={onRegenerate}
                             disabled={busy}
-                            sx={quiet(busy)}
                             data-testid="regenerate"
                         >
                             {fromUser ? (
@@ -278,7 +289,7 @@ export const MessageBubble = memo(
                             size="small"
                             onClick={onDelete}
                             disabled={busy}
-                            sx={{ml: "auto", ...quiet(busy)}}
+                            sx={{ml: "auto"}}
                             data-testid="delete-message"
                         >
                             <Trash2Icon fontSize="inherit" />

@@ -20,6 +20,7 @@ import {MemoriesDialog} from "../MemoriesDialog.tsx";
 import {ActiveModelBanner} from "./ActiveModelBanner.tsx";
 import {ContextUsage} from "./ContextUsage.tsx";
 import {ConversationComposer} from "./ConversationComposer.tsx";
+import {EditPromptDialog} from "./EditPromptDialog.tsx";
 import {type MessageActions, MessageBubble, noMemories} from "./MessageBubble.tsx";
 import {PromptInspectorDialog} from "./PromptInspectorDialog.tsx";
 import {RenameConversationDialog} from "./RenameConversationDialog.tsx";
@@ -122,6 +123,7 @@ export const ConversationPage = () => {
     const [renaming, setRenaming] = useState(false);
     const [showingMemories, setShowingMemories] = useState(false);
     const [inspectingPrompt, setInspectingPrompt] = useState(false);
+    const [editingPrompt, setEditingPrompt] = useState(false);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     /** The message the composer's next send will rewrite, or null for normal chatting. */
     const [rewriteTarget, setRewriteTarget] = useState<Selectable<Message> | null>(null);
@@ -192,6 +194,9 @@ export const ConversationPage = () => {
                     <MenuItem onClick={() => setInspectingPrompt(true)} data-testid="inspect-prompt">
                         Inspect prompt
                     </MenuItem>
+                    <MenuItem onClick={() => setEditingPrompt(true)} data-testid="edit-prompt">
+                        Edit prompt
+                    </MenuItem>
                     <MenuItem onClick={() => setRenaming(true)} data-testid="rename-conversation">
                         Rename conversation
                     </MenuItem>
@@ -216,6 +221,7 @@ export const ConversationPage = () => {
                     onClose={() => setInspectingPrompt(false)}
                 />
             )}
+            {editingPrompt && <EditPromptDialog conversation={conversation} onClose={() => setEditingPrompt(false)} />}
             {renaming && (
                 <RenameConversationDialog
                     conversationId={conversationId}
@@ -257,7 +263,7 @@ export const ConversationPage = () => {
                 data-testid="messages"
             >
                 <Container maxWidth="md" disableGutters>
-                    <Stack spacing={1.5}>
+                    <Stack spacing={0}>
                         {path.map(entry => (
                             <MessageBubble
                                 key={entry.message.id}
