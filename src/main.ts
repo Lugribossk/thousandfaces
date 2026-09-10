@@ -175,7 +175,7 @@ void app.whenReady().then(async () => {
             const {pathname} = new URL(request.url);
             const file = path.join(rendererDir, pathname === "/" ? "index.html" : pathname);
             // Only files under the renderer folder, in case of a path with .. in it.
-            if (!path.resolve(file).startsWith(rendererDir)) {
+            if (!path.resolve(file).startsWith(rendererDir + path.sep)) {
                 return new Response("Not found", {status: 404});
             }
             return net.fetch(pathToFileURL(file).toString());

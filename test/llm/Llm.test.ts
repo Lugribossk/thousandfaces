@@ -470,7 +470,7 @@ describe("Llm", () => {
             expect(memories()).toHaveLength(1);
         });
 
-        it("does not loop when the continuation only calls the tool again", async () => {
+        it("gives up with an error when the continuations only call the tool again", async () => {
             const userId = insertMessage("user", "My name is Bo.");
             const onlyTool = () =>
                 fauxAssistantMessage([fauxToolCall("remember", {content: "The user's name is Bo."})], {
@@ -482,7 +482,7 @@ describe("Llm", () => {
 
             const reply = replies()[0]!;
             expect(reply.content).toBeNull();
-            expect(reply.error).toBeNull();
+            expect(reply.error).toBe("The model only called tools and wrote no text.");
             expect(memories()).toHaveLength(3);
         });
 

@@ -163,6 +163,8 @@ export class Llm {
                 request.activate ?? true
             );
         }
+        // Kept up to date by stream(), so an exception part way keeps what was streamed instead of wiping it.
+        const progress = {text: existing};
         const abort = new AbortController();
         this.current = {generation: {conversationId, messageId}, abort};
         this.notify();
@@ -183,12 +185,12 @@ export class Llm {
                     continue: request.continuing === true
                 }
             );
-            await this.stream(messageId, existing, resolved, context, connection!, conversation, abort.signal);
+            await this.stream(messageId, progress, resolved, context, connection!, conversation, abort.signal);
         } catch (error) {
             const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
             log.warn("Generating reply {messageId} failed: {message}", {messageId, message, error});
             this.activeModel.forget();
-            this.finish(messageId, {...existing, error: message});
+            this.finish(messageId, {...progress.text, error: message});
         } finally {
             this.current = undefined;
             this.notify();
@@ -217,10 +219,12 @@ export class Llm {
         const context: Context = {systemPrompt, messages: [{role: "user", content: prompt, timestamp: Date.now()}]};
         resolved.prepare?.(context);
         const startedAt = Date.now();
-        promptLog.trace("Completion with {model}:\n{prompt}", {
-            model: resolved.model.id,
-            prompt: describeContext(context)
-        });
+        if (promptLog.isEnabledFor("trace")) {
+            promptLog.trace("Completion with {model}:\n{prompt}", {
+                model: resolved.model.id,
+                prompt: describeContext(context)
+            });
+        }
         const events = this.models.streamSimple(resolved.model, context, {
             signal,
             apiKey: connection.apiKey ?? undefined,
@@ -310,14 +314,15 @@ export class Llm {
 
     private async stream(
         messageId: string,
-        /** What the message held before, which the streamed text is appended to. Empty for a fresh reply. */
-        existing: ExistingText,
+        /** Holds what the message had before, which the streamed text is appended to. Empty for a fresh reply. */
+        progress: {text: ExistingText},
         {model}: ResolvedModel,
         context: Context,
         connection: Selectable<Connection>,
         conversation: Selectable<Conversation>,
         signal: AbortSignal
     ): Promise<void> {
+        const existing = progress.text;
         let streamed = "";
         let streamedThinking = "";
         let responseModel = model.id;
@@ -329,6 +334,7 @@ export class Llm {
             thinking: [existing.thinking, streamedThinking].filter(part => part !== "").join("\n\n")
         });
         const scheduleFlush = () => {
+            progress.text = text();
             this.flushTimer ??= setTimeout(() => {
                 this.flushTimer = undefined;
                 const {content, thinking} = text();
@@ -350,16 +356,18 @@ export class Llm {
             samplingParams: parseSamplingParams(conversation.samplingParams)
         };
         const request = () => {
-            promptLog.trace("Reply {messageId} with {model} {options}:\n{prompt}", {
-                messageId,
-                model: model.id,
-                options: {
-                    reasoning: options.reasoning,
-                    temperature: options.temperature,
-                    samplingParams: options.samplingParams
-                },
-                prompt: describeContext(context)
-            });
+            if (promptLog.isEnabledFor("trace")) {
+                promptLog.trace("Reply {messageId} with {model} {options}:\n{prompt}", {
+                    messageId,
+                    model: model.id,
+                    options: {
+                        reasoning: options.reasoning,
+                        temperature: options.temperature,
+                        samplingParams: options.samplingParams
+                    },
+                    prompt: describeContext(context)
+                });
+            }
             return this.models.streamSimple(model, context, options);
         };
         // Loops only when the model ends a turn with tool calls and no prose, to give it a go at the prose.
@@ -378,7 +386,8 @@ export class Llm {
                     case "done": {
                         responseModel = event.message.responseModel ?? event.message.model;
                         const results = runTools(this.db, messageId, conversation.characterId, event.message);
-                        if (results.length > 0 && streamed === "" && toolContinuations < maxToolContinuations) {
+                        const onlyTools = results.length > 0 && streamed === "";
+                        if (onlyTools && toolContinuations < maxToolContinuations) {
                             toolContinuations++;
                             log.debug("Reply {messageId} only called tools, continuing ({continuations})", {
                                 messageId,
@@ -399,7 +408,12 @@ export class Llm {
                                 stopReason: event.message.stopReason
                             }
                         );
-                        this.finish(messageId, {...text(), model: responseModel, usage: toUsage(event.message)});
+                        this.finish(messageId, {
+                            ...text(),
+                            model: responseModel,
+                            usage: toUsage(event.message),
+                            error: onlyTools ? "The model only called tools and wrote no text." : undefined
+                        });
                         break;
                     }
                     case "error": {

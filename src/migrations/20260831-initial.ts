@@ -66,6 +66,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .on("character_image")
             .column("character_id")
             .execute();
+        await tx.schema.createIndex("character_image_image_id_idx").on("character_image").column("image_id").execute();
 
         await tx.schema
             .createTable("greeting")
@@ -183,6 +184,11 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .column("character_id")
             .execute();
         await tx.schema.createIndex("conversation_persona_id_idx").on("conversation").column("persona_id").execute();
+        await tx.schema
+            .createIndex("conversation_active_leaf_id_idx")
+            .on("conversation")
+            .column("active_leaf_id")
+            .execute();
 
         await tx.schema
             .createTable("connection")
@@ -279,6 +285,13 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .columns(["conversation_id", "created_at"])
             .execute();
         await tx.schema.createIndex("message_parent_id_idx").on("message").column("parent_id").execute();
+        await tx.schema.createIndex("message_connection_id_idx").on("message").column("connection_id").execute();
+        await tx.schema
+            .createIndex("message_attachment_image_id_idx")
+            .on("message")
+            .column("attachment_image_id")
+            .execute();
+        await tx.schema.createIndex("message_shown_image_id_idx").on("message").column("shown_image_id").execute();
 
         await tx.schema
             .createTable("memory")
