@@ -4,22 +4,27 @@ import {useEffect, useState} from "react";
 
 import type {Connection} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
-import {hostedModels, providerInfo, providerLabel} from "../../llm/connections.ts";
-import {type LlamacppModel, probeLlamacpp} from "../../llm/llamacpp.ts";
+import {hostedModels, localServer, providerInfo, providerLabel} from "../../llm/connections.ts";
+import type {LocalModel} from "../../llm/localServer.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
 import {Select} from "../../ui/form/Select.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {Trash2Icon} from "../../ui/icons/Icons.tsx";
 
+import {ModelPicker} from "./ModelPicker.tsx";
+
 const probeDelayMs = 500;
 
-/** Asks the connection's llama.cpp server what it offers, a moment after the URL last changed since typing saves as it goes. */
-const useLlamacppModels = (connection: Selectable<Connection>): LlamacppModel[] => {
-    const [offered, setOffered] = useState<LlamacppModel[]>([]);
+/** Asks the connection's local server what it offers, a moment after the URL last changed since typing saves as it goes. */
+const useLocalModels = (connection: Selectable<Connection>): LocalModel[] => {
+    const [offered, setOffered] = useState<LocalModel[]>([]);
     const {provider, baseUrl} = connection;
+    // Only where a model has to be picked; a single-model server has nothing to offer the card.
+    const picksModel = providerInfo[provider]?.fields.includes("model") ?? false;
+    const probe = localServer(provider)?.probe;
     useEffect(() => {
-        if (provider !== "llamacpp" || !baseUrl) {
+        if (!probe || !picksModel || !baseUrl) {
             // Clearing what an earlier URL offered is part of syncing with the server, not derivable during render.
             // oxlint-disable-next-line react/set-state-in-effect
             setOffered([]);
@@ -27,7 +32,7 @@ const useLlamacppModels = (connection: Selectable<Connection>): LlamacppModel[] 
         }
         const controller = new AbortController();
         const timer = setTimeout(() => {
-            probeLlamacpp(baseUrl, controller.signal).then(setOffered, () => {
+            probe(baseUrl, controller.signal).then(setOffered, () => {
                 if (!controller.signal.aborted) {
                     setOffered([]);
                 }
@@ -37,7 +42,7 @@ const useLlamacppModels = (connection: Selectable<Connection>): LlamacppModel[] 
             clearTimeout(timer);
             controller.abort();
         };
-    }, [provider, baseUrl]);
+    }, [probe, picksModel, baseUrl]);
     return offered;
 };
 
@@ -46,7 +51,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
     const db = useDb("connection", "setting");
     const fields = providerInfo[connection.provider]?.fields ?? [];
     const models = hostedModels(connection.provider);
-    const serverModels = useLlamacppModels(connection);
+    const serverModels = useLocalModels(connection);
 
     const update = (values: Partial<Selectable<Connection>>) =>
         db.run(db.query.updateTable("connection").set(values).where("id", "=", connection.id));
@@ -95,7 +100,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                     {fields.includes("baseUrl") && (
                         <TextField
                             label="Server URL"
-                            placeholder="http://localhost:9931"
+                            placeholder={localServer(connection.provider)?.defaultUrls[0]}
                             value={connection.baseUrl ?? ""}
                             onChange={baseUrl => update({baseUrl: baseUrl || null})}
                             fullWidth
@@ -118,19 +123,12 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                         </Select>
                     )}
                     {fields.includes("model") && models && (
-                        <Select
-                            label="Model"
+                        <ModelPicker
+                            models={models}
                             value={connection.model ?? ""}
                             onChange={model => update({model: model || null})}
-                            placeholder="Pick a model"
                             testId="connection-model"
-                        >
-                            {models.map(model => (
-                                <MenuItem key={model.id} value={model.id}>
-                                    {model.name}
-                                </MenuItem>
-                            ))}
-                        </Select>
+                        />
                     )}
                     {fields.includes("apiKey") && (
                         <TextField

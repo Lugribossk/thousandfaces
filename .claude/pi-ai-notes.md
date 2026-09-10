@@ -11,5 +11,14 @@ Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, la
 - Tools work through `streamSimple` by putting them on `Context.tools`; no `compat` flag is needed for llama.cpp, and the thinking chat-template kwargs keep working alongside them. Tool calls arrive as `toolCall` blocks on the final message with parsed `arguments`. When a response has several calls, their `toolcall_delta` events interleave, so never concatenate deltas across calls; key them by `contentIndex` or just use the final message.
 - `thinking_end` can arrive after `text_start` and `toolcall_start`, so it is not a phase boundary.
 - No prefill of any kind (checked 2026-09-07). A trailing assistant message in the context is sent as a normal chat message, with its thinking as `reasoning_content` for llama.cpp, but the chat endpoint starts a fresh turn after it rather than continuing it. Thinking prefill would need a raw `/completion` transport, which could be registered as a custom API provider to reuse the stream events, at the cost of tool calls.
+- KoboldCpp (1.120, checked 2026-09-10 against gemma-4-31B-it) works through `openAICompletionsApi()` with exactly the llama.cpp
+  model shape: `chat_template_kwargs: {enable_thinking: {$var: "thinking.enabled"}}` is honored, thinking comes back as
+  `reasoning_content` and reaches pi-ai as `thinking_delta`, and `stream_options.include_usage` is answered. It ignores
+  `reasoning_effort` and the native `think` flag, so the chat-template kwarg is the only way to toggle thinking; without it
+  the model writes its reasoning into the prose instead. This needs the server's jinja templating, which
+  `/api/extra/version` reports as `jinja: true`.
+- A past assistant turn's `reasoning_content` is dropped when KoboldCpp renders the prompt: the same prompt token count
+  with and without it. Thinking folded into the message text is not, and costs its full length, so stored thinking has to
+  stay in the thinking channel. Not measured against llama.cpp yet.
 - OpenCode Go (`opencodeGoProvider()`) works through `streamSimple` with the connection's key in the stream options like the others, but its API sends no CORS headers, so a browser origin cannot call it without main rewriting the response headers, see `main.ts`. Its `/v1/models` listing also answers 200 for a bad key, so a key can only be checked with an actual completion.
 - `fauxProvider()` keeps a response queue per handle, so the handle must be reused across requests. Responses can be factories receiving the `Context`, which is handy for asserting what was sent.

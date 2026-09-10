@@ -193,6 +193,16 @@ export const testData = (db: Database): void => {
             .insertInto("connection")
             .values({name: "llama.cpp", provider: "llamacpp", baseUrl: "http://localhost:9931", vision: 1})
     );
+    db.run(
+        db.query
+            .insertInto("connection")
+            .values({name: "KoboldCpp", provider: "koboldcpp", baseUrl: "http://localhost:5001", thinking: 1})
+    );
+    db.run(
+        db.query
+            .insertInto("connection")
+            .values({name: "OpenRouter", provider: "openrouter", model: "z-ai/glm-5", thinking: 1})
+    );
     // Pinned so screenshots do not depend on the machine's light or dark setting, which the first start would follow.
     const {id: darkThemeId} = db.findUnique(db.query.selectFrom("theme").select("id").where("name", "=", "Dark"));
     db.run(

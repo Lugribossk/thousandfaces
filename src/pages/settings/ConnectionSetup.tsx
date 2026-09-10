@@ -11,13 +11,13 @@ import {
     Typography
 } from "@mui/material";
 import type {Selectable} from "kysely";
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 
 import {errorMessage} from "../../data/errors.ts";
 import type {Connection} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
-import {hostedModels, providerInfo, providerLabel} from "../../llm/connections.ts";
-import {defaultLlamacppUrls, type LlamacppModel, probeLlamacpp} from "../../llm/llamacpp.ts";
+import {hostedModels, localServer, providerInfo, providerLabel} from "../../llm/connections.ts";
+import type {LocalModel, LocalServer} from "../../llm/localServer.ts";
 import {useActiveModelStore} from "../../llm/useActiveModel.ts";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
 import {FieldRow} from "../../ui/form/FieldRow.tsx";
@@ -26,8 +26,12 @@ import {TextField} from "../../ui/form/TextField.tsx";
 import {useForm} from "../../ui/form/useForm.ts";
 import {ArrowLeftIcon} from "../../ui/icons/Icons.tsx";
 
+import {ModelPicker} from "./ModelPicker.tsx";
+
 const descriptions: Record<string, string> = {
     llamacpp: "A llama.cpp server on this machine or one nearby. Free, private, and as fast as your hardware.",
+    koboldcpp: "A KoboldCpp server on this machine or one nearby, serving the one model it was started with.",
+    openrouter: "Hundreds of models from every vendor behind one API key, billed per token.",
     faux: "Canned replies, for trying the app out without a model."
 };
 const hostedDescription = "Hosted models, paid for with an API key.";
@@ -87,9 +91,10 @@ const ConnectionForm = ({
     const activeModel = useActiveModelStore();
     const fields = providerInfo[provider]?.fields ?? [];
     const models = hostedModels(provider);
+    const server = localServer(provider);
     const apiKeyNote = apiKeyNotes[provider];
-    /** What the chosen llama.cpp server offers; with several, one has to be picked. */
-    const [serverModels, setServerModels] = useState<LlamacppModel[]>([]);
+    /** What the chosen local server offers; with several, one has to be picked. */
+    const [serverModels, setServerModels] = useState<LocalModel[]>([]);
     // Decided up front so the test runs against the very row that gets saved.
     const [id] = useState(() => crypto.randomUUID());
 
@@ -149,43 +154,42 @@ const ConnectionForm = ({
                 {providerLabel(provider)}
             </Button>
             <TextField label="Name" fullWidth testId="connection-name" {...form.field("name")} />
-            {fields.includes("baseUrl") && (
-                <LlamacppServers
+            {server && (
+                <LocalServers
+                    server={server}
                     {...form.field("baseUrl")}
                     onFound={offered => {
                         setServerModels(offered);
                         // A single model is left unnamed, so the connection follows whatever the server loads next time.
                         const picked = offered.length === 1 ? offered[0] : undefined;
-                        form.setValues({model: "", vision: picked ? canSeeImages(picked) : form.values.vision});
+                        form.setValues({
+                            model: "",
+                            vision: picked ? canSeeImages(picked) : form.values.vision,
+                            thinking: picked?.thinking ?? form.values.thinking
+                        });
                     }}
                 />
             )}
-            {fields.includes("baseUrl") && serverModels.length > 1 && (
+            {fields.includes("model") && !models && serverModels.length > 1 && (
                 <Select
                     label="Model"
                     placeholder="Pick a model"
                     testId="connection-model"
                     {...form.field("model")}
                     onChange={name => {
-                        const picked = serverModels.find(model => llamacppModelName(model) === name);
+                        const picked = serverModels.find(model => localModelName(model) === name);
                         form.setValues({model: name, vision: picked ? canSeeImages(picked) : form.values.vision});
                     }}
                 >
                     {serverModels.map(model => (
-                        <MenuItem key={model.id} value={llamacppModelName(model)}>
+                        <MenuItem key={model.id} value={localModelName(model)}>
                             {model.alias ? `${model.alias} (${model.id})` : model.id}
                         </MenuItem>
                     ))}
                 </Select>
             )}
             {fields.includes("model") && models && (
-                <Select label="Model" placeholder="Pick a model" testId="connection-model" {...form.field("model")}>
-                    {models.map(model => (
-                        <MenuItem key={model.id} value={model.id}>
-                            {model.name}
-                        </MenuItem>
-                    ))}
-                </Select>
+                <ModelPicker models={models} testId="connection-model" {...form.field("model")} />
             )}
             {fields.includes("apiKey") && apiKeyNote && (
                 <Alert severity="info" data-testid="api-key-note">
@@ -241,19 +245,20 @@ const ConnectionForm = ({
  * The alias when there is one, since the server takes either and the alias is what the model profile patterns are written
  * for; a router's full id like unsloth/gemma-4-12b-it-GGUF:Q5_K_XL matches none of them.
  */
-const llamacppModelName = (model: LlamacppModel): string => model.alias ?? model.id;
+const localModelName = (model: LocalModel): string => model.alias ?? model.id;
 
 /** What the server says, or a rough guess from the model id for servers that do not say. */
-const canSeeImages = (model: LlamacppModel): boolean =>
+const canSeeImages = (model: LocalModel): boolean =>
     model.vision ?? /vl|vision|gemma-?[34]|llava|pixtral/i.test(model.id);
 
-type Probe = {url: string; state: "probing" | LlamacppModel[] | {error: string}};
+type Probe = {url: string; state: "probing" | LocalModel[] | {error: string}};
 
 /**
- * Looks for llama.cpp on the usual ports and shows what each has loaded, so picking one fills in the URL. A URL typed
+ * Looks for the server on the usual ports and shows what each has loaded, so picking one fills in the URL. A URL typed
  * into the field is checked on request too.
  */
-const LlamacppServers = ({
+const LocalServers = ({
+    server,
     value,
     onChange,
     onFound,
@@ -261,36 +266,40 @@ const LlamacppServers = ({
     error,
     helperText
 }: {
+    server: LocalServer;
     value: string;
     onChange: (value: string) => void;
     /** Called with what the server at the picked URL offers. */
-    onFound: (offered: LlamacppModel[]) => void;
+    onFound: (offered: LocalModel[]) => void;
     disabled: boolean;
     error?: boolean;
     helperText?: string;
 }) => {
-    const [probes, setProbes] = useState<Probe[]>(() => defaultLlamacppUrls.map(url => ({url, state: "probing"})));
+    const [probes, setProbes] = useState<Probe[]>(() => server.defaultUrls.map(url => ({url, state: "probing"})));
 
     /** Asks the server and records the answer against its row, which is already shown as probing. */
-    const ask = (url: string) =>
-        void probeLlamacpp(url).then(
-            offered =>
-                setProbes(previous => previous.map(entry => (entry.url === url ? {url, state: offered} : entry))),
-            (cause: unknown) =>
-                setProbes(previous =>
-                    previous.map(entry => (entry.url === url ? {url, state: {error: errorMessage(cause)}} : entry))
-                )
-        );
+    const ask = useCallback(
+        (url: string) =>
+            void server.probe(url).then(
+                offered =>
+                    setProbes(previous => previous.map(entry => (entry.url === url ? {url, state: offered} : entry))),
+                (cause: unknown) =>
+                    setProbes(previous =>
+                        previous.map(entry => (entry.url === url ? {url, state: {error: errorMessage(cause)}} : entry))
+                    )
+            ),
+        [server]
+    );
     const probe = (url: string) => {
         setProbes(previous => [...previous.filter(entry => entry.url !== url), {url, state: "probing"}]);
         ask(url);
     };
     // Once, for the default servers, which start out as probing; the field's button probes the rest.
     useEffect(() => {
-        for (const url of defaultLlamacppUrls) {
+        for (const url of server.defaultUrls) {
             ask(url);
         }
-    }, []);
+    }, [ask, server.defaultUrls]);
 
     const pick = (entry: Probe) => {
         onChange(entry.url);
@@ -301,7 +310,7 @@ const LlamacppServers = ({
 
     return (
         <Stack spacing={1}>
-            <List disablePadding dense data-testid="llamacpp-servers">
+            <List disablePadding dense data-testid="local-servers">
                 {probes.map(entry => (
                     <ListItemButton
                         key={entry.url}
@@ -317,7 +326,7 @@ const LlamacppServers = ({
             <FieldRow>
                 <TextField
                     label="Server URL"
-                    placeholder="http://localhost:9931"
+                    placeholder={server.defaultUrls[0]}
                     value={value}
                     onChange={onChange}
                     onSubmit={() => probe(value)}
@@ -338,7 +347,7 @@ const LlamacppServers = ({
                 </Button>
             </FieldRow>
             <Typography variant="caption" color="text.secondary">
-                Start llama.cpp with llama-server and it shows up here. A model with a vision projector can see images.
+                {server.hint}
             </Typography>
         </Stack>
     );
@@ -354,7 +363,7 @@ const describeProbe = ({state}: Probe): string => {
     const [model] = state;
     if (model && state.length === 1) {
         const context = model.contextWindow ? `${model.contextWindow.toLocaleString()} tokens of context` : "";
-        return [model.id, context].filter(part => part).join(", ");
+        return [localModelName(model), context].filter(part => part).join(", ");
     }
-    return `${state.length} models: ${state.map(offered => offered.alias ?? offered.id).join(", ")}`;
+    return `${state.length} models: ${state.map(localModelName).join(", ")}`;
 };

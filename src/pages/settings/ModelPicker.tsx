@@ -1,0 +1,68 @@
+import type {Api, Model} from "@earendil-works/pi-ai";
+import {Autocomplete, TextField, Typography} from "@mui/material";
+
+/** OpenRouter's names and ids differ enough that we should match on both. */
+const matches = (model: Model<Api>, query: string): boolean => {
+    const needle = query.trim().toLowerCase();
+    return !needle || model.name.toLowerCase().includes(needle) || model.id.toLowerCase().includes(needle);
+};
+
+/**
+ * Picks one of a hosted provider's models, with a filter box since OpenRouter's catalog runs to hundreds.
+ */
+export const ModelPicker = ({
+    models,
+    value,
+    onChange,
+    disabled,
+    error,
+    helperText,
+    testId
+}: {
+    models: readonly Model<Api>[];
+    /** The model id, empty when none is picked yet. */
+    value: string;
+    onChange: (modelId: string) => void;
+    disabled?: boolean;
+    error?: boolean;
+    helperText?: string;
+    testId?: string;
+    /** Taken so a form field can be spread on, and ignored: the enter key picks the highlighted model. */
+    onSubmit?: () => void;
+}) => (
+    <Autocomplete
+        options={models}
+        value={models.find(model => model.id === value) ?? null}
+        onChange={(_event, model) => onChange(model?.id ?? "")}
+        disabled={disabled}
+        getOptionLabel={model => model.name}
+        filterOptions={(options, {inputValue}) => options.filter(model => matches(model, inputValue))}
+        renderOption={({key, ...props}, model) => (
+            <li key={key} {...props}>
+                <div>
+                    {model.name}
+                    <Typography variant="caption" color="text.secondary" component="div">
+                        {model.id}
+                    </Typography>
+                </div>
+            </li>
+        )}
+        renderInput={params => (
+            <TextField
+                {...params}
+                label="Model"
+                placeholder="Pick a model"
+                error={error}
+                helperText={helperText}
+                slotProps={{
+                    ...params.slotProps,
+                    htmlInput: {...params.slotProps.htmlInput, "data-testid": testId}
+                }}
+            />
+        )}
+        size="small"
+        fullWidth
+        autoHighlight
+        openOnFocus
+    />
+);
