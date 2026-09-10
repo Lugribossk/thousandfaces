@@ -1,5 +1,5 @@
 /**
- * The separators cards in the wild use to tack a title or scenario name onto the character's name, first match wins:
+ * Cards sometimes use separators to add a title or scenario name onto the character's name:
  * "Name | Title" and "Name || Title", "Name - Title" with the spaces on both sides so hyphenated names stay whole,
  * "Name — Title" with an em or en dash and any spacing, "Name [Title]" and "Name (Title)". A comma is not one, since
  * "A, B and C" is how multi-character cards are named.
@@ -11,7 +11,7 @@ const separators = [
     /^(.+?)\s*\((.+)\)$/
 ];
 
-/** Splits a card's name into the character's name and the subtitle tacked onto it, if any. */
+/** Splits a card's name into the character's name and the subtitle added onto it, if any. */
 export const splitCardName = (cardName: string): {name: string; subtitle: string} => {
     const trimmed = cardName.trim();
     for (const separator of separators) {
@@ -26,6 +26,6 @@ export const splitCardName = (cardName: string): {name: string; subtitle: string
     return {name: trimmed, subtitle: ""};
 };
 
-/** The name as it goes back into a card, with the subtitle after the most common separator. */
+/** The name as it goes back into a card, with the subtitle after a separator. */
 export const joinCardName = (name: string, subtitle: string): string =>
     subtitle.trim() === "" ? name : `${name} | ${subtitle.trim()}`;

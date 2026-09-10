@@ -2,8 +2,8 @@ import {Card, CardContent, IconButton, Stack, Tooltip} from "@mui/material";
 import type {Selectable} from "kysely";
 import {useState} from "react";
 
-import {useDb} from "../../db/DatabaseProvider.ts";
 import type {ModelProfile} from "../../db/schema.ts";
+import {useDb} from "../../db/useDb.ts";
 import {parseSamplingParams} from "../../prompt/samplingParams.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";

@@ -1,9 +1,9 @@
-import {useDb} from "../db/DatabaseProvider.ts";
+import {useDb} from "../db/useDb.ts";
 
 /** Image rows never change once inserted, so the object URL can be kept for as long as the app runs. */
 const imageUrls = new Map<string, string>();
 
-export type StoredImageProps = {
+type StoredImageProps = {
     imageId: string;
     /** Pixels, or a CSS length like "100%" to fill the parent. */
     width: number | string;

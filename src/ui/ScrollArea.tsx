@@ -1,7 +1,7 @@
 import {Stack, type StackProps} from "@mui/material";
 import type {Ref} from "react";
 
-export type ScrollAreaProps = StackProps & {
+type ScrollAreaProps = StackProps & {
     ref?: Ref<HTMLDivElement>;
     /** Padding around the content in spacing units. */
     padding?: number;

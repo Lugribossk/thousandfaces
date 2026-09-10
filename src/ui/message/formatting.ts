@@ -4,7 +4,7 @@
  */
 export type SpanKind = "narration" | "dialog" | "action" | "emphasis";
 
-export type Span = {kind: SpanKind; text: string};
+type Span = {kind: SpanKind; text: string};
 
 /**
  * Splits the text into styled spans. The quotes stay as part of the speech since they are punctuation, while the

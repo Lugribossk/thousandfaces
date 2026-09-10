@@ -2,10 +2,10 @@ import {Alert, Button} from "@mui/material";
 import type {Selectable} from "kysely";
 
 import {dbNow} from "../../data/timestamps.ts";
-import {useDb} from "../../db/DatabaseProvider.ts";
 import type {Message} from "../../db/schema.ts";
+import {useDb} from "../../db/useDb.ts";
 import {storeImageFile} from "../../images/storeImageFile.ts";
-import {useLlm} from "../../llm/LlmProvider.ts";
+import {useLlm} from "../../llm/useLlm.ts";
 import {WandSparklesIcon} from "../../ui/icons/Icons.tsx";
 
 import {type Attachment, Composer} from "./Composer.tsx";

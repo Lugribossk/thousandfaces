@@ -2,7 +2,7 @@ import {Alert, Button, Divider, IconButton, MenuItem, Stack, Tooltip, Typography
 import {useState} from "react";
 
 import {errorMessage} from "../../data/errors.ts";
-import {useDb} from "../../db/DatabaseProvider.ts";
+import {useDb} from "../../db/useDb.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {FieldRow} from "../../ui/form/FieldRow.tsx";

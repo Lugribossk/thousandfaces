@@ -142,12 +142,16 @@ describe("character cards", () => {
             const id = importCharacterCard(db, createPng(4, 4, {text: {chara: encode(v2Card)}}), "perseus.png");
 
             const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", id));
-            expect(character).toMatchObject({
-                name: "Perseus",
-                greetings: ["Greetings, traveler.", "You are far from home."],
-                card: v2Card
-            });
+            expect(character).toMatchObject({name: "Perseus", card: v2Card});
             expect(character.avatarImageId).not.toBeNull();
+            expect(
+                db.findAll(
+                    db.query.selectFrom("greeting").selectAll().where("characterId", "=", id).orderBy("position")
+                )
+            ).toMatchObject([
+                {position: 0, content: "Greetings, traveler.", imageId: null},
+                {position: 1, content: "You are far from home.", imageId: null}
+            ]);
 
             const exported = readCardFromPng(readImageInfo(exportCharacterCard(db, id))!.text);
             expect(exported?.data).toMatchObject({name: "Perseus", creator_notes: "Works best with big models."});
@@ -192,6 +196,30 @@ describe("character cards", () => {
             expect(bare.data).not.toHaveProperty("character_book");
         });
 
+        it("writes a greeting's downloaded image back as a link when exporting", () => {
+            const id = importCharacterCard(db, createPng(4, 4, {text: {chara: encode(v2Card)}}), "perseus.png");
+            const {id: imageId} = db.run(
+                db.query
+                    .insertInto("image")
+                    .values({mimeType: "image/png", width: 4, height: 4, data: createPng(4, 4)})
+                    .returning("id")
+            );
+            db.run(
+                db.query
+                    .updateTable("greeting")
+                    .set({imageId, imageAlt: "The shrine.", imageUrl: "https://example.com/shrine.png"})
+                    .where("characterId", "=", id)
+                    .where("position", "=", 0)
+            );
+
+            const exported = readCardFromPng(readImageInfo(exportCharacterCard(db, id))!.text)!;
+
+            expect(exported.data.first_mes).toBe(
+                "![The shrine.](https://example.com/shrine.png)\n\nGreetings, traveler."
+            );
+            expect(exported.data.alternate_greetings).toEqual(["You are far from home."]);
+        });
+
         it("imports bare JSON cards without an avatar", () => {
             const id = importCharacterCard(db, Buffer.from(JSON.stringify(v2Card)), "perseus.json");
 
@@ -208,9 +236,7 @@ describe("character cards", () => {
         });
 
         it("refuses to export without a PNG avatar", () => {
-            const {id} = db.run(
-                db.query.insertInto("character").values({name: "Plain", prompt: "", greetings: "[]"}).returning("id")
-            );
+            const {id} = db.run(db.query.insertInto("character").values({name: "Plain", prompt: ""}).returning("id"));
 
             expect(() => exportCharacterCard(db, id)).toThrow("PNG avatar");
         });

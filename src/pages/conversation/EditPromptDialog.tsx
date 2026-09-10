@@ -1,8 +1,8 @@
 import {Button, DialogActions, DialogContent, Stack, Tooltip, Typography} from "@mui/material";
 import {Suspense} from "react";
 
-import {useDb} from "../../db/DatabaseProvider.ts";
-import {useActiveModel} from "../../llm/ActiveModelProvider.ts";
+import {useDb} from "../../db/useDb.ts";
+import {useActiveModel} from "../../llm/useActiveModel.ts";
 import {matchModelProfile} from "../../prompt/modelProfiles.ts";
 import {composeStartPrompt} from "../../prompt/startPrompt.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";

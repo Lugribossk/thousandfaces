@@ -1,10 +1,10 @@
 import {Box, CardContent, CircularProgress, IconButton, Popover, Stack, Typography, useTheme} from "@mui/material";
 import {useState} from "react";
 
-import {useDb} from "../../db/DatabaseProvider.ts";
-import {useActiveModel} from "../../llm/ActiveModelProvider.ts";
+import {useDb} from "../../db/useDb.ts";
 import {estimateImageTokens} from "../../llm/imageTokens.ts";
 import {formatTokens} from "../../llm/textTokens.ts";
+import {useActiveModel} from "../../llm/useActiveModel.ts";
 import {sentAttachmentImageIds} from "../../prompt/assembleContext.ts";
 import type {PathEntry} from "../../prompt/messageTree.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";

@@ -4,16 +4,17 @@ import type {DB} from "../db/schema.ts";
 import {readImageInfo} from "../images/imageInfo.ts";
 
 import {joinCardName, splitCardName} from "./cardName.ts";
+import {greetingCardText, plainGreetings, replaceGreetings} from "./greetings.ts";
 import {characterBookFromDb, importLorebook, parseLorebook} from "./lorebook.ts";
 
 /**
  * A Tavern character card in its v2/v3 wrapper shape: a spec marker and the fields under `data`. Cards are kept verbatim
  * apart from the fields the app owns, so anything else in here passes through import and export untouched.
  */
-export type CharacterCard = Record<string, unknown> & {data: Record<string, unknown>};
+type CharacterCard = Record<string, unknown> & {data: Record<string, unknown>};
 
 /** The parts of a card the app has its own columns for. */
-export type CharacterFields = {
+type CharacterFields = {
     name: string;
     subtitle: string;
     prompt: string;
@@ -22,7 +23,7 @@ export type CharacterFields = {
     greetings: string[];
 };
 
-type CardDb = Database<Pick<DB, "character" | "characterLorebook" | "image" | "loreEntry" | "lorebook">>;
+type CardDb = Database<Pick<DB, "character" | "characterLorebook" | "greeting" | "image" | "loreEntry" | "lorebook">>;
 
 /** The PNG text chunk keywords cards are stored under, newest spec first. */
 const chunkKeywords = ["ccv3", "chara"];
@@ -166,7 +167,7 @@ const textChunk = (keyword: string, card: CharacterCard): Uint8Array => {
 
 /**
  * Creates a character from a card file, either a PNG with the card embedded, which also becomes the avatar, or the bare
- * JSON. Returns the new character's id.
+ * JSON. Returns the new character's id. Images linked in the greetings are not downloaded here, see fetchGreetingImages.
  */
 export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: string): string => {
     let card: CharacterCard;
@@ -195,12 +196,14 @@ export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: stri
         throw new Error("The character card has no name.");
     }
     using tx = db.transaction();
+    const {greetings, ...columns} = fields;
     const {id} = db.run(
         db.query
             .insertInto("character")
-            .values({...fields, greetings: JSON.stringify(fields.greetings), card: JSON.stringify(card), avatarImageId})
+            .values({...columns, card: JSON.stringify(card), avatarImageId})
             .returning("id")
     );
+    replaceGreetings(db, id, plainGreetings(greetings));
     // The embedded lorebook becomes a book of its own, linked to the character, named after it when the book has no name.
     if (typeof card.data.character_book === "object" && card.data.character_book !== null) {
         const book = parseLorebook(card.data.character_book);
@@ -210,7 +213,7 @@ export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: stri
     return id;
 };
 
-/** The character as a card PNG. Needs a PNG avatar to embed the card in; other formats cannot carry it. */
+/** The character as a card PNG. Needs a PNG avatar to embed the card in, other formats cannot carry it. */
 export const exportCharacterCard = (db: CardDb, characterId: string): Uint8Array => {
     const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
     const avatar =
@@ -220,7 +223,10 @@ export const exportCharacterCard = (db: CardDb, characterId: string): Uint8Array
     if (avatar?.mimeType !== "image/png") {
         throw new Error("Exporting needs a PNG avatar image to put the card in.");
     }
-    const card = cardFromCharacter(character, character.card);
+    const greetings = db.findAll(
+        db.query.selectFrom("greeting").selectAll().where("characterId", "=", characterId).orderBy("position")
+    );
+    const card = cardFromCharacter({...character, greetings: greetings.map(greetingCardText)}, character.card);
     // The linked lore replaces whatever book the card came with, and a card whose lore was deleted loses it.
     const characterBook = characterBookFromDb(db, characterId);
     if (characterBook) {

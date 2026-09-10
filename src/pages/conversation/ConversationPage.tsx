@@ -4,9 +4,9 @@ import {Suspense, useEffect, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {dbNow} from "../../data/timestamps.ts";
-import {useDb} from "../../db/DatabaseProvider.ts";
 import type {Message} from "../../db/schema.ts";
-import {useLlm} from "../../llm/LlmProvider.ts";
+import {useDb} from "../../db/useDb.ts";
+import {useLlm} from "../../llm/useLlm.ts";
 import {fallbackUserName, type MacroNames} from "../../prompt/macros.ts";
 import {MessageTree} from "../../prompt/messageTree.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";

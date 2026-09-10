@@ -2,7 +2,7 @@ import {Dialog, type DialogProps, DialogTitle, IconButton, Stack, Typography} fr
 
 import {XIcon} from "./icons/Icons.tsx";
 
-export type DialogWithCloseProps = Omit<DialogProps, "open" | "title" | "onClose"> & {
+type DialogWithCloseProps = Omit<DialogProps, "open" | "title" | "onClose"> & {
     title: string;
     onClose: () => void;
     /** Keep the dialog open when the backdrop is clicked, for dialogs with edits that would be lost. */

@@ -1,8 +1,8 @@
-export type ImageInfo = {
-    mimeType: "image/png" | "image/jpeg";
+type ImageInfo = {
+    mimeType: "image/png" | "image/jpeg" | "image/webp";
     width: number;
     height: number;
-    /** PNG tEXt chunks by keyword, which is where Tavern character cards keep their data. Empty for JPEG. */
+    /** PNG tEXt chunks by keyword, which is where Tavern character cards keep their data. Empty for the other formats. */
     text: Record<string, string>;
 };
 
@@ -10,13 +10,16 @@ const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 const latin1 = (bytes: Uint8Array): string => new TextDecoder("latin1").decode(bytes);
 
-/** Reads the dimensions and metadata out of the headers of a PNG or JPEG file. Undefined when it is neither. */
+/** Reads the dimensions and metadata out of the headers of a PNG, JPEG or WebP file. Undefined when it is none of them. */
 export const readImageInfo = (bytes: Uint8Array): ImageInfo | undefined => {
     if (pngSignature.every((byte, index) => bytes[index] === byte)) {
         return readPng(bytes);
     }
     if (bytes[0] === 0xff && bytes[1] === 0xd8) {
         return readJpeg(bytes);
+    }
+    if (bytes.length >= 25 && latin1(bytes.subarray(0, 4)) === "RIFF" && latin1(bytes.subarray(8, 12)) === "WEBP") {
+        return readWebp(bytes);
     }
     return undefined;
 };
@@ -83,4 +86,37 @@ const readJpeg = (bytes: Uint8Array): ImageInfo | undefined => {
         offset += 2 + length;
     }
     return undefined;
+};
+
+/**
+ * The first chunk after the RIFF header says which of the three WebP layouts the file uses: extended files carry the
+ * canvas size as 24-bit values, lossless ones pack two 14-bit values after a signature byte, and lossy ones put them
+ * after the VP8 frame tag and start code.
+ */
+const readWebp = (bytes: Uint8Array): ImageInfo | undefined => {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const uint24 = (offset: number) => bytes[offset]! | (bytes[offset + 1]! << 8) | (bytes[offset + 2]! << 16);
+    const chunk = latin1(bytes.subarray(12, 16));
+    let width: number;
+    let height: number;
+    if (chunk === "VP8X" && bytes.length >= 30) {
+        width = uint24(24) + 1;
+        height = uint24(27) + 1;
+    } else if (chunk === "VP8L" && bytes[20] === 0x2f) {
+        const bits = view.getUint32(21, true);
+        width = (bits & 0x3fff) + 1;
+        height = ((bits >>> 14) & 0x3fff) + 1;
+    } else if (
+        chunk === "VP8 " &&
+        bytes.length >= 30 &&
+        bytes[23] === 0x9d &&
+        bytes[24] === 0x01 &&
+        bytes[25] === 0x2a
+    ) {
+        width = view.getUint16(26, true) & 0x3fff;
+        height = view.getUint16(28, true) & 0x3fff;
+    } else {
+        return undefined;
+    }
+    return {mimeType: "image/webp", width, height, text: {}};
 };

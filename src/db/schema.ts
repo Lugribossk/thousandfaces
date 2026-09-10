@@ -24,10 +24,6 @@ export type Character = {
     createdAt: Generated<string>;
     /** Example dialogue showing how the character speaks, in the character card's <START> delimited format. */
     examples: Generated<string>;
-    /**
-     * Opening messages as a JSON array. One is picked when a conversation starts; empty means the user speaks first.
-     */
-    greetings: ColumnType<string[], string, string>;
     id: Generated<string>;
     name: string;
     /** Describes the character to the model. Goes into the system prompt of each new conversation. */
@@ -122,6 +118,32 @@ export type Conversation = {
     temperature: number | null;
 };
 
+/**
+ * An opening message of a character. One is picked when a conversation starts and becomes its first message; a
+ * character without any has the user speak first. Rewritten as a whole when the character is edited, nothing refers to
+ * a greeting by id.
+ */
+export type Greeting = {
+    characterId: string;
+    content: string;
+    createdAt: Generated<string>;
+    id: Generated<string>;
+    /** The link's alt text, describing the picture. Kept so an export can write the link back. */
+    imageAlt: Generated<string>;
+    /**
+     * A picture of the scene, shown with the message the greeting becomes like an image the model showed. Comes from an
+     * image link cards embed at the top of the greeting text, downloaded once on import; the link itself is taken out
+     * of the content.
+     */
+    imageId: string | null;
+    /**
+     * Where the image was downloaded from, so an export can write the link back. Null when the greeting never had one.
+     */
+    imageUrl: string | null;
+    /** The order the greetings are offered in, from 0. The card's first_mes is position 0. */
+    position: number;
+};
+
 export type Image = {
     createdAt: Generated<string>;
     data: Uint8Array;
@@ -133,7 +155,8 @@ export type Image = {
 
 /**
  * A set of lore entries, SillyTavern's World Info: background facts injected into the prompt when the recent messages
- * mention their keywords. Linked to characters through character_lorebook; there is no standalone UI for books yet.
+ * mention their keywords. Linked to characters through character_lorebook, and can be shared between them or belong to
+ * none.
  */
 export type Lorebook = {
     createdAt: Generated<string>;
@@ -294,6 +317,7 @@ export type DB = {
     characterLorebook: CharacterLorebook;
     connection: Connection;
     conversation: Conversation;
+    greeting: Greeting;
     image: Image;
     lorebook: Lorebook;
     loreEntry: LoreEntry;

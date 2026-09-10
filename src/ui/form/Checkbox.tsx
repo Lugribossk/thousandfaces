@@ -1,7 +1,7 @@
 import {Checkbox as MuiCheckbox, type CheckboxProps as MuiCheckboxProps, FormControlLabel} from "@mui/material";
 import type {ReactNode} from "react";
 
-export type CheckboxProps = Omit<MuiCheckboxProps, "checked" | "onChange"> & {
+type CheckboxProps = Omit<MuiCheckboxProps, "checked" | "onChange"> & {
     value: boolean;
     onChange: (value: boolean) => void;
     /** Clicking the label toggles too. */

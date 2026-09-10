@@ -8,7 +8,7 @@ const sidebarBorderWidth = 1;
 /** What is left for the sidebar's content, since the width includes the border. */
 export const sidebarInnerWidth = sidebarWidth - sidebarBorderWidth;
 
-export type SidebarLayoutProps = {
+type SidebarLayoutProps = {
     /** The sidebar header's title. */
     title: string;
     /** Where the sidebar header's back button goes. No button without it. */

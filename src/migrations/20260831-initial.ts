@@ -32,7 +32,6 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("prompt", "text", col => col.notNull())
             .addColumn("scenario", "text", col => col.notNull().defaultTo(""))
             .addColumn("examples", "text", col => col.notNull().defaultTo(""))
-            .addColumn("greetings", "text", col => col.notNull().defaultTo("[]"))
             .addColumn("card", "text")
             .addColumn("avatar_image_id", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
@@ -67,6 +66,25 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .on("character_image")
             .column("character_id")
             .execute();
+
+        await tx.schema
+            .createTable("greeting")
+            .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("character_id", "text", col => col.notNull())
+            .addColumn("position", "integer", col => col.notNull())
+            .addColumn("content", "text", col => col.notNull())
+            .addColumn("image_id", "text")
+            .addColumn("image_alt", "text", col => col.notNull().defaultTo(""))
+            .addColumn("image_url", "text")
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .addForeignKeyConstraint("greeting_character_fk", ["character_id"], "character", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
+            .addForeignKeyConstraint("greeting_image_fk", ["image_id"], "image", ["id"], fk => fk.onDelete("set null"))
+            .modifyEnd(end)
+            .execute();
+        await tx.schema.createIndex("greeting_character_id_idx").on("greeting").column("character_id").execute();
+        await tx.schema.createIndex("greeting_image_id_idx").on("greeting").column("image_id").execute();
 
         await tx.schema
             .createTable("lorebook")
@@ -324,6 +342,7 @@ export const down = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema.dropTable("character_lorebook").execute();
         await tx.schema.dropTable("lore_entry").execute();
         await tx.schema.dropTable("lorebook").execute();
+        await tx.schema.dropTable("greeting").execute();
         await tx.schema.dropTable("character_image").execute();
         await tx.schema.dropTable("character").execute();
         await tx.schema.dropTable("image").execute();

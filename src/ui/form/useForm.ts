@@ -5,14 +5,14 @@ type Values = Record<string, unknown>;
 /** Returns a message when the value is invalid. Gets all values too, for rules that span fields. */
 type Validator<T extends Values, K extends keyof T> = (value: T[K], values: T) => string | false | undefined | null;
 
-export type UseFormOptions<T extends Values> = {
+type UseFormOptions<T extends Values> = {
     initialValues: T;
     validate?: {[K in keyof T]?: Validator<T, K>};
     onSubmit: (values: T) => Promise<void> | void;
 };
 
 /** Spread onto a TextField, Checkbox or Select. onSubmit is for TextField's enter key, the others ignore it. */
-export type FieldProps<V> = {
+type FieldProps<V> = {
     value: V;
     onChange: (value: V) => void;
     onSubmit: () => void;
@@ -21,7 +21,7 @@ export type FieldProps<V> = {
     helperText?: string;
 };
 
-export type UseForm<T extends Values> = {
+type UseForm<T extends Values> = {
     values: T;
     /** Changes values from outside the inputs, e.g. after picking an image. */
     setValues: (values: Partial<T>) => void;

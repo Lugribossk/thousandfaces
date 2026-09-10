@@ -1,27 +1,18 @@
-import {
-    Alert,
-    Avatar,
-    Box,
-    Button,
-    Card,
-    CardActionArea,
-    CardContent,
-    MenuItem,
-    Stack,
-    Typography
-} from "@mui/material";
-import {type DragEvent, useState} from "react";
+import {Alert, Avatar, Box, Card, CardActionArea, CardContent, MenuItem, Typography} from "@mui/material";
+import {useState} from "react";
 import {useLocation} from "wouter";
 
 import {importCharacterCard} from "../../characters/characterCard.ts";
+import {fetchGreetingImages, plainGreetings, replaceGreetings} from "../../characters/greetings.ts";
 import {errorMessage} from "../../data/errors.ts";
-import {useDb} from "../../db/DatabaseProvider.ts";
+import {useDb} from "../../db/useDb.ts";
 import {StoredImage} from "../../images/StoredImage.tsx";
 import {EmptyState} from "../../ui/EmptyState.tsx";
+import {FileDropArea} from "../../ui/FileDropArea.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
-import {PlusIcon, SettingsIcon} from "../../ui/icons/Icons.tsx";
+import {PlusIcon} from "../../ui/icons/Icons.tsx";
 
 import {CharacterCreatorDialog} from "./CharacterCreatorDialog.tsx";
 
@@ -67,22 +58,24 @@ const CharacterCard = ({
 
 /** Every character, where new ones are created, suggested or imported by picking or dropping cards. */
 export const CharacterList = () => {
-    const db = useDb("character", "characterLorebook", "image", "loreEntry", "lorebook");
+    const db = useDb("character", "characterLorebook", "greeting", "image", "loreEntry", "lorebook");
     const [, navigate] = useLocation();
     const [importError, setImportError] = useState<string | undefined>(undefined);
-    const [dropping, setDropping] = useState(false);
     const [suggesting, setSuggesting] = useState(false);
 
     const characters = db.findAll(db.query.selectFrom("character").selectAll().orderBy("name"));
 
-    /** Imports the cards and opens the last one. A bad file stops there, with the ones before it already imported. */
+    /**
+     * Imports the cards and opens the last one. A bad file stops there, with the ones before it already imported. The
+     * images the greetings link to are downloaded afterwards, the greetings show up with them as they arrive.
+     */
     const importCards = (files: {name: string; data: Uint8Array}[]) => {
         setImportError(undefined);
-        let lastId: string | undefined;
+        const ids: string[] = [];
         try {
             for (const file of files) {
                 try {
-                    lastId = importCharacterCard(db, file.data, file.name);
+                    ids.push(importCharacterCard(db, file.data, file.name));
                 } catch (error) {
                     throw new Error(`${file.name}: ${errorMessage(error)}`, {cause: error});
                 }
@@ -90,6 +83,10 @@ export const CharacterList = () => {
         } catch (error) {
             setImportError(errorMessage(error));
         }
+        for (const id of ids) {
+            void fetchGreetingImages(db, id);
+        }
+        const lastId = ids.at(-1);
         if (lastId && files.length === 1) {
             navigate(`/characters/${lastId}`);
         }
@@ -105,63 +102,9 @@ export const CharacterList = () => {
         }
     };
 
-    const hasFiles = (event: DragEvent<HTMLElement>) => event.dataTransfer.types.includes("Files");
-    const onDrop = async (event: DragEvent<HTMLElement>) => {
-        event.preventDefault();
-        setDropping(false);
-        const files = await Promise.all(
-            Array.from(event.dataTransfer.files).map(async file => ({
-                name: file.name,
-                data: new Uint8Array(await file.arrayBuffer())
-            }))
-        );
-        importCards(files);
-    };
-
     return (
-        <Stack
-            onDragOver={event => {
-                if (hasFiles(event)) {
-                    event.preventDefault();
-                    event.dataTransfer.dropEffect = "copy";
-                    setDropping(true);
-                }
-            }}
-            // Leaving for a child element fires this too, so only a leave to outside the list ends the highlight.
-            onDragLeave={event => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                    setDropping(false);
-                }
-            }}
-            onDrop={event => void onDrop(event)}
-            sx={{flexGrow: 1, minHeight: 0, position: "relative"}}
-            data-testid="characters-page"
-        >
-            {dropping && (
-                <Stack
-                    sx={{
-                        position: "absolute",
-                        inset: 0,
-                        zIndex: 1,
-                        alignItems: "center",
-                        justifyContent: "center",
-                        bgcolor: "background.default",
-                        opacity: 0.9,
-                        outline: 2,
-                        outlineStyle: "solid",
-                        outlineColor: "primary.main",
-                        outlineOffset: -2,
-                        pointerEvents: "none"
-                    }}
-                    data-testid="drop-hint"
-                >
-                    <Typography color="primary">Drop character cards to import</Typography>
-                </Stack>
-            )}
+        <FileDropArea hint="Drop character cards to import" onFiles={importCards} data-testid="characters-page">
             <PageHeader title="Characters" variant="h3">
-                <Button variant="outlined" startIcon={<SettingsIcon />} href="/settings" data-testid="settings">
-                    Settings
-                </Button>
                 <DropdownButton label="Add character" startIcon={<PlusIcon />} align="end" data-testid="add-character">
                     <MenuItem href="/characters/new" data-testid="new-character">
                         New character
@@ -176,14 +119,12 @@ export const CharacterList = () => {
             </PageHeader>
             {suggesting && (
                 <CharacterCreatorDialog
-                    onUse={suggestion => {
+                    onUse={({greetings, ...values}) => {
                         // Created right away like an imported card, with the edit page one click away.
-                        const {id} = db.run(
-                            db.query
-                                .insertInto("character")
-                                .values({...suggestion, greetings: JSON.stringify(suggestion.greetings)})
-                                .returning("id")
-                        );
+                        using tx = db.transaction();
+                        const {id} = db.run(db.query.insertInto("character").values(values).returning("id"));
+                        replaceGreetings(db, id, plainGreetings(greetings));
+                        tx.commit();
                         setSuggesting(false);
                         navigate(`/characters/${id}`);
                     }}
@@ -211,6 +152,6 @@ export const CharacterList = () => {
                     </Box>
                 </ScrollArea>
             )}
-        </Stack>
+        </FileDropArea>
     );
 };

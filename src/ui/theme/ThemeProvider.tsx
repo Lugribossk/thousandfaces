@@ -10,7 +10,7 @@ export type ThemeProviderProps = {
     definition: ThemeDefinition;
 };
 
-/** Wrap the app in this to theme it. The definition is owned by whoever renders it, e.g. a setting. */
+/** Merge the selected user theme with the Mui theme and provide that to Mui components. */
 export const ThemeProvider = ({children, definition}: ThemeProviderProps) => {
     // Keyed on the content: the definition comes out of the database as a new object on every render.
     const definitionJson = JSON.stringify(definition);

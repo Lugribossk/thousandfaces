@@ -1,7 +1,7 @@
 import {TextField as MuiTextField, type TextFieldProps as MuiTextFieldProps} from "@mui/material";
 import type {KeyboardEvent} from "react";
 
-export type TextFieldProps = Omit<MuiTextFieldProps, "value" | "onChange"> & {
+type TextFieldProps = Omit<MuiTextFieldProps, "value" | "onChange"> & {
     value: string;
     onChange: (value: string) => void;
     /** Called when Enter is pressed (Shift+Enter inserts a newline in multiline). */

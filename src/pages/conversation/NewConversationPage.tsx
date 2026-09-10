@@ -1,11 +1,23 @@
-import {Alert, Box, Button, CircularProgress, Container, MenuItem, Stack, Typography} from "@mui/material";
+import {
+    Alert,
+    Box,
+    Button,
+    CircularProgress,
+    Container,
+    IconButton,
+    MenuItem,
+    Stack,
+    Tooltip,
+    Typography
+} from "@mui/material";
 import {Suspense, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {dbNow} from "../../data/timestamps.ts";
-import {useDb} from "../../db/DatabaseProvider.ts";
-import {useActiveModel} from "../../llm/ActiveModelProvider.ts";
-import {useLlm} from "../../llm/LlmProvider.ts";
+import {useDb} from "../../db/useDb.ts";
+import {StoredImage} from "../../images/StoredImage.tsx";
+import {useActiveModel} from "../../llm/useActiveModel.ts";
+import {useLlm} from "../../llm/useLlm.ts";
 import {fallbackUserName} from "../../prompt/macros.ts";
 import {startingMemories} from "../../prompt/memories.ts";
 import {matchModelProfile} from "../../prompt/modelProfiles.ts";
@@ -20,7 +32,7 @@ import {FieldRow} from "../../ui/form/FieldRow.tsx";
 import {Select} from "../../ui/form/Select.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {useForm} from "../../ui/form/useForm.ts";
-import {SparklesIcon, UserIcon} from "../../ui/icons/Icons.tsx";
+import {SparklesIcon, UserIcon, XIcon} from "../../ui/icons/Icons.tsx";
 import {CharacterLayout} from "../CharacterLayout.tsx";
 
 import {ScenarioCreatorDialog} from "./ScenarioCreatorDialog.tsx";
@@ -95,7 +107,7 @@ type NewConversationFormProps = {
 };
 
 const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConversationFormProps) => {
-    const db = useDb("character", "conversation", "image", "memory", "message", "modelProfile", "persona");
+    const db = useDb("character", "conversation", "greeting", "image", "memory", "message", "modelProfile", "persona");
     const llm = useLlm();
     const [, navigate] = useLocation();
 
@@ -108,8 +120,17 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
     const profile = active.modelNames ? matchModelProfile(profiles, active.modelNames) : undefined;
 
     const personas = db.findAll(db.query.selectFrom("persona").selectAll().orderBy("createdAt"));
-    const {greetings} = character;
+    const greetings = db.findAll(
+        db.query
+            .selectFrom("greeting")
+            .select(["content", "imageId"])
+            .where("characterId", "=", characterId)
+            .orderBy("position")
+    );
     const [greetingIndex, setGreetingIndex] = useState(0);
+    // The picked greeting's picture goes with the message. Held apart from the index since it can be dropped on its own,
+    // and a suggested scenario replaces the greeting and the picture with it, while the pager stays where it was.
+    const [greetingImageId, setGreetingImageId] = useState(greetings[0]?.imageId ?? null);
     const [creatingScenario, setCreatingScenario] = useState(false);
     const {count: existing} = db.findUnique(
         db.query
@@ -127,7 +148,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
             persona: personas.find(persona => persona.id === personaId)?.description ?? "",
             scenario: character.scenario,
             examples: character.examples,
-            greeting: greetings[0] ?? ""
+            greeting: greetings[0]?.content ?? ""
         },
         validate: {name: value => value.trim() === "" && "The name cannot be empty."},
         onSubmit: values => start(values)
@@ -143,13 +164,15 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
     /** A suggested scenario fills in the name, scenario and greeting; the rest of the form stays as it is. */
     const useScenario = (suggestion: ScenarioSuggestion) => {
         form.setValues({name: suggestion.title, scenario: suggestion.scenario, greeting: suggestion.opening});
+        setGreetingImageId(null);
         setCreatingScenario(false);
     };
 
     /** Swaps in another of the character's greetings, discarding edits made to the current one. */
     const pickGreeting = (index: number) => {
         setGreetingIndex(index);
-        form.setValues({greeting: greetings[index] ?? ""});
+        form.setValues({greeting: greetings[index]?.content ?? ""});
+        setGreetingImageId(greetings[index]?.imageId ?? null);
     };
 
     const start = ({
@@ -190,7 +213,13 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
             const {id: greetingId} = db.run(
                 db.query
                     .insertInto("message")
-                    .values({conversationId: id, role: "assistant", content: greeting.trim(), completedAt: dbNow})
+                    .values({
+                        conversationId: id,
+                        role: "assistant",
+                        content: greeting.trim(),
+                        shownImageId: greetingImageId,
+                        completedAt: dbNow
+                    })
                     .returning("id")
             );
             db.run(db.query.updateTable("conversation").set({activeLeafId: greetingId}).where("id", "=", id));
@@ -328,6 +357,29 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                             value={form.values.greeting}
                             onChange={greeting => form.setValues({greeting})}
                             disabled={form.submitting}
+                            expandedAction={
+                                greetingImageId !== null && (
+                                    <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                                        <StoredImage
+                                            imageId={greetingImageId}
+                                            width={96}
+                                            height={96}
+                                            fit="contain"
+                                            testId="greeting-image"
+                                        />
+                                        <Tooltip title="Start without the picture">
+                                            <IconButton
+                                                size="small"
+                                                onClick={() => setGreetingImageId(null)}
+                                                disabled={form.submitting}
+                                                data-testid="remove-greeting-image"
+                                            >
+                                                <XIcon fontSize="inherit" />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </Stack>
+                                )
+                            }
                         />
 
                         <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
@@ -357,7 +409,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                                     <Button
                                         variant="outlined"
                                         startIcon={<UserIcon />}
-                                        href="/settings/personas"
+                                        href="/personas"
                                         sx={{flexShrink: 0}}
                                         data-testid="personas"
                                     >

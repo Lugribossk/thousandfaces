@@ -2,7 +2,7 @@ import {Alert, Button, CircularProgress, DialogContent, Divider, MenuItem, Stack
 import {useState} from "react";
 
 import {errorMessage} from "../../data/errors.ts";
-import {useLlm} from "../../llm/LlmProvider.ts";
+import {useLlm} from "../../llm/useLlm.ts";
 import {
     type CharacterSuggestion,
     maxCharacterSuggestionCount,

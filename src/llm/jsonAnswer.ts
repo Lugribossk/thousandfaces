@@ -3,7 +3,7 @@
  * object instead of the requested wrapper, or be cut off partway through.
  */
 
-export type JsonRecord = Record<string, unknown>;
+type JsonRecord = Record<string, unknown>;
 
 /**
  * The objects in the answer that pass the check: from a {"<key>": [...]} wrapper, a bare array, a single object, or, when

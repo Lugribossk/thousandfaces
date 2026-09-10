@@ -41,10 +41,7 @@ describe("Llm", () => {
     beforeEach(async () => {
         db = await createTestDatabase();
         ({id: characterId} = db.run(
-            db.query
-                .insertInto("character")
-                .values({name: "Perseus", prompt: "A hero.", greetings: '["Greetings."]'})
-                .returning("id")
+            db.query.insertInto("character").values({name: "Perseus", prompt: "A hero."}).returning("id")
         ));
         conversationId = db.run(
             db.query
@@ -414,10 +411,7 @@ describe("Llm", () => {
             addMemory("From the earlier conversation's inactive branch", inactive);
             // Another character's conversation, whose memories belong to that character.
             const {id: otherCharacterId} = db.run(
-                db.query
-                    .insertInto("character")
-                    .values({name: "Theseus", prompt: "Another hero.", greetings: "[]"})
-                    .returning("id")
+                db.query.insertInto("character").values({name: "Theseus", prompt: "Another hero."}).returning("id")
             );
             const others = insertConversation(otherCharacterId);
             const othersReply = insertReply(others, "Hi");

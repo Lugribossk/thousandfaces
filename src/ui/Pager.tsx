@@ -2,7 +2,7 @@ import {IconButton, Typography} from "@mui/material";
 
 import {ChevronLeftIcon, ChevronRightIcon} from "./icons/Icons.tsx";
 
-export type PagerProps = {
+type PagerProps = {
     index: number;
     count: number;
     onChange: (index: number) => void;

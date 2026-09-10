@@ -1,6 +1,6 @@
 import {Button, Typography} from "@mui/material";
 
-import {useDb} from "../../db/DatabaseProvider.ts";
+import {useDb} from "../../db/useDb.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {PlusIcon} from "../../ui/icons/Icons.tsx";

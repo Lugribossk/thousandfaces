@@ -12,7 +12,7 @@ import {
 import {useState} from "react";
 
 import {errorMessage} from "../../data/errors.ts";
-import {useLlm} from "../../llm/LlmProvider.ts";
+import {useLlm} from "../../llm/useLlm.ts";
 import {resolveMacros} from "../../prompt/macros.ts";
 import {
     maxSuggestionCount,

@@ -1,7 +1,7 @@
 import {Box, List, ListItem, ListItemButton, ListItemText, Stack, Typography} from "@mui/material";
 import {type ReactNode, useState} from "react";
 
-import {useDb} from "../db/DatabaseProvider.ts";
+import {useDb} from "../db/useDb.ts";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {SidebarLayout, sidebarInnerWidth} from "../ui/SidebarLayout.tsx";
 

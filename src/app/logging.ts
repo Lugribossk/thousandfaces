@@ -15,7 +15,7 @@ export const getLogger = (...category: string[]): Logger => getLogTapeLogger([RO
 
 export const configureLogging = () => {
     configureSync({
-        // A hot reload of the entry runs this again, which throws unless reset: true.
+        // A hot reload of the entry runs this again, which errors unless reset: true.
         reset: true,
         sinks: {
             // The console is the only sink: Electron sends the renderer's console output to main, which writes it to the

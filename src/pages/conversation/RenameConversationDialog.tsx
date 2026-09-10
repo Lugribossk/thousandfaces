@@ -3,9 +3,9 @@ import type {Selectable} from "kysely";
 import {useState} from "react";
 
 import {errorMessage} from "../../data/errors.ts";
-import {useDb} from "../../db/DatabaseProvider.ts";
 import type {Message} from "../../db/schema.ts";
-import {useLlm} from "../../llm/LlmProvider.ts";
+import {useDb} from "../../db/useDb.ts";
+import {useLlm} from "../../llm/useLlm.ts";
 import type {MacroNames} from "../../prompt/macros.ts";
 import {suggestConversationName} from "../../prompt/suggestions.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";

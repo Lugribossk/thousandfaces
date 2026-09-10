@@ -1,12 +1,11 @@
 import {
     Alert,
     Button,
+    Card,
+    CardActionArea,
+    CardContent,
     DialogActions,
     DialogContent,
-    List,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
     MenuItem,
     Typography
 } from "@mui/material";
@@ -16,14 +15,14 @@ import {useLocation, useParams} from "wouter";
 import {exportCharacterCard} from "../../characters/characterCard.ts";
 import {errorMessage} from "../../data/errors.ts";
 import {formatDbTimestamp} from "../../data/timestamps.ts";
-import {useDb} from "../../db/DatabaseProvider.ts";
-import {useLlm} from "../../llm/LlmProvider.ts";
+import {useDb} from "../../db/useDb.ts";
+import {useLlm} from "../../llm/useLlm.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {EmptyState} from "../../ui/EmptyState.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
-import {EllipsisVerticalIcon, MessageSquareIcon, PencilIcon, PlusIcon} from "../../ui/icons/Icons.tsx";
+import {EllipsisVerticalIcon, PencilIcon, PlusIcon} from "../../ui/icons/Icons.tsx";
 import {CharacterLayout} from "../CharacterLayout.tsx";
 
 /** One character: its conversations beside its portrait, with the card export in the menu. */
@@ -34,6 +33,7 @@ export const CharacterPage = () => {
         "characterImage",
         "characterLorebook",
         "conversation",
+        "greeting",
         "image",
         "loreEntry",
         "lorebook",
@@ -96,10 +96,20 @@ export const CharacterPage = () => {
             .select(eb => eb.fn.countAll<number>().as("count"))
             .where("characterId", "=", characterId)
     );
-    /** The images only this character uses: its avatar, its extra images and what was attached in its conversations. */
+    /**
+     * The images only this character uses: its avatar, its extra images, its greetings' pictures and what was attached in
+     * its conversations.
+     */
     const ownImageIds = (): string[] => {
         const extra = db.findAll(
             db.query.selectFrom("characterImage").select("imageId").where("characterId", "=", characterId)
+        );
+        const greetingImages = db.findAll(
+            db.query
+                .selectFrom("greeting")
+                .select("imageId")
+                .where("characterId", "=", characterId)
+                .where("imageId", "is not", null)
         );
         const attached =
             conversationIds.length === 0
@@ -114,6 +124,7 @@ export const CharacterPage = () => {
         return [
             ...(character.avatarImageId === null ? [] : [character.avatarImageId]),
             ...extra.map(row => row.imageId),
+            ...greetingImages.map(row => row.imageId!),
             ...attached.map(row => row.attachmentImageId!)
         ];
     };
@@ -231,28 +242,24 @@ export const CharacterPage = () => {
             )}
             {conversations.length === 0 && <EmptyState>No conversations yet.</EmptyState>}
             {conversations.length > 0 && (
-                <ScrollArea padding={1} data-testid="conversation-list">
-                    <List disablePadding>
-                        {conversations.map(conversation => {
-                            const count = messageCounts.get(conversation.id) ?? 0;
-                            return (
-                                <ListItemButton
-                                    key={conversation.id}
-                                    href={`/conversations/${conversation.id}`}
-                                    sx={{borderRadius: 1}}
-                                >
-                                    <ListItemIcon>
-                                        <MessageSquareIcon />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        primary={conversation.name}
-                                        secondary={`${formatDbTimestamp(conversation.createdAt)} · ${count} ${count === 1 ? "message" : "messages"}`}
-                                        slotProps={{primary: {noWrap: true}, secondary: {noWrap: true}}}
-                                    />
-                                </ListItemButton>
-                            );
-                        })}
-                    </List>
+                <ScrollArea spacing={2} padding={2} data-testid="conversation-list">
+                    {conversations.map(conversation => {
+                        const count = messageCounts.get(conversation.id) ?? 0;
+                        return (
+                            <Card key={conversation.id}>
+                                <CardActionArea href={`/conversations/${conversation.id}`}>
+                                    <CardContent sx={{py: 1.5}}>
+                                        <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3}}>
+                                            {conversation.name}
+                                        </Typography>
+                                        <Typography variant="body2" color="text.secondary" noWrap>
+                                            {`${formatDbTimestamp(conversation.createdAt)} · ${count} ${count === 1 ? "message" : "messages"}`}
+                                        </Typography>
+                                    </CardContent>
+                                </CardActionArea>
+                            </Card>
+                        );
+                    })}
                 </ScrollArea>
             )}
         </CharacterLayout>

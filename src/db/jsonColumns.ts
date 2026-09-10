@@ -15,7 +15,7 @@ import {
  * parsed value. Writes still take the JSON string. Nullable columns end their type in "| null".
  */
 export const jsonColumns: Record<string, Record<string, string>> = {
-    character: {greetings: "string[]", card: "Record<string, unknown> | null"},
+    character: {card: "Record<string, unknown> | null"},
     lorebook: {raw: "Record<string, unknown> | null"},
     loreEntry: {keys: "string[]", secondaryKeys: "string[]", raw: "Record<string, unknown> | null"},
     theme: {definition: "ThemeDefinition"}

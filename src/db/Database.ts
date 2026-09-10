@@ -61,21 +61,6 @@ export class Database<Schema = DB> {
         return this.kysely.fn;
     }
 
-    tx<F extends (...params: any[]) => unknown>(fn: F): (...params: Parameters<F>) => ReturnType<F> {
-        // node:sqlite has no transaction() helper like better-sqlite3/bun:sqlite.
-        return (...params: Parameters<F>): ReturnType<F> => {
-            this.sqlite.exec("BEGIN");
-            try {
-                const result = fn(...params) as ReturnType<F>;
-                this.sqlite.exec("COMMIT");
-                return result;
-            } catch (e) {
-                this.sqlite.exec("ROLLBACK");
-                throw e;
-            }
-        };
-    }
-
     /**
      * A scoped transaction for use with `using`. Begins immediately and, on scope exit, rolls back unless `commit()` was called first:
      * ```ts

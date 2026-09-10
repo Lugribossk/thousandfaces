@@ -1,7 +1,7 @@
 import {Stack, Typography} from "@mui/material";
 import {useLocation} from "wouter";
 
-import {useDb} from "../../db/DatabaseProvider.ts";
+import {useDb} from "../../db/useDb.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 

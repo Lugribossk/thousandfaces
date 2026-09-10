@@ -2,8 +2,8 @@ import {Card, CardContent, IconButton, MenuItem, Radio, Stack, Tooltip} from "@m
 import type {Selectable} from "kysely";
 import {useEffect, useState} from "react";
 
-import {useDb} from "../../db/DatabaseProvider.ts";
 import type {Connection} from "../../db/schema.ts";
+import {useDb} from "../../db/useDb.ts";
 import {hostedModels, providerInfo, providerLabel} from "../../llm/connections.ts";
 import {type LlamacppModel, probeLlamacpp} from "../../llm/llamacpp.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";

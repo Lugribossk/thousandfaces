@@ -1,22 +1,22 @@
-// The fonts of the built-in serif themes, bundled so they work offline.
+// The fonts of the built-in serif themes.
 import "@fontsource-variable/literata";
 import "@fontsource-variable/lora";
 import {StrictMode} from "react";
 import {createRoot} from "react-dom/client";
 
 import {Application} from "./Application.tsx";
-import {SettingsThemeProvider} from "./app/SettingsThemeProvider.tsx";
+import {ThemeFromDbProvider} from "./app/ThemeFromDbProvider.tsx";
 import {configureLogging, getLogger} from "./app/logging.ts";
 import {createDatabase, migrateDatabase} from "./db/Database.ts";
-import {DatabaseProvider} from "./db/DatabaseProvider.ts";
+import {DatabaseProvider} from "./db/useDb.ts";
 import "./electron/bridges.ts";
 import {bridgedSqlite} from "./electron/sqliteBridge.ts";
-import {ActiveModelProvider} from "./llm/ActiveModelProvider.ts";
 import {ActiveModelStore} from "./llm/ActiveModelStore.ts";
 import {Llm} from "./llm/Llm.ts";
-import {LlmProvider} from "./llm/LlmProvider.ts";
+import {ActiveModelProvider} from "./llm/useActiveModel.ts";
+import {LlmProvider} from "./llm/useLlm.ts";
 
-// The italics come separately, and the actions in messages are set in them.
+// The italics need to be laoded separately.
 import "@fontsource-variable/literata/wght-italic.css";
 import "@fontsource-variable/lora/wght-italic.css";
 
@@ -53,9 +53,9 @@ createRoot(document.getElementById("root")!).render(
         <DatabaseProvider value={db}>
             <ActiveModelProvider value={activeModel}>
                 <LlmProvider value={llm}>
-                    <SettingsThemeProvider>
+                    <ThemeFromDbProvider>
                         <Application />
-                    </SettingsThemeProvider>
+                    </ThemeFromDbProvider>
                 </LlmProvider>
             </ActiveModelProvider>
         </DatabaseProvider>

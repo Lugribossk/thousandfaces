@@ -184,7 +184,6 @@ void app.whenReady().then(async () => {
     } else {
         server = await startDevServer();
     }
-    const {url} = server;
 
     const policy = contentSecurityPolicy(server.inlineScriptHashes);
     session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
@@ -192,7 +191,7 @@ void app.whenReady().then(async () => {
             ...details.responseHeaders,
             "Content-Security-Policy": [policy]
         };
-        if (details.url.startsWith(url)) {
+        if (details.url.startsWith(server.url)) {
             callback({responseHeaders});
             return;
         }
@@ -207,7 +206,7 @@ void app.whenReady().then(async () => {
         callback({
             responseHeaders: {
                 ...responseHeaders,
-                "Access-Control-Allow-Origin": [new URL(url).origin],
+                "Access-Control-Allow-Origin": [new URL(server.url).origin],
                 "Access-Control-Allow-Methods": ["GET, POST, OPTIONS"],
                 // The wildcard leaves out Authorization by design, so that one is listed.
                 "Access-Control-Allow-Headers": ["Authorization, *"]
@@ -256,7 +255,7 @@ void app.whenReady().then(async () => {
     });
     // Reloads count as navigation too, and Vite's full-reload fallback in dev needs those to go through.
     win.webContents.on("will-navigate", (event, target) => {
-        if (new URL(target).origin !== new URL(url).origin) {
+        if (new URL(target).origin !== new URL(server.url).origin) {
             event.preventDefault();
         }
     });
@@ -282,7 +281,7 @@ void app.whenReady().then(async () => {
 
     // The router keeps the route in the hash, see Application.tsx.
     const route = stringArg(args.path);
-    await win.loadURL(route ? `${url}#${route}` : url);
+    await win.loadURL(route ? `${server.url}#${route}` : server.url);
 });
 
 app.on("window-all-closed", () => app.quit());

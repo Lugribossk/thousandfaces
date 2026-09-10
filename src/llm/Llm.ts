@@ -30,7 +30,7 @@ const flushIntervalMs = 100;
  */
 const maxToolContinuations = 2;
 
-export type Generation = {conversationId: string; messageId: string};
+type Generation = {conversationId: string; messageId: string};
 
 /** What an assistant message is generated from. */
 type GenerationRequest = {

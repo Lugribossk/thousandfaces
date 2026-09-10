@@ -29,7 +29,7 @@ export type LorebookFields = {
     entries: LoreEntryFields[];
 };
 
-/** SillyTavern numbers the logic; the card spec puts the same number under extensions. */
+/** SillyTavern numbers the logic, the card spec puts the same number under extensions. */
 const selectiveLogicByNumber: Record<number, SelectiveLogic> = {0: "and_any", 1: "not_all", 2: "not_any", 3: "and_all"};
 const selectiveLogicNumber: Record<SelectiveLogic, number> = {and_any: 0, not_all: 1, not_any: 2, and_all: 3};
 
@@ -126,8 +126,8 @@ const fileEntry = (entry: Record<string, unknown>): LoreEntryFields => {
     };
 };
 
-/** Inserts the book with its entries and links it to the character. Returns the book's id. */
-export const importLorebook = (db: LoreDb, book: LorebookFields, characterId: string): string => {
+/** Inserts the book with its entries, linked to the character when given. Returns the book's id. */
+export const importLorebook = (db: LoreDb, book: LorebookFields, characterId?: string): string => {
     using tx = db.transaction();
     const {id} = db.run(
         db.query
@@ -138,7 +138,9 @@ export const importLorebook = (db: LoreDb, book: LorebookFields, characterId: st
     if (book.entries.length > 0) {
         db.run(db.query.insertInto("loreEntry").values(book.entries.map(entry => toRow(id, entry))));
     }
-    db.run(db.query.insertInto("characterLorebook").values({characterId, lorebookId: id}));
+    if (characterId) {
+        db.run(db.query.insertInto("characterLorebook").values({characterId, lorebookId: id}));
+    }
     tx.commit();
     return id;
 };

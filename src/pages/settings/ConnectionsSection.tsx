@@ -1,7 +1,7 @@
 import {Button, DialogContent, Typography} from "@mui/material";
 import {useState} from "react";
 
-import {useDb} from "../../db/DatabaseProvider.ts";
+import {useDb} from "../../db/useDb.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
@@ -46,7 +46,8 @@ export const ConnectionsSection = () => {
             )}
             <ScrollArea spacing={2} padding={2} data-testid="connection-list">
                 <Typography color="text.secondary" sx={{maxWidth: 720}}>
-                    The selected connection is used for conversations.
+                    Connections to an LLM that will generate responses for characters. Can be either one that runs
+                    locally or one that is hosted by a commercial service.
                 </Typography>
                 {connections.map(connection => (
                     <ConnectionCard

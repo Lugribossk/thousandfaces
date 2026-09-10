@@ -7,7 +7,7 @@ import {
 } from "@mui/material";
 import {Children, isValidElement, type ReactElement, type ReactNode} from "react";
 
-export type SelectProps<V extends string> = Omit<MuiSelectProps<V>, "value" | "onChange"> & {
+type SelectProps<V extends string> = Omit<MuiSelectProps<V>, "value" | "onChange"> & {
     value: V;
     onChange: (value: V) => void;
     /** Shown while the value is empty. */

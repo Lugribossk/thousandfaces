@@ -1,7 +1,7 @@
 import {Avatar, ButtonBase} from "@mui/material";
 import {useState} from "react";
 
-import {useDb} from "../db/DatabaseProvider.ts";
+import {useDb} from "../db/useDb.ts";
 import {StoredImage} from "../images/StoredImage.tsx";
 
 import {ImageLightbox} from "./ImageLightbox.tsx";

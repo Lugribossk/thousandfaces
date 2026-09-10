@@ -98,9 +98,7 @@ describe("with a database", () => {
 
     beforeEach(async () => {
         db = await createTestDatabase();
-        characterId = db.run(
-            db.query.insertInto("character").values({name: "Perseus", prompt: "", greetings: "[]"}).returning("id")
-        ).id;
+        characterId = db.run(db.query.insertInto("character").values({name: "Perseus", prompt: ""}).returning("id")).id;
     });
 
     it("imports a book linked to the character and exports it as a character_book again", () => {

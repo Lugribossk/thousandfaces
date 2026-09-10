@@ -3,7 +3,7 @@ import {type DragEvent, type ReactNode, Suspense, useEffect, useMemo, useState} 
 
 import {shrinkImage} from "../../images/shrinkImage.ts";
 import {imageFileFilters} from "../../images/storeImageFile.ts";
-import {useActiveModel} from "../../llm/ActiveModelProvider.ts";
+import {useActiveModel} from "../../llm/useActiveModel.ts";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {PaperclipIcon, SendIcon, SquareIcon, XIcon} from "../../ui/icons/Icons.tsx";
 

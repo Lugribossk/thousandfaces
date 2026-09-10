@@ -1,7 +1,7 @@
 import {Box, Divider, Stack, Typography} from "@mui/material";
 import type {ReactNode} from "react";
 
-export type CardHeaderProps = {
+type CardHeaderProps = {
     title: string;
     /** A caption under the title. */
     subheader?: string;

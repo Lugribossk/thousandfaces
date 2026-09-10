@@ -1,7 +1,7 @@
 import {Button, DialogContent, IconButton, Stack, Tooltip, Typography} from "@mui/material";
 import {useState} from "react";
 
-import {useDb} from "../db/DatabaseProvider.ts";
+import {useDb} from "../db/useDb.ts";
 import {activeMemories, startingMemories} from "../prompt/memories.ts";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 import {FieldRow} from "../ui/form/FieldRow.tsx";

@@ -23,9 +23,10 @@ describe("Database", () => {
     const characterValues = (name: string) => ({
         name,
         prompt: "A hero.",
-        greetings: '["Greetings."]',
+        card: '{"spec": "chara_card_v2"}',
         avatarImageId: insertAvatar()
     });
+    const parsedCard = {spec: "chara_card_v2"};
 
     const insertCharacter = (name: string) =>
         db.run(db.query.insertInto("character").values(characterValues(name)).returning(["id", "name", "createdAt"]));
@@ -72,33 +73,22 @@ describe("Database", () => {
         expect(() => db.findUnique(query)).toThrow("Result was not unique");
     });
 
-    it("tx rolls back all statements when the function throws", () => {
-        expect(() =>
-            db.tx(() => {
-                insertCharacter("Perseus");
-                throw new Error("boom");
-            })()
-        ).toThrow("boom");
-
-        expect(db.findAll(db.query.selectFrom("character").selectAll())).toHaveLength(0);
-    });
-
     describe("JSON columns", () => {
         beforeEach(() => {
             insertCharacter("Perseus");
         });
 
         it("parses them when selecting everything", () => {
-            expect(db.findUnique(db.query.selectFrom("character").selectAll()).greetings).toEqual(["Greetings."]);
+            expect(db.findUnique(db.query.selectFrom("character").selectAll()).card).toEqual(parsedCard);
         });
 
         it("parses them when selected by name, through an alias and from an aliased table", () => {
             const row = db.findUnique(
-                db.query.selectFrom("character as c").select(["c.greetings", "c.greetings as other", "c.name"])
+                db.query.selectFrom("character as c").select(["c.card", "c.card as other", "c.name"])
             );
 
-            expect(row.greetings).toEqual(["Greetings."]);
-            expect(row.other).toEqual(["Greetings."]);
+            expect(row.card).toEqual(parsedCard);
+            expect(row.other).toEqual(parsedCard);
             expect(row.name).toBe("Perseus");
         });
 
@@ -114,7 +104,7 @@ describe("Database", () => {
                     .select("conversation.name as conversationName")
             );
 
-            expect(row.greetings).toEqual(["Greetings."]);
+            expect(row.card).toEqual(parsedCard);
             expect(row.conversationName).toBe("Talk");
         });
 
@@ -125,9 +115,9 @@ describe("Database", () => {
         });
 
         it("rejects invalid JSON instead of returning it", () => {
-            db.run(db.query.updateTable("character").set({greetings: "not json"}));
+            db.run(db.query.updateTable("character").set({card: "not json"}));
 
-            expect(() => db.findUnique(db.query.selectFrom("character").selectAll())).toThrow('Column "greetings"');
+            expect(() => db.findUnique(db.query.selectFrom("character").selectAll())).toThrow('Column "card"');
         });
     });
 

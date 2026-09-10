@@ -2,6 +2,7 @@ import {
     Alert,
     Button,
     CircularProgress,
+    Link,
     List,
     ListItemButton,
     ListItemText,
@@ -13,11 +14,11 @@ import type {Selectable} from "kysely";
 import {useEffect, useState} from "react";
 
 import {errorMessage} from "../../data/errors.ts";
-import {useDb} from "../../db/DatabaseProvider.ts";
 import type {Connection} from "../../db/schema.ts";
-import {useActiveModelStore} from "../../llm/ActiveModelProvider.ts";
+import {useDb} from "../../db/useDb.ts";
 import {hostedModels, providerInfo, providerLabel} from "../../llm/connections.ts";
 import {defaultLlamacppUrls, type LlamacppModel, probeLlamacpp} from "../../llm/llamacpp.ts";
+import {useActiveModelStore} from "../../llm/useActiveModel.ts";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
 import {FieldRow} from "../../ui/form/FieldRow.tsx";
 import {Select} from "../../ui/form/Select.tsx";
@@ -30,6 +31,12 @@ const descriptions: Record<string, string> = {
     faux: "Canned replies, for trying the app out without a model."
 };
 const hostedDescription = "Hosted models, paid for with an API key.";
+
+/** Where the API key comes from, for the providers that also sell chat subscriptions people mistake for one. */
+const apiKeyNotes: Record<string, {subscription: string; console: string; url: string}> = {
+    openai: {subscription: "ChatGPT", console: "platform.openai.com", url: "https://platform.openai.com/api-keys"},
+    anthropic: {subscription: "Claude", console: "console.anthropic.com", url: "https://console.anthropic.com/"}
+};
 
 /**
  * Picks a provider, fills in what it needs, tests it and saves the connection, which becomes the active one when there is
@@ -80,6 +87,7 @@ const ConnectionForm = ({
     const activeModel = useActiveModelStore();
     const fields = providerInfo[provider]?.fields ?? [];
     const models = hostedModels(provider);
+    const apiKeyNote = apiKeyNotes[provider];
     /** What the chosen llama.cpp server offers; with several, one has to be picked. */
     const [serverModels, setServerModels] = useState<LlamacppModel[]>([]);
     // Decided up front so the test runs against the very row that gets saved.
@@ -178,6 +186,12 @@ const ConnectionForm = ({
                         </MenuItem>
                     ))}
                 </Select>
+            )}
+            {fields.includes("apiKey") && apiKeyNote && (
+                <Alert severity="info" data-testid="api-key-note">
+                    {`A ${apiKeyNote.subscription} subscription does not include API access and cannot be used here. The key comes from a developer account at `}
+                    <Link href={apiKeyNote.url}>{apiKeyNote.console}</Link>, where usage is billed separately.
+                </Alert>
             )}
             {fields.includes("apiKey") && (
                 <TextField

@@ -1,6 +1,6 @@
 import {Alert, Button, Stack} from "@mui/material";
 
-import {useActiveModel, useActiveModelStore} from "../../llm/ActiveModelProvider.ts";
+import {useActiveModel, useActiveModelStore} from "../../llm/useActiveModel.ts";
 
 /** Says so above the composer when the active connection cannot be used, e.g. llama.cpp is not running, before sending fails. */
 export const ActiveModelBanner = () => {

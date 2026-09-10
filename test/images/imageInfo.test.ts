@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 
 import {readImageInfo} from "../../src/images/imageInfo.ts";
-import {createJpegHeader, createPng} from "../support/testImages.ts";
+import {createJpegHeader, createPng, createWebpHeader} from "../support/testImages.ts";
 
 describe("readImageInfo", () => {
     it("reads PNG dimensions and text chunks", () => {
@@ -22,6 +22,14 @@ describe("readImageInfo", () => {
             height: 480,
             text: {}
         });
+    });
+
+    it("reads WebP dimensions in each of the three layouts", () => {
+        const webp = (width: number, height: number) => ({mimeType: "image/webp", width, height, text: {}});
+
+        expect(readImageInfo(createWebpHeader(800, 600, "lossy"))).toEqual(webp(800, 600));
+        expect(readImageInfo(createWebpHeader(1024, 768, "lossless"))).toEqual(webp(1024, 768));
+        expect(readImageInfo(createWebpHeader(70000, 3, "extended"))).toEqual(webp(70000, 3));
     });
 
     it("returns undefined for other data", () => {

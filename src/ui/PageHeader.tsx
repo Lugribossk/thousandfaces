@@ -3,7 +3,7 @@ import type {ReactNode} from "react";
 
 import {ArrowLeftIcon} from "./icons/Icons.tsx";
 
-export type PageHeaderProps = {
+type PageHeaderProps = {
     /** A string renders as a heading; pass a node for a title with a caption under it. */
     title: ReactNode;
     /** Where the back button goes. No button without it. */

@@ -20,6 +20,8 @@ export const seedIds = {
     ariadne: "00000000-0000-4000-8000-000000000003",
     /** A second persona beside the User one every database starts with, used by the seeded conversations. */
     persona: "00000000-0000-4000-8000-000000000011",
+    /** Perseus' lorebook with two entries. */
+    lorebook: "00000000-0000-4000-8000-000000000021",
     /** A conversation with Perseus going through every message state, ending in an unfinished reply. */
     conversation: "00000000-0000-4000-8000-000000000101",
     /** A conversation with Perseus where only the greeting exists. */
@@ -58,6 +60,18 @@ export const testData = (db: Database): void => {
             })
             .returning("id")
     );
+    // The picture of the shrine that came with Perseus' second greeting, a plain purple landscape.
+    const {id: shrineImageId} = db.run(
+        db.query
+            .insertInto("image")
+            .values({
+                mimeType: "image/png",
+                width: 120,
+                height: 80,
+                data: createPng(120, 80, {color: () => [0x6d, 0x28, 0xd9]})
+            })
+            .returning("id")
+    );
     db.run(
         db.query.insertInto("character").values([
             {
@@ -67,10 +81,6 @@ export const testData = (db: Database): void => {
                 prompt: "{{char}} is the slayer of Medusa, speaking in a heroic but weary tone.",
                 scenario: "{{user}} meets {{char}} at a roadside shrine outside Argos.",
                 examples: "<START>\n{{user}}: Who are you?\n{{char}}: A man who has looked at death through a mirror.",
-                greetings: JSON.stringify([
-                    "Greetings, traveler. Have you come to hear of the Gorgon?",
-                    "*{{char}} looks up from the shrine.* You are far from home, {{user}}."
-                ]),
                 avatarImageId: perseusImageId
             },
             // Kysely inserts null for columns a row leaves out in a multi-row insert, so every column is spelled out.
@@ -81,7 +91,7 @@ export const testData = (db: Database): void => {
                 prompt: "You are Theseus.",
                 scenario: "",
                 examples: "",
-                greetings: '["Hail."]'
+                avatarImageId: null
             },
             {
                 id: seedIds.ariadne,
@@ -90,8 +100,30 @@ export const testData = (db: Database): void => {
                 prompt: "You are Ariadne.",
                 scenario: "",
                 examples: "",
-                greetings: "[]"
+                avatarImageId: null
             }
+        ])
+    );
+    // Ariadne has no greeting, so the user speaks first with her.
+    db.run(
+        db.query.insertInto("greeting").values([
+            {
+                characterId: seedIds.perseus,
+                position: 0,
+                content: "Greetings, traveler. Have you come to hear of the Gorgon?",
+                imageId: null,
+                imageAlt: "",
+                imageUrl: null
+            },
+            {
+                characterId: seedIds.perseus,
+                position: 1,
+                content: "*{{char}} looks up from the shrine.* You are far from home, {{user}}.",
+                imageId: shrineImageId,
+                imageAlt: "Perseus at the shrine at dusk.",
+                imageUrl: "https://example.com/perseus/shrine.png"
+            },
+            {characterId: seedIds.theseus, position: 0, content: "Hail.", imageId: null, imageAlt: "", imageUrl: null}
         ])
     );
 
@@ -101,9 +133,8 @@ export const testData = (db: Database): void => {
             .values({characterId: seedIds.perseus, imageId: perseusShieldImageId, keyword: "the shield"})
     );
     // A lorebook for Perseus: one entry always sent, one only when the Gorgon comes up.
-    const {id: lorebookId} = db.run(
-        db.query.insertInto("lorebook").values({name: "The Argolid", description: ""}).returning("id")
-    );
+    const lorebookId = seedIds.lorebook;
+    db.run(db.query.insertInto("lorebook").values({id: lorebookId, name: "The Argolid", description: ""}));
     db.run(
         db.query.insertInto("loreEntry").values([
             {
@@ -134,6 +165,8 @@ export const testData = (db: Database): void => {
         ])
     );
     db.run(db.query.insertInto("characterLorebook").values({characterId: seedIds.perseus, lorebookId}));
+    // A lorebook no character uses, only reachable from the lorebooks page.
+    db.run(db.query.insertInto("lorebook").values({name: "Olympus", description: ""}));
     // An image the user attached to a message, a plain green square.
     const {id: attachmentImageId} = db.run(
         db.query

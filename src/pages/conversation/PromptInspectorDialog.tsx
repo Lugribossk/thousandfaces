@@ -2,11 +2,11 @@ import {CircularProgress, DialogContent, Stack, Typography} from "@mui/material"
 import type {Selectable} from "kysely";
 import {Suspense} from "react";
 
-import {useDb} from "../../db/DatabaseProvider.ts";
 import type {Conversation, Message} from "../../db/schema.ts";
-import {useActiveModel} from "../../llm/ActiveModelProvider.ts";
+import {useDb} from "../../db/useDb.ts";
 import {estimateImageTokens} from "../../llm/imageTokens.ts";
 import {estimateTextTokens, formatTokens} from "../../llm/textTokens.ts";
+import {useActiveModel} from "../../llm/useActiveModel.ts";
 import {assembleContext, type PromptMessage} from "../../prompt/assembleContext.ts";
 import {characterLore} from "../../prompt/lore.ts";
 import type {MacroNames} from "../../prompt/macros.ts";

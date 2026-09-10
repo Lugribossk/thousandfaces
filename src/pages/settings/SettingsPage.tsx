@@ -3,8 +3,7 @@ import {Redirect, useParams} from "wouter";
 
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
-import {PaletteIcon, PlugIcon, SlidersHorizontalIcon, UsersIcon} from "../../ui/icons/Icons.tsx";
-import {PersonasSection} from "../personas/PersonasSection.tsx";
+import {PaletteIcon, PlugIcon, SlidersHorizontalIcon} from "../../ui/icons/Icons.tsx";
 import {ThemesSection} from "../themes/ThemesSection.tsx";
 
 import {ConnectionsSection} from "./ConnectionsSection.tsx";
@@ -17,7 +16,6 @@ const defaultCategory = "connections";
 const categories = [
     {id: defaultCategory, name: "Connections", icon: <PlugIcon />, Content: ConnectionsSection},
     {id: "model-profiles", name: "Model profiles", icon: <SlidersHorizontalIcon />, Content: ModelProfilesSection},
-    {id: "personas", name: "Personas", icon: <UsersIcon />, Content: PersonasSection},
     {id: "themes", name: "Themes", icon: <PaletteIcon />, Content: ThemesSection}
 ];
 

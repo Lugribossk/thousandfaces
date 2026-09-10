@@ -2,7 +2,8 @@ import {Alert, Button, IconButton, Stack, Tooltip, Typography} from "@mui/materi
 import {useState} from "react";
 import {useLocation, useParams} from "wouter";
 
-import {useDb} from "../../db/DatabaseProvider.ts";
+import {type GreetingFields, plainGreetings, replaceGreetings} from "../../characters/greetings.ts";
+import {useDb} from "../../db/useDb.ts";
 import {StoredImage} from "../../images/StoredImage.tsx";
 import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
@@ -90,13 +91,22 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
 export const CharacterEditPage = () => {
     // Without an id the page creates a new character.
     const {characterId} = useParams<{characterId?: string}>();
-    const db = useDb("character", "image");
+    const db = useDb("character", "greeting", "image");
     const [, navigate] = useLocation();
     const [pickingImage, setPickingImage] = useState(false);
 
     const character = characterId
         ? db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId))
         : undefined;
+    const originalGreetings: GreetingFields[] = characterId
+        ? db.findAll(
+              db.query
+                  .selectFrom("greeting")
+                  .select(["content", "imageId", "imageAlt", "imageUrl"])
+                  .where("characterId", "=", characterId)
+                  .orderBy("position")
+          )
+        : [];
     const originalImageId = character?.avatarImageId ?? null;
     const backTo = characterId ? `/characters/${characterId}` : "/";
 
@@ -107,31 +117,36 @@ export const CharacterEditPage = () => {
             prompt: character?.prompt ?? "",
             scenario: character?.scenario ?? "",
             examples: character?.examples ?? "",
-            greetings: character?.greetings ?? [""],
+            greetings: originalGreetings.length > 0 ? originalGreetings : plainGreetings([""]),
             avatarImageId: originalImageId
         },
         validate: {name: value => !value.trim() && "A name is required."},
         onSubmit: ({name, subtitle, prompt, scenario, examples, greetings, avatarImageId}) => {
-            const values = {
-                name: name.trim(),
-                subtitle: subtitle.trim(),
-                prompt,
-                scenario,
-                examples,
-                greetings: JSON.stringify(
-                    greetings.map(greeting => greeting.trim()).filter(greeting => greeting !== "")
-                ),
-                avatarImageId
-            };
+            const values = {name: name.trim(), subtitle: subtitle.trim(), prompt, scenario, examples, avatarImageId};
+            const kept = greetings
+                .map(greeting => ({...greeting, content: greeting.content.trim()}))
+                .filter(greeting => greeting.content !== "");
+            using tx = db.transaction();
             if (!character) {
                 const id = db.run(db.query.insertInto("character").values(values).returning("id")).id;
+                replaceGreetings(db, id, kept);
+                tx.commit();
                 navigate(`/characters/${id}`, {replace: true});
                 return;
             }
             db.run(db.query.updateTable("character").set(values).where("id", "=", character.id));
+            replaceGreetings(db, character.id, kept);
+            // The images of removed greetings, which the foreign key only unlinks.
+            const orphaned = originalGreetings
+                .map(greeting => greeting.imageId)
+                .filter((id): id is string => id !== null && !kept.some(greeting => greeting.imageId === id));
             if (originalImageId !== null && originalImageId !== avatarImageId) {
-                db.run(db.query.deleteFrom("image").where("id", "=", originalImageId));
+                orphaned.push(originalImageId);
             }
+            if (orphaned.length > 0) {
+                db.run(db.query.deleteFrom("image").where("id", "in", orphaned));
+            }
+            tx.commit();
             navigate(backTo, {replace: true});
         }
     });
@@ -160,10 +175,10 @@ export const CharacterEditPage = () => {
         navigate(backTo, {replace: true});
     };
 
-    const setGreeting = (index: number, value: string) =>
-        form.setValues({greetings: greetings.map((greeting, i) => (i === index ? value : greeting))});
+    const setGreeting = (index: number, content: string) =>
+        form.setValues({greetings: greetings.map((greeting, i) => (i === index ? {...greeting, content} : greeting))});
     const removeGreeting = (index: number) => form.setValues({greetings: greetings.filter((_, i) => i !== index)});
-    const addGreeting = () => form.setValues({greetings: [...greetings, ""]});
+    const addGreeting = () => form.setValues({greetings: [...greetings, ...plainGreetings([""])]});
 
     return (
         <Stack sx={{flexGrow: 1, minHeight: 0}} data-testid="character-page">
@@ -242,8 +257,13 @@ export const CharacterEditPage = () => {
                 {greetings.map((greeting, index) => (
                     // Index keys are fine since the list is only edited in place.
                     <Stack key={index} direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                        {greeting.imageId !== null && (
+                            <Tooltip title={greeting.imageAlt}>
+                                <StoredImage imageId={greeting.imageId} width={64} height={64} />
+                            </Tooltip>
+                        )}
                         <TextField
-                            value={greeting}
+                            value={greeting.content}
                             onChange={value => setGreeting(index, value)}
                             multiline
                             minRows={2}
@@ -265,7 +285,8 @@ export const CharacterEditPage = () => {
                     </Stack>
                 ))}
                 <Typography variant="caption" color="text.secondary">
-                    One is picked to open each conversation. Without any, the user speaks first.
+                    One is picked to open each conversation. Without any, the user speaks first. A picture that came
+                    with an imported greeting is shown along with it.
                 </Typography>
                 <Button
                     variant="text"

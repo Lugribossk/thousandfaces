@@ -47,6 +47,34 @@ const chunk = (type: string, data: Buffer): Buffer => {
     return Buffer.concat([length, typeAndData, crc]);
 };
 
+/**
+ * The header of a WebP file in one of its three layouts with the dimensions filled in, no image data. Lossy is the plain
+ * VP8 bitstream, lossless is VP8L, and extended is the VP8X container that files with alpha or animation use.
+ */
+export const createWebpHeader = (width: number, height: number, layout: "lossy" | "lossless" | "extended"): Buffer => {
+    let payload: Buffer;
+    if (layout === "extended") {
+        payload = Buffer.alloc(10);
+        payload.writeUIntLE(width - 1, 4, 3);
+        payload.writeUIntLE(height - 1, 7, 3);
+    } else if (layout === "lossless") {
+        payload = Buffer.alloc(5);
+        payload[0] = 0x2f;
+        payload.writeUInt32LE((width - 1) | ((height - 1) << 14), 1);
+    } else {
+        payload = Buffer.alloc(10);
+        payload.set([0x9d, 0x01, 0x2a], 3);
+        payload.writeUInt16LE(width, 6);
+        payload.writeUInt16LE(height, 8);
+    }
+    const fourcc = {extended: "VP8X", lossless: "VP8L", lossy: "VP8 "}[layout];
+    const size = Buffer.alloc(4);
+    size.writeUInt32LE(payload.length);
+    const riffSize = Buffer.alloc(4);
+    riffSize.writeUInt32LE(4 + 8 + payload.length);
+    return Buffer.concat([Buffer.from("RIFF"), riffSize, Buffer.from("WEBP"), Buffer.from(fourcc), size, payload]);
+};
+
 /** The bare minimum of a JPEG: a JFIF header and a baseline start-of-frame segment with the dimensions, no image data. */
 export const createJpegHeader = (width: number, height: number): Buffer => {
     const frame = Buffer.alloc(17);
