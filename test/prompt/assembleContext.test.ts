@@ -2,7 +2,7 @@ import {describe, expect, it} from "vitest";
 
 import {assembleContext} from "../../src/prompt/assembleContext.ts";
 
-const conversation = {prompt: "You are Perseus.", immersionPrompt: "Never break character."};
+const conversation = {prompt: "You are Perseus.", immersionPrompt: "Never break character.", reminderPrompt: ""};
 const message = (role: "user" | "assistant", content: string | null, extra: Record<string, unknown> = {}) => ({
     role,
     content,
@@ -34,7 +34,7 @@ describe("assembleContext", () => {
 
     it("resolves the name macros in the parts and the messages", () => {
         const assembled = assembleContext({
-            conversation: {prompt: "You are {{char}} talking to {{user}}.", immersionPrompt: ""},
+            conversation: {prompt: "You are {{char}} talking to {{user}}.", immersionPrompt: "", reminderPrompt: ""},
             characterName: "Perseus",
             userName: "Danaë",
             chain: [message("user", "Hello {{char}}")],
@@ -123,6 +123,28 @@ describe("assembleContext", () => {
         });
         expect(blind.messages.every(m => m.imageId === undefined)).toBe(true);
         expect(blind.messages.filter(m => m.text.includes("attached an image")).length).toBe(4);
+    });
+
+    it("puts the reminder under the newest user message unless told not to or the chain ends otherwise", () => {
+        const reminding = {...conversation, reminderPrompt: "[Write only {{char}}'s turn.]"};
+        const base = {
+            conversation: reminding,
+            characterName: "Perseus",
+            userName: "Danaë",
+            lore: [],
+            memories: [],
+            imageKeywords: [],
+            canSeeImages: false
+        };
+
+        const reply = assembleContext({...base, chain: [message("assistant", "Hail."), message("user", "Hello")]});
+        expect(reply.messages.map(m => m.text)).toEqual(["Hail.", "Hello\n\n[Write only Perseus's turn.]"]);
+
+        const instructed = assembleContext({...base, chain: [message("user", "Hello")], withReminder: false});
+        expect(instructed.messages[0]!.text).toBe("Hello");
+
+        const afterReply = assembleContext({...base, chain: [message("user", "Hello"), message("assistant", "Hail.")]});
+        expect(afterReply.messages.map(m => m.text)).toEqual(["Hello", "Hail."]);
     });
 
     it("skips failed replies that produced nothing and offers the image tool when there are keywords", () => {

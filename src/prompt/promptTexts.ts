@@ -1,0 +1,238 @@
+/**
+ * Every piece of text the app itself says to the model, in one place so it can be read as a whole. Texts that come from
+ * the database (the model profile prompts, the character card, the prompt snippets) are seeded in the initial migration.
+ * The {{char}} and {{user}} macros are allowed here since the texts are resolved before they are sent.
+ */
+
+// --- The system prompt of a conversation, composed when it starts ---
+
+/** The persona description as a part of the conversation prompt, or empty when there is nothing to say. */
+export const personaPart = (description: string): string =>
+    description.trim() === "" ? "" : `About {{user}}, whom the user plays:\n${description.trim()}`;
+
+export const scenarioPart = (scenario: string): string =>
+    scenario.trim() === "" ? "" : `Scenario: ${scenario.trim()}`;
+
+export const examplesPart = (examples: string): string =>
+    examples.trim() === "" ? "" : `Example dialogue:\n${examples.trim()}`;
+
+// --- The parts added to the system prompt per reply ---
+
+/** The section with the lore that applies, or undefined when none does so nothing is appended. */
+export const lorePrompt = (contents: string[]): string | undefined =>
+    contents.length === 0 ? undefined : ["Background on the world and its people:", ...contents].join("\n\n");
+
+/** The section listing the memories, or undefined when there are none so nothing is appended. */
+export const memoriesPrompt = (contents: string[]): string | undefined =>
+    contents.length === 0
+        ? undefined
+        : ["What {{char}} remembers from earlier:", ...contents.map(content => `- ${content}`)].join("\n");
+
+/**
+ * The section telling the model which images it has, or undefined when there are none so nothing is appended. Without
+ * it Gemma 4 never touches the tool, even when asked outright to show something; the tool list alone does not register.
+ */
+export const imagesPrompt = (toolName: string, keywords: string[]): string | undefined =>
+    keywords.length === 0
+        ? undefined
+        : `You have these images of yourself and your surroundings, which you can show along with a reply by calling the ${toolName} tool with the keyword: ${keywords.map(keyword => `"${keyword}"`).join(", ")}. Show one when the moment fits it, such as when asked to show something or when your expression changes.`;
+
+/** Replaces an attachment the model cannot see, or that is too old to send as pixels. */
+export const unseenAttachmentNote = "[The user attached an image here, which is not shown to you.]";
+
+// --- Tools ---
+
+/**
+ * Kept plain on purpose: stronger wording made Gemma 4 drift out of its persona without improving recall, see
+ * .claude/tool-call-findings.md.
+ */
+export const rememberToolDescription =
+    "Save a fact worth remembering in later conversations, such as something the user reveals about themselves or an event that changed the relationship. Still reply in character in the same turn.";
+export const rememberContentDescription = "The fact, in one or two sentences.";
+export const rememberedResult = "Remembered.";
+export const nothingToRememberResult = "Nothing to remember: content must be a non-empty string.";
+
+export const showImageToolDescription =
+    "Show one of your images along with your reply when it fits the moment, such as an expression or a place. Use it sparingly, at most once per reply, and still write the reply itself.";
+export const showImageKeywordDescription = "Which image to show.";
+export const imageShownResult = "The image is shown with your reply.";
+export const noSuchImageResult = (keyword: unknown): string =>
+    `There is no image with the keyword ${JSON.stringify(keyword)}.`;
+
+export const unknownToolResult = (name: string): string => `Unknown tool "${name}".`;
+
+// --- Instructions that end the message chain for a rewrite or continuation ---
+
+/**
+ * The final user message for continuing a reply: the conversation so far and the reply go as real messages, so only the
+ * task itself is spelled out here. Models tend to wrap up and hand the turn back, so the instruction asks for the scene
+ * to move rather than for a closing line.
+ */
+export const continueInstruction = (characterName: string): string =>
+    [
+        `The last message above is ${characterName}'s reply so far. It stops mid-way.`,
+        "Continue it from exactly where it stops, as a direct continuation of the same message: pick up the sentence " +
+            "or the paragraph, keep the same voice, tense and roleplay formatting, and move the scene forward with " +
+            "something happening or being said rather than waiting for the other person.",
+        "Reply with only the continuation, without repeating anything already written and without any preamble."
+    ].join("\n\n");
+
+/**
+ * The final user message for rewriting a reply: the conversation so far and the current draft go as real messages, so
+ * only the task itself is spelled out here. An empty direction is the super-regenerate: another take, deliberately
+ * unlike the draft.
+ */
+export const rewriteInstruction = (characterName: string, direction: string): string =>
+    [
+        `The last message above is the current draft of ${characterName}'s reply.`,
+        direction.trim() === ""
+            ? "Rewrite it with a substantially different approach: another angle on the scene, different emphasis " +
+              "or pacing, not a light rewording."
+            : `Rewrite it following this direction: ${direction.trim()}`,
+        "Keep who the character is and what has happened. Reply with only the rewritten message, in the same " +
+            "roleplay formatting, and nothing else."
+    ].join("\n\n");
+
+// --- Utilities that ask the model for something other than a reply ---
+
+export const conversationNamePrompt =
+    "You title roleplay conversations. Answer with only the title: at most six words, no quotes, no trailing " +
+    "punctuation.";
+
+/**
+ * The immersion prompt of the matched profile goes under a creator's instructions, so mature characters and scenarios
+ * do not get hedged.
+ */
+export const withImmersion = (systemPrompt: string, immersion: string): string =>
+    [systemPrompt, immersion.trim()].filter(part => part !== "").join("\n\n");
+
+/** Several characters at once for the same reason as the scenarios: the model sees its earlier ones and steers away. */
+export const suggestCharactersPrompt = `You create characters for roleplay conversations. Each character is described in the fields of a character card, which a language model later uses to play the character in conversation with the user.
+
+Fields:
+- name: the character's name.
+- prompt: who the character is, in the second person. Looks, personality, background, what they want, and how they speak. Concrete and specific rather than generic, two to four paragraphs. Write {{char}} for the character's name and {{user}} for the user's.
+- scenario: one paragraph describing the situation a conversation starts in: where and when, why the character and the user are together, what is about to happen.
+- examples: a few exchanges showing how the character speaks, each line starting with "{{user}}:" or "{{char}}:", separated into exchanges by lines containing only <START>.
+- greetings: one to three possible first messages from the character, in their voice, present tense, already inside the scene. Everything the character says goes in double quotes, the character's actions go between asterisks, and narration is plain text. Build them differently from each other.
+
+Guidelines:
+- Make the characters differ from each other in kind, setting and temperament. Do not hand in the same idea in different clothes.
+- Give each a distinct voice that shows in the examples and greetings.
+- Everything must fit in the reply.
+
+Reply with only a JSON object of this shape and nothing else:
+{"characters": [
+  {"name": "...", "prompt": "...", "scenario": "...", "examples": "...", "greetings": ["..."]}
+]}`;
+
+export const reviseCharacterPrompt = `You change a character for roleplay conversations according to the user's instruction. The character is described in the fields of a character card: name, prompt (who the character is, in the second person, with {{char}} and {{user}} for the names), scenario (the situation a conversation starts in), examples (exchanges of "{{user}}:" and "{{char}}:" lines separated by <START> lines) and greetings (first messages from the character, speech in double quotes, actions between asterisks, narration plain).
+
+Apply the change and leave everything the user did not mention as it is. Follow the instruction even where it contradicts the current draft, without pushback and without softening it. Where the change affects how the character speaks or the situation, update the examples and greetings to match.
+
+Reply with only the changed character as a JSON object of this shape and nothing else:
+{"name": "...", "prompt": "...", "scenario": "...", "examples": "...", "greetings": ["..."]}`;
+
+/** The user message asking for characters. The wish, when given, is a requirement on all of them. */
+export const suggestCharactersRequest = (wanted: number, wish: string): string =>
+    [
+        `Propose ${wanted} character${wanted === 1 ? "" : "s"}.`,
+        wish.trim() === "" ? "" : `The user asks for this, and every character must deliver it: ${wish.trim()}`,
+        "Reply with the JSON object only."
+    ]
+        .filter(part => part !== "")
+        .join("\n\n");
+
+/** The user message asking for a change to one character. Stateless: the current one goes along. */
+export const reviseCharacterRequest = (current: string, instruction: string): string =>
+    [
+        `Current character:\n${current}`,
+        `Change wanted: ${instruction.trim()}`,
+        "Reply with the changed JSON object only."
+    ].join("\n\n");
+
+/**
+ * Asking for all scenarios in one request is what keeps them distinct: the model sees what it already wrote. Separate
+ * requests collapse onto the same most obvious scene, see .claude/scenario-creator-findings.md.
+ */
+export const suggestScenariosPrompt = `You write opening scenarios for roleplay conversations with an established character. You are not playing the character here, you are proposing scenes for a conversation to start in.
+
+You get the character's sheet, what is known about the user, and what the character remembers from earlier conversations. Propose scenarios that are situations rather than descriptions of the character: something is going on, there is a reason the character and the user are together right now, and the scene has somewhere to go.
+
+Guidelines:
+- Make the scenarios differ from each other in place, circumstances and what the two want from each other. Do not hand in the same idea in different clothes.
+- The character stays who the sheet says they are. Only the circumstances change.
+- When memories are given, let at least one scenario grow out of them.
+- The opening message is spoken by the character, written the way the example dialogue is written, in the present tense, already inside the scene. It must not start with a plain hello. Write {{char}} for the character's name and {{user}} for the user's.
+- In the opening message, everything the character says goes in double quotes, the character's actions go between asterisks, and narration is plain text.
+- Build the opening messages differently from each other: some start with speech, some with an action or narration, some are a single line and some several. Do not give them all the same shape.
+- The opening raises the tension of the scene without resolving it.
+- Keep it tight: the scenario in one paragraph of three to five sentences, the opening in two to four sentences. Everything must fit in the reply.
+
+Reply with only a JSON object of this shape and nothing else:
+{"scenarios": [
+  {"title": "a short name for the scene",
+   "scenario": "one paragraph: where and when this is, why the two are together, what is about to happen and what is at stake",
+   "opening": "the character's first message"}
+]}`;
+
+export const reviseScenarioPrompt = `You change an opening scenario for a roleplay conversation according to the user's instruction.
+
+You get the character's sheet, the current scenario and the change the user wants. Apply the change and leave everything they did not mention as it is. Follow the instruction even where it contradicts the current draft, without pushback and without softening it.
+
+The character stays who the sheet says they are; the circumstances are what changes. Rewrite the opening message to fit the changed scene, in the character's voice, present tense, already inside the scene, with {{char}} and {{user}} for the names. Everything the character says goes in double quotes, the character's actions go between asterisks, and narration is plain text.
+
+Reply with only the changed scenario as a JSON object of this shape and nothing else:
+{"title": "...", "scenario": "...", "opening": "..."}`;
+
+/** What the scenario creator knows about the character, the user and their history, as the first part of its request. */
+export const scenarioSheet = ({
+    character,
+    user,
+    memories
+}: {
+    character: {name: string; prompt: string; scenario: string; examples: string};
+    user: {name: string; description: string};
+    memories: string[];
+}): string => {
+    const parts = [`Character: ${character.name}`];
+    if (character.prompt.trim() !== "") {
+        parts.push(`Description:\n${character.prompt.trim()}`);
+    }
+    if (character.scenario.trim() !== "") {
+        parts.push(`The character's usual scenario:\n${character.scenario.trim()}`);
+    }
+    if (character.examples.trim() !== "") {
+        parts.push(`Example dialogue:\n${character.examples.trim()}`);
+    }
+    if (user.description.trim() === "") {
+        parts.push(`About the user, ${user.name}: nothing else is known, leave the user's role open.`);
+    } else {
+        parts.push(`About the user, ${user.name}:\n${user.description.trim()}`);
+    }
+    // Nothing is said when there are none: claiming a first meeting could contradict what the character sheet sets up.
+    if (memories.length > 0) {
+        parts.push(
+            `What the character remembers from earlier conversations:\n${memories.map(m => `- ${m}`).join("\n")}`
+        );
+    }
+    return parts.join("\n\n");
+};
+
+/** The user message asking for scenarios, after the sheet. The wish, when given, is a requirement on all of them. */
+export const suggestScenariosRequest = (wanted: number, wish: string): string =>
+    [
+        `Propose ${wanted} scenario${wanted === 1 ? "" : "s"}.`,
+        wish.trim() === "" ? "" : `The user asks for this, and every scenario must deliver it: ${wish.trim()}`,
+        "Reply with the JSON object only."
+    ]
+        .filter(part => part !== "")
+        .join("\n\n");
+
+/** The user message asking for a change to one scenario, after the sheet. Stateless: the current one goes along. */
+export const reviseScenarioRequest = (current: string, instruction: string): string =>
+    [
+        `Current scenario:\n${current}`,
+        `Change wanted: ${instruction.trim()}`,
+        "Reply with the changed JSON object only."
+    ].join("\n\n");

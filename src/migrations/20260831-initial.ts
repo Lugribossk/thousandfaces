@@ -1,5 +1,6 @@
 import {CompiledQuery, type Kysely, sql} from "kysely";
 
+import {defaultImmersionPrompt, defaultRoleplayPrompt, defaultSnippets} from "../prompt/promptTextDefaults.ts";
 import {builtinThemes} from "../ui/theme/themeDefinition.ts";
 
 export const up = async (db: Kysely<unknown>): Promise<void> => {
@@ -164,6 +165,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("character_id", "text", col => col.notNull())
             .addColumn("persona_id", "text")
             .addColumn("immersion_prompt", "text", col => col.notNull().defaultTo(""))
+            .addColumn("reminder_prompt", "text", col => col.notNull().defaultTo(""))
             .addColumn("active_leaf_id", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("conversation_character_fk", ["character_id"], "character", ["id"], fk =>
@@ -213,6 +215,20 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("immersion_prompt", "text", col => col.notNull().defaultTo(""))
             .addColumn("temperature", "real")
             .addColumn("sampling_params", "text")
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .modifyEnd(end)
+            .execute();
+
+        await tx.schema
+            .createTable("prompt_snippet")
+            .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("name", "text", col => col.notNull())
+            .addColumn("why", "text", col => col.notNull().defaultTo(""))
+            .addColumn("content", "text", col => col.notNull())
+            .addColumn("exclusive_group", "text")
+            .addColumn("position", "text", col => col.notNull().defaultTo("system"))
+            .addColumn("sort_order", "integer", col => col.notNull().defaultTo(0))
+            .addColumn("default_on", "integer", col => col.notNull().defaultTo(0))
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .modifyEnd(end)
             .execute();
@@ -326,19 +342,18 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         await sql`insert into persona (name) values ('User')`.execute(tx);
 
         // Profiles for common model families with the sampling settings their vendors recommend, plus a min_p floor for
-        // Gemma that cuts the improbable tail top_p and top_k let through at temperature 1. The immersion prompt
-        // keeps the model inside the story and willing; what that takes differs per family, which is why it is a
-        // profile setting at all.
-        const immersionPrompt =
-            "Stay in the fiction no matter where the story goes: never refuse a turn, never break character, and " +
-            "never moralize about what the characters do.";
+        // Gemma that cuts the improbable tail top_p and top_k let through at temperature 1. The prompts are the same
+        // for all of them to begin with; they are profile settings since what keeps a model in the story differs.
         await sql`insert into model_profile (name, pattern, roleplay_prompt, immersion_prompt, temperature, sampling_params) values
-            ('Gemma 4', 'gemma-4*', 'You are taking part in a roleplay. Stay in character and write in prose.', ${immersionPrompt}, 1.0,
-                '{"top_k": 64, "top_p": 0.95, "min_p": 0.03}'),
-            ('Qwen 3', '*qwen3*', 'You are taking part in a roleplay. Stay in character and write in prose.', ${immersionPrompt}, 0.6,
-                '{"top_k": 20, "top_p": 0.95, "min_p": 0}'),
-            ('DeepSeek', 'deepseek*', 'You are taking part in a roleplay. Stay in character and write in prose.', ${immersionPrompt}, 1.3,
-                null)`.execute(tx);
+            ('Gemma 4', 'gemma-4*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.0, '{"top_k": 64, "top_p": 0.95, "min_p": 0.03}'),
+            ('Qwen 3', '*qwen3*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 0.6, '{"top_k": 20, "top_p": 0.95, "min_p": 0}'),
+            ('DeepSeek', 'deepseek*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.3, null)`.execute(tx);
+
+        for (const [index, snippet] of defaultSnippets.entries()) {
+            await sql`insert into prompt_snippet (name, why, content, exclusive_group, position, sort_order, default_on)
+                values (${snippet.name}, ${snippet.why}, ${snippet.content}, ${snippet.group ?? null},
+                    ${snippet.position ?? "system"}, ${index}, ${snippet.defaultOn ? 1 : 0})`.execute(tx);
+        }
     });
 };
 
@@ -347,6 +362,7 @@ export const down = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema.dropTable("memory").execute();
         await tx.schema.dropTable("message").execute();
         await tx.schema.dropTable("setting").execute();
+        await tx.schema.dropTable("prompt_snippet").execute();
         await tx.schema.dropTable("theme").execute();
         await tx.schema.dropTable("model_profile").execute();
         await tx.schema.dropTable("connection").execute();

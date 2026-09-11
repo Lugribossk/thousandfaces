@@ -56,6 +56,8 @@ const comments: Record<string, string> = {
         "Whose name resolves {{user}} in this conversation. Only the name is read live, the description is frozen into the prompt. Null, after the persona was deleted, shows as User.",
     "conversation.immersionPrompt":
         "Keeps the model inside the story and cooperative. Kept apart from the prompt so it can go last in the system prompt, after memories and images.",
+    "conversation.reminderPrompt":
+        "Appended under the newest user message of every reply, as the last thing the model reads, for rules that fade at the top of a long prompt. Composed from the prompt snippets placed at the end; empty for none.",
     "conversation.temperature": "Sampling temperature, null for the provider's default.",
     "conversation.samplingParams":
         "JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k.",
@@ -76,6 +78,16 @@ const comments: Record<string, string> = {
     "modelProfile.roleplayPrompt": "The roleplay framing copied into the system prompt of each new conversation.",
     "modelProfile.immersionPrompt":
         "Keeps the model inside the story and willing. Appended last to the system prompt of each new conversation and reused by the character and scenario creators, since those ask for content models tend to hedge on.",
+    promptSnippet:
+        "An optional addition to the system prompt that patches one failure of the model, offered as a switch when a conversation starts. The text of those switched on is frozen into the conversation, so the rows are only read at that point.",
+    "promptSnippet.why":
+        "The failure the snippet fixes, shown beside the switch so it is only turned on when that failure shows.",
+    "promptSnippet.exclusiveGroup":
+        "Snippets sharing a group are alternatives of which at most one is on, e.g. the points of view. Null for an independent switch.",
+    "promptSnippet.position":
+        "Where the text goes: 'system' after the roleplay prompt, or 'end' under the newest user message as the conversation's reminder prompt.",
+    "promptSnippet.sortOrder": "The order the snippets are offered and composed in.",
+    "promptSnippet.defaultOn": "Whether a new conversation starts with the snippet switched on.",
     setting: "Global settings as a single row with id 1, so each setting is a typed column.",
     "setting.themeId":
         "The UI theme in use. Null on a fresh database until the first start picks one for the system's light or dark preference; null otherwise falls back to the oldest theme.",

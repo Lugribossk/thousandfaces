@@ -1,9 +1,10 @@
-import {personaPromptPart} from "./personas.ts";
+import {examplesPart, personaPart, scenarioPart} from "./promptTexts.ts";
 
 type StartPromptParts = {
     /** The model profile's roleplay framing. */
     systemPrompt: string;
     /** The texts of the prompt snippets switched on, in their sort order. */
+    snippets: string[];
     characterPrompt: string;
     /** The persona's description, possibly edited for this conversation. */
     persona: string;
@@ -17,18 +18,20 @@ type StartPromptParts = {
  */
 export const composeStartPrompt = ({
     systemPrompt,
+    snippets,
     characterPrompt,
     persona,
     scenario,
     examples
 }: StartPromptParts): string =>
-    [
-        systemPrompt,
-        characterPrompt,
-        personaPromptPart(persona),
-        scenario.trim() === "" ? "" : `Scenario: ${scenario}`,
-        examples.trim() === "" ? "" : `Example dialogue:\n${examples}`
-    ]
+    [systemPrompt, ...snippets, characterPrompt, personaPart(persona), scenarioPart(scenario), examplesPart(examples)]
+        .map(part => part.trim())
+        .filter(part => part !== "")
+        .join("\n\n");
+
+/** The conversation's frozen reminder from the snippets that go at the end, empty when none is on. */
+export const composeReminder = (snippets: string[]): string =>
+    snippets
         .map(part => part.trim())
         .filter(part => part !== "")
         .join("\n\n");

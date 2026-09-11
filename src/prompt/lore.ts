@@ -115,11 +115,3 @@ export const selectLore = (entries: LoreCandidate[], scannedText: string): strin
         .sort((a, b) => a.order - b.order)
         .map(entry => entry.content.trim());
 };
-
-/** The prompt section with the lore that applies, or undefined when none does so nothing is appended. */
-export const lorePrompt = (contents: string[]): string | undefined => {
-    if (contents.length === 0) {
-        return undefined;
-    }
-    return ["Background on the world and its people:", ...contents].join("\n\n");
-};

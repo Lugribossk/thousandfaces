@@ -31,7 +31,3 @@ export const defaultPersonaId = (
     );
     return latest?.id ?? db.findOne(db.query.selectFrom("persona").select("id").orderBy("createdAt").limit(1))?.id;
 };
-
-/** The persona description as a part of the conversation prompt, or empty when there is nothing to say. */
-export const personaPromptPart = (description: string): string =>
-    description.trim() === "" ? "" : `About {{user}}, whom the user plays:\n${description.trim()}`;

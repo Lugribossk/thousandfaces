@@ -43,6 +43,8 @@ await generate({
             "lore_entry.enabled": "Generated<0 | 1>",
             "lore_entry.use_regex": "Generated<0 | 1>",
             "lore_entry.selective_logic": "Generated<'and_any' | 'and_all' | 'not_any' | 'not_all'>",
+            "prompt_snippet.default_on": "Generated<0 | 1>",
+            "prompt_snippet.position": "Generated<'system' | 'end'>",
             // node:sqlite reads blobs as Uint8Array.
             "image.data": "Uint8Array",
             ...jsonColumnOverrides

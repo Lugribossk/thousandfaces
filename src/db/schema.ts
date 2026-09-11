@@ -112,6 +112,11 @@ export type Conversation = {
      * prompt, persona description, scenario and examples.
      */
     prompt: string;
+    /**
+     * Appended under the newest user message of every reply, as the last thing the model reads, for rules that fade at
+     * the top of a long prompt. Composed from the prompt snippets placed at the end; empty for none.
+     */
+    reminderPrompt: Generated<string>;
     /** JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k. */
     samplingParams: string | null;
     /** Sampling temperature, null for the provider's default. */
@@ -287,6 +292,34 @@ export type Persona = {
     name: string;
 };
 
+/**
+ * An optional addition to the system prompt that patches one failure of the model, offered as a switch when a
+ * conversation starts. The text of those switched on is frozen into the conversation, so the rows are only read at that
+ * point.
+ */
+export type PromptSnippet = {
+    content: string;
+    createdAt: Generated<string>;
+    /** Whether a new conversation starts with the snippet switched on. */
+    defaultOn: Generated<0 | 1>;
+    /**
+     * Snippets sharing a group are alternatives of which at most one is on, e.g. the points of view. Null for an
+     * independent switch.
+     */
+    exclusiveGroup: string | null;
+    id: Generated<string>;
+    name: string;
+    /**
+     * Where the text goes: 'system' after the roleplay prompt, or 'end' under the newest user message as the
+     * conversation's reminder prompt.
+     */
+    position: Generated<"system" | "end">;
+    /** The order the snippets are offered and composed in. */
+    sortOrder: Generated<number>;
+    /** The failure the snippet fixes, shown beside the switch so it is only turned on when that failure shows. */
+    why: Generated<string>;
+};
+
 /** Global settings as a single row with id 1, so each setting is a typed column. */
 export type Setting = {
     activeConnectionId: string | null;
@@ -325,6 +358,7 @@ export type DB = {
     message: Message;
     modelProfile: ModelProfile;
     persona: Persona;
+    promptSnippet: PromptSnippet;
     setting: Setting;
     theme: Theme;
 };

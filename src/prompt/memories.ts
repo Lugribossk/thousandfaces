@@ -5,21 +5,25 @@ import {getLogger} from "../app/logging.ts";
 import type {Database} from "../db/Database.ts";
 import type {DB, Memory} from "../db/schema.ts";
 
+import {
+    nothingToRememberResult,
+    rememberContentDescription,
+    rememberToolDescription,
+    rememberedResult
+} from "./promptTexts.ts";
 import type {ToolResult} from "./tools.ts";
 
 const log = getLogger("prompt");
 
 /**
  * Lets the model save a memory while replying. The description carries the instructions since the conversation prompt
- * is frozen and should not have to mention tools. Kept plain on purpose: stronger wording made Gemma 4 drift out of its
- * persona without improving recall, see .claude/tool-call-findings.md.
+ * is frozen and should not have to mention tools.
  */
 export const rememberTool: Tool = {
     name: "remember",
-    description:
-        "Save a fact worth remembering in later conversations, such as something the user reveals about themselves or an event that changed the relationship. Still reply in character in the same turn.",
+    description: rememberToolDescription,
     parameters: Type.Object({
-        content: Type.String({description: "The fact, in one or two sentences."})
+        content: Type.String({description: rememberContentDescription})
     })
 };
 
@@ -31,11 +35,11 @@ export const remember = (
     content: unknown
 ): ToolResult => {
     if (typeof content !== "string" || content.trim() === "") {
-        return {text: "Nothing to remember: content must be a non-empty string.", isError: true};
+        return {text: nothingToRememberResult, isError: true};
     }
     db.run(db.query.insertInto("memory").values({characterId, sourceMessageId: messageId, content: content.trim()}));
     log.debug("Remembered: {content}", {content});
-    return {text: "Remembered.", isError: false};
+    return {text: rememberedResult, isError: false};
 };
 
 /**
@@ -99,11 +103,3 @@ export const startingMemories = (
     db: Database<Pick<DB, "conversation" | "memory" | "message">>,
     characterId: string
 ): Selectable<Memory>[] => activeMemories(db, characterId, "", "");
-
-/** The prompt section listing the memories, or undefined when there are none so nothing is appended. */
-export const memoriesPrompt = (contents: string[]): string | undefined => {
-    if (contents.length === 0) {
-        return undefined;
-    }
-    return ["What {{char}} remembers from earlier:", ...contents.map(content => `- ${content}`)].join("\n");
-};

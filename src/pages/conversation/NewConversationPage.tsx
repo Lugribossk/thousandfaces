@@ -23,11 +23,13 @@ import {startingMemories} from "../../prompt/memories.ts";
 import {matchModelProfile} from "../../prompt/modelProfiles.ts";
 import {defaultPersonaId} from "../../prompt/personas.ts";
 import type {ScenarioSuggestion} from "../../prompt/scenarioCreator.ts";
-import {composeStartPrompt} from "../../prompt/startPrompt.ts";
+import {defaultSnippetIds, snippetTexts} from "../../prompt/snippets.ts";
+import {composeReminder, composeStartPrompt} from "../../prompt/startPrompt.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {Pager} from "../../ui/Pager.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {CollapsibleField} from "../../ui/form/CollapsibleField.tsx";
+import {CollapsibleSection} from "../../ui/form/CollapsibleSection.tsx";
 import {FieldRow} from "../../ui/form/FieldRow.tsx";
 import {Select} from "../../ui/form/Select.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
@@ -36,6 +38,7 @@ import {SparklesIcon, UserIcon, XIcon} from "../../ui/icons/Icons.tsx";
 import {CharacterLayout} from "../CharacterLayout.tsx";
 
 import {ScenarioCreatorDialog} from "./ScenarioCreatorDialog.tsx";
+import {SnippetPicker} from "./SnippetPicker.tsx";
 
 /**
  * Sets up a conversation before it starts: the prompts are copied from the model profile and the character into local
@@ -91,6 +94,8 @@ type StartValues = {
     name: string;
     systemPrompt: string;
     immersionPrompt: string;
+    /** The prompt snippets switched on. */
+    snippetIds: string[];
     characterPrompt: string;
     /** The persona's description as it goes into the prompt, editable for this conversation. */
     persona: string;
@@ -107,7 +112,17 @@ type NewConversationFormProps = {
 };
 
 const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConversationFormProps) => {
-    const db = useDb("character", "conversation", "greeting", "image", "memory", "message", "modelProfile", "persona");
+    const db = useDb(
+        "character",
+        "conversation",
+        "greeting",
+        "image",
+        "memory",
+        "message",
+        "modelProfile",
+        "persona",
+        "promptSnippet"
+    );
     const llm = useLlm();
     const [, navigate] = useLocation();
 
@@ -120,6 +135,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
     const profile = active.modelNames ? matchModelProfile(profiles, active.modelNames) : undefined;
 
     const personas = db.findAll(db.query.selectFrom("persona").selectAll().orderBy("createdAt"));
+    const snippets = db.findAll(db.query.selectFrom("promptSnippet").selectAll().orderBy("sortOrder"));
     const greetings = db.findAll(
         db.query
             .selectFrom("greeting")
@@ -144,6 +160,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
             name: `Conversation ${existing + 1}`,
             systemPrompt: profile?.roleplayPrompt ?? "",
             immersionPrompt: profile?.immersionPrompt ?? "",
+            snippetIds: defaultSnippetIds(snippets),
             characterPrompt: character.prompt,
             persona: personas.find(persona => persona.id === personaId)?.description ?? "",
             scenario: character.scenario,
@@ -179,14 +196,17 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
         name,
         systemPrompt,
         immersionPrompt,
+        snippetIds,
         characterPrompt,
         persona,
         scenario,
         examples,
         greeting
     }: StartValues) => {
+        const texts = snippetTexts(snippets, snippetIds);
         const prompt = composeStartPrompt({
             systemPrompt,
+            snippets: texts.system,
             characterPrompt,
             persona,
             scenario,
@@ -203,6 +223,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                     name: name.trim(),
                     prompt,
                     immersionPrompt: immersionPrompt.trim(),
+                    reminderPrompt: composeReminder(texts.end),
                     temperature: profile?.temperature ?? null,
                     samplingParams: profile?.samplingParams ?? null
                 })
@@ -308,6 +329,24 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                             testId="immersion-prompt"
                             {...form.field("immersionPrompt")}
                         />
+
+                        <CollapsibleSection
+                            label="Writing rules"
+                            summary={
+                                snippets
+                                    .filter(snippet => form.values.snippetIds.includes(snippet.id))
+                                    .map(snippet => snippet.name)
+                                    .join(", ") || "None"
+                            }
+                            testId="snippets-toggle"
+                        >
+                            <SnippetPicker
+                                snippets={snippets}
+                                enabledIds={form.values.snippetIds}
+                                onChange={snippetIds => form.setValues({snippetIds})}
+                                disabled={form.submitting}
+                            />
+                        </CollapsibleSection>
 
                         <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
                             Character

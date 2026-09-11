@@ -5,9 +5,10 @@ import {parseDbTimestamp} from "../data/timestamps.ts";
 import type {Conversation, Message} from "../db/schema.ts";
 
 import {imagesPrompt, showImageTool} from "./characterImages.ts";
-import {type LoreCandidate, lorePrompt, loreScanDepth, selectLore} from "./lore.ts";
+import {type LoreCandidate, loreScanDepth, selectLore} from "./lore.ts";
 import {type MacroNames, resolveMacros} from "./macros.ts";
-import {memoriesPrompt, rememberTool} from "./memories.ts";
+import {rememberTool} from "./memories.ts";
+import {lorePrompt, memoriesPrompt, unseenAttachmentNote} from "./promptTexts.ts";
 
 /** How many of the newest attached images are sent as pixels; the rest are only mentioned. */
 const maxImagesSent = 3;
@@ -42,8 +43,9 @@ export type AssembledContext = {
 /**
  * Assembles the prompt for a reply from plain data: the conversation's frozen prompt and immersion prompt, the lore
  * the recent messages call for, the memories that apply, the character images the model can show and the chain of
- * messages, with the name macros resolved. Read by the reply generator to build the request and by the inspector to
- * show what a reply would send.
+ * messages, with the name macros resolved. The conversation's reminder goes under the newest user message as the last
+ * thing the model reads. Read by the reply generator to build the request and by the inspector to show what a reply
+ * would send.
  */
 export const assembleContext = ({
     conversation,
@@ -53,9 +55,10 @@ export const assembleContext = ({
     lore,
     memories,
     imageKeywords,
-    canSeeImages
+    canSeeImages,
+    withReminder = true
 }: {
-    conversation: Pick<Selectable<Conversation>, "prompt" | "immersionPrompt">;
+    conversation: Pick<Selectable<Conversation>, "prompt" | "immersionPrompt" | "reminderPrompt">;
     characterName: string;
     /** The persona's name, which the {{user}} macro resolves to. */
     userName: string;
@@ -68,6 +71,8 @@ export const assembleContext = ({
     imageKeywords: string[];
     /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
     canSeeImages: boolean;
+    /** Off when another instruction ends the chain instead, as for a rewrite or continuation. */
+    withReminder?: boolean;
 }): AssembledContext => {
     const names: MacroNames = {char: characterName, user: userName};
     // Keywords are looked for with the names filled in, so a persona's name in a key works.
@@ -99,10 +104,16 @@ export const assembleContext = ({
                 : undefined;
         let text = resolveMacros(message.content, names);
         if (message.attachmentImageId !== null && imageId === undefined) {
-            text += "\n\n[The user attached an image here, which is not shown to you.]";
+            text += `\n\n${unseenAttachmentNote}`;
         }
         return [{role: message.role, text, imageId, model: message.model, timestamp}];
     });
+    // Only a user message can carry it: after an assistant message it would read as a stray line of the reply.
+    const last = messages.at(-1);
+    const reminder = conversation.reminderPrompt.trim();
+    if (withReminder && reminder !== "" && last?.role === "user") {
+        last.text += `\n\n${resolveMacros(reminder, names)}`;
+    }
 
     const tools: Tool[] = [rememberTool];
     if (imageKeywords.length > 0) {

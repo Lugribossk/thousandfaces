@@ -1,19 +1,20 @@
 import {describe, expect, it} from "vitest";
 
-import {composeStartPrompt} from "../../src/prompt/startPrompt.ts";
+import {composeReminder, composeStartPrompt} from "../../src/prompt/startPrompt.ts";
 
 describe("composeStartPrompt", () => {
     it("puts the snippets between the framing and the character, labelling scenario and examples", () => {
         expect(
             composeStartPrompt({
                 systemPrompt: "Roleplay.",
+                snippets: ["No echo.", "Own agenda."],
                 characterPrompt: "Perseus is a hero.",
                 persona: "A traveller.",
                 scenario: "A beach.",
                 examples: "<START>\n{{char}}: Hail."
             })
         ).toBe(
-            "Roleplay.\n\nPerseus is a hero.\n\n" +
+            "Roleplay.\n\nNo echo.\n\nOwn agenda.\n\nPerseus is a hero.\n\n" +
                 "About {{user}}, whom the user plays:\nA traveller.\n\nScenario: A beach.\n\n" +
                 "Example dialogue:\n<START>\n{{char}}: Hail."
         );
@@ -23,11 +24,21 @@ describe("composeStartPrompt", () => {
         expect(
             composeStartPrompt({
                 systemPrompt: "",
+                snippets: [],
                 characterPrompt: " Perseus. ",
                 persona: "",
                 scenario: " ",
                 examples: ""
             })
         ).toBe("Perseus.");
+    });
+});
+
+describe("composeReminder", () => {
+    it("joins the snippets and is empty without any", () => {
+        expect(composeReminder([" [Stay in character.] ", "", "[Move on.]"])).toBe(
+            "[Stay in character.]\n\n[Move on.]"
+        );
+        expect(composeReminder([])).toBe("");
     });
 });

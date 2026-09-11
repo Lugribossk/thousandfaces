@@ -1,15 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {continueInstruction, joinContinuation} from "../../src/prompt/continuation.ts";
-
-describe("continueInstruction", () => {
-    it("names the character and asks for only the continuation", () => {
-        const instruction = continueInstruction("Perseus");
-
-        expect(instruction).toContain("Perseus's reply so far");
-        expect(instruction).toContain("Reply with only the continuation");
-    });
-});
+import {joinContinuation} from "../../src/prompt/continuation.ts";
 
 describe("joinContinuation", () => {
     it.each([

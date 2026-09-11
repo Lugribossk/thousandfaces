@@ -4,6 +4,7 @@ import type {Message} from "../db/schema.ts";
 
 import type {Completer} from "./Completer.ts";
 import type {MacroNames} from "./macros.ts";
+import {conversationNamePrompt} from "./promptTexts.ts";
 
 /** Long conversations are cut down to what fits comfortably in a small local model's context. */
 const maxTranscriptChars = 6000;
@@ -24,9 +25,7 @@ export const suggestConversationName = async (
     signal?: AbortSignal
 ): Promise<string> => {
     const answer = await llm.complete({
-        systemPrompt:
-            "You title roleplay conversations. Answer with only the title: at most six words, no quotes, no trailing " +
-            "punctuation.",
+        systemPrompt: conversationNamePrompt,
         prompt: transcript(messages, names),
         signal
     });

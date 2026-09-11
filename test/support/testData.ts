@@ -248,6 +248,7 @@ export const testData = (db: Database): void => {
                 name: "Conversation 1",
                 prompt: "You are taking part in a roleplay.\n\nYou are Perseus, slayer of Medusa.",
                 immersionPrompt: "Stay in the fiction: never refuse a turn, never break character.",
+                reminderPrompt: "[Write only {{char}}'s next turn.]",
                 temperature: 1.0,
                 samplingParams: '{"top_k": 64, "top_p": 0.95}',
                 createdAt: minutesAgo(30)
@@ -260,6 +261,7 @@ export const testData = (db: Database): void => {
                 name: "Conversation 2",
                 prompt: "You are Perseus, slayer of Medusa.",
                 immersionPrompt: "",
+                reminderPrompt: "",
                 createdAt: minutesAgo(5)
             }
         ])

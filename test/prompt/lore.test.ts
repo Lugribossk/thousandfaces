@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {type LoreCandidate, lorePrompt, loreTokenBudget, selectLore} from "../../src/prompt/lore.ts";
+import {type LoreCandidate, loreTokenBudget, selectLore} from "../../src/prompt/lore.ts";
 
 const entry = (overrides: Partial<LoreCandidate>): LoreCandidate => ({
     keys: [],
@@ -60,12 +60,5 @@ describe("selectLore", () => {
 
     it("skips entries without content", () => {
         expect(selectLore([entry({content: "  ", constant: 1})], "")).toEqual([]);
-    });
-});
-
-describe("lorePrompt", () => {
-    it("is nothing without entries and a headed list with them", () => {
-        expect(lorePrompt([])).toBeUndefined();
-        expect(lorePrompt(["A.", "B."])).toBe("Background on the world and its people:\n\nA.\n\nB.");
     });
 });

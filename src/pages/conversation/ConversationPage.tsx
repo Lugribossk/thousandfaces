@@ -293,7 +293,8 @@ export const ConversationPage = () => {
             <Suspense>
                 <ActiveModelBanner />
             </Suspense>
-            <Box sx={{px: 2, overflow: "hidden", scrollbarGutter: "stable"}}>
+            {/* The hidden overflow lets flex shrink this below its content, which a long message list would. */}
+            <Box sx={{px: 2, overflow: "hidden", scrollbarGutter: "stable", flexShrink: 0}}>
                 <Container maxWidth="md" disableGutters>
                     <ConversationComposer
                         conversationId={conversationId}

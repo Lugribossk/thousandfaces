@@ -6,12 +6,11 @@ import type {Database} from "../db/Database.ts";
 import type {Conversation} from "../db/schema.ts";
 
 import {type AssembledContext, assembleContext} from "./assembleContext.ts";
-import {continueInstruction} from "./continuation.ts";
 import {characterLore} from "./lore.ts";
 import {activeMemories} from "./memories.ts";
 import {MessageTree} from "./messageTree.ts";
 import {personaName} from "./personas.ts";
-import {rewriteInstruction} from "./rewrite.ts";
+import {continueInstruction, rewriteInstruction} from "./promptTexts.ts";
 
 /** What the prompt is built for. */
 export type ConversationPromptRequest = {
@@ -26,7 +25,8 @@ export type ConversationPromptRequest = {
 /**
  * The prompt for a generation, assembled by the shared assembleContext with the attachments that go as pixels embedded
  * in. A rewrite or continuation sends the chain up to and including the reply, the scene it was written against so a
- * prefix cache of normal replies also covers it, followed by the instruction, and offers no tools.
+ * prefix cache of normal replies also covers it, followed by the instruction in place of the reminder, and offers no
+ * tools.
  */
 export const conversationPrompt = (
     db: Database,
@@ -65,7 +65,8 @@ export const conversationPrompt = (
         lore: characterLore(db, conversation.characterId),
         memories: memories.map(memory => memory.content),
         imageKeywords,
-        canSeeImages
+        canSeeImages,
+        withReminder: !instructed
     });
     const systemPrompt = assembled.systemParts.map(part => part.text).join("\n\n");
     const messages = toMessages(db, assembled);

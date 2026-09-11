@@ -5,6 +5,7 @@ import type {Database} from "../db/Database.ts";
 
 import {showImage, showImageToolName} from "./characterImages.ts";
 import {remember, rememberTool} from "./memories.ts";
+import {unknownToolResult} from "./promptTexts.ts";
 
 const log = getLogger("prompt");
 
@@ -44,6 +45,6 @@ const runTool = (db: Database, messageId: string, characterId: string, call: Too
             return showImage(db, messageId, characterId, call.arguments.keyword);
         default:
             log.warn("The model called the unknown tool {name}.", {name: call.name});
-            return {text: `Unknown tool "${call.name}".`, isError: true};
+            return {text: unknownToolResult(call.name), isError: true};
     }
 };

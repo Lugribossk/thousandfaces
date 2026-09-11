@@ -4,7 +4,8 @@ import {Suspense} from "react";
 import {useDb} from "../../db/useDb.ts";
 import {useActiveModel} from "../../llm/useActiveModel.ts";
 import {matchModelProfile} from "../../prompt/modelProfiles.ts";
-import {composeStartPrompt} from "../../prompt/startPrompt.ts";
+import {defaultSnippetIds, snippetTexts} from "../../prompt/snippets.ts";
+import {composeReminder, composeStartPrompt} from "../../prompt/startPrompt.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {useForm} from "../../ui/form/useForm.ts";
@@ -14,6 +15,7 @@ import {RefreshCwIcon} from "../../ui/icons/Icons.tsx";
 type Steering = {
     prompt: string;
     immersionPrompt: string;
+    reminderPrompt: string;
     temperature: number | null;
     /** JSON object of extra sampling parameters, as stored. */
     samplingParams: string | null;
@@ -26,9 +28,9 @@ type EditPromptDialogProps = {
 
 /**
  * Edits the conversation's frozen prompts, which steer every reply from then on. Everything frozen can also be rebuilt
- * the way a new conversation's is, from the character, the persona and the active model's profile as they are now,
- * which drops any tweaks made when the conversation was started. The sampling settings are only shown, since the
- * profile is where they are edited.
+ * the way a new conversation's is, from the character, the persona, the active model's profile and the default
+ * snippets as they are now, which drops any tweaks made when the conversation was started. The sampling settings are
+ * only shown, since the profile is where they are edited.
  */
 export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps) => {
     const db = useDb();
@@ -36,6 +38,7 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
         initialValues: {
             prompt: conversation.prompt,
             immersionPrompt: conversation.immersionPrompt,
+            reminderPrompt: conversation.reminderPrompt,
             temperature: conversation.temperature,
             samplingParams: conversation.samplingParams
         },
@@ -46,6 +49,7 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
                     .set({
                         prompt: values.prompt.trim(),
                         immersionPrompt: values.immersionPrompt.trim(),
+                        reminderPrompt: values.reminderPrompt.trim(),
                         temperature: values.temperature,
                         samplingParams: values.samplingParams
                     })
@@ -80,6 +84,16 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
                         maxRows={8}
                         fullWidth
                         testId="conversation-immersion-prompt"
+                    />
+                    <TextField
+                        {...form.field("reminderPrompt")}
+                        label="Reminder"
+                        helperText="Goes under the newest message of every reply, the last thing the model reads. Leave empty for none."
+                        multiline
+                        minRows={1}
+                        maxRows={6}
+                        fullWidth
+                        testId="conversation-reminder-prompt"
                     />
                     <Typography variant="caption" color="text.secondary" data-testid="conversation-sampling">
                         {`Temperature: ${temperature ?? "provider default"} · Sampling parameters: ${samplingParams ?? "none"}`}
@@ -123,7 +137,7 @@ const RebuildButton = ({
     disabled: boolean;
     onRebuild: (steering: Steering) => void;
 }) => {
-    const db = useDb("character", "modelProfile", "persona");
+    const db = useDb("character", "modelProfile", "persona", "promptSnippet");
     const active = useActiveModel();
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll());
     const profile = active.modelNames ? matchModelProfile(profiles, active.modelNames) : undefined;
@@ -137,15 +151,19 @@ const RebuildButton = ({
             personaId === null
                 ? undefined
                 : db.findOne(db.query.selectFrom("persona").select("description").where("id", "=", personaId));
+        const snippets = db.findAll(db.query.selectFrom("promptSnippet").selectAll());
+        const texts = snippetTexts(snippets, defaultSnippetIds(snippets));
         onRebuild({
             prompt: composeStartPrompt({
                 systemPrompt: profile?.roleplayPrompt ?? "",
+                snippets: texts.system,
                 characterPrompt: character.prompt,
                 persona: persona?.description ?? "",
                 scenario: character.scenario,
                 examples: character.examples
             }),
             immersionPrompt: profile?.immersionPrompt ?? "",
+            reminderPrompt: composeReminder(texts.end),
             temperature: profile?.temperature ?? null,
             samplingParams: profile?.samplingParams ?? null
         });
