@@ -48,6 +48,7 @@
         "@logtape/logtape": "2.3.2",
         "@mui/material": "9.4.0",
         "date-fns": "4.4.0",
+        "es-toolkit": "1.52.0",
         "kysely": "0.29.5",
         "lucide-static": "1.37.0",
         "react": "19.2.8",

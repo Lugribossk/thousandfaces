@@ -8,6 +8,8 @@ import {app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, session, shell
 
 import {fileChannels, type OpenFileOptions, type PickedFile, type SaveFileOptions} from "./electron/fileBridge.ts";
 import {type LogFile, openLogFile} from "./electron/logFile.ts";
+import {type TitleBarColors, titleBarHeight, windowChannels} from "./electron/windowBridge.ts";
+import {defaultWindowSize, readWindowState, trackWindowState} from "./electron/windowState.ts";
 
 const built = process.env.NODE_ENV === "production";
 const rendererDir = path.join(import.meta.dirname, "renderer");
@@ -160,6 +162,13 @@ ipcMain.handle(fileChannels.save, async (event, options: SaveFileOptions): Promi
     return true;
 });
 
+ipcMain.on(windowChannels.setTitleBarColors, (event, colors: TitleBarColors) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win && process.platform !== "darwin") {
+        win.setTitleBarOverlay({color: colors.color, symbolColor: colors.symbolColor});
+    }
+});
+
 void app.whenReady().then(async () => {
     if (!singleInstance) {
         return;
@@ -220,11 +229,20 @@ void app.whenReady().then(async () => {
     log("info", "Database:", dbPath);
 
     const headless = !!args.headless;
+    // Scripted runs neither read nor save the state, so they open at the same size every time.
+    const windowStateFile = path.join(dataDir, "window.json");
+    const windowState = headless ? {bounds: defaultWindowSize, maximized: false} : readWindowState(windowStateFile);
     const win = new BrowserWindow({
-        width: 1280,
-        height: 1024,
+        ...windowState.bounds,
+        // Enough for the sidebar plus a usable conversation column, and for the title bar's buttons.
+        minWidth: 800,
+        minHeight: 600,
         show: false,
         backgroundColor: "#1a1a1a",
+        // No native title bar; the renderer draws its own drag strip and the system paints just the window buttons over
+        // it, see TitleBar.tsx. The colors here only show until the renderer sends the theme's.
+        titleBarStyle: "hidden",
+        titleBarOverlay: {color: "#1a1a1a", symbolColor: "#ffffff", height: titleBarHeight},
         webPreferences: {
             contextIsolation: true,
             // The preload needs Node for node:sqlite; the renderer itself gets none.
@@ -276,7 +294,11 @@ void app.whenReady().then(async () => {
     });
     // Shown once the page has painted, so the window does not flash empty first.
     if (!headless) {
+        if (windowState.maximized) {
+            win.maximize();
+        }
         win.once("ready-to-show", () => win.show());
+        trackWindowState(win, windowStateFile);
     }
 
     // The router keeps the route in the hash, see Application.tsx.

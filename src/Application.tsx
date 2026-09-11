@@ -17,6 +17,7 @@ import {PersonasPage} from "./pages/personas/PersonasPage.tsx";
 import {SettingsPage} from "./pages/settings/SettingsPage.tsx";
 import {SetupPage} from "./pages/settings/SetupPage.tsx";
 import {ErrorBoundary} from "./ui/ErrorBoundary.tsx";
+import {TitleBar} from "./ui/TitleBar.tsx";
 
 /** A fresh install lands on the setup page until it has a connection, since nothing else works without one. */
 const HomePage = () => {
@@ -29,32 +30,35 @@ const HomePage = () => {
 };
 
 export const Application = () => (
-    <ErrorBoundary>
-        <Suspense fallback={<CircularProgress sx={{m: "auto"}} />}>
-            <Router hook={useHashLocation}>
-                <Switch>
-                    <Route path="/" component={HomePage} />
-                    <Route path="/setup" component={SetupPage} />
-                    <Route path="/characters/new" component={CharacterEditPage} />
-                    <Route path="/characters/:characterId" component={CharacterPage} />
-                    <Route path="/characters/:characterId/edit" component={CharacterEditPage} />
-                    <Route path="/characters/:characterId/lore" component={CharacterLorePage} />
-                    <Route path="/characters/:characterId/new" component={NewConversationPage} />
-                    <Route path="/conversations/:conversationId" component={ConversationPage} />
-                    <Route path="/lorebooks" component={LorebooksPage} />
-                    <Route path="/lorebooks/:lorebookId" component={LorebookPage} />
-                    <Route path="/personas" component={PersonasPage} />
-                    <Route path="/personas/new" component={PersonaEditPage} />
-                    <Route path="/personas/:personaId/edit" component={PersonaEditPage} />
-                    <Route path="/settings/:category" component={SettingsPage} />
-                    <Route path="/settings">
-                        <Redirect to="/settings/connections" replace />
-                    </Route>
-                    <Route>
-                        <Redirect to="/" replace />
-                    </Route>
-                </Switch>
-            </Router>
-        </Suspense>
-    </ErrorBoundary>
+    <>
+        <TitleBar />
+        <ErrorBoundary>
+            <Suspense fallback={<CircularProgress sx={{m: "auto"}} />}>
+                <Router hook={useHashLocation}>
+                    <Switch>
+                        <Route path="/" component={HomePage} />
+                        <Route path="/setup" component={SetupPage} />
+                        <Route path="/characters/new" component={CharacterEditPage} />
+                        <Route path="/characters/:characterId" component={CharacterPage} />
+                        <Route path="/characters/:characterId/edit" component={CharacterEditPage} />
+                        <Route path="/characters/:characterId/lore" component={CharacterLorePage} />
+                        <Route path="/characters/:characterId/new" component={NewConversationPage} />
+                        <Route path="/conversations/:conversationId" component={ConversationPage} />
+                        <Route path="/lorebooks" component={LorebooksPage} />
+                        <Route path="/lorebooks/:lorebookId" component={LorebookPage} />
+                        <Route path="/personas" component={PersonasPage} />
+                        <Route path="/personas/new" component={PersonaEditPage} />
+                        <Route path="/personas/:personaId/edit" component={PersonaEditPage} />
+                        <Route path="/settings/:category" component={SettingsPage} />
+                        <Route path="/settings">
+                            <Redirect to="/settings/connections" replace />
+                        </Route>
+                        <Route>
+                            <Redirect to="/" replace />
+                        </Route>
+                    </Switch>
+                </Router>
+            </Suspense>
+        </ErrorBoundary>
+    </>
 );

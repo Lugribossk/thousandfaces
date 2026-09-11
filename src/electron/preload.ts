@@ -6,6 +6,7 @@ import {openSqlite} from "../db/SqliteHandle.ts";
 
 import {type FileBridge, fileChannels} from "./fileBridge.ts";
 import {wrapHandle} from "./sqliteBridge.ts";
+import {type WindowBridge, windowChannels} from "./windowBridge.ts";
 
 // The preload has Node, so the database is opened here and the renderer reaches it through the context bridge without
 // nodeIntegration. Main passes the path in among Chromium's own flags for the renderer process, see main.ts.
@@ -26,3 +27,8 @@ const files: FileBridge = {
     saveFile: options => ipcRenderer.invoke(fileChannels.save, options)
 };
 contextBridge.exposeInMainWorld("files", files);
+
+const appWindow: WindowBridge = {
+    setTitleBarColors: colors => ipcRenderer.send(windowChannels.setTitleBarColors, colors)
+};
+contextBridge.exposeInMainWorld("appWindow", appWindow);
