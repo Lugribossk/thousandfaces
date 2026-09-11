@@ -21,4 +21,11 @@ Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, la
   with and without it. Thinking folded into the message text is not, and costs its full length, so stored thinking has to
   stay in the thinking channel. Not measured against llama.cpp yet.
 - OpenCode Go (`opencodeGoProvider()`) works through `streamSimple` with the connection's key in the stream options like the others, but its API sends no CORS headers, so a browser origin cannot call it without main rewriting the response headers, see `main.ts`. Its `/v1/models` listing also answers 200 for a bad key, so a key can only be checked with an actual completion.
+- `Models.streamSimple()` finds the provider by the model's `provider` id and never checks that the model is in that
+  provider's catalog, so a `Model` copied from a catalog entry with another `id` streams fine. That is how a typed-in
+  model id works for the catalog providers, see `catalogLookalike` in `src/llm/connections.ts`.
+- The `openai-completions` API detects compat from the base URL when the model sets none: `deepseek.com`, `together`,
+  `openrouter.ai`, `api.x.ai` and others get their thinking format and `max_tokens` field without configuration, which
+  is what the generic OpenAI-compatible provider in `../src/llm/openaiCompatibleServer.ts` relies on. Everything else gets
+  OpenAI's `reasoning_effort`, which unknown servers may ignore.
 - `fauxProvider()` keeps a response queue per handle, so the handle must be reused across requests. Responses can be factories receiving the `Context`, which is handy for asserting what was sent.

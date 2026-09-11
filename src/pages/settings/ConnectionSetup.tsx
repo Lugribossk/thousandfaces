@@ -16,7 +16,7 @@ import {useCallback, useEffect, useState} from "react";
 import {errorMessage} from "../../data/errors.ts";
 import type {Connection} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
-import {hostedModels, localServer, providerInfo, providerLabel} from "../../llm/connections.ts";
+import {compatibleProvider, hostedModels, localServer, providerInfo, providerLabel} from "../../llm/connections.ts";
 import type {LocalModel, LocalServer} from "../../llm/localServer.ts";
 import {useActiveModelStore} from "../../llm/useActiveModel.ts";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
@@ -31,7 +31,13 @@ import {ModelPicker} from "./ModelPicker.tsx";
 const descriptions: Record<string, string> = {
     llamacpp: "A llama.cpp server on this machine or one nearby. Free, private, and as fast as your hardware.",
     koboldcpp: "A KoboldCpp server on this machine or one nearby, serving the one model it was started with.",
+    google: "Gemini models from Google's AI Studio API, with a free tier.",
+    deepseek: "DeepSeek's own API, cheap and with a large context.",
+    xai: "Grok models from xAI, with fewer content restrictions than most.",
+    mistral: "Mistral's models from their own API, with a free tier.",
     openrouter: "Hundreds of models from every vendor behind one API key, billed per token.",
+    [compatibleProvider]:
+        "Any other service or server that speaks OpenAI's chat completions protocol, given its URL and a model name.",
     faux: "Canned replies, for trying the app out without a model."
 };
 const hostedDescription = "Hosted models, paid for with an API key.";
@@ -39,8 +45,15 @@ const hostedDescription = "Hosted models, paid for with an API key.";
 /** Where the API key comes from, for the providers that also sell chat subscriptions people mistake for one. */
 const apiKeyNotes: Record<string, {subscription: string; console: string; url: string}> = {
     openai: {subscription: "ChatGPT", console: "platform.openai.com", url: "https://platform.openai.com/api-keys"},
-    anthropic: {subscription: "Claude", console: "console.anthropic.com", url: "https://console.anthropic.com/"}
+    anthropic: {subscription: "Claude", console: "console.anthropic.com", url: "https://console.anthropic.com/"},
+    google: {subscription: "Google AI Pro", console: "aistudio.google.com", url: "https://aistudio.google.com/apikey"},
+    xai: {subscription: "SuperGrok", console: "console.x.ai", url: "https://console.x.ai/"},
+    mistral: {subscription: "Le Chat", console: "console.mistral.ai", url: "https://console.mistral.ai/"}
 };
+
+const compatibleUrlHint =
+    "The URL the service documents for OpenAI clients, usually ending in /v1, like https://api.together.xyz/v1 or " +
+    "http://localhost:11434/v1 for Ollama.";
 
 /**
  * Picks a provider, fills in what it needs, tests it and saves the connection, which becomes the active one when there is
@@ -123,8 +136,10 @@ const ConnectionForm = ({
         validate: {
             name: name => name.trim() === "" && "Give the connection a name.",
             baseUrl: baseUrl => fields.includes("baseUrl") && baseUrl.trim() === "" && "Enter the server URL.",
-            model: model => (!!models || serverModels.length > 1) && model === "" && "Pick a model.",
-            apiKey: apiKey => fields.includes("apiKey") && apiKey.trim() === "" && "Enter the API key."
+            model: model =>
+                fields.includes("model") && (!server || serverModels.length > 1) && model === "" && "Pick a model.",
+            // Servers set up by the user may well be keyless; the catalog providers never are.
+            apiKey: apiKey => !!models && apiKey.trim() === "" && "Enter the API key."
         },
         onSubmit: async values => {
             const {createdAt, ...row} = toRow(values);
@@ -170,7 +185,26 @@ const ConnectionForm = ({
                     }}
                 />
             )}
-            {fields.includes("model") && !models && serverModels.length > 1 && (
+            {fields.includes("baseUrl") && !server && (
+                <TextField
+                    label="Server URL"
+                    placeholder="https://example.com/v1"
+                    helperText={compatibleUrlHint}
+                    fullWidth
+                    testId="connection-base-url"
+                    {...form.field("baseUrl")}
+                />
+            )}
+            {fields.includes("model") && !models && !server && (
+                <TextField
+                    label="Model"
+                    placeholder="The model name the service expects"
+                    fullWidth
+                    testId="connection-model"
+                    {...form.field("model")}
+                />
+            )}
+            {fields.includes("model") && !models && server && serverModels.length > 1 && (
                 <Select
                     label="Model"
                     placeholder="Pick a model"
@@ -199,7 +233,7 @@ const ConnectionForm = ({
             )}
             {fields.includes("apiKey") && (
                 <TextField
-                    label="API key"
+                    label={models ? "API key" : "API key, if the server wants one"}
                     type="password"
                     fullWidth
                     testId="connection-api-key"

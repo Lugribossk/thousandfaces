@@ -62,7 +62,7 @@ export const Composer = ({
     const attach = async (name: string, data: Uint8Array) => setAttachment(await shrinkImage(name, data));
 
     return (
-        <Stack spacing={1} sx={{p: 2}}>
+        <Stack spacing={1} sx={{py: 2}}>
             {attachment && (
                 <Stack direction="row" spacing={1} sx={{alignItems: "center"}} data-testid="attachment-preview">
                     <Box

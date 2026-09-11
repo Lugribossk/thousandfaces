@@ -1,4 +1,14 @@
-import {Button, Container, DialogActions, DialogContent, Divider, MenuItem, Stack, Typography} from "@mui/material";
+import {
+    Box,
+    Button,
+    Container,
+    DialogActions,
+    DialogContent,
+    Divider,
+    MenuItem,
+    Stack,
+    Typography
+} from "@mui/material";
 import type {Selectable} from "kysely";
 import {Suspense, useEffect, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
@@ -283,15 +293,17 @@ export const ConversationPage = () => {
             <Suspense>
                 <ActiveModelBanner />
             </Suspense>
-            <Container maxWidth="md" disableGutters>
-                <ConversationComposer
-                    conversationId={conversationId}
-                    parentId={path.at(-1)?.message.id ?? null}
-                    characterName={conversation.characterName}
-                    rewrite={rewriteTarget}
-                    onCancelRewrite={() => setRewriteTarget(null)}
-                />
-            </Container>
+            <Box sx={{px: 2, overflow: "hidden", scrollbarGutter: "stable"}}>
+                <Container maxWidth="md" disableGutters>
+                    <ConversationComposer
+                        conversationId={conversationId}
+                        parentId={path.at(-1)?.message.id ?? null}
+                        characterName={conversation.characterName}
+                        rewrite={rewriteTarget}
+                        onCancelRewrite={() => setRewriteTarget(null)}
+                    />
+                </Container>
+            </Box>
         </CharacterLayout>
     );
 };

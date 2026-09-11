@@ -8,7 +8,8 @@ const matches = (model: Model<Api>, query: string): boolean => {
 };
 
 /**
- * Picks one of a hosted provider's models, with a filter box since OpenRouter's catalog runs to hundreds.
+ * Picks one of a hosted provider's models, with a filter box since OpenRouter's catalog runs to hundreds. A model the
+ * catalog does not have yet can be typed in by id instead.
  */
 export const ModelPicker = ({
     models,
@@ -32,10 +33,16 @@ export const ModelPicker = ({
 }) => (
     <Autocomplete
         options={models}
-        value={models.find(model => model.id === value) ?? null}
-        onChange={(_event, model) => onChange(model?.id ?? "")}
+        // The id itself stands in for a model the catalog lacks, so what was typed stays in the box.
+        value={models.find(model => model.id === value) ?? (value || null)}
+        onChange={(_event, picked) => onChange(typeof picked === "string" ? picked.trim() : (picked?.id ?? ""))}
+        onInputChange={(_event, text, reason) => {
+            if (reason === "input") {
+                onChange(text.trim());
+            }
+        }}
         disabled={disabled}
-        getOptionLabel={model => model.name}
+        getOptionLabel={model => (typeof model === "string" ? model : model.name)}
         filterOptions={(options, {inputValue}) => options.filter(model => matches(model, inputValue))}
         renderOption={({key, ...props}, model) => (
             <li key={key} {...props}>
@@ -51,7 +58,7 @@ export const ModelPicker = ({
             <TextField
                 {...params}
                 label="Model"
-                placeholder="Pick a model"
+                placeholder="Pick a model or type its id"
                 error={error}
                 helperText={helperText}
                 slotProps={{
@@ -62,6 +69,7 @@ export const ModelPicker = ({
         )}
         size="small"
         fullWidth
+        freeSolo
         autoHighlight
         openOnFocus
     />

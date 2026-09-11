@@ -1,8 +1,12 @@
 import type {Api, Model, Provider} from "@earendil-works/pi-ai";
 import {anthropicProvider} from "@earendil-works/pi-ai/providers/anthropic";
+import {deepseekProvider} from "@earendil-works/pi-ai/providers/deepseek";
+import {googleProvider} from "@earendil-works/pi-ai/providers/google";
+import {mistralProvider} from "@earendil-works/pi-ai/providers/mistral";
 import {openaiProvider} from "@earendil-works/pi-ai/providers/openai";
 import {opencodeGoProvider} from "@earendil-works/pi-ai/providers/opencode-go";
 import {openrouterProvider} from "@earendil-works/pi-ai/providers/openrouter";
+import {xaiProvider} from "@earendil-works/pi-ai/providers/xai";
 import type {Selectable} from "kysely";
 
 import type {Connection} from "../db/schema.ts";
@@ -12,6 +16,7 @@ import {resolveFaux} from "./fauxConnection.ts";
 import {koboldcppServer} from "./koboldcpp.ts";
 import {llamacppServer} from "./llamacpp.ts";
 import {type LocalServer, resolveLocal} from "./localServer.ts";
+import {resolveOpenaiCompatible} from "./openaiCompatibleServer.ts";
 
 export type ConnectionField = "baseUrl" | "model" | "apiKey" | "thinking" | "vision";
 
@@ -21,6 +26,9 @@ const localServers: Record<string, LocalServer> = {llamacpp: llamacppServer, kob
 /** The server behind a connection, for probing it in the settings, or undefined for the providers that are not local. */
 export const localServer = (provider: string): LocalServer | undefined => localServers[provider];
 
+/** Any other service speaking the OpenAI chat completions protocol, configured by URL and model name. */
+export const compatibleProvider = "openai-compatible";
+
 /**
  * The pi-ai providers with a fixed catalog of models behind an API key, keyed by the connection's provider value. Adding
  * one of the many others pi-ai ships is an entry here.
@@ -28,6 +36,10 @@ export const localServer = (provider: string): LocalServer | undefined => localS
 const hostedProviders: Record<string, {label: string; create: () => Provider}> = {
     openai: {label: "OpenAI", create: openaiProvider},
     anthropic: {label: "Anthropic", create: anthropicProvider},
+    google: {label: "Google Gemini", create: googleProvider},
+    deepseek: {label: "DeepSeek", create: deepseekProvider},
+    xai: {label: "xAI", create: xaiProvider},
+    mistral: {label: "Mistral", create: mistralProvider},
     openrouter: {label: "OpenRouter", create: openrouterProvider},
     "opencode-go": {label: "OpenCode Go", create: opencodeGoProvider}
 };
@@ -43,11 +55,24 @@ export const providerInfo: Record<string, {label: string; fields: ConnectionFiel
             {label, fields: ["model", "apiKey", "thinking"] satisfies ConnectionField[]}
         ])
     ),
+    [compatibleProvider]: {label: "OpenAI-compatible", fields: ["baseUrl", "model", "apiKey", "thinking", "vision"]},
     faux: {label: "Dummy", fields: []}
 };
 
+/**
+ * Whether a connection is only known to work once a request has gone through: local servers are already reached when
+ * their model is resolved, and the dummy has nothing to reach.
+ */
+export const testsWithRequest = (provider: string): boolean => !localServers[provider] && provider !== "faux";
+
 /** A connection with a provider this version does not know, e.g. from a newer database, still shows up in the settings. */
 export const providerLabel = (provider: string): string => providerInfo[provider]?.label ?? provider;
+
+/**
+ * Catalog entries that do not answer a chat: OpenRouter's :batch variants reply whenever they get around to it, and
+ * Google lists its research, computer-use, image, live-audio and robotics models next to the chat ones.
+ */
+const nonChatModel = /:batch$|deep-research|computer-use|-image\b|-live\b|robotics/;
 
 const hostedInstances = new Map<string, Provider>();
 const hostedCatalogs = new Map<string, readonly Model<Api>[]>();
@@ -63,8 +88,7 @@ export const hostedModels = (provider: string): readonly Model<Api>[] | undefine
     }
     let catalog = hostedCatalogs.get(provider);
     if (!catalog) {
-        // OpenRouter lists a :batch variant of many models, which answers whenever it gets around to it, not to a chat.
-        catalog = instance.getModels().filter(model => !model.id.endsWith(":batch"));
+        catalog = instance.getModels().filter(model => !nonChatModel.test(model.id));
         hostedCatalogs.set(provider, catalog);
     }
     return catalog;
@@ -92,6 +116,9 @@ export const resolveModel: ResolveModel = async (connection, signal) => {
     if (connection.provider === "faux") {
         return resolveFaux(connection);
     }
+    if (connection.provider === compatibleProvider) {
+        return resolveOpenaiCompatible(connection);
+    }
     const provider = hostedProvider(connection.provider);
     if (!provider) {
         throw new Error(`Unknown provider "${connection.provider}".`);
@@ -100,12 +127,39 @@ export const resolveModel: ResolveModel = async (connection, signal) => {
 };
 
 const resolveHosted = (provider: Provider, connection: Selectable<Connection>): ResolvedModel => {
-    if (connection.model === null || connection.model === "") {
+    const modelId = connection.model?.trim();
+    if (!modelId) {
         throw new Error("No model is configured for the connection.");
     }
-    const model = provider.getModels().find(candidate => candidate.id === connection.model);
+    const catalog = provider.getModels();
+    const model = catalog.find(candidate => candidate.id === modelId) ?? catalogLookalike(catalog, modelId);
     if (!model) {
-        throw new Error(`Unknown ${provider.name} model "${connection.model}".`);
+        throw new Error(`${provider.name} has no models to base "${modelId}" on.`);
     }
     return {provider, model};
+};
+
+/**
+ * A model typed in rather than picked, e.g. one newer than pi-ai's catalog, shaped like the catalog model whose id it
+ * shares the most of. A new version tends to keep its predecessor's API quirks, and its context size is at least a guess.
+ */
+const catalogLookalike = (catalog: readonly Model<Api>[], modelId: string): Model<Api> | undefined => {
+    let template: Model<Api> | undefined;
+    let longest = -1;
+    for (const candidate of catalog) {
+        const shared = commonPrefixLength(candidate.id, modelId);
+        if (shared > longest) {
+            longest = shared;
+            template = candidate;
+        }
+    }
+    return template && {...template, id: modelId, name: modelId};
+};
+
+const commonPrefixLength = (a: string, b: string): number => {
+    let length = 0;
+    while (length < a.length && length < b.length && a[length] === b[length]) {
+        length++;
+    }
+    return length;
 };

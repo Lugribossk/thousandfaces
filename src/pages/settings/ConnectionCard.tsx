@@ -51,6 +51,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
     const db = useDb("connection", "setting");
     const fields = providerInfo[connection.provider]?.fields ?? [];
     const models = hostedModels(connection.provider);
+    const server = localServer(connection.provider);
     const serverModels = useLocalModels(connection);
 
     const update = (values: Partial<Selectable<Connection>>) =>
@@ -100,13 +101,22 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                     {fields.includes("baseUrl") && (
                         <TextField
                             label="Server URL"
-                            placeholder={localServer(connection.provider)?.defaultUrls[0]}
+                            placeholder={server?.defaultUrls[0]}
                             value={connection.baseUrl ?? ""}
                             onChange={baseUrl => update({baseUrl: baseUrl || null})}
                             fullWidth
                         />
                     )}
-                    {fields.includes("model") && !models && (
+                    {fields.includes("model") && !models && !server && (
+                        <TextField
+                            label="Model"
+                            value={connection.model ?? ""}
+                            onChange={model => update({model: model || null})}
+                            fullWidth
+                            testId="connection-model"
+                        />
+                    )}
+                    {fields.includes("model") && !models && server && (
                         <Select
                             label="Model"
                             value={connection.model ?? ""}

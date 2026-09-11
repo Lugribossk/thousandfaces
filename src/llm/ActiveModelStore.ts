@@ -7,7 +7,7 @@ import type {Database} from "../db/Database.ts";
 import type {Connection} from "../db/schema.ts";
 
 import type {LoadedModel, ResolvedModel, ResolveModel} from "./ResolvedModel.ts";
-import {hostedModels, resolveModel as resolveConfiguredModel} from "./connections.ts";
+import {resolveModel as resolveConfiguredModel, testsWithRequest} from "./connections.ts";
 
 const log = getLogger("llm");
 
@@ -123,7 +123,7 @@ export class ActiveModelStore {
      */
     async testConnection(connection: Selectable<Connection>, signal: AbortSignal): Promise<LoadedModel> {
         const resolved = await this.resolveModel(connection, signal);
-        if (hostedModels(connection.provider)) {
+        if (testsWithRequest(connection.provider)) {
             this.models.setProvider(resolved.provider);
             const context: Context = {
                 messages: [{role: "user", content: "Reply with the word OK.", timestamp: Date.now()}]
