@@ -316,7 +316,7 @@ export type PromptSnippet = {
     position: Generated<"system" | "end">;
     /** The order the snippets are offered and composed in. */
     sortOrder: Generated<number>;
-    /** The failure the snippet fixes, shown beside the switch so it is only turned on when that failure shows. */
+    /** What switching the snippet on does to the replies, shown beside the switch. */
     why: Generated<string>;
 };
 

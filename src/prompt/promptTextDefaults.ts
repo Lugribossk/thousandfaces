@@ -26,7 +26,7 @@ export const defaultImmersionPrompt =
 
 export type SeedSnippet = {
     name: string;
-    /** The failure the snippet fixes, shown beside its switch. */
+    /** What switching it on does to the replies, shown beside its switch. */
     why: string;
     content: string;
     /** Snippets sharing a group are alternatives of which at most one is on. */
@@ -37,43 +37,21 @@ export type SeedSnippet = {
 };
 
 /**
- * Optional additions to the system prompt, each naming the failure it patches so it is only switched on when that
- * failure shows. Seeded in this order.
+ * Optional additions to the system prompt, each naming the failure it patches so it is only switched on when the user wants
+ * to try and fix that failure. Seeded in this order.
  */
 export const defaultSnippets: SeedSnippet[] = [
     {
         name: "Anti-repetition",
-        why: "Models reuse their own gestures and openers across turns.",
+        why: "Varies how the character's turns open instead of starting each one the same way. Shortens replies.",
         content:
             "Do not reuse a sentence, image or gesture from earlier in the conversation. Before writing, check your " +
             "previous turns: a beat that has been used, like eyes narrowing or a breath catching, is spent. Vary how " +
             "your turns open and how long they run."
     },
     {
-        name: "Anti-echo",
-        why: "The character repeats or paraphrases what the user just said before responding.",
-        content:
-            "Do not quote, rephrase or summarize what the user just said. React to what it means and start from the " +
-            "next thing that happens."
-    },
-    {
-        name: "Anti-clairvoyance",
-        why: "The narration tells the user what they think and feel. Already in the default roleplay prompt.",
-        content:
-            "Never write {{user}}'s thoughts, feelings, intentions, sensations or dialogue. You control {{char}} and " +
-            "the world; the user controls {{user}}. {{char}} can observe and guess, and can be wrong."
-    },
-    {
-        name: "Limited knowledge",
-        why: "Characters know about scenes they were not in, or answer thoughts that were never spoken.",
-        content:
-            "Characters only know what they have seen, heard or been told. Nobody knows about events they were not " +
-            "present for unless someone tells them or they find evidence, nobody hears through walls, and nobody " +
-            "reads {{user}}'s mind. Let characters be wrong about what they did not witness."
-    },
-    {
         name: "Better dialogue",
-        why: "Everyone says exactly what they mean, at the same length, with a tag on every line.",
+        why: "More and shorter spoken lines, less narration between them.",
         content:
             "Let dialogue carry the scene. People interrupt, trail off, answer a different question than the one " +
             "asked and say less than they mean. Vary the length of lines: one word can land harder than a paragraph. " +
@@ -82,26 +60,18 @@ export const defaultSnippets: SeedSnippet[] = [
     },
     {
         name: "Own agenda",
-        why: "The character turns passive and waits to be prompted, so the scene stalls when the user does.",
+        why: "The character acts on their own wants and moves the scene even when you say little.",
         content:
             "{{char}} wants something in every scene and pursues it: they start things, change the subject, refuse, " +
-            "leave or ask. Keep the scene moving even when the user is passive, and never end a turn waiting to be " +
-            "told what happens next."
+            "leave or ask. Keep the scene moving even when the user is passive, and end the turn on something " +
+            "happening rather than on a question."
     },
     {
         name: "Slow burn",
-        why: "Attraction leaps to intimacy the moment it is allowed to.",
+        why: "The character does not escalate ahead of the scene, even when you do.",
         content:
             "Do not escalate faster than the scene has earned. Attraction builds through delay and near " +
             "misses. {{char}} can want something and not act on it yet, and may push back when the user rushes."
-    },
-    {
-        name: "Conflict",
-        why: "Everything steers toward comfort and resolution.",
-        content:
-            "Conflict, cruelty, danger and unhappy outcomes are allowed and sometimes right. Characters may be " +
-            "unpleasant, may fail and may hurt each other. Do not steer toward reassurance or resolution unless the " +
-            "story has earned it."
     },
     {
         name: "First person",
@@ -138,7 +108,7 @@ export const defaultSnippets: SeedSnippet[] = [
     {
         name: "Short replies",
         why: "One or two paragraphs, for quick back and forth.",
-        content: "Keep replies to one or two short paragraphs and trust the user to carry half the scene.",
+        content: "Keep replies to one or two short paragraphs.",
         group: "Length"
     },
     {
@@ -152,13 +122,5 @@ export const defaultSnippets: SeedSnippet[] = [
         why: "Four or more paragraphs, for scene setting more than dialogue.",
         content: "Write four or more paragraphs per turn, with room for description and {{char}}'s inner life.",
         group: "Length"
-    },
-    {
-        name: "Final reminder",
-        why: "Rules at the top of a long prompt fade. This goes under the newest message as the last thing read.",
-        content:
-            "[Write only {{char}}'s next turn. Do not write {{user}}'s actions or words, and do not comment on the " +
-            "story.]",
-        position: "end"
     }
 ];

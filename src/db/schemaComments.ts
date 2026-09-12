@@ -80,8 +80,7 @@ const comments: Record<string, string> = {
         "Keeps the model inside the story and willing. Appended last to the system prompt of each new conversation and reused by the character and scenario creators, since those ask for content models tend to hedge on.",
     promptSnippet:
         "An optional addition to the system prompt that patches one failure of the model, offered as a switch when a conversation starts. The text of those switched on is frozen into the conversation, so the rows are only read at that point.",
-    "promptSnippet.why":
-        "The failure the snippet fixes, shown beside the switch so it is only turned on when that failure shows.",
+    "promptSnippet.why": "What switching the snippet on does to the replies, shown beside the switch.",
     "promptSnippet.exclusiveGroup":
         "Snippets sharing a group are alternatives of which at most one is on, e.g. the points of view. Null for an independent switch.",
     "promptSnippet.position":
