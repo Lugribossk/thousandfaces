@@ -92,6 +92,58 @@ describe("Llm", () => {
         expect(reply.completionTokens).toBeGreaterThan(0);
     });
 
+    it("calibrates the model's characters per token from the reported prompt size", async () => {
+        const userId = insertMessage("user", "word ".repeat(1000));
+        faux.setResponses([fauxAssistantMessage("Hi")]);
+
+        await createLlm().reply(userId);
+
+        const calibration = db.findOne(
+            db.query.selectFrom("tokenCalibration").selectAll().where("model", "=", faux.getModel().id)
+        );
+        expect(calibration?.samples).toBe(1);
+        expect(calibration?.charsPerToken).toBeGreaterThan(1.5);
+        expect(calibration?.charsPerToken).toBeLessThan(8);
+    });
+
+    it("fails the reply when the prompt leaves no room in the model's context", async () => {
+        const userId = insertMessage("user", "word ".repeat(1000));
+        const small: ResolveModel = async () => ({
+            provider: faux.provider,
+            model: {...faux.getModel(), contextWindow: 3000}
+        });
+        faux.setResponses([fauxAssistantMessage("Never sent")]);
+
+        await createLlm(small).reply(userId);
+
+        expect(replies()[0]!.error).toContain("no longer fits the model's context");
+        expect(replies()[0]!.content).toBeNull();
+    });
+
+    it("sends the summary in place of the messages up to its anchor", async () => {
+        const first = insertMessage("user", "Old talk");
+        const second = insertMessage("assistant", "Old reply", first);
+        const third = insertMessage("user", "New talk", second);
+        db.run(
+            db.query
+                .insertInto("summary")
+                .values({conversationId, anchorMessageId: second, content: "They talked of old things."})
+        );
+        faux.setResponses([
+            context =>
+                fauxAssistantMessage(
+                    `${context.systemPrompt}|${context.messages.map(message => message.content as string).join(",")}`
+                )
+        ]);
+
+        await createLlm().reply(third);
+
+        const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", third));
+        expect(reply.content).toBe(
+            "You are Perseus.\n\nWhat has happened so far, before the messages below:\nThey talked of old things.|New talk"
+        );
+    });
+
     it("resolves the model once per connection, and again after a failed reply", async () => {
         let resolutions = 0;
         const counting: ResolveModel = async (...args) => {

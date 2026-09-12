@@ -1,6 +1,7 @@
 import {
     Box,
     Button,
+    Chip,
     Container,
     DialogActions,
     DialogContent,
@@ -10,36 +11,50 @@ import {
     Typography
 } from "@mui/material";
 import type {Selectable} from "kysely";
-import {Suspense, useEffect, useRef, useState} from "react";
+import {Fragment, Suspense, useEffect, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {dbNow} from "../../data/timestamps.ts";
 import type {Message} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
 import {useLlm} from "../../llm/useLlm.ts";
+import {promptInputs} from "../../prompt/conversationPrompt.ts";
 import {fallbackUserName, type MacroNames} from "../../prompt/macros.ts";
 import {MessageTree} from "../../prompt/messageTree.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
-import {EllipsisVerticalIcon} from "../../ui/icons/Icons.tsx";
+import {EllipsisVerticalIcon, ScrollTextIcon} from "../../ui/icons/Icons.tsx";
 import {CharacterLayout} from "../CharacterLayout.tsx";
 import {MemoriesDialog} from "../MemoriesDialog.tsx";
 
 import {ActiveModelBanner} from "./ActiveModelBanner.tsx";
+import {ContextFitBanner} from "./ContextFitBanner.tsx";
 import {ContextUsage} from "./ContextUsage.tsx";
 import {ConversationComposer} from "./ConversationComposer.tsx";
 import {EditPromptDialog} from "./EditPromptDialog.tsx";
 import {type MessageActions, MessageBubble, noMemories} from "./MessageBubble.tsx";
 import {PromptInspectorDialog} from "./PromptInspectorDialog.tsx";
 import {RenameConversationDialog} from "./RenameConversationDialog.tsx";
+import {SummarizeDialog} from "./SummarizeDialog.tsx";
 import {useFollowTail} from "./useFollowTail.ts";
+import type {NextPromptSource} from "./useNextPrompt.ts";
 
 export const ConversationPage = () => {
     const {conversationId} = useParams<{conversationId: string}>();
     const [, navigate] = useLocation();
-    const db = useDb("character", "conversation", "memory", "message", "persona");
+    const db = useDb(
+        "character",
+        "characterImage",
+        "characterLorebook",
+        "conversation",
+        "loreEntry",
+        "memory",
+        "message",
+        "persona",
+        "summary"
+    );
     const llm = useLlm();
 
     const conversation = db.findUnique(
@@ -69,6 +84,7 @@ export const ConversationPage = () => {
         db.findAll(db.query.selectFrom("message").selectAll().where("conversationId", "=", conversationId))
     );
     const path = tree.activePath(conversation.activeLeafId);
+    const messages = path.map(entry => entry.message);
     // One query for the whole conversation rather than one per bubble on every streamed update. Bubbles only look up
     // their own message, so memories on swiped-away branches are simply never read. Filtering by conversation keeps the
     // SQL the same on every render, where a list of path ids would prepare a new statement per branch length.
@@ -84,6 +100,15 @@ export const ConversationPage = () => {
         ),
         memory => memory.sourceMessageId
     );
+    // Gathered once here rather than in each of the ring, the banner and the dialogs, since they all re-render per
+    // streamed update. The summary's anchor also places the divider showing what the model still reads in full.
+    const nextPrompt: NextPromptSource = {
+        conversation,
+        names,
+        path: messages,
+        inputs: promptInputs(db, conversation, conversation.activeLeafId ?? undefined)
+    };
+    const summaryAnchorId = nextPrompt.inputs.summary?.anchorMessageId;
     const busy = llm.generation !== undefined;
     const last = path.at(-1)?.message;
     // The tail moves when a message is added or the last one streams in more text.
@@ -133,6 +158,7 @@ export const ConversationPage = () => {
     const [renaming, setRenaming] = useState(false);
     const [showingMemories, setShowingMemories] = useState(false);
     const [inspectingPrompt, setInspectingPrompt] = useState(false);
+    const [summarizing, setSummarizing] = useState(false);
     const [editingPrompt, setEditingPrompt] = useState(false);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     /** The message the composer's next send will rewrite, or null for normal chatting. */
@@ -195,11 +221,14 @@ export const ConversationPage = () => {
         >
             <PageHeader title={conversation.name} variant="h3">
                 <Suspense>
-                    <ContextUsage path={path} prompt={conversation.prompt} />
+                    <ContextUsage prompt={nextPrompt} onSummarize={() => setSummarizing(true)} />
                 </Suspense>
                 <DropdownButton icon={<EllipsisVerticalIcon />} align="end" data-testid="conversation-menu">
                     <MenuItem onClick={() => setShowingMemories(true)} data-testid="show-memories">
                         Memories
+                    </MenuItem>
+                    <MenuItem onClick={() => setSummarizing(true)} data-testid="summarize">
+                        Summarize older messages
                     </MenuItem>
                     <MenuItem onClick={() => setInspectingPrompt(true)} data-testid="inspect-prompt">
                         Inspect prompt
@@ -224,20 +253,16 @@ export const ConversationPage = () => {
                 />
             )}
             {inspectingPrompt && (
-                <PromptInspectorDialog
-                    conversation={conversation}
-                    names={names}
-                    path={path.map(entry => entry.message)}
-                    onClose={() => setInspectingPrompt(false)}
-                />
+                <PromptInspectorDialog prompt={nextPrompt} onClose={() => setInspectingPrompt(false)} />
             )}
+            {summarizing && <SummarizeDialog prompt={nextPrompt} onClose={() => setSummarizing(false)} />}
             {editingPrompt && <EditPromptDialog conversation={conversation} onClose={() => setEditingPrompt(false)} />}
             {renaming && (
                 <RenameConversationDialog
                     conversationId={conversationId}
                     name={conversation.name}
                     names={names}
-                    messages={path.map(entry => entry.message)}
+                    messages={messages}
                     onClose={() => setRenaming(false)}
                 />
             )}
@@ -275,23 +300,37 @@ export const ConversationPage = () => {
                 <Container maxWidth="md" disableGutters>
                     <Stack spacing={0}>
                         {path.map(entry => (
-                            <MessageBubble
-                                key={entry.message.id}
-                                entry={entry}
-                                busy={busy}
-                                latest={entry === path.at(-1)}
-                                names={names}
-                                actions={actions}
-                                memories={memoriesByMessage.get(entry.message.id) ?? noMemories}
-                            />
+                            <Fragment key={entry.message.id}>
+                                <MessageBubble
+                                    entry={entry}
+                                    busy={busy}
+                                    latest={entry === path.at(-1)}
+                                    names={names}
+                                    actions={actions}
+                                    memories={memoriesByMessage.get(entry.message.id) ?? noMemories}
+                                />
+                                {entry.message.id === summaryAnchorId && (
+                                    <Divider sx={{my: 1}}>
+                                        <Chip
+                                            icon={<ScrollTextIcon />}
+                                            label="Summarized up to here, the model reads the messages below in full"
+                                            size="small"
+                                            variant="outlined"
+                                            onClick={() => setSummarizing(true)}
+                                            data-testid="summary-divider"
+                                        />
+                                    </Divider>
+                                )}
+                            </Fragment>
                         ))}
                     </Stack>
                 </Container>
             </ScrollArea>
             <Divider />
-            {/* Shows nothing until the model is known, and stays out of the way when it is fine. */}
+            {/* Both show nothing until the model is known, and stay out of the way when all is fine. */}
             <Suspense>
                 <ActiveModelBanner />
+                <ContextFitBanner prompt={nextPrompt} onSummarize={() => setSummarizing(true)} />
             </Suspense>
             {/* The hidden overflow lets flex shrink this below its content, which a long message list would. */}
             <Box sx={{px: 2, overflow: "hidden", scrollbarGutter: "stable", flexShrink: 0}}>

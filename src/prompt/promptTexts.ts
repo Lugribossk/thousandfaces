@@ -40,6 +40,47 @@ export const imagesPrompt = (toolName: string, keywords: string[]): string | und
 /** Replaces an attachment the model cannot see, or that is too old to send as pixels. */
 export const unseenAttachmentNote = "[The user attached an image here, which is not shown to you.]";
 
+/** The section standing in for the messages a summary covers, which the sent messages continue from. */
+export const summaryPart = (content: string): string =>
+    `What has happened so far, before the messages below:\n${content.trim()}`;
+
+// --- Summarizing older messages to make room in the context ---
+
+/**
+ * Asks for the summary in the shape the story needs to go on: state, not a recap of turns. Prose, since the summary is
+ * read by the model playing the character, and a length cap so a chatty model does not eat the room it was making.
+ */
+export const summarizePrompt =
+    "You summarize a roleplay conversation so it can continue with your summary standing in for the older messages. " +
+    "Write in plain prose in the third person and past tense, without headings, lists or commentary. Cover, in order: " +
+    "where and when the story stands now, what has happened, what each character knows, feels and wants, promises and " +
+    "unresolved threads, and details that would be wrong to forget, such as names, objects, injuries, places and how " +
+    "the characters address each other. Keep the story's own tone and content; do not soften or judge it. At most " +
+    "about 500 words. Reply with only the summary.";
+
+/** The user message with what to summarize. An earlier summary goes along so the new one covers the whole story. */
+export const summarizeRequest = ({
+    characterName,
+    userName,
+    previousSummary,
+    transcript
+}: {
+    characterName: string;
+    userName: string;
+    previousSummary: string | undefined;
+    transcript: string;
+}): string =>
+    [
+        `The conversation is between ${characterName}, played by the model, and ${userName}, played by the user.`,
+        previousSummary
+            ? `Summary of the story before these messages, to be folded into the new one:\n${previousSummary}`
+            : "",
+        `The messages to summarize:\n\n${transcript}`,
+        "Reply with only the summary."
+    ]
+        .filter(part => part !== "")
+        .join("\n\n");
+
 // --- Tools ---
 
 /**

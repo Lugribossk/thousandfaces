@@ -7,6 +7,8 @@ import {dbNow} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
 import type {Connection, Conversation} from "../db/schema.ts";
 import type {Completion} from "../prompt/Completer.ts";
+import type {AssembledContext} from "../prompt/assembleContext.ts";
+import {estimatePromptSize, fitInContext, replyReserveTokens} from "../prompt/contextBudget.ts";
 import {joinContinuation} from "../prompt/continuation.ts";
 import {conversationPrompt} from "../prompt/conversationPrompt.ts";
 import {matchModelProfile} from "../prompt/modelProfiles.ts";
@@ -16,6 +18,9 @@ import {runTools} from "../prompt/tools.ts";
 import type {ActiveModelStore} from "./ActiveModelStore.ts";
 import type {ResolvedModel} from "./ResolvedModel.ts";
 import {describeContext} from "./describeContext.ts";
+import {estimateImageTokens} from "./imageTokens.ts";
+import {formatTokens} from "./textTokens.ts";
+import {charsPerTokenOf, recordCalibration} from "./tokenCalibration.ts";
 
 const log = getLogger("llm");
 /** The complete prompts as they go out, at trace level so nothing shows them by default, see logging.ts. */
@@ -172,7 +177,13 @@ export class Llm {
         try {
             const {resolved} = await this.activeModel.resolveActive(abort.signal);
             this.models.setProvider(resolved.provider);
-            const context = conversationPrompt(this.db, conversation, request, resolved.model.input.includes("image"));
+            const {context, assembled} = conversationPrompt(
+                this.db,
+                conversation,
+                request,
+                resolved.model.input.includes("image")
+            );
+            this.checkFit(assembled, resolved.model);
             resolved.prepare?.(context);
             log.debug(
                 "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages, rewrite: {rewrite}, continue: {continue}",
@@ -200,6 +211,34 @@ export class Llm {
     /** Stops the current generation, keeping what was produced so far. */
     stop(): void {
         this.current?.abort.abort();
+    }
+
+    /**
+     * Refuses a prompt that leaves the model no room to reply, before the server truncates it or errors in its own
+     * way. Skipped when the context size is not known.
+     */
+    private checkFit(assembled: AssembledContext, model: ResolvedModel["model"]): void {
+        if (model.contextWindow <= 0) {
+            return;
+        }
+        const size = estimatePromptSize(assembled, charsPerTokenOf(this.db, model.id), imageId =>
+            this.imageTokens(model.id, imageId)
+        );
+        const fit = fitInContext(size.total, model.contextWindow);
+        if (fit.state === "over") {
+            throw new Error(
+                `The conversation no longer fits the model's context: about ${formatTokens(size.total)} of ` +
+                    `${formatTokens(model.contextWindow)} tokens, with ${formatTokens(replyReserveTokens)} needed for ` +
+                    "the reply. Summarize older messages to make room."
+            );
+        }
+    }
+
+    private imageTokens(modelId: string, imageId: string): number {
+        const image = this.db.findOne(
+            this.db.query.selectFrom("image").select(["width", "height"]).where("id", "=", imageId)
+        );
+        return image ? estimateImageTokens(modelId, image.width, image.height) : 0;
     }
 
     /**
@@ -408,12 +447,17 @@ export class Llm {
                                 stopReason: event.message.stopReason
                             }
                         );
+                        const usage = toUsage(event.message);
                         this.finish(messageId, {
                             ...text(),
                             model: responseModel,
-                            usage: toUsage(event.message),
+                            usage,
                             error: onlyTools ? "The model only called tools and wrote no text." : undefined
                         });
+                        // Keyed by the configured id, which the estimates look up; the server may report another name.
+                        if (usage) {
+                            recordCalibration(this.db, model.id, context, usage.promptTokens);
+                        }
                         break;
                     }
                     case "error": {

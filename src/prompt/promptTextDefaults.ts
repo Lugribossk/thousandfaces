@@ -13,7 +13,6 @@ export const defaultRoleplayPrompt =
     "and can be wrong.";
 
 // You are taking part in a roleplay. Stay in character and write in prose.
-// Match the length of a reply to the moment: a short beat gets a short reply and a heavy one gets room.
 
 /**
  * Keeps the model inside the story and willing. What that takes differs per model family, which is why it is a profile

@@ -231,6 +231,9 @@ export const testData = (db: Database): void => {
             .where("id", "=", 1)
     );
 
+    // The dummy model's tokenizer as measured on a few replies, so the estimates show as calibrated.
+    db.run(db.query.insertInto("tokenCalibration").values({model: "faux-1", charsPerToken: 3.7, samples: 3}));
+
     db.run(
         db.query.insertInto("persona").values({
             id: seedIds.persona,
@@ -343,6 +346,15 @@ export const testData = (db: Database): void => {
                 content: "{{char}} owes the shrine keeper at Argos a favor."
             }
         ])
+    );
+    // The story so far up to the first reply, so the prompt starts after it and the divider shows under it.
+    db.run(
+        db.query.insertInto("summary").values({
+            conversationId: seedIds.conversation,
+            anchorMessageId: parentId!,
+            content:
+                "{{user}} sat down across the fire from {{char}} at the roadside shrine and asked about the Gorgon. {{char}} told of looking at Medusa only through the polished shield, and admitted that his hand shook."
+        })
     );
     addMessage({role: "user", content: "And of Andromeda?"}, 30);
     addMessage({role: "assistant", error: "Connection refused", connectionId: dummyConnectionId}, 25);

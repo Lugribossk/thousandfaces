@@ -2,13 +2,14 @@ import type {Tool} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
 
 import {parseDbTimestamp} from "../data/timestamps.ts";
-import type {Conversation, Message} from "../db/schema.ts";
+import type {Conversation, Message, Summary} from "../db/schema.ts";
 
 import {imagesPrompt, showImageTool} from "./characterImages.ts";
+import {summaryPartLabel} from "./contextBudget.ts";
 import {type LoreCandidate, loreScanDepth, selectLore} from "./lore.ts";
 import {type MacroNames, resolveMacros} from "./macros.ts";
 import {rememberTool} from "./memories.ts";
-import {lorePrompt, memoriesPrompt, unseenAttachmentNote} from "./promptTexts.ts";
+import {lorePrompt, memoriesPrompt, summaryPart, unseenAttachmentNote} from "./promptTexts.ts";
 
 /** How many of the newest attached images are sent as pixels; the rest are only mentioned. */
 const maxImagesSent = 3;
@@ -42,18 +43,19 @@ export type AssembledContext = {
 
 /**
  * Assembles the prompt for a reply from plain data: the conversation's frozen prompt and immersion prompt, the lore
- * the recent messages call for, the memories that apply, the character images the model can show and the chain of
- * messages, with the name macros resolved. The conversation's reminder goes under the newest user message as the last
- * thing the model reads. Read by the reply generator to build the request and by the inspector to show what a reply
- * would send.
+ * the recent messages call for, the memories that apply, the summary of the older messages, the character images the
+ * model can show and the chain of messages, with the name macros resolved. The conversation's reminder goes under the
+ * newest user message as the last thing the model reads. Read by the reply generator to build the request and by the
+ * inspector to show what a reply would send.
  */
 export const assembleContext = ({
     conversation,
     characterName,
     userName,
-    chain,
+    chain: fullChain,
     lore,
     memories,
+    summary,
     imageKeywords,
     canSeeImages,
     withReminder = true
@@ -63,11 +65,13 @@ export const assembleContext = ({
     /** The persona's name, which the {{user}} macro resolves to. */
     userName: string;
     /** The reply's message and its chain of parents, newest last. */
-    chain: Pick<Selectable<Message>, "role" | "content" | "createdAt" | "attachmentImageId" | "model">[];
+    chain: Pick<Selectable<Message>, "id" | "role" | "content" | "createdAt" | "attachmentImageId" | "model">[];
     /** The enabled lore entries of the character's books, of which the newest messages pick the ones sent. */
     lore: LoreCandidate[];
     /** The memory contents that apply, in the order they go into the prompt. */
     memories: string[];
+    /** The story so far, which replaces the chain up to and including its anchor. Ignored when the anchor is not on it. */
+    summary?: Pick<Selectable<Summary>, "anchorMessageId" | "content">;
     imageKeywords: string[];
     /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
     canSeeImages: boolean;
@@ -75,6 +79,8 @@ export const assembleContext = ({
     withReminder?: boolean;
 }): AssembledContext => {
     const names: MacroNames = {char: characterName, user: userName};
+    const anchorIndex = summary ? fullChain.findIndex(message => message.id === summary.anchorMessageId) : -1;
+    const chain = fullChain.slice(anchorIndex + 1);
     // Keywords are looked for with the names filled in, so a persona's name in a key works.
     const scannedText = chain
         .slice(-loreScanDepth)
@@ -84,6 +90,7 @@ export const assembleContext = ({
         {label: "Conversation prompt", text: conversation.prompt},
         {label: "Lore", text: lorePrompt(selectLore(lore, scannedText)) ?? ""},
         {label: "Memories", text: memoriesPrompt(memories) ?? ""},
+        {label: summaryPartLabel, text: anchorIndex === -1 ? "" : summaryPart(summary!.content)},
         {label: "Character images", text: imagesPrompt(imageKeywords) ?? ""},
         {label: "Immersion prompt", text: conversation.immersionPrompt}
     ]

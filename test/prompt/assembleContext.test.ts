@@ -3,7 +3,9 @@ import {describe, expect, it} from "vitest";
 import {assembleContext} from "../../src/prompt/assembleContext.ts";
 
 const conversation = {prompt: "You are Perseus.", immersionPrompt: "Never break character.", reminderPrompt: ""};
+let nextId = 0;
 const message = (role: "user" | "assistant", content: string | null, extra: Record<string, unknown> = {}) => ({
+    id: `m${++nextId}`,
     role,
     content,
     createdAt: "2026-09-06 12:00:00.000",
@@ -145,6 +147,43 @@ describe("assembleContext", () => {
 
         const afterReply = assembleContext({...base, chain: [message("user", "Hello"), message("assistant", "Hail.")]});
         expect(afterReply.messages.map(m => m.text)).toEqual(["Hello", "Hail."]);
+    });
+
+    it("replaces the chain up to the summary's anchor with the summary, and ignores an anchor off the chain", () => {
+        const chain = [
+            message("assistant", "Hail."),
+            message("user", "Old talk"),
+            message("assistant", "Old reply"),
+            message("user", "New talk")
+        ];
+        const base = {
+            conversation,
+            characterName: "Perseus",
+            userName: "Danaë",
+            chain,
+            lore: [],
+            memories: [],
+            imageKeywords: [],
+            canSeeImages: false
+        };
+
+        const summarized = assembleContext({
+            ...base,
+            summary: {anchorMessageId: chain[2]!.id, content: "{{user}} and {{char}} talked of old things."}
+        });
+        expect(summarized.systemParts.map(part => part.label)).toEqual([
+            "Conversation prompt",
+            "Story so far",
+            "Immersion prompt"
+        ]);
+        expect(summarized.systemParts[1]!.text).toBe(
+            "What has happened so far, before the messages below:\nDanaë and Perseus talked of old things."
+        );
+        expect(summarized.messages.map(m => m.text)).toEqual(["New talk"]);
+
+        const offBranch = assembleContext({...base, summary: {anchorMessageId: "elsewhere", content: "Nope."}});
+        expect(offBranch.systemParts.map(part => part.label)).toEqual(["Conversation prompt", "Immersion prompt"]);
+        expect(offBranch.messages).toHaveLength(4);
     });
 
     it("skips failed replies that produced nothing and offers the image tool when there are keywords", () => {

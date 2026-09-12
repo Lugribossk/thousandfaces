@@ -332,6 +332,27 @@ export type Setting = {
 };
 
 /**
+ * The story so far, standing in for the older messages of a conversation once they no longer fit the model's context.
+ * The messages stay in the database and on screen; only the prompt sends the summary and the messages after its anchor.
+ */
+export type Summary = {
+    /**
+     * The last message the summary covers. The summary applies only while that message is on the active branch, and the
+     * prompt then starts after it; the one with the deepest anchor on the branch wins. Swiping to a branch above the
+     * anchor sends the messages in full again.
+     */
+    anchorMessageId: string;
+    /**
+     * The summary as the model gets it, written by the model and edited by the user. May contain the {{char}} and
+     * {{user}} macros.
+     */
+    content: string;
+    conversationId: string;
+    createdAt: Generated<string>;
+    id: Generated<string>;
+};
+
+/**
  * A UI theme: the colors and font as a JSON definition, see themeDefinition.ts. JSON rather than columns since the
  * shape follows Mui's palette and is only ever read whole; the app ships four and more are imported from JSON files.
  */
@@ -342,6 +363,19 @@ export type Theme = {
     definition: ColumnType<ThemeDefinition, string, string>;
     id: Generated<string>;
     name: string;
+};
+
+/**
+ * How many characters of prompt text make one token for a model, learned from the prompt sizes providers report, so the
+ * context estimates fit the model's tokenizer instead of a fixed guess. One row per model id.
+ */
+export type TokenCalibration = {
+    /** A running average over the reported replies. */
+    charsPerToken: number;
+    model: string;
+    /** How many replies went into the average. */
+    samples: Generated<number>;
+    updatedAt: Generated<string>;
 };
 
 export type DB = {
@@ -360,5 +394,7 @@ export type DB = {
     persona: Persona;
     promptSnippet: PromptSnippet;
     setting: Setting;
+    summary: Summary;
     theme: Theme;
+    tokenCalibration: TokenCalibration;
 };

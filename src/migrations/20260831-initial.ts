@@ -327,6 +327,37 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema.createIndex("memory_character_id_idx").on("memory").column("character_id").execute();
         await tx.schema.createIndex("memory_source_message_id_idx").on("memory").column("source_message_id").execute();
 
+        await tx.schema
+            .createTable("summary")
+            .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("conversation_id", "text", col => col.notNull())
+            .addColumn("anchor_message_id", "text", col => col.notNull())
+            .addColumn("content", "text", col => col.notNull())
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .addForeignKeyConstraint("summary_conversation_fk", ["conversation_id"], "conversation", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
+            .addForeignKeyConstraint("summary_anchor_message_fk", ["anchor_message_id"], "message", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
+            .modifyEnd(end)
+            .execute();
+        await tx.schema.createIndex("summary_conversation_id_idx").on("summary").column("conversation_id").execute();
+        await tx.schema
+            .createIndex("summary_anchor_message_id_idx")
+            .on("summary")
+            .column("anchor_message_id")
+            .execute();
+
+        await tx.schema
+            .createTable("token_calibration")
+            .addColumn("model", "text", col => col.notNull().primaryKey())
+            .addColumn("chars_per_token", "real", col => col.notNull())
+            .addColumn("samples", "integer", col => col.notNull().defaultTo(0))
+            .addColumn("updated_at", "text", col => col.notNull().defaultTo(now))
+            .modifyEnd(end)
+            .execute();
+
         // The built-in themes. Their creation times are spaced so the fallback order is stable.
         for (const [index, theme] of builtinThemes.entries()) {
             const {name, ...definition} = theme;
@@ -359,6 +390,8 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
 
 export const down = async (db: Kysely<unknown>): Promise<void> => {
     await db.transaction().execute(async tx => {
+        await tx.schema.dropTable("token_calibration").execute();
+        await tx.schema.dropTable("summary").execute();
         await tx.schema.dropTable("memory").execute();
         await tx.schema.dropTable("message").execute();
         await tx.schema.dropTable("setting").execute();
