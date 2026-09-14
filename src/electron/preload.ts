@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld("sqlite", wrapHandle(openSqlite(args.db)));
 
 const files: FileBridge = {
     openFile: options => ipcRenderer.invoke(fileChannels.open, options),
+    openFiles: options => ipcRenderer.invoke(fileChannels.openMany, options),
     saveFile: options => ipcRenderer.invoke(fileChannels.save, options)
 };
 contextBridge.exposeInMainWorld("files", files);

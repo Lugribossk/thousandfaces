@@ -1,10 +1,22 @@
-import {Box, Button, IconButton, List, ListItemButton, ListItemText, MenuItem, Stack, Tooltip} from "@mui/material";
+import {
+    Box,
+    Button,
+    IconButton,
+    List,
+    ListItemButton,
+    ListItemText,
+    MenuItem,
+    Stack,
+    Tooltip,
+    Typography
+} from "@mui/material";
 import type {Selectable, Updateable} from "kysely";
-import {useState} from "react";
+import {useDeferredValue, useState} from "react";
 
 import type {LoreEntry, Lorebook} from "../db/schema.ts";
 import {useDb} from "../db/useDb.ts";
 import {Checkbox} from "../ui/form/Checkbox.tsx";
+import {SearchField} from "../ui/form/SearchField.tsx";
 import {Select} from "../ui/form/Select.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {ChevronDownIcon, ChevronUpIcon, PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
@@ -133,15 +145,23 @@ const entrySummary = (entry: Selectable<LoreEntry>): string => {
     return parts.join(" · ");
 };
 
+/** Whether the search text appears in the entry's title, keywords or content. */
+const matches = (entry: Selectable<LoreEntry>, searchText: string): boolean =>
+    [entry.comment, ...entry.keys, ...entry.secondaryKeys, entry.content].some(text =>
+        text.toLowerCase().includes(searchText)
+    );
+
 /**
  * A lorebook's name and entries, edited in place. Only the entry that was clicked shows its fields: a book can have
  * hundreds of entries, and the five inputs of each take long enough to lay out that showing them all makes the page
- * take seconds to open.
+ * take seconds to open. A search narrows the list down for the same reason.
  */
 export const LorebookEditor = ({lorebook}: {lorebook: Selectable<Lorebook>}) => {
     const db = useDb("loreEntry", "lorebook");
     const [expandedId, setExpandedId] = useState<string | undefined>(undefined);
-    const entries = db.findAll(
+    const [search, setSearch] = useState("");
+    const searchText = useDeferredValue(search.trim().toLowerCase());
+    const allEntries = db.findAll(
         db.query
             .selectFrom("loreEntry")
             .selectAll()
@@ -149,6 +169,7 @@ export const LorebookEditor = ({lorebook}: {lorebook: Selectable<Lorebook>}) => 
             .orderBy("order")
             .orderBy("createdAt")
     );
+    const entries = searchText === "" ? allEntries : allEntries.filter(entry => matches(entry, searchText));
 
     const addEntry = () => {
         const {id} = db.run(
@@ -162,13 +183,28 @@ export const LorebookEditor = ({lorebook}: {lorebook: Selectable<Lorebook>}) => 
 
     return (
         <Stack spacing={2}>
-            <TextField
-                label="Name"
-                value={lorebook.name}
-                onChange={name => db.run(db.query.updateTable("lorebook").set({name}).where("id", "=", lorebook.id))}
-                fullWidth
-                testId="lorebook-name"
-            />
+            <Stack direction="row" spacing={1}>
+                <TextField
+                    label="Name"
+                    value={lorebook.name}
+                    onChange={name =>
+                        db.run(db.query.updateTable("lorebook").set({name}).where("id", "=", lorebook.id))
+                    }
+                    sx={{flexGrow: 1}}
+                    testId="lorebook-name"
+                />
+                {allEntries.length > 0 && (
+                    <SearchField
+                        value={search}
+                        onChange={setSearch}
+                        placeholder="Search entries"
+                        testId="lore-entry-search"
+                    />
+                )}
+            </Stack>
+            {allEntries.length > 0 && entries.length === 0 && (
+                <Typography color="text.secondary">No entries match.</Typography>
+            )}
             {entries.length > 0 && (
                 <List disablePadding sx={{borderTop: 1, borderColor: "divider"}}>
                     {entries.map(entry => {

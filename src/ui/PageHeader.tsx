@@ -8,6 +8,8 @@ type PageHeaderProps = {
     title: ReactNode;
     /** Where the back button goes. No button without it. */
     backTo?: string;
+    /** History state for the back button's navigation, whatever the page it goes to expects. */
+    backState?: unknown;
     /** Greys out the back button and explains why in its tooltip, e.g. while a form has unsaved changes. */
     backDisabledReason?: string;
     /** Shown before the title, e.g. a PortraitAvatar. */
@@ -19,13 +21,21 @@ type PageHeaderProps = {
 };
 
 /** The row at the top of every page, with a divider under it. */
-export const PageHeader = ({title, backTo, backDisabledReason, avatar, children, variant = "h2"}: PageHeaderProps) => (
+export const PageHeader = ({
+    title,
+    backTo,
+    backState,
+    backDisabledReason,
+    avatar,
+    children,
+    variant = "h2"
+}: PageHeaderProps) => (
     <>
         {/* 64px is a 40px icon button plus the padding, so headers are the same height whether or not they have one
             and a sidebar's lines up with the one of the pane beside it. */}
         <Stack direction="row" spacing={1} sx={{alignItems: "center", minHeight: 64, px: 2, py: 1.5}}>
             {backTo && !backDisabledReason && (
-                <IconButton href={backTo} data-testid="back">
+                <IconButton href={backTo} hrefState={backState} data-testid="back">
                     <ArrowLeftIcon />
                 </IconButton>
             )}

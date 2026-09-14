@@ -26,8 +26,10 @@ export type PickedFile = {
 export type FileBridge = {
     /** Asks for a file and resolves with its contents, or undefined when cancelled. */
     openFile: (options: OpenFileOptions) => Promise<PickedFile | undefined>;
+    /** Asks for any number of files and resolves with their contents, empty when cancelled. */
+    openFiles: (options: OpenFileOptions) => Promise<PickedFile[]>;
     /** Asks where to save and writes the data there. Resolves with whether it was saved rather than cancelled. */
     saveFile: (options: SaveFileOptions) => Promise<boolean>;
 };
 
-export const fileChannels = {open: "files:open", save: "files:save"};
+export const fileChannels = {open: "files:open", openMany: "files:openMany", save: "files:save"};

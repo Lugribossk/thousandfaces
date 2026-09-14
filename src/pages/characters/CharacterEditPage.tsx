@@ -1,6 +1,7 @@
 import {
     Alert,
     Button,
+    Divider,
     IconButton,
     List,
     ListItemButton,
@@ -17,6 +18,7 @@ import {type GreetingFields, plainGreetings, replaceGreetings} from "../../chara
 import {useDb} from "../../db/useDb.ts";
 import {StoredImage} from "../../images/StoredImage.tsx";
 import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
+import {estimateTextTokens, formatTokens} from "../../llm/textTokens.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
@@ -184,6 +186,14 @@ export const CharacterEditPage = () => {
     });
     const {avatarImageId, greetings} = form.values;
 
+    const sectionTokens: Partial<Record<(typeof sections)[number]["id"], number>> = {
+        prompt: estimateTextTokens(form.values.prompt),
+        scenario: estimateTextTokens(form.values.scenario),
+        examples: estimateTextTokens(form.values.examples),
+        greetings: Math.max(0, ...greetings.map(greeting => estimateTextTokens(greeting.content)))
+    };
+    const totalTokens = Object.values(sectionTokens).reduce((sum, tokens) => sum + tokens, 0);
+
     const pickImage = async () => {
         setPickingImage(true);
         try {
@@ -219,22 +229,39 @@ export const CharacterEditPage = () => {
             backDisabledReason={form.dirty ? "Save or cancel the changes first" : undefined}
             sidebarTestId="character-edit-sidebar"
             sidebar={
-                <ScrollArea padding={1}>
+                <ScrollArea padding={1} spacing={1}>
                     <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
                         {sections
                             .filter(section => character !== undefined || section.id !== "images")
-                            .map(section => (
-                                <ListItemButton
-                                    key={section.id}
-                                    onClick={() => jumpTo(section.id)}
-                                    selected={section.id === active}
-                                    sx={{borderRadius: 1}}
-                                    data-testid={`section-${section.id}`}
-                                >
-                                    <ListItemText primary={section.name} slotProps={{primary: {noWrap: true}}} />
-                                </ListItemButton>
-                            ))}
+                            .map(section => {
+                                const tokens = sectionTokens[section.id];
+                                return (
+                                    <ListItemButton
+                                        key={section.id}
+                                        onClick={() => jumpTo(section.id)}
+                                        selected={section.id === active}
+                                        sx={{borderRadius: 1}}
+                                        data-testid={`section-${section.id}`}
+                                    >
+                                        <ListItemText primary={section.name} slotProps={{primary: {noWrap: true}}} />
+                                        {tokens !== undefined && tokens > 0 && (
+                                            <Typography
+                                                variant="caption"
+                                                color="text.secondary"
+                                                sx={{fontVariantNumeric: "tabular-nums"}}
+                                            >
+                                                {`~${formatTokens(tokens)}`}
+                                            </Typography>
+                                        )}
+                                    </ListItemButton>
+                                );
+                            })}
                     </List>
+                    <Divider />
+                    <Typography variant="caption" color="text.secondary" sx={{px: 1}} data-testid="character-tokens">
+                        {`About ${formatTokens(totalTokens)} tokens.`}
+                        {greetings.length > 1 && " Counting only the longest greeting."}
+                    </Typography>
                 </ScrollArea>
             }
         >

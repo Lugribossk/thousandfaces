@@ -106,6 +106,8 @@ export const PersonaEditPage = () => {
     return (
         <Stack sx={{flexGrow: 1, minHeight: 0}} data-testid="persona-page">
             <PageHeader
+                backTo={backTo}
+                backDisabledReason={form.dirty ? "Save or cancel the changes first" : undefined}
                 title={
                     <Typography variant="h3" sx={{flexGrow: 1}}>
                         {persona ? "Edit persona" : "New persona"}

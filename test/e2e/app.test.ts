@@ -37,5 +37,13 @@ describe("app", () => {
         await list.getByText("Conversation 1").waitFor({state: "detached"});
         expect(await list.getByTestId("conversation-preview").count()).toBe(1);
         expect(await list.getByTestId("conversation-preview").textContent()).toContain("red thread");
+
+        // Opened from here, a conversation leads back here rather than to its character, with the search kept.
+        await list.getByText("Into the labyrinth").click();
+        await page.getByTestId("messages").waitFor();
+        await page.getByTestId("back").click();
+        await page.getByTestId("conversation-search").waitFor();
+        expect(await page.getByTestId("conversation-search").inputValue()).toBe("red thread");
+        expect(await list.getByTestId("conversation-preview").count()).toBe(1);
     });
 });

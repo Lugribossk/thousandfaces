@@ -1,29 +1,18 @@
-import {
-    Alert,
-    Button,
-    Card,
-    CardActionArea,
-    CardContent,
-    DialogActions,
-    DialogContent,
-    MenuItem,
-    Typography
-} from "@mui/material";
+import {Alert, Button, DialogActions, DialogContent, MenuItem, Typography} from "@mui/material";
 import {useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {exportCharacterCard} from "../../characters/characterCard.ts";
 import {errorMessage} from "../../data/errors.ts";
-import {formatDbTimestamp} from "../../data/timestamps.ts";
 import {useDb} from "../../db/useDb.ts";
 import {useLlm} from "../../llm/useLlm.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {EmptyState} from "../../ui/EmptyState.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
-import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {EllipsisVerticalIcon, PencilIcon, PlusIcon} from "../../ui/icons/Icons.tsx";
 import {CharacterLayout} from "../CharacterLayout.tsx";
+import {ConversationList, findConversations} from "../ConversationList.tsx";
 
 /** One character: its conversations beside its portrait, with the card export in the menu. */
 export const CharacterPage = () => {
@@ -38,7 +27,8 @@ export const CharacterPage = () => {
         "loreEntry",
         "lorebook",
         "memory",
-        "message"
+        "message",
+        "persona"
     );
     const llm = useLlm();
     const [, navigate] = useLocation();
@@ -54,38 +44,7 @@ export const CharacterPage = () => {
             .select("image.mimeType as avatarMimeType")
             .where("character.id", "=", characterId)
     );
-    const conversations = db.findAll(
-        db.query
-            .selectFrom("conversation")
-            .selectAll()
-            .where("characterId", "=", characterId)
-            .orderBy("createdAt", "desc")
-    );
-    // Only the messages on each conversation's active branch count, not the swiped-away alternatives. Walking up from
-    // the leaf in SQL avoids loading every message of every conversation just to count them.
-    const messageCounts = new Map(
-        db
-            .findAll(
-                db.query
-                    .withRecursive("path(conversationId, id, parentId)", qb =>
-                        qb
-                            .selectFrom("conversation")
-                            .innerJoin("message", "message.id", "conversation.activeLeafId")
-                            .select(["conversation.id as conversationId", "message.id", "message.parentId"])
-                            .where("conversation.characterId", "=", characterId)
-                            .unionAll(step =>
-                                step
-                                    .selectFrom("path")
-                                    .innerJoin("message", "message.id", "path.parentId")
-                                    .select(["path.conversationId", "message.id", "message.parentId"])
-                            )
-                    )
-                    .selectFrom("path")
-                    .select(["path.conversationId", eb => eb.fn.countAll<number>().as("count")])
-                    .groupBy("path.conversationId")
-            )
-            .map(({conversationId, count}) => [conversationId, count])
-    );
+    const conversations = findConversations(db, {characterId});
     // The card is embedded in the avatar, which only PNG can carry.
     const canExport = character.avatarMimeType === "image/png";
 
@@ -241,27 +200,7 @@ export const CharacterPage = () => {
                 </DialogWithClose>
             )}
             {conversations.length === 0 && <EmptyState>No conversations yet.</EmptyState>}
-            {conversations.length > 0 && (
-                <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="conversation-list">
-                    {conversations.map(conversation => {
-                        const count = messageCounts.get(conversation.id) ?? 0;
-                        return (
-                            <Card key={conversation.id}>
-                                <CardActionArea href={`/conversations/${conversation.id}`}>
-                                    <CardContent sx={{py: 1.5}}>
-                                        <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3}}>
-                                            {conversation.name}
-                                        </Typography>
-                                        <Typography variant="body2" color="text.secondary" noWrap>
-                                            {`${formatDbTimestamp(conversation.createdAt)} · ${count} ${count === 1 ? "message" : "messages"}`}
-                                        </Typography>
-                                    </CardContent>
-                                </CardActionArea>
-                            </Card>
-                        );
-                    })}
-                </ScrollArea>
-            )}
+            {conversations.length > 0 && <ConversationList conversations={conversations} showCharacter={false} />}
         </CharacterLayout>
     );
 };

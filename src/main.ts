@@ -4,7 +4,18 @@ import path from "node:path";
 import {pathToFileURL} from "node:url";
 import {format, parseArgs} from "node:util";
 
-import {app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, session, shell} from "electron";
+import {
+    app,
+    BrowserWindow,
+    dialog,
+    ipcMain,
+    type IpcMainInvokeEvent,
+    Menu,
+    net,
+    protocol,
+    session,
+    shell
+} from "electron";
 
 import {fileChannels, type OpenFileOptions, type PickedFile, type SaveFileOptions} from "./electron/fileBridge.ts";
 import {type LogFile, openLogFile} from "./electron/logFile.ts";
@@ -137,18 +148,26 @@ const startDevServer = async (): Promise<DevServer> => {
 };
 
 // The file dialogs and the reading and writing that goes with them, see fileBridge.ts.
-ipcMain.handle(fileChannels.open, async (event, options: OpenFileOptions): Promise<PickedFile | undefined> => {
+const pickFiles = async (event: IpcMainInvokeEvent, options: OpenFileOptions, many: boolean): Promise<PickedFile[]> => {
     const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender)!, {
         title: options.title,
         filters: options.filters,
-        properties: ["openFile"]
+        properties: many ? ["openFile", "multiSelections"] : ["openFile"]
     });
-    const file = result.filePaths[0];
-    if (result.canceled || !file) {
-        return undefined;
+    if (result.canceled) {
+        return [];
     }
-    return {name: path.basename(file), data: await fs.promises.readFile(file)};
+    return Promise.all(
+        result.filePaths.map(async file => ({name: path.basename(file), data: await fs.promises.readFile(file)}))
+    );
+};
+ipcMain.handle(fileChannels.open, async (event, options: OpenFileOptions): Promise<PickedFile | undefined> => {
+    const [file] = await pickFiles(event, options, false);
+    return file;
 });
+ipcMain.handle(fileChannels.openMany, (event, options: OpenFileOptions): Promise<PickedFile[]> =>
+    pickFiles(event, options, true)
+);
 ipcMain.handle(fileChannels.save, async (event, options: SaveFileOptions): Promise<boolean> => {
     const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender)!, {
         title: options.title,

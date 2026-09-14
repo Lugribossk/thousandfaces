@@ -191,6 +191,10 @@ export const createMuiTheme = (definition: ThemeDefinition): Theme => {
                         },
                         "&.MuiInputBase-sizeSmall:has(> .MuiInputAdornment-positionEnd > .MuiSvgIcon-root)": {
                             paddingRight: 10
+                        },
+                        // A small icon button has 6px of its own around the icon.
+                        "&.MuiInputBase-sizeSmall:has(> .MuiInputAdornment-positionEnd > .MuiIconButton-sizeSmall)": {
+                            paddingRight: 4
                         }
                     }
                 }

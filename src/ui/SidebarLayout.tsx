@@ -14,6 +14,8 @@ type SidebarLayoutProps = {
     title: string;
     /** Where the sidebar header's back button goes. No button without it. */
     backTo?: string;
+    /** History state for the back button's navigation, whatever the page it goes to expects. */
+    backState?: unknown;
     /** Greys out the back button and explains why in its tooltip. */
     backDisabledReason?: string;
     /** Shown at the trailing edge of the sidebar header. */
@@ -33,6 +35,7 @@ type SidebarLayoutProps = {
 export const SidebarLayout = ({
     title,
     backTo,
+    backState,
     backDisabledReason,
     headerActions,
     sidebar,
@@ -46,7 +49,13 @@ export const SidebarLayout = ({
                 sx={{width: sidebarWidth, flexShrink: 0, borderRight: sidebarBorderWidth, borderColor: "divider"}}
                 data-testid={sidebarTestId}
             >
-                <PageHeader title={title} backTo={backTo} backDisabledReason={backDisabledReason} variant="h3">
+                <PageHeader
+                    title={title}
+                    backTo={backTo}
+                    backState={backState}
+                    backDisabledReason={backDisabledReason}
+                    variant="h3"
+                >
                     {headerActions}
                 </PageHeader>
                 {sidebar}

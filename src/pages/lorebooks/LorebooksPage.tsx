@@ -58,12 +58,12 @@ export const LorebooksPage = () => {
     };
 
     const importFile = async () => {
-        const file = await window.files.openFile({
-            title: "Import a lorebook",
+        const files = await window.files.openFiles({
+            title: "Import lorebooks",
             filters: [{name: "Lorebooks", extensions: ["json"]}]
         });
-        if (file) {
-            importFiles([file]);
+        if (files.length > 0) {
+            importFiles(files);
         }
     };
 
@@ -86,7 +86,7 @@ export const LorebooksPage = () => {
                             New lorebook
                         </MenuItem>
                         <MenuItem onClick={() => void importFile()} data-testid="import-lorebook">
-                            Import lorebook
+                            Import lorebooks
                         </MenuItem>
                     </DropdownButton>
                 </PageHeader>

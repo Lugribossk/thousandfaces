@@ -1,5 +1,5 @@
 import {Alert, Avatar, Box, Card, CardActionArea, CardContent, MenuItem, Typography} from "@mui/material";
-import {useState} from "react";
+import {useDeferredValue, useState} from "react";
 import {useLocation} from "wouter";
 
 import {importCharacterCard} from "../../characters/characterCard.ts";
@@ -12,6 +12,7 @@ import {FileDropArea} from "../../ui/FileDropArea.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
+import {SearchField} from "../../ui/form/SearchField.tsx";
 import {PlusIcon} from "../../ui/icons/Icons.tsx";
 
 import {CharacterCreatorDialog} from "./CharacterCreatorDialog.tsx";
@@ -62,8 +63,14 @@ export const CharacterList = () => {
     const [, navigate] = useLocation();
     const [importError, setImportError] = useState<string | undefined>(undefined);
     const [suggesting, setSuggesting] = useState(false);
+    const [input, setInput] = useState("");
+    const searchText = useDeferredValue(input.trim().toLowerCase());
 
-    const characters = db.findAll(db.query.selectFrom("character").selectAll().orderBy("name"));
+    const allCharacters = db.findAll(db.query.selectFrom("character").selectAll().orderBy("name"));
+    const characters = allCharacters.filter(
+        character =>
+            character.name.toLowerCase().includes(searchText) || character.subtitle.toLowerCase().includes(searchText)
+    );
 
     /**
      * Imports the cards and opens the last one. A bad file stops there, with the ones before it already imported. The
@@ -93,18 +100,27 @@ export const CharacterList = () => {
     };
 
     const importCard = async () => {
-        const file = await window.files.openFile({
-            title: "Import a character card",
+        const files = await window.files.openFiles({
+            title: "Import character cards",
             filters: [{name: "Character cards", extensions: ["png", "json"]}]
         });
-        if (file) {
-            importCards([file]);
+        if (files.length > 0) {
+            importCards(files);
         }
     };
 
     return (
         <FileDropArea hint="Drop character cards to import" onFiles={importCards} data-testid="characters-page">
             <PageHeader title="Characters" variant="h3">
+                {allCharacters.length > 0 && (
+                    <SearchField
+                        value={input}
+                        onChange={setInput}
+                        placeholder="Search characters"
+                        autoFocus
+                        testId="character-search"
+                    />
+                )}
                 <DropdownButton label="Add character" startIcon={<PlusIcon />} align="end" data-testid="add-character">
                     <MenuItem href="/characters/new" data-testid="new-character">
                         New character
@@ -113,7 +129,7 @@ export const CharacterList = () => {
                         Suggest character
                     </MenuItem>
                     <MenuItem onClick={() => void importCard()} data-testid="import-character">
-                        Import character card
+                        Import character cards
                     </MenuItem>
                 </DropdownButton>
             </PageHeader>
@@ -136,7 +152,8 @@ export const CharacterList = () => {
                     {importError}
                 </Alert>
             )}
-            {characters.length === 0 && <EmptyState>No characters yet.</EmptyState>}
+            {allCharacters.length === 0 && <EmptyState>No characters yet.</EmptyState>}
+            {allCharacters.length > 0 && characters.length === 0 && <EmptyState>No characters match.</EmptyState>}
             {characters.length > 0 && (
                 <ScrollArea padding={2} data-testid="character-list">
                     <Box

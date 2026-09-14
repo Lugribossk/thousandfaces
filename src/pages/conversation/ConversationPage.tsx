@@ -13,6 +13,7 @@ import {
 import type {Selectable} from "kysely";
 import {Fragment, Suspense, useEffect, useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
+import {useHistoryState} from "wouter/use-browser-location";
 
 import {dbNow} from "../../data/timestamps.ts";
 import type {Message} from "../../db/schema.ts";
@@ -40,6 +41,14 @@ import {RenameConversationDialog} from "./RenameConversationDialog.tsx";
 import {SummarizeDialog} from "./SummarizeDialog.tsx";
 import {useFollowTail} from "./useFollowTail.ts";
 import type {NextPromptSource} from "./useNextPrompt.ts";
+
+/** What a link to a conversation may leave in the history state, when opened from somewhere other than its character. */
+export type ConversationPageState = {
+    /** Where the back button goes instead of the character page. */
+    backTo: string;
+    /** Handed back to that page, so it can restore how it was left; opaque here. */
+    backState?: unknown;
+};
 
 export const ConversationPage = () => {
     const {conversationId} = useParams<{conversationId: string}>();
@@ -69,6 +78,9 @@ export const ConversationPage = () => {
             ])
             .where("conversation.id", "=", conversationId)
     );
+    // Opened from a list other than the character's, like the conversations page, back returns there as it was left.
+    const opened = useHistoryState<ConversationPageState | null>();
+    const backTo = opened?.backTo ?? `/characters/${conversation.characterId}`;
     // Read live, so renaming the persona applies to old conversations too; a deleted one shows as User without an image.
     const persona =
         conversation.personaId === null
@@ -184,7 +196,7 @@ export const ConversationPage = () => {
             llm.stop();
         }
         // Leave first, so the page is not rendered against a row that is gone.
-        navigate(`/characters/${conversation.characterId}`);
+        navigate(backTo, {state: opened?.backState});
         db.run(db.query.deleteFrom("conversation").where("id", "=", conversationId));
     };
 
@@ -217,7 +229,8 @@ export const ConversationPage = () => {
                 avatarImageId: conversation.characterAvatarImageId
             }}
             persona={{name: names.user, avatarImageId: persona?.avatarImageId ?? null}}
-            backTo={`/characters/${conversation.characterId}`}
+            backTo={backTo}
+            backState={opened?.backState}
         >
             <PageHeader title={conversation.name} variant="h3">
                 <Suspense>

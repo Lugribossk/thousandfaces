@@ -19,6 +19,8 @@ type CharacterLayoutProps = {
     persona?: {name: string; avatarImageId: string | null};
     /** Where the sidebar's back button goes. */
     backTo: string;
+    /** History state for the back button's navigation, whatever the page it goes to expects. */
+    backState?: unknown;
     /**
      * Whether the lore and images facts link to their pages. Off in a conversation, where leaving it by a sidebar row
      * would be a surprise; the memories fact opens a dialog and is always clickable.
@@ -32,10 +34,18 @@ type CharacterLayoutProps = {
  * The pages about one character: the character's portrait in the sidebar, the page beside it. The sidebar carries the
  * character's identity and a few facts about it, so the header beside it only needs the page's own title and actions.
  */
-export const CharacterLayout = ({character, persona, backTo, linkFacts = false, children}: CharacterLayoutProps) => (
+export const CharacterLayout = ({
+    character,
+    persona,
+    backTo,
+    backState,
+    linkFacts = false,
+    children
+}: CharacterLayoutProps) => (
     <SidebarLayout
         title={character.name}
         backTo={backTo}
+        backState={backState}
         sidebarTestId="portrait-sidebar"
         sidebar={
             <ScrollArea spacing={1.5} padding={sidebarPadding} sx={{overflowX: "hidden"}}>
