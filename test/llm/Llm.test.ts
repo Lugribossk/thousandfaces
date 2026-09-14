@@ -1,6 +1,6 @@
 import {fauxAssistantMessage, fauxProvider, fauxText, fauxThinking, fauxToolCall} from "@earendil-works/pi-ai";
 import type {Context} from "@earendil-works/pi-ai";
-import {beforeEach, describe, expect, it} from "vitest";
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
 import {dbNow} from "../../src/data/timestamps.ts";
 import type {Database} from "../../src/db/Database.ts";
@@ -55,6 +55,65 @@ describe("Llm", () => {
         );
         db.run(db.query.updateTable("setting").set({activeConnectionId: connectionId}).where("id", "=", 1));
         faux.setResponses([]);
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        performance.clearMeasures();
+    });
+
+    /** Starts recording, and reads back the names of the generation phases that landed on the LLM track, in order. */
+    const recordPhases = (): (() => string[]) => {
+        const {calls} = vi.spyOn(performance, "measure").mock;
+        return () =>
+            calls
+                .filter(([, options]) => typeof options === "object" && options.detail.devtools.track === "LLM")
+                .map(([name]) => name);
+    };
+
+    it("records the phases of a generation on the LLM track", async () => {
+        const userId = insertMessage("user", "Hello");
+        faux.setResponses([fauxAssistantMessage([fauxThinking("Greet back."), fauxText("Hello there.")])]);
+        const phases = recordPhases();
+
+        await createLlm().reply(userId);
+
+        expect(phases()).toEqual(["resolve model", "build prompt", "wait for first token", "stream"]);
+    });
+
+    it("times the wait for each request separately when the model only calls tools", async () => {
+        const userId = insertMessage("user", "My name is Bo.");
+        faux.setResponses([
+            fauxAssistantMessage([fauxToolCall("remember", {content: "The user's name is Bo."})], {
+                stopReason: "toolUse"
+            }),
+            fauxAssistantMessage("Well met, Bo.")
+        ]);
+        const phases = recordPhases();
+
+        await createLlm().reply(userId);
+
+        // The first request streamed nothing, so it is all wait, and the tool run gets a phase of its own.
+        expect(phases()).toEqual([
+            "resolve model",
+            "build prompt",
+            "wait for reply",
+            "run tools",
+            "wait for first token",
+            "stream"
+        ]);
+    });
+
+    it("records a failed generation as its own phase", async () => {
+        const userId = insertMessage("user", "Hello");
+        const failing: ResolveModel = async () => {
+            throw new Error("Connection refused");
+        };
+        const phases = recordPhases();
+
+        await createLlm(failing).reply(userId);
+
+        expect(phases()).toEqual(["failed"]);
     });
 
     it("streams the reply into a message row and completes it", async () => {

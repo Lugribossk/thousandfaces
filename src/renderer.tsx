@@ -22,7 +22,7 @@ import "@fontsource-variable/lora/wght-italic.css";
 
 configureLogging();
 
-const db = createDatabase(bridgedSqlite(window.sqlite));
+const db = createDatabase(bridgedSqlite(window.sqlite)).withProfiling();
 await migrateDatabase(db);
 
 const activeModel = new ActiveModelStore(db);

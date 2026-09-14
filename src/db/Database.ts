@@ -1,20 +1,14 @@
 import {
-    AliasNode,
     type CompiledQuery,
     DeleteQueryBuilder,
-    DeleteQueryNode,
     DeleteResult,
     type FunctionModule,
     InsertQueryBuilder,
-    InsertQueryNode,
     InsertResult,
     Kysely,
-    type OperationNode,
     type SelectQueryBuilder,
     type Simplify,
-    TableNode,
     UpdateQueryBuilder,
-    UpdateQueryNode,
     UpdateResult
 } from "kysely";
 import {Migrator} from "kysely/migration";
@@ -31,6 +25,8 @@ import {
 } from "./NodeSqliteDialect.ts";
 import type {SqliteHandle} from "./SqliteHandle.ts";
 import {jsonResultKeys, parseJsonColumns} from "./jsonColumns.ts";
+import {mutatedTables} from "./queryNodes.ts";
+import {measureQuery, measureTableChange} from "./queryProfile.ts";
 import type {DB} from "./schema.ts";
 
 const log = getLogger("db");
@@ -114,8 +110,13 @@ export class Database<Schema = DB> {
     ): Simplify<C> {
         const result = this.runQuery(query);
         // toOperationNode() has the plugins applied, so the names are snake_case while subscribers use the schema's camelCase.
-        this.tableChanges.notify(mutatedTables(query.toOperationNode()).map(table => this.camel.toCamelCase(table)));
+        this.notifyChanged(mutatedTables(query.toOperationNode()).map(table => this.camel.toCamelCase(table)));
         return result;
+    }
+
+    /** Tells the subscribers which tables the mutation changed, which is what triggers the re-render. */
+    protected notifyChanged(tables: string[]) {
+        this.tableChanges.notify(tables);
     }
 
     private runQuery<A, B extends keyof A, C, D extends keyof A>(
@@ -152,8 +153,9 @@ export class Database<Schema = DB> {
         this.sqlite.close();
     }
 
-    withTimings() {
-        return new TimingDatabase(this.kysely, this.sqlite, this.camel, this.tableChanges);
+    /** The same database, reporting every query it runs to the devtools performance view. */
+    withProfiling(): Database<Schema> {
+        return new ProfiledDatabase(this.kysely, this.sqlite, this.camel, this.tableChanges);
     }
 }
 
@@ -196,57 +198,17 @@ export const migrateDatabase = async (db: Database) => {
     }
 };
 
-export class TimingDatabase<Schema = DB> extends Database<Schema> {
-    private timeSpent: number;
-
-    constructor(
-        kysely: Kysely<Schema>,
-        sqlite: SqliteHandle,
-        camel: CamelCasePluginSync,
-        tableChanges?: TableChangeEmitter
-    ) {
-        super(kysely, sqlite, camel, tableChanges);
-        this.timeSpent = 0;
-    }
-
-    getTimeSpent() {
-        return this.timeSpent;
-    }
-
+class ProfiledDatabase<Schema = DB> extends Database<Schema> {
     protected override executeQuery(compiledQuery: CompiledQuery) {
         const start = performance.now();
         const result = super.executeQuery(compiledQuery);
-        this.timeSpent += performance.now() - start;
+        measureQuery(compiledQuery, start, performance.now(), result);
         return result;
     }
+
+    protected override notifyChanged(tables: string[]) {
+        const start = performance.now();
+        super.notifyChanged(tables);
+        measureTableChange(tables, start, performance.now());
+    }
 }
-
-const nodeTableName = (node: OperationNode | undefined): string | undefined => {
-    if (!node) {
-        return undefined;
-    }
-    if (TableNode.is(node)) {
-        return node.table.identifier.name;
-    }
-    if (AliasNode.is(node)) {
-        return nodeTableName(node.node);
-    }
-    return undefined;
-};
-
-/**
- * The tables written to by an insert/update/delete query.
- * Only sees the tables named in the query itself. Tables mutated indirectly via ON DELETE/UPDATE CASCADE foreign keys or
- * triggers are not included, so their subscribers will not be notified.
- */
-const mutatedTables = (node: OperationNode): string[] => {
-    const tables: (string | undefined)[] = [];
-    if (InsertQueryNode.is(node)) {
-        tables.push(nodeTableName(node.into));
-    } else if (UpdateQueryNode.is(node)) {
-        tables.push(nodeTableName(node.table));
-    } else if (DeleteQueryNode.is(node)) {
-        tables.push(...node.from.froms.map(nodeTableName));
-    }
-    return tables.filter(t => t !== undefined);
-};

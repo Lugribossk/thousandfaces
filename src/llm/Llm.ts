@@ -16,6 +16,7 @@ import {parseSamplingParams} from "../prompt/samplingParams.ts";
 import {runTools} from "../prompt/tools.ts";
 
 import type {ActiveModelStore} from "./ActiveModelStore.ts";
+import {GenerationProfile} from "./GenerationProfile.ts";
 import type {ResolvedModel} from "./ResolvedModel.ts";
 import {describeContext} from "./describeContext.ts";
 import {estimateImageTokens} from "./imageTokens.ts";
@@ -168,14 +169,16 @@ export class Llm {
                 request.activate ?? true
             );
         }
-        // Kept up to date by stream(), so an exception part way keeps what was streamed instead of wiping it.
-        const progress = {text: existing};
+        // Replaced by stream() with the text as it stands, so an exception part way keeps what was streamed instead of wiping it.
+        const progress = {text: () => existing};
         const abort = new AbortController();
         this.current = {generation: {conversationId, messageId}, abort};
         this.notify();
+        const profile = new GenerationProfile();
 
         try {
             const {resolved} = await this.activeModel.resolveActive(abort.signal);
+            profile.phase("resolve model");
             this.models.setProvider(resolved.provider);
             const {context, assembled} = conversationPrompt(
                 this.db,
@@ -184,6 +187,7 @@ export class Llm {
                 resolved.model.input.includes("image")
             );
             this.checkFit(assembled, resolved.model);
+            profile.phase("build prompt");
             resolved.prepare?.(context);
             log.debug(
                 "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages, rewrite: {rewrite}, continue: {continue}",
@@ -196,12 +200,13 @@ export class Llm {
                     continue: request.continuing === true
                 }
             );
-            await this.stream(messageId, progress, resolved, context, connection!, conversation, abort.signal);
+            await this.stream(messageId, progress, resolved, context, connection!, conversation, abort.signal, profile);
         } catch (error) {
             const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
             log.warn("Generating reply {messageId} failed: {message}", {messageId, message, error});
             this.activeModel.forget();
-            this.finish(messageId, {...progress.text, error: message});
+            this.finish(messageId, {...progress.text(), error: message});
+            profile.phase("failed", {color: "error"});
         } finally {
             this.current = undefined;
             this.notify();
@@ -353,27 +358,27 @@ export class Llm {
 
     private async stream(
         messageId: string,
-        /** Holds what the message had before, which the streamed text is appended to. Empty for a fresh reply. */
-        progress: {text: ExistingText},
+        /** Returns what the message had before, which the streamed text is appended to. Empty for a fresh reply. */
+        progress: {text: () => ExistingText},
         {model}: ResolvedModel,
         context: Context,
         connection: Selectable<Connection>,
         conversation: Selectable<Conversation>,
-        signal: AbortSignal
+        signal: AbortSignal,
+        profile: GenerationProfile
     ): Promise<void> {
-        const existing = progress.text;
+        const existing = progress.text();
         let streamed = "";
         let streamedThinking = "";
         let responseModel = model.id;
         let toolContinuations = 0;
         const startedAt = Date.now();
-        // The reply as it should be stored: the existing text with the streamed text joined on.
         const text = (): ExistingText => ({
             content: joinContinuation(existing.content, streamed),
             thinking: [existing.thinking, streamedThinking].filter(part => part !== "").join("\n\n")
         });
+        progress.text = text;
         const scheduleFlush = () => {
-            progress.text = text();
             this.flushTimer ??= setTimeout(() => {
                 this.flushTimer = undefined;
                 const {content, thinking} = text();
@@ -385,6 +390,8 @@ export class Llm {
                 );
             }, flushIntervalMs);
         };
+        // Reset per request, so a tool continuation times its own wait for the model to start answering.
+        let waiting = true;
 
         const options = {
             signal,
@@ -413,6 +420,10 @@ export class Llm {
         for (let events = request(); ;) {
             let next: typeof events | undefined;
             for await (const event of events) {
+                if (waiting && (event.type === "text_delta" || event.type === "thinking_delta")) {
+                    waiting = false;
+                    profile.phase("wait for first token", {color: "warning"});
+                }
                 switch (event.type) {
                     case "text_delta":
                         streamed += event.delta;
@@ -424,7 +435,18 @@ export class Llm {
                         break;
                     case "done": {
                         responseModel = event.message.responseModel ?? event.message.model;
+                        const usage = toUsage(event.message);
+                        // Still waiting means no delta ever arrived, so the request was all wait and nothing streamed.
+                        profile.phase(waiting ? "wait for reply" : "stream", {
+                            properties: [
+                                ["Model", responseModel],
+                                ["Tokens", describeUsage(event.message)]
+                            ]
+                        });
                         const results = runTools(this.db, messageId, conversation.characterId, event.message);
+                        if (results.length > 0) {
+                            profile.phase("run tools", {properties: [["Calls", String(results.length)]]});
+                        }
                         const onlyTools = results.length > 0 && streamed === "";
                         if (onlyTools && toolContinuations < maxToolContinuations) {
                             toolContinuations++;
@@ -434,6 +456,7 @@ export class Llm {
                             });
                             context.messages.push(event.message, ...results);
                             next = request();
+                            waiting = true;
                             break;
                         }
                         log.info(
@@ -447,7 +470,6 @@ export class Llm {
                                 stopReason: event.message.stopReason
                             }
                         );
-                        const usage = toUsage(event.message);
                         this.finish(messageId, {
                             ...text(),
                             model: responseModel,
@@ -462,6 +484,7 @@ export class Llm {
                     }
                     case "error": {
                         responseModel = event.error.responseModel ?? event.error.model;
+                        profile.phase("failed", {color: "error", properties: [["Model", responseModel]]});
                         const error =
                             event.error.stopReason === "aborted"
                                 ? "Stopped."

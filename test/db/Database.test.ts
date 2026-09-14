@@ -1,5 +1,5 @@
 import {InsertResult} from "kysely";
-import {beforeEach, describe, expect, it, vi} from "vitest";
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
 import {createDatabase, type Database} from "../../src/db/Database.ts";
 import {openSqlite} from "../../src/db/SqliteHandle.ts";
@@ -163,15 +163,36 @@ describe("Database", () => {
             expect(listener).toHaveBeenCalledTimes(1);
         });
 
-        it("withTimings shares the same emitter as the original wrapper", () => {
+        it("withProfiling shares the same emitter as the original wrapper", () => {
             const listener = vi.fn();
             db.tableChanges.subscribe(["character"], listener);
 
-            const timed = db.withTimings();
-            timed.run(timed.query.insertInto("character").values(characterValues("Perseus")));
+            const profiled = db.withProfiling();
+            profiled.run(profiled.query.insertInto("character").values(characterValues("Perseus")));
 
             expect(listener).toHaveBeenCalledTimes(1);
-            expect(timed.getTimeSpent()).toBeGreaterThan(0);
+        });
+    });
+
+    describe("withProfiling()", () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it("measures every query, and the change notification after a write", () => {
+            const measure = vi.spyOn(performance, "measure");
+            const profiled = db.withProfiling();
+
+            // The avatar image goes in through the unprofiled db, so only these two queries are measured.
+            profiled.run(profiled.query.insertInto("character").values(characterValues("Perseus")));
+            profiled.findAll(profiled.query.selectFrom("character").selectAll());
+
+            expect(measure.mock.calls.map(call => call[0])).toEqual([
+                "insert character",
+                "changed character",
+                "select character"
+            ]);
+            expect(performance.getEntriesByType("measure")).toEqual([]);
         });
     });
 
