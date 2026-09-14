@@ -3,11 +3,12 @@ import type {ReactNode} from "react";
 
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../ui/SidebarLayout.tsx";
-import {BookOpenIcon, SettingsIcon, UsersIcon, VenetianMaskIcon} from "../ui/icons/Icons.tsx";
+import {BookOpenIcon, MessagesSquareIcon, SettingsIcon, UsersIcon, VenetianMaskIcon} from "../ui/icons/Icons.tsx";
 
 /** The top-level collections in sidebar order. */
 const sections = [
     {id: "characters", name: "Characters", icon: <UsersIcon />, href: "/"},
+    {id: "conversations", name: "Conversations", icon: <MessagesSquareIcon />, href: "/conversations"},
     {id: "lorebooks", name: "Lorebooks", icon: <BookOpenIcon />, href: "/lorebooks"},
     {id: "personas", name: "Personas", icon: <VenetianMaskIcon />, href: "/personas"}
 ] as const;

@@ -78,6 +78,14 @@ export const MessageBubble = memo(
         // Holding any modifier key generates the take in the background, without switching to it.
         const onRegenerate = (event: MouseEvent<HTMLElement>) =>
             actions.current.regenerate(message, !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey));
+        // Right-clicking does the same, as one hand is enough for that. Disabled buttons get no click events at all,
+        // but the context menu event still fires, so it needs the check.
+        const onRegenerateInBackground = (event: MouseEvent<HTMLElement>) => {
+            event.preventDefault();
+            if (!busy) {
+                actions.current.regenerate(message, false);
+            }
+        };
         const onDelete = () => actions.current.delete(message);
         const onEdit = (content: string) => actions.current.edit(message, content);
         const [draft, setDraft] = useState<string | undefined>(undefined);
@@ -258,9 +266,10 @@ export const MessageBubble = memo(
                     reply below it, the reply to it - the way back after the last reply was deleted. */}
                     {!editing && (!fromUser ? !isRoot : childCount === 0) && (
                         <IconButton
-                            title={`${fromUser ? "Generate a reply" : "Regenerate"} (hold a modifier key to stay on this one)`}
+                            title={`${fromUser ? "Generate a reply" : "Regenerate"} (right-click or hold a modifier key to stay on this one)`}
                             size="small"
                             onClick={onRegenerate}
+                            onContextMenu={onRegenerateInBackground}
                             disabled={busy}
                             data-testid="regenerate"
                         >

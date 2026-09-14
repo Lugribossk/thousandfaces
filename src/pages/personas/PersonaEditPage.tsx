@@ -153,7 +153,7 @@ export const PersonaEditPage = () => {
                     </DialogActions>
                 </DialogWithClose>
             )}
-            <ScrollArea spacing={2} padding={2} data-testid="persona-form">
+            <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="persona-form">
                 <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
                     <PortraitAvatar imageId={avatarImageId} name={form.values.name} size={64} testId="persona-avatar" />
                     <Button

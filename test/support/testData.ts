@@ -25,7 +25,9 @@ export const seedIds = {
     /** A conversation with Perseus going through every message state, ending in an unfinished reply. */
     conversation: "00000000-0000-4000-8000-000000000101",
     /** A conversation with Perseus where only the greeting exists. */
-    emptyConversation: "00000000-0000-4000-8000-000000000102"
+    emptyConversation: "00000000-0000-4000-8000-000000000102",
+    /** An older conversation with Theseus, so the conversations page has a second character to show and search. */
+    theseusConversation: "00000000-0000-4000-8000-000000000103"
 };
 
 /**
@@ -266,6 +268,16 @@ export const testData = (db: Database): void => {
                 immersionPrompt: "",
                 reminderPrompt: "",
                 createdAt: minutesAgo(5)
+            },
+            {
+                id: seedIds.theseusConversation,
+                characterId: seedIds.theseus,
+                personaId: seedIds.persona,
+                name: "Into the labyrinth",
+                prompt: "You are Theseus.",
+                immersionPrompt: "",
+                reminderPrompt: "",
+                createdAt: minutesAgo(180)
             }
         ])
     );
@@ -387,6 +399,41 @@ export const testData = (db: Database): void => {
     );
     db.run(
         db.query.updateTable("conversation").set({activeLeafId: greetingId}).where("id", "=", seedIds.emptyConversation)
+    );
+
+    const {id: theseusQuestionId} = db.run(
+        db.query
+            .insertInto("message")
+            .values({
+                conversationId: seedIds.theseusConversation,
+                role: "user",
+                content: "How did you find your way out of the labyrinth? (OOC: keep it short, please.)",
+                createdAt: minutesAgo(179),
+                completedAt: dbNow
+            })
+            .returning("id")
+    );
+    const {id: theseusAnswerId} = db.run(
+        db.query
+            .insertInto("message")
+            .values({
+                conversationId: seedIds.theseusConversation,
+                parentId: theseusQuestionId,
+                role: "assistant",
+                content:
+                    "*{{char}} holds up a frayed end of red thread.* Ariadne's gift, {{user}}. I only had to follow it.",
+                model: "gemma-4-12b",
+                connectionId: dummyConnectionId,
+                createdAt: minutesAgo(178),
+                completedAt: dbNow
+            })
+            .returning("id")
+    );
+    db.run(
+        db.query
+            .updateTable("conversation")
+            .set({activeLeafId: theseusAnswerId})
+            .where("id", "=", seedIds.theseusConversation)
     );
 
     tx.commit();

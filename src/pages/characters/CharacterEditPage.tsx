@@ -196,7 +196,7 @@ export const CharacterEditPage = () => {
                     {character ? "Save" : "Create"}
                 </Button>
             </PageHeader>
-            <ScrollArea spacing={2} padding={2} data-testid="character-form">
+            <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="character-form">
                 <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
                     <PortraitAvatar
                         imageId={avatarImageId}

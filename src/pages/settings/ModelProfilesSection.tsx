@@ -28,8 +28,8 @@ export const ModelProfilesSection = () => {
                     Add
                 </Button>
             </PageHeader>
-            <ScrollArea spacing={2} padding={2} data-testid="model-profile-list">
-                <Typography color="text.secondary" sx={{maxWidth: 720}}>
+            <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="model-profile-list">
+                <Typography color="text.secondary">
                     Default prompts and sampling for a model family, matched on the model id when a conversation starts.
                 </Typography>
                 {profiles.map(profile => (

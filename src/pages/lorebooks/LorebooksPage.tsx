@@ -95,8 +95,8 @@ export const LorebooksPage = () => {
                         {importError}
                     </Alert>
                 )}
-                <ScrollArea spacing={2} padding={2} data-testid="lorebook-list">
-                    <Typography color="text.secondary" sx={{maxWidth: 720}}>
+                <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="lorebook-list">
+                    <Typography color="text.secondary">
                         A lorebook is a set of facts about the world, each with keywords. When a keyword comes up in a
                         conversation, the fact is sent to the model along with the messages. A lorebook can be used by
                         multiple characters.

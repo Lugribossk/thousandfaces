@@ -38,6 +38,37 @@ describe("parseSpans", () => {
         ]);
     });
 
+    it("sets whole sentences in parentheses apart as asides, with the parentheses", () => {
+        expect(parseSpans('(OOC: let\'s skip to the morning.) *She wakes.* "Well?"')).toEqual([
+            {kind: "aside", text: "(OOC: let's skip to the morning.)"},
+            {kind: "narration", text: " "},
+            {kind: "action", text: "She wakes."},
+            {kind: "narration", text: " "},
+            {kind: "dialog", text: '"Well?"'}
+        ]);
+        expect(parseSpans("He nods.\n\n(That works for me)")).toEqual([
+            {kind: "narration", text: "He nods.\n\n"},
+            {kind: "aside", text: "(That works for me)"}
+        ]);
+        expect(parseSpans('"Fine." (I can go darker if you like).')).toEqual([
+            {kind: "dialog", text: '"Fine."'},
+            {kind: "narration", text: " "},
+            {kind: "aside", text: "(I can go darker if you like)"},
+            {kind: "narration", text: "."}
+        ]);
+    });
+
+    it("leaves parenthesized fragments inside sentences alone", () => {
+        expect(parseSpans("He walked (slowly) away. (Or so) he claimed.")).toEqual([
+            {kind: "narration", text: "He walked (slowly) away. (Or so) he claimed."}
+        ]);
+        expect(parseSpans('"I (really) mean it."')).toEqual([{kind: "dialog", text: '"I (really) mean it."'}]);
+    });
+
+    it("runs an unclosed aside to the end", () => {
+        expect(parseSpans("(OOC: could we")).toEqual([{kind: "aside", text: "(OOC: could we"}]);
+    });
+
     it("accepts curly quotes", () => {
         expect(parseSpans("“Yes.” *nods*")).toEqual([
             {kind: "dialog", text: "“Yes.”"},

@@ -1,10 +1,15 @@
-import {Stack, type StackProps} from "@mui/material";
+import {type Breakpoint, Stack, type StackProps} from "@mui/material";
 import type {Ref} from "react";
 
 type ScrollAreaProps = StackProps & {
     ref?: Ref<HTMLDivElement>;
     /** Padding around the content in spacing units. */
     padding?: number;
+    /**
+     * Caps the content at this breakpoint's width and centers it, while the scrollbar stays at the edge of the area.
+     * Text and forms take "md", the same column the conversation uses.
+     */
+    maxWidth?: Breakpoint;
 };
 
 /**
@@ -12,13 +17,24 @@ type ScrollAreaProps = StackProps & {
  * content scrolls. Nothing stops a page from having two side by side, like the character and conversation lists, but
  * nested ones make for a bad time with the wheel.
  */
-export const ScrollArea = ({padding = 0, sx, ...props}: ScrollAreaProps) => (
+export const ScrollArea = ({padding = 0, maxWidth, spacing, children, sx, ...props}: ScrollAreaProps) => (
     <Stack
         {...props}
+        spacing={maxWidth ? undefined : spacing}
         sx={[
             // Children keep their height rather than shrinking to fit, which Cards with their hidden overflow would.
             {flexGrow: 1, minHeight: 0, overflowY: "auto", p: padding, "& > *": {flexShrink: 0}},
             ...(Array.isArray(sx) ? sx : [sx])
         ]}
-    />
+    >
+        {!maxWidth && children}
+        {maxWidth && (
+            <Stack
+                spacing={spacing}
+                sx={theme => ({width: "100%", maxWidth: theme.breakpoints.values[maxWidth], alignSelf: "center"})}
+            >
+                {children}
+            </Stack>
+        )}
+    </Stack>
 );

@@ -162,6 +162,20 @@ export const createMuiTheme = ({mode, palette, typography, shape}: ThemeDefiniti
                     component: MenuItemRoot
                 }
             },
+            MuiOutlinedInput: {
+                // The 14px text padding stays in front of an adornment, but a small icon in a small field has 10px
+                // above and below, so an icon-only adornment gets the same at its side. Text adornments keep the 14.
+                styleOverrides: {
+                    root: {
+                        "&.MuiInputBase-sizeSmall:has(> .MuiInputAdornment-positionStart > .MuiSvgIcon-root)": {
+                            paddingLeft: 10
+                        },
+                        "&.MuiInputBase-sizeSmall:has(> .MuiInputAdornment-positionEnd > .MuiSvgIcon-root)": {
+                            paddingRight: 10
+                        }
+                    }
+                }
+            },
             MuiPaper: {
                 // Flat bordered surfaces throughout rather than shadows.
                 defaultProps: {

@@ -1,4 +1,4 @@
-import {Alert, Box, MenuItem, Stack, Typography} from "@mui/material";
+import {Alert, MenuItem} from "@mui/material";
 import {useState} from "react";
 import {useParams} from "wouter";
 
@@ -10,16 +10,22 @@ import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {PlusIcon} from "../../ui/icons/Icons.tsx";
+import {CharacterLayout} from "../CharacterLayout.tsx";
 
 import {LorebookCard} from "./LorebookCard.tsx";
 
-/** The lorebooks linked to a character with their entries, edited in place. */
+/** The lorebooks linked to a character with their entries, edited in place beside the character's portrait. */
 export const CharacterLorePage = () => {
     const {characterId} = useParams<{characterId: string}>();
     const db = useDb("character", "characterLorebook", "loreEntry", "lorebook");
     const [importError, setImportError] = useState<string | undefined>(undefined);
 
-    const character = db.findUnique(db.query.selectFrom("character").select("name").where("id", "=", characterId));
+    const character = db.findUnique(
+        db.query
+            .selectFrom("character")
+            .select(["id", "name", "subtitle", "avatarImageId"])
+            .where("id", "=", characterId)
+    );
     const lorebooks = db.findAll(
         db.query
             .selectFrom("lorebook")
@@ -73,18 +79,8 @@ export const CharacterLorePage = () => {
     };
 
     return (
-        <Stack sx={{flexGrow: 1, minHeight: 0}} data-testid="character-lore-page">
-            <PageHeader
-                backTo={`/characters/${characterId}`}
-                title={
-                    <Box sx={{flexGrow: 1, minWidth: 0}}>
-                        <Typography variant="h3">Lore</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                            {character.name}
-                        </Typography>
-                    </Box>
-                }
-            >
+        <CharacterLayout character={character} backTo={`/characters/${characterId}`} linkFacts>
+            <PageHeader title="Lore" variant="h3">
                 <DropdownButton icon={<PlusIcon />} align="end" data-testid="add-lorebook">
                     <MenuItem onClick={addLorebook} data-testid="new-lorebook">
                         New lorebook
@@ -114,12 +110,12 @@ export const CharacterLorePage = () => {
                 </EmptyState>
             )}
             {lorebooks.length > 0 && (
-                <ScrollArea spacing={2} padding={2} data-testid="lorebook-list">
+                <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="lorebook-list">
                     {lorebooks.map(lorebook => (
                         <LorebookCard key={lorebook.id} lorebook={lorebook} characterId={characterId} />
                     ))}
                 </ScrollArea>
             )}
-        </Stack>
+        </CharacterLayout>
     );
 };

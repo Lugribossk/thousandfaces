@@ -19,8 +19,8 @@ export const PersonasPage = () => {
                     Add persona
                 </Button>
             </PageHeader>
-            <ScrollArea spacing={2} padding={2} data-testid="persona-list">
-                <Typography color="text.secondary" sx={{maxWidth: 720}}>
+            <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="persona-list">
+                <Typography color="text.secondary">
                     A persona is who you play in a conversation. It has a name and description that is sent to the
                     model.
                 </Typography>

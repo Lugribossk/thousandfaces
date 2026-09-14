@@ -44,8 +44,8 @@ export const ConnectionsSection = () => {
                     </DialogContent>
                 </DialogWithClose>
             )}
-            <ScrollArea spacing={2} padding={2} data-testid="connection-list">
-                <Typography color="text.secondary" sx={{maxWidth: 720}}>
+            <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="connection-list">
+                <Typography color="text.secondary">
                     Connections to an LLM that will generate responses for characters. Can be either one that runs
                     locally or one that is hosted by a commercial service.
                 </Typography>

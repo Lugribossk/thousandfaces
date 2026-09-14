@@ -17,7 +17,7 @@ export const SetupPage = () => {
         <Stack sx={{flexGrow: 1, minHeight: 0}}>
             {/* Nothing to go back to before the first connection exists. */}
             <PageHeader title="Connect to a model" backTo={count > 0 ? "/" : undefined} />
-            <ScrollArea spacing={2} padding={2} sx={{maxWidth: 640, width: "100%", alignSelf: "center"}}>
+            <ScrollArea spacing={2} padding={2} maxWidth="sm">
                 <Typography color="text.secondary">
                     The characters are played by a language model. Pick where yours runs; more connections can be added
                     in the settings later.

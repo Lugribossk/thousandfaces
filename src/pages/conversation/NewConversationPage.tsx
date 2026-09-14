@@ -1,15 +1,4 @@
-import {
-    Alert,
-    Box,
-    Button,
-    CircularProgress,
-    Container,
-    IconButton,
-    MenuItem,
-    Stack,
-    Tooltip,
-    Typography
-} from "@mui/material";
+import {Alert, Box, Button, CircularProgress, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
 import {Suspense, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
@@ -279,187 +268,185 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                     Start
                 </Button>
             </PageHeader>
-            <ScrollArea padding={2} sx={{scrollbarGutter: "stable"}} data-testid="new-conversation-form">
-                <Container maxWidth="md" disableGutters>
-                    <Stack spacing={1}>
-                        {active.error && (
-                            <Alert
-                                severity="error"
-                                action={
-                                    <Button color="error" size="small" onClick={retry}>
-                                        Retry
-                                    </Button>
-                                }
-                                data-testid="active-model-error"
-                            >
-                                {active.error}
-                            </Alert>
-                        )}
-                        <TextField label="Name" fullWidth testId="conversation-name" {...form.field("name")} />
-
-                        {creatingScenario && (
-                            <ScenarioCreatorDialog
-                                input={{
-                                    character: {
-                                        name: character.name,
-                                        prompt: form.values.characterPrompt,
-                                        scenario: form.values.scenario,
-                                        examples: form.values.examples
-                                    },
-                                    user: {name: personaName, description: form.values.persona},
-                                    memories: startingMemories(db, characterId).map(memory => memory.content)
-                                }}
-                                onUse={useScenario}
-                                onClose={() => setCreatingScenario(false)}
-                            />
-                        )}
-
-                        <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
-                            Model
-                        </Typography>
-                        <CollapsibleField
-                            label="System prompt"
-                            helperText={profile ? `From the ${profile.name} profile.` : "No model profile matched."}
-                            testId="system-prompt"
-                            {...form.field("systemPrompt")}
-                        />
-                        <CollapsibleField
-                            label="Immersion prompt"
-                            helperText="Keeps the model in the fiction."
-                            testId="immersion-prompt"
-                            {...form.field("immersionPrompt")}
-                        />
-
-                        <CollapsibleSection
-                            label="Writing rules"
-                            summary={
-                                snippets
-                                    .filter(snippet => form.values.snippetIds.includes(snippet.id))
-                                    .map(snippet => snippet.name)
-                                    .join(", ") || "None"
-                            }
-                            testId="snippets-toggle"
-                        >
-                            <SnippetPicker
-                                snippets={snippets}
-                                enabledIds={form.values.snippetIds}
-                                onChange={snippetIds => form.setValues({snippetIds})}
-                                disabled={form.submitting}
-                            />
-                        </CollapsibleSection>
-
-                        <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
-                            Character
-                        </Typography>
-                        <CollapsibleField
-                            label="Character prompt"
-                            testId="character-prompt"
-                            {...form.field("characterPrompt")}
-                        />
-                        <CollapsibleField label="Example dialogue" testId="examples" {...form.field("examples")} />
-                        <CollapsibleField
-                            label="Scenario"
-                            testId="scenario"
-                            {...form.field("scenario")}
-                            expandedAction={
-                                <Stack direction="row" sx={{justifyContent: "flex-end"}}>
-                                    <Button
-                                        variant="outlined"
-                                        startIcon={<SparklesIcon />}
-                                        onClick={() => setCreatingScenario(true)}
-                                        disabled={form.submitting || !!active.error}
-                                        sx={{flexShrink: 0}}
-                                        data-testid="create-scenario"
-                                    >
-                                        Suggest scenario
-                                    </Button>
-                                </Stack>
-                            }
-                        />
-                        <CollapsibleField
-                            label="Greeting"
-                            helperText="Opens the conversation as the character. Leave empty to speak first."
+            <ScrollArea padding={2} maxWidth="md" sx={{scrollbarGutter: "stable"}} data-testid="new-conversation-form">
+                <Stack spacing={1}>
+                    {active.error && (
+                        <Alert
+                            severity="error"
                             action={
-                                greetings.length > 1 && (
-                                    <Stack direction="row" sx={{alignItems: "center", flexShrink: 0, pr: 0.5}}>
-                                        <Pager
-                                            index={greetingIndex}
-                                            count={greetings.length}
-                                            onChange={pickGreeting}
-                                            disabled={form.submitting}
-                                            testId="greeting"
-                                        />
-                                    </Stack>
-                                )
+                                <Button color="error" size="small" onClick={retry}>
+                                    Retry
+                                </Button>
                             }
-                            testId="greeting"
-                            value={form.values.greeting}
-                            onChange={greeting => form.setValues({greeting})}
+                            data-testid="active-model-error"
+                        >
+                            {active.error}
+                        </Alert>
+                    )}
+                    <TextField label="Name" fullWidth testId="conversation-name" {...form.field("name")} />
+
+                    {creatingScenario && (
+                        <ScenarioCreatorDialog
+                            input={{
+                                character: {
+                                    name: character.name,
+                                    prompt: form.values.characterPrompt,
+                                    scenario: form.values.scenario,
+                                    examples: form.values.examples
+                                },
+                                user: {name: personaName, description: form.values.persona},
+                                memories: startingMemories(db, characterId).map(memory => memory.content)
+                            }}
+                            onUse={useScenario}
+                            onClose={() => setCreatingScenario(false)}
+                        />
+                    )}
+
+                    <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
+                        Model
+                    </Typography>
+                    <CollapsibleField
+                        label="System prompt"
+                        helperText={profile ? `From the ${profile.name} profile.` : "No model profile matched."}
+                        testId="system-prompt"
+                        {...form.field("systemPrompt")}
+                    />
+                    <CollapsibleField
+                        label="Immersion prompt"
+                        helperText="Keeps the model in the fiction."
+                        testId="immersion-prompt"
+                        {...form.field("immersionPrompt")}
+                    />
+
+                    <CollapsibleSection
+                        label="Writing rules"
+                        summary={
+                            snippets
+                                .filter(snippet => form.values.snippetIds.includes(snippet.id))
+                                .map(snippet => snippet.name)
+                                .join(", ") || "None"
+                        }
+                        testId="snippets-toggle"
+                    >
+                        <SnippetPicker
+                            snippets={snippets}
+                            enabledIds={form.values.snippetIds}
+                            onChange={snippetIds => form.setValues({snippetIds})}
                             disabled={form.submitting}
-                            expandedAction={
-                                greetingImageId !== null && (
-                                    <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
-                                        <StoredImage
-                                            imageId={greetingImageId}
-                                            width={96}
-                                            height={96}
-                                            fit="contain"
-                                            testId="greeting-image"
-                                        />
-                                        <Tooltip title="Start without the picture">
-                                            <IconButton
-                                                size="small"
-                                                onClick={() => setGreetingImageId(null)}
-                                                disabled={form.submitting}
-                                                data-testid="remove-greeting-image"
-                                            >
-                                                <XIcon fontSize="inherit" />
-                                            </IconButton>
-                                        </Tooltip>
-                                    </Stack>
-                                )
-                            }
                         />
+                    </CollapsibleSection>
 
-                        <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
-                            Persona
-                        </Typography>
-
-                        <CollapsibleField
-                            label="Persona description"
-                            testId="persona-description"
-                            {...form.field("persona")}
-                            expandedAction={
-                                <FieldRow>
-                                    <Select
-                                        label="Persona"
-                                        value={personaId ?? ""}
-                                        onChange={pickPersona}
+                    <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
+                        Character
+                    </Typography>
+                    <CollapsibleField
+                        label="Character prompt"
+                        testId="character-prompt"
+                        {...form.field("characterPrompt")}
+                    />
+                    <CollapsibleField label="Example dialogue" testId="examples" {...form.field("examples")} />
+                    <CollapsibleField
+                        label="Scenario"
+                        testId="scenario"
+                        {...form.field("scenario")}
+                        expandedAction={
+                            <Stack direction="row" sx={{justifyContent: "flex-end"}}>
+                                <Button
+                                    variant="outlined"
+                                    startIcon={<SparklesIcon />}
+                                    onClick={() => setCreatingScenario(true)}
+                                    disabled={form.submitting || !!active.error}
+                                    sx={{flexShrink: 0}}
+                                    data-testid="create-scenario"
+                                >
+                                    Suggest scenario
+                                </Button>
+                            </Stack>
+                        }
+                    />
+                    <CollapsibleField
+                        label="Greeting"
+                        helperText="Opens the conversation as the character. Leave empty to speak first."
+                        action={
+                            greetings.length > 1 && (
+                                <Stack direction="row" sx={{alignItems: "center", flexShrink: 0, pr: 0.5}}>
+                                    <Pager
+                                        index={greetingIndex}
+                                        count={greetings.length}
+                                        onChange={pickGreeting}
                                         disabled={form.submitting}
-                                        sx={{minWidth: 240}}
-                                        testId="persona"
-                                    >
-                                        {personas.map(persona => (
-                                            <MenuItem key={persona.id} value={persona.id}>
-                                                {persona.name}
-                                            </MenuItem>
-                                        ))}
-                                    </Select>
-                                    <Button
-                                        variant="outlined"
-                                        startIcon={<UserIcon />}
-                                        href="/personas"
-                                        sx={{flexShrink: 0}}
-                                        data-testid="personas"
-                                    >
-                                        Personas
-                                    </Button>
-                                </FieldRow>
-                            }
-                        />
-                        {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
-                    </Stack>
-                </Container>
+                                        testId="greeting"
+                                    />
+                                </Stack>
+                            )
+                        }
+                        testId="greeting"
+                        value={form.values.greeting}
+                        onChange={greeting => form.setValues({greeting})}
+                        disabled={form.submitting}
+                        expandedAction={
+                            greetingImageId !== null && (
+                                <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                                    <StoredImage
+                                        imageId={greetingImageId}
+                                        width={96}
+                                        height={96}
+                                        fit="contain"
+                                        testId="greeting-image"
+                                    />
+                                    <Tooltip title="Start without the picture">
+                                        <IconButton
+                                            size="small"
+                                            onClick={() => setGreetingImageId(null)}
+                                            disabled={form.submitting}
+                                            data-testid="remove-greeting-image"
+                                        >
+                                            <XIcon fontSize="inherit" />
+                                        </IconButton>
+                                    </Tooltip>
+                                </Stack>
+                            )
+                        }
+                    />
+
+                    <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
+                        Persona
+                    </Typography>
+
+                    <CollapsibleField
+                        label="Persona description"
+                        testId="persona-description"
+                        {...form.field("persona")}
+                        expandedAction={
+                            <FieldRow>
+                                <Select
+                                    label="Persona"
+                                    value={personaId ?? ""}
+                                    onChange={pickPersona}
+                                    disabled={form.submitting}
+                                    sx={{minWidth: 240}}
+                                    testId="persona"
+                                >
+                                    {personas.map(persona => (
+                                        <MenuItem key={persona.id} value={persona.id}>
+                                            {persona.name}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                                <Button
+                                    variant="outlined"
+                                    startIcon={<UserIcon />}
+                                    href="/personas"
+                                    sx={{flexShrink: 0}}
+                                    data-testid="personas"
+                                >
+                                    Personas
+                                </Button>
+                            </FieldRow>
+                        }
+                    />
+                    {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
+                </Stack>
             </ScrollArea>
         </>
     );

@@ -242,7 +242,7 @@ export const CharacterPage = () => {
             )}
             {conversations.length === 0 && <EmptyState>No conversations yet.</EmptyState>}
             {conversations.length > 0 && (
-                <ScrollArea spacing={2} padding={2} data-testid="conversation-list">
+                <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="conversation-list">
                     {conversations.map(conversation => {
                         const count = messageCounts.get(conversation.id) ?? 0;
                         return (

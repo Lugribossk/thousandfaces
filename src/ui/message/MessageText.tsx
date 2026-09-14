@@ -2,13 +2,14 @@ import {Typography} from "@mui/material";
 
 import {parseSpans, type SpanKind} from "./formatting.ts";
 
-// Narration is the plain text. Speech and actions each have their own color, and emphasis inside speech is bold in the
-// speech color.
+// Narration is the plain text. Speech and actions each have their own color, emphasis inside speech is bold in the
+// speech color, and asides out of character step back into the secondary color.
 const spanSx: Record<SpanKind, object> = {
     narration: {},
     dialog: {color: "text.dialogue", userSelect: "text"},
     action: {fontStyle: "italic", color: "text.action", userSelect: "text"},
-    emphasis: {fontWeight: "bold", color: "text.dialogue", userSelect: "text"}
+    emphasis: {fontWeight: "bold", color: "text.dialogue", userSelect: "text"},
+    aside: {color: "text.secondary", userSelect: "text"}
 };
 
 /** A message body with the roleplay conventions from parseSpans styled. */

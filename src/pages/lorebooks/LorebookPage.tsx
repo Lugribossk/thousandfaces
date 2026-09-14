@@ -1,16 +1,17 @@
-import {Box, MenuItem, Typography} from "@mui/material";
+import {Box, List, ListItemButton, ListItemText, MenuItem, Typography} from "@mui/material";
 import {useState} from "react";
 import {Redirect, useLocation, useParams} from "wouter";
 
 import {useDb} from "../../db/useDb.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {EllipsisVerticalIcon} from "../../ui/icons/Icons.tsx";
 import {DeleteLorebookDialog} from "../DeleteLorebookDialog.tsx";
 import {LorebookEditor} from "../LorebookEditor.tsx";
 
-/** One lorebook with its entries, edited in place. */
+/** One lorebook with its entries, edited in place, with the other lorebooks in the sidebar to switch to. */
 export const LorebookPage = () => {
     const {lorebookId} = useParams<{lorebookId: string}>();
     const db = useDb("character", "characterLorebook", "lorebook");
@@ -21,6 +22,7 @@ export const LorebookPage = () => {
     if (!lorebook) {
         return <Redirect to="/lorebooks" replace />;
     }
+    const lorebooks = db.findAll(db.query.selectFrom("lorebook").select(["id", "name"]).orderBy("name"));
     const characters = db.findAll(
         db.query
             .selectFrom("character")
@@ -31,9 +33,29 @@ export const LorebookPage = () => {
     );
 
     return (
-        <>
+        <SidebarLayout
+            title="Lorebooks"
+            backTo="/lorebooks"
+            sidebarTestId="lorebooks-sidebar"
+            sidebar={
+                <ScrollArea padding={1}>
+                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
+                        {lorebooks.map(entry => (
+                            <ListItemButton
+                                key={entry.id}
+                                href={`/lorebooks/${entry.id}`}
+                                selected={entry.id === lorebookId}
+                                sx={{borderRadius: 1}}
+                                data-testid="lorebook-link"
+                            >
+                                <ListItemText primary={entry.name} slotProps={{primary: {noWrap: true}}} />
+                            </ListItemButton>
+                        ))}
+                    </List>
+                </ScrollArea>
+            }
+        >
             <PageHeader
-                backTo="/lorebooks"
                 title={
                     <Box sx={{flexGrow: 1, minWidth: 0}}>
                         <Typography variant="h3" noWrap>
@@ -60,9 +82,9 @@ export const LorebookPage = () => {
                     onClose={() => setConfirmingDelete(false)}
                 />
             )}
-            <ScrollArea padding={2} data-testid="lorebook-page">
+            <ScrollArea padding={2} maxWidth="md" data-testid="lorebook-page">
                 <LorebookEditor lorebook={lorebook} />
             </ScrollArea>
-        </>
+        </SidebarLayout>
     );
 };

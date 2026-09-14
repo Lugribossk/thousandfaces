@@ -10,6 +10,7 @@ import {CharacterPage} from "./pages/characters/CharacterPage.tsx";
 import {CharactersPage} from "./pages/characters/CharactersPage.tsx";
 import {ConversationPage} from "./pages/conversation/ConversationPage.tsx";
 import {NewConversationPage} from "./pages/conversation/NewConversationPage.tsx";
+import {ConversationsPage} from "./pages/conversations/ConversationsPage.tsx";
 import {LorebookPage} from "./pages/lorebooks/LorebookPage.tsx";
 import {LorebooksPage} from "./pages/lorebooks/LorebooksPage.tsx";
 import {PersonaEditPage} from "./pages/personas/PersonaEditPage.tsx";
@@ -43,6 +44,7 @@ export const Application = () => (
                         <Route path="/characters/:characterId/edit" component={CharacterEditPage} />
                         <Route path="/characters/:characterId/lore" component={CharacterLorePage} />
                         <Route path="/characters/:characterId/new" component={NewConversationPage} />
+                        <Route path="/conversations" component={ConversationsPage} />
                         <Route path="/conversations/:conversationId" component={ConversationPage} />
                         <Route path="/lorebooks" component={LorebooksPage} />
                         <Route path="/lorebooks/:lorebookId" component={LorebookPage} />
