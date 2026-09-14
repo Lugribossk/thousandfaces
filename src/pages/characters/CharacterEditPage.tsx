@@ -1,5 +1,16 @@
-import {Alert, Button, IconButton, Stack, Tooltip, Typography} from "@mui/material";
-import {useState} from "react";
+import {
+    Alert,
+    Button,
+    IconButton,
+    List,
+    ListItemButton,
+    ListItemText,
+    Stack,
+    type StackProps,
+    Tooltip,
+    Typography
+} from "@mui/material";
+import {useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
 import {type GreetingFields, plainGreetings, replaceGreetings} from "../../characters/greetings.ts";
@@ -8,10 +19,29 @@ import {StoredImage} from "../../images/StoredImage.tsx";
 import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {useForm} from "../../ui/form/useForm.ts";
 import {ImageIcon, ImagePlusIcon, PlusIcon, Trash2Icon} from "../../ui/icons/Icons.tsx";
-import {PortraitAvatar} from "../PortraitAvatar.tsx";
+import {sectionAttribute, useActiveSection} from "../../ui/useActiveSection.ts";
+import {CharacterPortrait} from "../CharacterPortrait.tsx";
+
+/** The parts of the form in page order, listed in the sidebar to jump between. Images only exist for saved characters. */
+const sections = [
+    {id: "name", name: "Name"},
+    {id: "prompt", name: "Prompt"},
+    {id: "scenario", name: "Scenario"},
+    {id: "examples", name: "Example dialogue"},
+    {id: "greetings", name: "Greetings"},
+    {id: "images", name: "Additional images"}
+] as const;
+const sectionIds = sections.map(section => section.id);
+const sectionIdsWithoutImages = sectionIds.filter(id => id !== "images");
+
+/** One part of the form, found by the sidebar. The scroll margin keeps the page padding when jumped to. */
+const Section = ({id, ...props}: StackProps & {id: (typeof sections)[number]["id"]}) => (
+    <Stack spacing={2} {...{[sectionAttribute]: id}} sx={{scrollMarginTop: 16}} {...props} />
+);
 
 /**
  * The character's extra images with their keywords, saved as they are changed since the images are stored when picked
@@ -45,9 +75,9 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
     const remove = (imageId: string) => db.run(db.query.deleteFrom("image").where("id", "=", imageId));
 
     return (
-        <Stack spacing={1} data-testid="character-images">
+        <Section id="images" spacing={1} data-testid="character-images">
             <Typography variant="caption" color="text.secondary">
-                Images
+                Additional images
             </Typography>
             {images.map(image => (
                 <Stack key={image.id} direction="row" spacing={1} sx={{alignItems: "center"}}>
@@ -80,7 +110,7 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
             >
                 Add image
             </Button>
-        </Stack>
+        </Section>
     );
 };
 
@@ -94,6 +124,8 @@ export const CharacterEditPage = () => {
     const db = useDb("character", "greeting", "image");
     const [, navigate] = useLocation();
     const [pickingImage, setPickingImage] = useState(false);
+    const formRef = useRef<HTMLDivElement>(null);
+    const {active, jumpTo} = useActiveSection(formRef, characterId ? sectionIds : sectionIdsWithoutImages);
 
     const character = characterId
         ? db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId))
@@ -181,14 +213,32 @@ export const CharacterEditPage = () => {
     const addGreeting = () => form.setValues({greetings: [...greetings, ...plainGreetings([""])]});
 
     return (
-        <Stack sx={{flexGrow: 1, minHeight: 0}} data-testid="character-page">
-            <PageHeader
-                title={
-                    <Typography variant="h3" sx={{flexGrow: 1}}>
-                        {character ? "Edit character" : "New character"}
-                    </Typography>
-                }
-            >
+        <SidebarLayout
+            title={character ? character.name : "New character"}
+            backTo={backTo}
+            backDisabledReason={form.dirty ? "Save or cancel the changes first" : undefined}
+            sidebarTestId="character-edit-sidebar"
+            sidebar={
+                <ScrollArea padding={1}>
+                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
+                        {sections
+                            .filter(section => character !== undefined || section.id !== "images")
+                            .map(section => (
+                                <ListItemButton
+                                    key={section.id}
+                                    onClick={() => jumpTo(section.id)}
+                                    selected={section.id === active}
+                                    sx={{borderRadius: 1}}
+                                    data-testid={`section-${section.id}`}
+                                >
+                                    <ListItemText primary={section.name} slotProps={{primary: {noWrap: true}}} />
+                                </ListItemButton>
+                            ))}
+                    </List>
+                </ScrollArea>
+            }
+        >
+            <PageHeader title={character ? "Edit character" : "New character"} variant="h3">
                 <Button variant="text" onClick={cancel} disabled={form.submitting}>
                     Cancel
                 </Button>
@@ -196,111 +246,121 @@ export const CharacterEditPage = () => {
                     {character ? "Save" : "Create"}
                 </Button>
             </PageHeader>
-            <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="character-form">
-                <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
-                    <PortraitAvatar
-                        imageId={avatarImageId}
-                        name={form.values.name}
-                        size={64}
-                        testId="character-avatar"
-                    />
-                    <Button
-                        variant="outlined"
-                        startIcon={<ImageIcon />}
-                        onClick={pickImage}
-                        loading={pickingImage}
-                        disabled={form.submitting}
-                        data-testid="character-pick-image"
-                    >
-                        Choose image
-                    </Button>
-                </Stack>
-                <TextField label="Name" fullWidth testId="character-name" {...form.field("name")} />
-                <TextField
-                    label="Subtitle"
-                    helperText="A tagline or scenario name shown under the name. Only for you, the model never sees it."
-                    fullWidth
-                    testId="character-subtitle"
-                    {...form.field("subtitle")}
-                />
-                {/* No maxRows anywhere: a field scrolling inside the page would take the wheel from the page. */}
-                <TextField
-                    label="Prompt"
-                    helperText="Describes the character. {{char}} and {{user}} stand for the names."
-                    multiline
-                    minRows={3}
-                    fullWidth
-                    testId="character-prompt"
-                    {...form.field("prompt")}
-                />
-                <TextField
-                    label="Scenario"
-                    helperText="The situation a conversation starts in. Can be changed per conversation."
-                    multiline
-                    minRows={2}
-                    fullWidth
-                    testId="character-scenario"
-                    {...form.field("scenario")}
-                />
-                <TextField
-                    label="Example dialogue"
-                    helperText="Shows the model how the character speaks."
-                    multiline
-                    minRows={2}
-                    fullWidth
-                    testId="character-examples"
-                    {...form.field("examples")}
-                />
-                <Typography variant="caption" color="text.secondary">
-                    Greetings
-                </Typography>
-                {greetings.map((greeting, index) => (
-                    // Index keys are fine since the list is only edited in place.
-                    <Stack key={index} direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
-                        {greeting.imageId !== null && (
-                            <Tooltip title={greeting.imageAlt}>
-                                <StoredImage imageId={greeting.imageId} width={64} height={64} />
-                            </Tooltip>
-                        )}
-                        <TextField
-                            value={greeting.content}
-                            onChange={value => setGreeting(index, value)}
-                            multiline
-                            minRows={2}
-                            disabled={form.submitting}
-                            sx={{flexGrow: 1}}
-                            testId={`character-greeting-${index}`}
+            <ScrollArea ref={formRef} spacing={2} padding={2} maxWidth="md" data-testid="character-form">
+                <Section id="name">
+                    <Stack direction="row" spacing={2} sx={{alignItems: "flex-end"}}>
+                        <CharacterPortrait
+                            imageId={avatarImageId}
+                            name={form.values.name}
+                            width={120}
+                            testId="character-avatar"
                         />
-                        <Tooltip title="Remove greeting">
-                            <span>
-                                <IconButton
-                                    onClick={() => removeGreeting(index)}
-                                    disabled={form.submitting}
-                                    data-testid={`character-remove-greeting-${index}`}
-                                >
-                                    <Trash2Icon />
-                                </IconButton>
-                            </span>
-                        </Tooltip>
+                        <Button
+                            variant="outlined"
+                            startIcon={<ImageIcon />}
+                            onClick={pickImage}
+                            loading={pickingImage}
+                            disabled={form.submitting}
+                            data-testid="character-pick-image"
+                        >
+                            Choose image
+                        </Button>
                     </Stack>
-                ))}
-                <Typography variant="caption" color="text.secondary">
-                    One is picked to open each conversation. Without any, the user speaks first. A picture that came
-                    with an imported greeting is shown along with it.
-                </Typography>
-                <Button
-                    variant="text"
-                    startIcon={<PlusIcon />}
-                    onClick={addGreeting}
-                    disabled={form.submitting}
-                    sx={{alignSelf: "flex-start"}}
-                    data-testid="character-add-greeting"
-                >
-                    Add greeting
-                </Button>
+                    <TextField label="Name" fullWidth testId="character-name" {...form.field("name")} />
+                    <TextField
+                        label="Subtitle"
+                        helperText="A tagline or scenario name shown under the name. Only for you, the model never sees it."
+                        fullWidth
+                        testId="character-subtitle"
+                        {...form.field("subtitle")}
+                    />
+                </Section>
+                {/* No maxRows anywhere: a field scrolling inside the page would take the wheel from the page. */}
+                <Section id="prompt">
+                    <TextField
+                        label="Prompt"
+                        helperText="Describes the character. {{char}} and {{user}} stand for the names."
+                        multiline
+                        minRows={3}
+                        fullWidth
+                        testId="character-prompt"
+                        {...form.field("prompt")}
+                    />
+                </Section>
+                <Section id="scenario">
+                    <TextField
+                        label="Scenario"
+                        helperText="The situation a conversation starts in. Can be changed per conversation."
+                        multiline
+                        minRows={2}
+                        fullWidth
+                        testId="character-scenario"
+                        {...form.field("scenario")}
+                    />
+                </Section>
+                <Section id="examples">
+                    <TextField
+                        label="Example dialogue"
+                        helperText="Shows the model how the character speaks."
+                        multiline
+                        minRows={2}
+                        fullWidth
+                        testId="character-examples"
+                        {...form.field("examples")}
+                    />
+                </Section>
+                <Section id="greetings">
+                    <Typography variant="caption" color="text.secondary">
+                        Greetings
+                    </Typography>
+                    {greetings.map((greeting, index) => (
+                        // Index keys are fine since the list is only edited in place.
+                        <Stack key={index} direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                            {greeting.imageId !== null && (
+                                <Tooltip title={greeting.imageAlt}>
+                                    <StoredImage imageId={greeting.imageId} width={64} height={64} />
+                                </Tooltip>
+                            )}
+                            <TextField
+                                value={greeting.content}
+                                onChange={value => setGreeting(index, value)}
+                                multiline
+                                minRows={2}
+                                disabled={form.submitting}
+                                sx={{flexGrow: 1}}
+                                testId={`character-greeting-${index}`}
+                            />
+                            <Tooltip title="Remove greeting">
+                                <span>
+                                    <IconButton
+                                        onClick={() => removeGreeting(index)}
+                                        disabled={form.submitting}
+                                        data-testid={`character-remove-greeting-${index}`}
+                                    >
+                                        <Trash2Icon />
+                                    </IconButton>
+                                </span>
+                            </Tooltip>
+                        </Stack>
+                    ))}
+                    <Typography variant="caption" color="text.secondary">
+                        One is picked to open each conversation. Without any, the user speaks first. A picture that came
+                        with an imported greeting is shown along with it.
+                    </Typography>
+                    <Button
+                        variant="text"
+                        startIcon={<PlusIcon />}
+                        onClick={addGreeting}
+                        disabled={form.submitting}
+                        sx={{alignSelf: "flex-start"}}
+                        data-testid="character-add-greeting"
+                    >
+                        Add greeting
+                    </Button>
+                </Section>
                 {character && <CharacterImages characterId={character.id} />}
                 {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
             </ScrollArea>
-        </Stack>
+        </SidebarLayout>
     );
 };

@@ -26,6 +26,7 @@ const Form = ({onSubmit}: {onSubmit: (values: Values) => Promise<void> | void}) 
             {form.submitError !== undefined && (
                 <Typography data-testid="submit-error">{form.submitError.message}</Typography>
             )}
+            <Typography data-testid="dirty">{form.dirty ? "dirty" : "clean"}</Typography>
         </Stack>
     );
 };
@@ -60,6 +61,17 @@ describe("useForm", () => {
         await view.user.type(view.getByTestId("nickname"), "Percy{Enter}");
 
         expect(onSubmit).toHaveBeenCalledWith({name: "Perseus", nickname: "Percy"});
+    });
+
+    it("is dirty while the values differ from the initial ones", async () => {
+        const view = render(<Form onSubmit={() => {}} />);
+        expect(view.getByTestId("dirty").textContent).toBe("clean");
+
+        await view.user.type(view.getByTestId("name"), "P");
+        expect(view.getByTestId("dirty").textContent).toBe("dirty");
+
+        await view.user.clear(view.getByTestId("name"));
+        expect(view.getByTestId("dirty").textContent).toBe("clean");
     });
 
     it("keeps what onSubmit threw", async () => {

@@ -23,4 +23,19 @@ describe("ThemeProvider", () => {
 
         expect(view.getByText(`light ${light.palette.primary.main} serif`)).toBeDefined();
     });
+
+    it("gives the action colors no transparency, so overlapping icon strokes paint evenly", () => {
+        const ActionProbe = () => {
+            const theme = useTheme();
+            return <span>{`${theme.palette.action.active} ${theme.palette.action.disabled}`}</span>;
+        };
+        const view = render(
+            <ThemeProvider definition={builtinThemes[0]!}>
+                <ActionProbe />
+            </ThemeProvider>
+        );
+
+        // Mui's defaults are rgba(255, 255, 255, 0.3) and the like; blended over the background they become plain rgb.
+        expect(view.container.textContent).toMatch(/^rgb\(\d+, \d+, \d+\) rgb\(\d+, \d+, \d+\)$/);
+    });
 });

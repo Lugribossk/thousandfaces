@@ -36,6 +36,8 @@ type UseForm<T extends Values> = {
     submitting: boolean;
     /** What onSubmit last threw, cleared on the next submit. */
     submitError: Error | undefined;
+    /** Whether the values differ from the initial ones, i.e. there is something to lose by leaving. */
+    dirty: boolean;
 };
 
 /**
@@ -44,6 +46,8 @@ type UseForm<T extends Values> = {
  */
 export const useForm = <T extends Values>({initialValues, validate = {}, onSubmit}: UseFormOptions<T>): UseForm<T> => {
     const [values, setAllValues] = useState(initialValues);
+    // The values as first seen; the option is a fresh object on every render.
+    const [initial] = useState(initialValues);
     const [touched, setTouched] = useState<ReadonlySet<keyof T>>(new Set());
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<Error | undefined>(undefined);
@@ -92,6 +96,8 @@ export const useForm = <T extends Values>({initialValues, validate = {}, onSubmi
         submit,
         submitButton: {onClick: () => void submit(), loading: submitting},
         submitting,
-        submitError
+        submitError,
+        // Values are plain data, so a serialization compares nested ones like greeting lists too.
+        dirty: JSON.stringify(values) !== JSON.stringify(initial)
     };
 };

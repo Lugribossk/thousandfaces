@@ -1,4 +1,4 @@
-import {Divider, IconButton, Stack, Typography} from "@mui/material";
+import {Divider, IconButton, Stack, Tooltip, Typography} from "@mui/material";
 import type {ReactNode} from "react";
 
 import {ArrowLeftIcon} from "./icons/Icons.tsx";
@@ -8,6 +8,8 @@ type PageHeaderProps = {
     title: ReactNode;
     /** Where the back button goes. No button without it. */
     backTo?: string;
+    /** Greys out the back button and explains why in its tooltip, e.g. while a form has unsaved changes. */
+    backDisabledReason?: string;
     /** Shown before the title, e.g. a PortraitAvatar. */
     avatar?: ReactNode;
     /** Shown at the trailing edge. */
@@ -17,15 +19,25 @@ type PageHeaderProps = {
 };
 
 /** The row at the top of every page, with a divider under it. */
-export const PageHeader = ({title, backTo, avatar, children, variant = "h2"}: PageHeaderProps) => (
+export const PageHeader = ({title, backTo, backDisabledReason, avatar, children, variant = "h2"}: PageHeaderProps) => (
     <>
         {/* 64px is a 40px icon button plus the padding, so headers are the same height whether or not they have one
             and a sidebar's lines up with the one of the pane beside it. */}
         <Stack direction="row" spacing={1} sx={{alignItems: "center", minHeight: 64, px: 2, py: 1.5}}>
-            {backTo && (
+            {backTo && !backDisabledReason && (
                 <IconButton href={backTo} data-testid="back">
                     <ArrowLeftIcon />
                 </IconButton>
+            )}
+            {backTo && backDisabledReason && (
+                <Tooltip title={backDisabledReason}>
+                    {/* Disabled buttons fire no events, so the tooltip needs an element that does. */}
+                    <span>
+                        <IconButton disabled data-testid="back">
+                            <ArrowLeftIcon />
+                        </IconButton>
+                    </span>
+                </Tooltip>
             )}
             {avatar}
             {typeof title === "string" && (

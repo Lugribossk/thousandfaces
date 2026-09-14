@@ -1,4 +1,4 @@
-import {alpha, createTheme, type Theme} from "@mui/material";
+import {alpha, createTheme, decomposeColor, recomposeColor, type Theme} from "@mui/material";
 
 import {CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon} from "../icons/Icons.tsx";
 
@@ -16,10 +16,29 @@ declare module "@mui/material/styles" {
     }
 }
 
+/** The color of the foreground laid over the background at the given opacity, as an opaque color. */
+const blend = (foreground: string, background: string, opacity: number): string => {
+    const top = decomposeColor(foreground).values;
+    const bottom = decomposeColor(background).values;
+    const channel = (i: number) => Math.round(bottom[i]! + (top[i]! - bottom[i]!) * opacity);
+    return recomposeColor({type: "rgb", values: [channel(0), channel(1), channel(2)]});
+};
+
+/**
+ * Mui's defaults for the icon and disabled colors are translucent white or black. Lucide icons are several stroked
+ * shapes, so where two overlap a translucent color paints twice and shows as a blotch; opaque colors of the same
+ * appearance over the page background avoid that. The opacities are Mui's own.
+ */
+const opaqueActionColors = ({mode, palette: {text, background}}: ThemeDefinition) => ({
+    active: blend(text.primary, background.default, mode === "dark" ? 1 : 0.54),
+    disabled: blend(text.primary, background.default, mode === "dark" ? 0.3 : 0.26)
+});
+
 /** The Mui theme for a definition from the theme table: its colors, font and radius on top of the app's fixed styling. */
-export const createMuiTheme = ({mode, palette, typography, shape}: ThemeDefinition): Theme =>
-    createTheme({
-        palette: {mode, ...palette},
+export const createMuiTheme = (definition: ThemeDefinition): Theme => {
+    const {mode, palette, typography, shape} = definition;
+    return createTheme({
+        palette: {mode, ...palette, action: opaqueActionColors(definition)},
         shape: {borderRadius: shape?.borderRadius ?? 6},
         typography: {
             // The variable Segoe on Windows 11, since the static Segoe UI has no medium weight.
@@ -220,3 +239,4 @@ export const createMuiTheme = ({mode, palette, typography, shape}: ThemeDefiniti
             }
         }
     });
+};
