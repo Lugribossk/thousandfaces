@@ -1,3 +1,5 @@
+import {sumBy} from "es-toolkit";
+
 import {estimateTextTokens} from "../llm/textTokens.ts";
 
 import type {AssembledContext, PromptMessage} from "./assembleContext.ts";
@@ -46,17 +48,11 @@ export const estimatePromptSize = (
         label: part.label,
         tokens: estimateTextTokens(part.text, charsPerToken)
     }));
-    const images = assembled.messages.reduce(
-        (sum, message) => sum + (message.imageId ? imageTokens(message.imageId) : 0),
-        0
-    );
-    const messageTokens = assembled.messages.reduce(
-        (sum, message) => sum + estimateTextTokens(message.text, charsPerToken),
-        0
-    );
+    const images = sumBy(assembled.messages, message => (message.imageId ? imageTokens(message.imageId) : 0));
+    const messageTokens = sumBy(assembled.messages, message => estimateTextTokens(message.text, charsPerToken));
     const toolTokens =
         assembled.tools.length === 0 ? 0 : estimateTextTokens(JSON.stringify(assembled.tools), charsPerToken);
-    const total = parts.reduce((sum, part) => sum + part.tokens, 0) + messageTokens + images + toolTokens;
+    const total = sumBy(parts, part => part.tokens) + messageTokens + images + toolTokens;
     return {parts, messageTokens, imageTokens: images, toolTokens, total};
 };
 

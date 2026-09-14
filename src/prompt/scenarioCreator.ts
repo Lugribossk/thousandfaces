@@ -1,3 +1,5 @@
+import {clamp} from "es-toolkit";
+
 import {parseObjects, textField} from "../llm/jsonAnswer.ts";
 
 import type {Completer} from "./Completer.ts";
@@ -46,7 +48,7 @@ export const suggestScenarios = async (
     onPartial?: (suggestions: ScenarioSuggestion[]) => void,
     signal?: AbortSignal
 ): Promise<ScenarioSuggestion[]> => {
-    const wanted = Math.min(maxSuggestionCount, Math.max(1, count));
+    const wanted = clamp(count, 1, maxSuggestionCount);
     const answer = await llm.complete({
         systemPrompt: withImmersion(suggestScenariosPrompt, await llm.immersionPrompt()),
         prompt: `${scenarioSheet(input)}\n\n${suggestScenariosRequest(wanted, wish)}`,

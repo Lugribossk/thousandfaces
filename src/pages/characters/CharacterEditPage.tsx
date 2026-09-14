@@ -11,6 +11,7 @@ import {
     Tooltip,
     Typography
 } from "@mui/material";
+import {sum} from "es-toolkit";
 import {useRef, useState} from "react";
 import {useLocation, useParams} from "wouter";
 
@@ -192,7 +193,7 @@ export const CharacterEditPage = () => {
         examples: estimateTextTokens(form.values.examples),
         greetings: Math.max(0, ...greetings.map(greeting => estimateTextTokens(greeting.content)))
     };
-    const totalTokens = Object.values(sectionTokens).reduce((sum, tokens) => sum + tokens, 0);
+    const totalTokens = sum(Object.values(sectionTokens));
 
     const pickImage = async () => {
         setPickingImage(true);

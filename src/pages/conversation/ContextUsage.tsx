@@ -9,6 +9,7 @@ import {
     Typography,
     useTheme
 } from "@mui/material";
+import {sumBy} from "es-toolkit";
 import {useState} from "react";
 
 import {formatTokens} from "../../llm/textTokens.ts";
@@ -32,7 +33,7 @@ export const ContextUsage = ({prompt, onSummarize}: {prompt: NextPromptSource; o
     const fraction = Math.min(1, size.total / contextWindow);
 
     const summaryTokens = size.parts.find(part => part.label === summaryPartLabel)?.tokens ?? 0;
-    const systemTokens = size.parts.reduce((sum, part) => sum + part.tokens, 0) - summaryTokens + size.toolTokens;
+    const systemTokens = sumBy(size.parts, part => part.tokens) - summaryTokens + size.toolTokens;
     const segments: {label: string; tokens: number; color: string}[] = [
         {label: "System prompt", tokens: systemTokens, color: theme.palette.primary.dark}
     ];

@@ -1,3 +1,5 @@
+import {clamp} from "es-toolkit";
+
 import {parseObjects, textField, textListField} from "../llm/jsonAnswer.ts";
 
 import type {Completer} from "./Completer.ts";
@@ -28,7 +30,7 @@ export const suggestCharacters = async (
     onPartial?: (suggestions: CharacterSuggestion[]) => void,
     signal?: AbortSignal
 ): Promise<CharacterSuggestion[]> => {
-    const wanted = Math.min(maxCharacterSuggestionCount, Math.max(1, count));
+    const wanted = clamp(count, 1, maxCharacterSuggestionCount);
     const answer = await llm.complete({
         systemPrompt: withImmersion(suggestCharactersPrompt, await llm.immersionPrompt()),
         prompt: suggestCharactersRequest(wanted, wish),

@@ -1,6 +1,8 @@
 // What the renderer lacks for working with bytes, which has no Buffer or zlib. Text goes through TextEncoder and
 // TextDecoder directly.
 
+import {sumBy} from "es-toolkit";
+
 // Chunked since spreading a whole file into String.fromCharCode would overflow the stack.
 const chunkSize = 8192;
 
@@ -16,7 +18,7 @@ export const toBase64 = (bytes: Uint8Array): string => {
 export const fromBase64 = (text: string): Uint8Array => Uint8Array.from(atob(text), char => char.charCodeAt(0));
 
 export const concatBytes = (parts: Uint8Array[]): Uint8Array => {
-    const result = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+    const result = new Uint8Array(sumBy(parts, part => part.length));
     let offset = 0;
     for (const part of parts) {
         result.set(part, offset);
