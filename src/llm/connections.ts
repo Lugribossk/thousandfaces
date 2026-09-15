@@ -34,30 +34,45 @@ export const compatibleProvider = "openai-compatible";
  * one of the many others pi-ai ships is an entry here.
  */
 const hostedProviders: Record<string, {label: string; create: () => Provider}> = {
-    openai: {label: "OpenAI", create: openaiProvider},
     anthropic: {label: "Anthropic", create: anthropicProvider},
-    google: {label: "Google Gemini", create: googleProvider},
+    openai: {label: "OpenAI", create: openaiProvider},
     deepseek: {label: "DeepSeek", create: deepseekProvider},
+    google: {label: "Google Gemini", create: googleProvider},
     xai: {label: "xAI", create: xaiProvider},
     mistral: {label: "Mistral", create: mistralProvider},
     openrouter: {label: "OpenRouter", create: openrouterProvider},
     "opencode-go": {label: "OpenCode Go", create: opencodeGoProvider}
 };
 
-/** Display name and the connection fields each provider actually uses, for the settings UI, in the order to offer them. */
-export const providerInfo: Record<string, {label: string; fields: ConnectionField[]}> = {
-    llamacpp: {label: llamacppServer.label, fields: ["baseUrl", "model", "thinking", "vision"]},
+/** The heading a provider is listed under when picking one. */
+export type ProviderGroup = "local" | "hosted" | "other";
+
+/**
+ * Display name, group and the connection fields each provider actually uses, for the settings UI, in the order to offer
+ * them.
+ */
+export const providerInfo: Record<string, {label: string; group: ProviderGroup; fields: ConnectionField[]}> = {
+    llamacpp: {label: llamacppServer.label, group: "local", fields: ["baseUrl", "model", "thinking", "vision"]},
     // No model field: it serves one model at a time, so the probe already knows which.
-    koboldcpp: {label: koboldcppServer.label, fields: ["baseUrl", "thinking", "vision"]},
+    koboldcpp: {label: koboldcppServer.label, group: "local", fields: ["baseUrl", "thinking", "vision"]},
     ...Object.fromEntries(
         Object.entries(hostedProviders).map(([id, {label}]) => [
             id,
-            {label, fields: ["model", "apiKey", "thinking"] satisfies ConnectionField[]}
+            {label, group: "hosted", fields: ["model", "apiKey", "thinking"] satisfies ConnectionField[]}
         ])
     ),
-    [compatibleProvider]: {label: "OpenAI-compatible", fields: ["baseUrl", "model", "apiKey", "thinking", "vision"]},
-    faux: {label: "Dummy", fields: []}
+    [compatibleProvider]: {
+        label: "OpenAI-compatible",
+        group: "other",
+        fields: ["baseUrl", "model", "apiKey", "thinking", "vision"]
+    },
+    faux: {label: "Canned replies", group: "other", fields: []}
 };
+
+/** The local servers to look for while the provider list is shown, so a running one can be picked directly. */
+export const probedServers: {provider: string; server: LocalServer}[] = Object.entries(localServers).map(
+    ([provider, server]) => ({provider, server})
+);
 
 /**
  * Whether a connection is only known to work once a request has gone through: local servers are already reached when

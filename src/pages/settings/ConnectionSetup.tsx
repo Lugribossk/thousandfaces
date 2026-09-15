@@ -11,12 +11,20 @@ import {
     Typography
 } from "@mui/material";
 import type {Selectable} from "kysely";
-import {useCallback, useEffect, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 
 import {errorMessage} from "../../data/errors.ts";
 import type {Connection} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
-import {compatibleProvider, hostedModels, localServer, providerInfo, providerLabel} from "../../llm/connections.ts";
+import {
+    compatibleProvider,
+    hostedModels,
+    localServer,
+    probedServers,
+    type ProviderGroup,
+    providerInfo,
+    providerLabel
+} from "../../llm/connections.ts";
 import type {LocalModel, LocalServer} from "../../llm/localServer.ts";
 import {useActiveModelStore} from "../../llm/useActiveModel.ts";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
@@ -26,21 +34,16 @@ import {TextField} from "../../ui/form/TextField.tsx";
 import {useForm} from "../../ui/form/useForm.ts";
 import {ArrowLeftIcon} from "../../ui/icons/Icons.tsx";
 
+import {LlamacppGuide} from "./LlamacppGuide.tsx";
 import {ModelPicker} from "./ModelPicker.tsx";
 
+/** Hosted providers have none: their names say it all, and the rows stay short enough to fit the list on one screen. */
 const descriptions: Record<string, string> = {
-    llamacpp: "A llama.cpp server on this machine or one nearby. Free, private, and as fast as your hardware.",
-    koboldcpp: "A KoboldCpp server on this machine or one nearby, serving the one model it was started with.",
-    google: "Gemini models from Google's AI Studio API, with a free tier.",
-    deepseek: "DeepSeek's own API, cheap and with a large context.",
-    xai: "Grok models from xAI, with fewer content restrictions than most.",
-    mistral: "Mistral's models from their own API, with a free tier.",
-    openrouter: "Hundreds of models from every vendor behind one API key, billed per token.",
-    [compatibleProvider]:
-        "Any other service or server that speaks OpenAI's chat completions protocol, given its URL and a model name.",
-    faux: "Canned replies, for trying the app out without a model."
+    llamacpp: "A llama.cpp server that is already running, here or on your network.",
+    koboldcpp: "A KoboldCpp server that is already running, here or on your network.",
+    [compatibleProvider]: "Any other service or server with an OpenAI-compatible chat completions API.",
+    faux: "Try the app without a model. Characters answer with fixed text."
 };
-const hostedDescription = "Hosted models, paid for with an API key.";
 
 /** Where the API key comes from, for the providers that also sell chat subscriptions people mistake for one. */
 const apiKeyNotes: Record<string, {subscription: string; console: string; url: string}> = {
@@ -52,33 +55,116 @@ const apiKeyNotes: Record<string, {subscription: string; console: string; url: s
 };
 
 const compatibleUrlHint =
-    "The URL the service documents for OpenAI clients, usually ending in /v1, like https://api.together.xyz/v1 or " +
+    "The URL the service documents for OpenAI clients, usually ending in /v1, like https://api.example.com/v1 or " +
     "http://localhost:11434/v1 for Ollama.";
+
+type Step = {kind: "choice"} | {kind: "guide"} | {kind: "form"; provider: string; baseUrl?: string};
 
 /**
  * Picks a provider, fills in what it needs, tests it and saves the connection, which becomes the active one when there is
  * none. The first-run setup page and the settings' add button both show this.
  */
 export const ConnectionSetup = ({onDone}: {onDone: (connectionId: string) => void}) => {
-    const [provider, setProvider] = useState<string | undefined>(undefined);
-    if (!provider) {
-        return <ProviderChoice onPick={setProvider} />;
+    const [step, setStep] = useState<Step>({kind: "choice"});
+    const toChoice = () => setStep({kind: "choice"});
+    if (step.kind === "choice") {
+        return (
+            <ProviderChoice
+                onPick={(provider, baseUrl) => setStep({kind: "form", provider, baseUrl})}
+                onGuide={() => setStep({kind: "guide"})}
+            />
+        );
     }
-    return <ConnectionForm provider={provider} onBack={() => setProvider(undefined)} onDone={onDone} />;
+    if (step.kind === "guide") {
+        return (
+            <LlamacppGuide
+                onBack={toChoice}
+                onFound={baseUrl => setStep({kind: "form", provider: "llamacpp", baseUrl})}
+            />
+        );
+    }
+    return <ConnectionForm provider={step.provider} initialBaseUrl={step.baseUrl} onBack={toChoice} onDone={onDone} />;
 };
 
-const ProviderChoice = ({onPick}: {onPick: (provider: string) => void}) => (
-    <List disablePadding data-testid="provider-choice">
-        {Object.keys(providerInfo).map(provider => (
-            <ListItemButton key={provider} onClick={() => onPick(provider)} data-testid={`provider-${provider}`}>
-                <ListItemText
-                    primary={providerLabel(provider)}
-                    secondary={descriptions[provider] ?? hostedDescription}
-                />
-            </ListItemButton>
-        ))}
-    </List>
-);
+const groupHeadings: Record<ProviderGroup, string> = {
+    local: "Run a model on this machine",
+    hosted: "Use a hosted model",
+    other: "Other"
+};
+
+/** A local server that answered while the list was shown. */
+type RunningServer = {provider: string; url: string; models: LocalModel[]};
+
+const ProviderChoice = ({
+    onPick,
+    onGuide
+}: {
+    onPick: (provider: string, baseUrl?: string) => void;
+    onGuide: () => void;
+}) => {
+    const running = useRunningServers();
+    const groups = Object.groupBy(Object.keys(providerInfo), provider => providerInfo[provider]!.group);
+
+    return (
+        <Stack spacing={2} data-testid="provider-choice">
+            {(["local", "hosted", "other"] as const).map(group => (
+                <Stack key={group} spacing={0.5}>
+                    <Typography variant="h6">{groupHeadings[group]}</Typography>
+                    <List disablePadding sx={{pl: 2}}>
+                        {group === "local" &&
+                            running.map(server => (
+                                <ListItemButton
+                                    key={server.url}
+                                    onClick={() => onPick(server.provider, server.url)}
+                                    data-testid="running-server"
+                                >
+                                    <ListItemText
+                                        primary={`${providerLabel(server.provider)} at ${server.url}`}
+                                        secondary={`Running now: ${describeModels(server.models)}`}
+                                    />
+                                </ListItemButton>
+                            ))}
+                        {group === "local" && (
+                            <ListItemButton onClick={onGuide} data-testid="provider-guide">
+                                <ListItemText
+                                    primary="Help me set up llama.cpp"
+                                    secondary="Install it and start a model that fits your graphics card, step by step."
+                                />
+                            </ListItemButton>
+                        )}
+                        {(groups[group] ?? []).map(provider => (
+                            <ListItemButton
+                                key={provider}
+                                onClick={() => onPick(provider)}
+                                data-testid={`provider-${provider}`}
+                            >
+                                <ListItemText primary={providerLabel(provider)} secondary={descriptions[provider]} />
+                            </ListItemButton>
+                        ))}
+                    </List>
+                </Stack>
+            ))}
+        </Stack>
+    );
+};
+
+/** Probes every local server's usual ports once and collects the ones that answer with a model. */
+const useRunningServers = (): RunningServer[] => {
+    const [running, setRunning] = useState<RunningServer[]>([]);
+    useEffect(() => {
+        const controller = new AbortController();
+        for (const {provider, server} of probedServers) {
+            for (const url of server.defaultUrls) {
+                server.probe(url, controller.signal).then(
+                    models => setRunning(previous => [...previous, {provider, url, models}]),
+                    () => undefined
+                );
+            }
+        }
+        return () => controller.abort();
+    }, []);
+    return running;
+};
 
 type Values = {
     name: string;
@@ -93,10 +179,13 @@ type Values = {
 
 const ConnectionForm = ({
     provider,
+    initialBaseUrl,
     onBack,
     onDone
 }: {
     provider: string;
+    /** A local server already found, so its URL is filled in and what it offers is taken over once probed again. */
+    initialBaseUrl?: string;
     onBack: () => void;
     onDone: (connectionId: string) => void;
 }) => {
@@ -126,7 +215,7 @@ const ConnectionForm = ({
     const form = useForm<Values>({
         initialValues: {
             name: providerLabel(provider),
-            baseUrl: "",
+            baseUrl: initialBaseUrl ?? "",
             model: "",
             apiKey: "",
             thinking: true,
@@ -309,14 +398,26 @@ const LocalServers = ({
     error?: boolean;
     helperText?: string;
 }) => {
-    const [probes, setProbes] = useState<Probe[]>(() => server.defaultUrls.map(url => ({url, state: "probing"})));
+    // The URL picked before the form opened is probed like the defaults, so its models are taken over when they arrive.
+    const [probes, setProbes] = useState<Probe[]>(() =>
+        [...new Set([...server.defaultUrls, ...(value ? [value] : [])])].map(url => ({url, state: "probing"}))
+    );
+    const initialUrls = useRef(probes.map(entry => entry.url));
+    const selected = useRef({value, onFound});
+    useEffect(() => {
+        selected.current = {value, onFound};
+    });
 
     /** Asks the server and records the answer against its row, which is already shown as probing. */
     const ask = useCallback(
         (url: string) =>
             void server.probe(url).then(
-                offered =>
-                    setProbes(previous => previous.map(entry => (entry.url === url ? {url, state: offered} : entry))),
+                offered => {
+                    setProbes(previous => previous.map(entry => (entry.url === url ? {url, state: offered} : entry)));
+                    if (selected.current.value === url) {
+                        selected.current.onFound(offered);
+                    }
+                },
                 (cause: unknown) =>
                     setProbes(previous =>
                         previous.map(entry => (entry.url === url ? {url, state: {error: errorMessage(cause)}} : entry))
@@ -328,12 +429,12 @@ const LocalServers = ({
         setProbes(previous => [...previous.filter(entry => entry.url !== url), {url, state: "probing"}]);
         ask(url);
     };
-    // Once, for the default servers, which start out as probing; the field's button probes the rest.
+    // Once, for the rows that start out as probing; the field's button probes the rest.
     useEffect(() => {
-        for (const url of server.defaultUrls) {
+        for (const url of initialUrls.current) {
             ask(url);
         }
-    }, [ask, server.defaultUrls]);
+    }, [ask]);
 
     const pick = (entry: Probe) => {
         onChange(entry.url);
@@ -394,10 +495,15 @@ const describeProbe = ({state}: Probe): string => {
     if (!Array.isArray(state)) {
         return "Not reachable";
     }
-    const [model] = state;
-    if (model && state.length === 1) {
-        const context = model.contextWindow ? `${model.contextWindow.toLocaleString()} tokens of context` : "";
+    return describeModels(state);
+};
+
+const describeModels = (models: LocalModel[]): string => {
+    const [model] = models;
+    if (model && models.length === 1) {
+        // Context sizes are powers of two, so 32768 reads as the 32k everyone calls it rather than 33k.
+        const context = model.contextWindow ? `${Math.round(model.contextWindow / 1024)}k tokens of context` : "";
         return [localModelName(model), context].filter(part => part).join(", ");
     }
-    return `${state.length} models: ${state.map(localModelName).join(", ")}`;
+    return `${models.length} models: ${models.map(localModelName).join(", ")}`;
 };

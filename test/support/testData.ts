@@ -183,7 +183,7 @@ export const testData = (db: Database): void => {
     );
 
     const {id: dummyConnectionId} = db.run(
-        db.query.insertInto("connection").values({name: "Dummy", provider: "faux"}).returning("id")
+        db.query.insertInto("connection").values({name: "Canned replies", provider: "faux"}).returning("id")
     );
     db.run(
         db.query

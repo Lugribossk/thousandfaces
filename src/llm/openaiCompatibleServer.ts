@@ -8,7 +8,7 @@ import type {ResolvedModel} from "./ResolvedModel.ts";
 import {trimUrl} from "./localServer.ts";
 
 /**
- * Builds a pi-ai provider for a service that speaks OpenAI's chat completions protocol but is not in pi-ai's catalog, from
+ * Builds a pi-ai provider for a service with an OpenAI-style chat completions API that is not in pi-ai's catalog, from
  * the URL and model name the user entered. Nothing is asked of the server first: hosted ones often need the key for their
  * model listing, and a bad URL or model shows up on the first request anyway.
  */

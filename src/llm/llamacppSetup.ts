@@ -1,0 +1,115 @@
+export const installCommand = (platform: "windows" | "unix"): string =>
+    platform === "windows" ? "irm https://llama.app/install.ps1 | iex" : "curl -LsSf https://llama.app/install.sh | sh";
+
+/** The renderer only sees the user agent, which is enough to tell the shells apart. */
+export const currentPlatform = (): "windows" | "unix" => (navigator.userAgent.includes("Windows") ? "windows" : "unix");
+
+/** A model to suggest for a range of GPU memory. */
+export type ModelTier = {
+    id: string;
+    /** The memory range, as the dropdown shows it. */
+    label: string;
+    /** The Hugging Face repo and quantization as `llama serve -hf` takes them. */
+    model: string;
+    /** The short name the server lists the model under, which is what the model profile patterns match. */
+    alias: string;
+    /** Set explicitly since the default is the model's full training context, which would not fit. */
+    contextTokens: number;
+    /** Whether to speculate with the model's own draft head, which costs some memory and speeds up generation. */
+    draft: boolean;
+    /** Whether to keep the vision encoder in system memory to save GPU memory for the model itself. */
+    visionOnCpu: boolean;
+    /** What the user gets for it, shown next to the command. */
+    note: string;
+};
+
+/**
+ * All Gemma 4 in Unsloth's dynamic quants, sized from the GGUF file sizes plus the measured cache and buffer overhead
+ * of the 31B at 32k tokens, see .claude/llamacpp-setup-notes.md. The KV cache is quantized to 8 bits throughout.
+ */
+export const modelTiers: ModelTier[] = [
+    {
+        id: "6",
+        label: "6 GB",
+        model: "unsloth/gemma-4-E4B-it-GGUF:UD-Q4_K_XL",
+        alias: "gemma-4-e4b",
+        contextTokens: 16384,
+        draft: false,
+        visionOnCpu: true,
+        note: "Gemma 4 E4B at 4 bits with 16k tokens of context."
+    },
+    {
+        id: "8",
+        label: "8 GB",
+        model: "unsloth/gemma-4-12B-it-GGUF:UD-Q3_K_XL",
+        alias: "gemma-4-12b",
+        contextTokens: 16384,
+        draft: false,
+        visionOnCpu: true,
+        note: "Gemma 4 12B at 3 bits with 16k tokens of context."
+    },
+    {
+        id: "12",
+        label: "12 GB",
+        model: "unsloth/gemma-4-12B-it-GGUF:UD-Q4_K_XL",
+        alias: "gemma-4-12b",
+        contextTokens: 32768,
+        draft: true,
+        visionOnCpu: true,
+        note: "Gemma 4 12B at 4 bits with 32k tokens of context."
+    },
+    {
+        id: "16",
+        label: "16 GB",
+        model: "unsloth/gemma-4-12B-it-GGUF:UD-Q6_K_XL",
+        alias: "gemma-4-12b",
+        contextTokens: 32768,
+        draft: true,
+        visionOnCpu: false,
+        note: "Gemma 4 12B at 6 bits with 32k tokens of context."
+    },
+    {
+        id: "24",
+        label: "24 GB",
+        model: "unsloth/gemma-4-31B-it-GGUF:UD-Q4_K_XL",
+        alias: "gemma-4-31b",
+        contextTokens: 32768,
+        draft: true,
+        visionOnCpu: true,
+        note: "Gemma 4 31B at 4 bits with 32k tokens of context."
+    },
+    {
+        id: "32",
+        label: "32 GB or more",
+        model: "unsloth/gemma-4-31B-it-GGUF:UD-Q6_K_XL",
+        alias: "gemma-4-31b",
+        contextTokens: 32768,
+        draft: true,
+        visionOnCpu: false,
+        note: "Gemma 4 31B at 6 bits with 32k tokens of context."
+    }
+];
+
+/** The port llama.cpp says it will move to, and one nobody else squats on. The setup probes it. */
+const port = 9931;
+
+/**
+ * The command that downloads the model on first run and serves it. Sampling is left to the app, which sends the model
+ * profile's parameters with every request, and thinking is toggled per request too.
+ */
+export const serveCommand = (tier: ModelTier): string =>
+    [
+        "llama serve",
+        `-hf ${tier.model}`,
+        `--alias ${tier.alias}`,
+        `--port ${port}`,
+        // The app answers CORS itself, but without this the server warns at startup, which looks like a problem.
+        "--cors-origins localhost",
+        // Every layer on the GPU: the automatic choice sometimes leaves some on the CPU, which is quietly slow.
+        "-ngl 999",
+        `-c ${tier.contextTokens}`,
+        "-ctk q8_0 -ctv q8_0",
+        "-fa on",
+        ...(tier.draft ? ["--spec-type draft-mtp --spec-draft-n-max 2"] : []),
+        ...(tier.visionOnCpu ? ["--no-mmproj-offload"] : [])
+    ].join(" ");
