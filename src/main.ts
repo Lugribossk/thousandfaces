@@ -20,7 +20,6 @@ import {
 import {fileChannels, type OpenFileOptions, type PickedFile, type SaveFileOptions} from "./electron/fileBridge.ts";
 import {type LogFile, openLogFile} from "./electron/logFile.ts";
 import {type TitleBarColors, titleBarHeight, windowChannels} from "./electron/windowBridge.ts";
-import {defaultWindowSize, readWindowState, trackWindowState} from "./electron/windowState.ts";
 
 const built = process.env.NODE_ENV === "production";
 const rendererDir = path.join(import.meta.dirname, "renderer");
@@ -248,11 +247,11 @@ void app.whenReady().then(async () => {
     log("info", "Database:", dbPath);
 
     const headless = !!args.headless;
-    // Scripted runs neither read nor save the state, so they open at the same size every time.
-    const windowStateFile = path.join(dataDir, "window.json");
-    const windowState = headless ? {bounds: defaultWindowSize, maximized: false} : readWindowState(windowStateFile);
     const win = new BrowserWindow({
-        ...windowState.bounds,
+        width: 1280,
+        height: 1024,
+        name: "main",
+        windowStatePersistence: !headless,
         // Enough for the sidebar plus a usable conversation column, and for the title bar's buttons.
         minWidth: 800,
         minHeight: 600,
@@ -263,14 +262,13 @@ void app.whenReady().then(async () => {
         titleBarStyle: "hidden",
         titleBarOverlay: {color: "#1a1a1a", symbolColor: "#ffffff", height: titleBarHeight},
         webPreferences: {
-            contextIsolation: true,
-            // The preload needs Node for node:sqlite; the renderer itself gets none.
+            // nodeIntegration defaults to false and contextIsolation to true.
+            // But we need to disable sandboxing so that the preload script can access node:sqlite.
             sandbox: false,
             // The build puts the preload next to this file, see vite.main.config.ts.
             preload: path.join(import.meta.dirname, built ? "preload.mjs" : "electron/preload.ts"),
             // The preload opens the database, see preload.ts.
             additionalArguments: [`--db=${dbPath}`],
-            // Paints to a bitmap instead of a window, which screenshots and clicks over the devtools protocol still reach.
             offscreen: headless
         }
     });
@@ -283,7 +281,7 @@ void app.whenReady().then(async () => {
         win.setMenuBarVisibility(false);
     }
 
-    // Links open in the system browser, and the window itself only ever shows our page.
+    // Links open in the system browser, and the app window itself only ever shows our page.
     win.webContents.setWindowOpenHandler(({url: link}) => {
         if (link.startsWith("https://")) {
             void shell.openExternal(link);
@@ -313,11 +311,7 @@ void app.whenReady().then(async () => {
     });
     // Shown once the page has painted, so the window does not flash empty first.
     if (!headless) {
-        if (windowState.maximized) {
-            win.maximize();
-        }
         win.once("ready-to-show", () => win.show());
-        trackWindowState(win, windowStateFile);
     }
 
     // The router keeps the route in the hash, see Application.tsx.

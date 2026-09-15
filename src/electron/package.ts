@@ -2,12 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import {finished} from "node:stream/promises";
 
+import {flipFuses, FuseV1Options, FuseVersion} from "@electron/fuses";
 import {packager} from "@electron/packager";
 import {ZipArchive} from "archiver";
 
 // Wraps the build in target/electron with Electron's binary in target/package and zips that to target/dist, so the app can
-// be extracted and run standalone. Run with npm run package, which builds first. The zip has one top-level folder with the exe, the app in resources/app,
-// and the theme schema and example theme in themes/. The database goes into a data/ folder next to the exe, see main.ts.
+// be extracted and run standalone. The zip has one top-level folder with the exe, the app in resources/app.asar and the
+// theme schema and example theme in themes/.
 const root = path.join(import.meta.dirname, "../..");
 const buildDir = path.join(root, "target/electron");
 const packageDir = path.join(root, "target/package");
@@ -22,23 +23,47 @@ const rootPackage = JSON.parse(fs.readFileSync(path.join(root, "package.json"), 
 // Packager takes the app's name, version and entry point from a package.json in the folder it packages.
 fs.writeFileSync(
     path.join(buildDir, "package.json"),
-    JSON.stringify({name: rootPackage.name, version: rootPackage.version, main: "main.mjs", private: true}, null, 4)
+    JSON.stringify(
+        {name: rootPackage.name, version: rootPackage.version, main: "main.mjs", type: "module", private: true},
+        null,
+        4
+    )
 );
 
 const [appDir] = await packager({
     dir: buildDir,
     out: packageDir,
     electronVersion: rootPackage.devDependencies.electron,
-    // The build has no node_modules, so nothing needs pruning either.
     prune: false,
-    // main.ts serves the renderer from plain files, which stays simple to reason about without an archive in between.
-    asar: false,
+    asar: true,
     overwrite: true,
     quiet: true
 });
 if (!appDir) {
     throw new Error("Packager produced nothing");
 }
+
+// See https://www.electronjs.org/docs/latest/tutorial/fuses
+const exe =
+    process.platform === "darwin"
+        ? path.join(appDir, `${rootPackage.name}.app/Contents/MacOS/${rootPackage.name}`)
+        : path.join(appDir, process.platform === "win32" ? `${rootPackage.name}.exe` : rootPackage.name);
+await flipFuses(exe, {
+    version: FuseVersion.V1,
+    strictlyRequireAllFuses: true,
+    [FuseV1Options.RunAsNode]: false,
+    [FuseV1Options.EnableCookieEncryption]: true,
+    [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+    // Still allowed so --inspect works.
+    [FuseV1Options.EnableNodeCliInspectArguments]: true,
+    [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
+    [FuseV1Options.OnlyLoadAppFromAsar]: true,
+    [FuseV1Options.LoadBrowserProcessSpecificV8Snapshot]: false,
+    [FuseV1Options.GrantFileProtocolExtraPrivileges]: false,
+    [FuseV1Options.WasmTrapHandlers]: true
+});
+
+fs.copyFileSync(path.join(root, "target/THIRD-PARTY-NOTICES.txt"), path.join(appDir, "THIRD-PARTY-NOTICES.txt"));
 
 const themesDir = path.join(appDir, "themes");
 fs.mkdirSync(themesDir);
@@ -53,7 +78,6 @@ const zipFile = path.join(distDir, zipName);
 const output = fs.createWriteStream(zipFile);
 const zip = new ZipArchive({zlib: {level: 9}});
 zip.pipe(output);
-// Under a folder, so extracting into Downloads does not spray files everywhere.
 zip.directory(appDir, rootPackage.name);
 await zip.finalize();
 await finished(output);
