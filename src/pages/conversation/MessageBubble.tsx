@@ -1,6 +1,7 @@
 import {CircularProgress, IconButton, Paper, Stack, Tooltip, Typography, useTheme} from "@mui/material";
 import type {Selectable} from "kysely";
 import {memo, type MouseEvent, type RefObject, useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import type {Message} from "../../db/schema.ts";
 import {type MacroNames, resolveMacros} from "../../prompt/macros.ts";
@@ -74,6 +75,7 @@ const sameBubble = (a: MessageBubbleProps, b: MessageBubbleProps): boolean =>
 export const MessageBubble = memo(
     ({entry: {message, siblings, index, childCount}, busy, latest, names, actions, memories}: MessageBubbleProps) => {
         const theme = useTheme();
+        const {t} = useTranslation();
         const onSwipe = (sibling: Selectable<Message>) => actions.current.swipe(sibling);
         // Holding any modifier key generates the take in the background, without switching to it.
         const onRegenerate = (event: MouseEvent<HTMLElement>) =>
@@ -182,9 +184,7 @@ export const MessageBubble = memo(
                                 >
                                     <BookmarkIcon fontSize="inherit" />
                                     <Typography variant="caption">
-                                        {memories.length === 1
-                                            ? "Remembered something"
-                                            : `Remembered ${memories.length} things`}
+                                        {t("message.remembered", {count: memories.length})}
                                     </Typography>
                                 </Stack>
                             </Tooltip>
@@ -216,12 +216,12 @@ export const MessageBubble = memo(
                 >
                     {editing && (
                         <>
-                            <Tooltip title="Save">
+                            <Tooltip title={t("common.save")}>
                                 <IconButton size="small" onClick={saveEdit} data-testid="save-edit">
                                     <CheckIcon fontSize="inherit" />
                                 </IconButton>
                             </Tooltip>
-                            <Tooltip title="Cancel">
+                            <Tooltip title={t("common.cancel")}>
                                 <IconButton size="small" onClick={() => setDraft(undefined)} data-testid="cancel-edit">
                                     <XIcon fontSize="inherit" />
                                 </IconButton>
@@ -240,7 +240,7 @@ export const MessageBubble = memo(
                     )}
                     {!editing && (
                         <IconButton
-                            title="Edit"
+                            title={t("common.edit")}
                             size="small"
                             onClick={() => setDraft(message.content ?? "")}
                             disabled={busy || pending}
@@ -252,7 +252,7 @@ export const MessageBubble = memo(
                     {/* A failed reply without text has no draft to rewrite. */}
                     {!editing && !fromUser && !isRoot && (
                         <IconButton
-                            title="Rewrite with direction"
+                            title={t("message.rewrite")}
                             size="small"
                             onClick={() => actions.current.rewrite(message)}
                             disabled={busy || pending || message.content === null}
@@ -265,7 +265,9 @@ export const MessageBubble = memo(
                     reply below it, the reply to it - the way back after the last reply was deleted. */}
                     {!editing && (!fromUser ? !isRoot : childCount === 0) && (
                         <IconButton
-                            title={`${fromUser ? "Generate a reply" : "Regenerate"} (right-click or hold a modifier key to stay on this one)`}
+                            title={t("message.regenerateHint", {
+                                action: fromUser ? t("message.generateReply") : t("message.regenerate")
+                            })}
                             size="small"
                             onClick={onRegenerate}
                             onContextMenu={onRegenerateInBackground}
@@ -283,7 +285,7 @@ export const MessageBubble = memo(
                     Last in the row so the buttons before it line up with the other messages'. The greeting counts too. */}
                     {!editing && !fromUser && latest && (
                         <IconButton
-                            title="Continue"
+                            title={t("message.continue")}
                             size="small"
                             onClick={() => actions.current.continue(message)}
                             disabled={busy || pending || message.content === null}
@@ -294,6 +296,7 @@ export const MessageBubble = memo(
                     )}
                     {!editing && !isRoot && (
                         <IconButton
+                            title={t("common.delete")}
                             size="small"
                             onClick={onDelete}
                             disabled={busy}

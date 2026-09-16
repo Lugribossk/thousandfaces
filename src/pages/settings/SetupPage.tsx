@@ -15,7 +15,7 @@ import {ConnectionSetup} from "./ConnectionSetup.tsx";
 export const SetupPage = () => {
     const db = useDb("connection", "setting");
     const [, navigate] = useLocation();
-    const {i18n} = useTranslation();
+    const {t, i18n} = useTranslation();
     const {count} = db.findUnique(db.query.selectFrom("connection").select(eb => eb.fn.countAll<number>().as("count")));
     const firstRun = count === 0;
 
@@ -23,7 +23,7 @@ export const SetupPage = () => {
         <Stack sx={{flexGrow: 1, minHeight: 0}}>
             {/* Nothing to go back to before the first connection exists. */}
             <PageHeader
-                title={firstRun ? "Welcome to Thousand Faces" : "Connect to a model"}
+                title={firstRun ? t("setup.welcome", {appName: t("app.name")}) : t("setup.connectTitle")}
                 backTo={firstRun ? undefined : "/"}
             >
                 {firstRun && (
@@ -51,21 +51,11 @@ export const SetupPage = () => {
             <ScrollArea spacing={2} padding={2} maxWidth="sm">
                 {firstRun && (
                     <>
-                        <Typography color="text.secondary">
-                            In Thousand Faces you chat with characters that are written by an AI model. The app does not
-                            come with a model of its own. It can use one that runs on your computer, or an online
-                            service you have an API key for.
-                        </Typography>
-                        <Typography color="text.secondary">
-                            Pick one below to get started. You can add more connections later in the settings.
-                        </Typography>
+                        <Typography color="text.secondary">{t("setup.intro", {appName: t("app.name")})}</Typography>
+                        <Typography color="text.secondary">{t("setup.pickOne")}</Typography>
                     </>
                 )}
-                {!firstRun && (
-                    <Typography color="text.secondary">
-                        Pick where the model runs. The new connection is added next to the existing ones.
-                    </Typography>
-                )}
+                {!firstRun && <Typography color="text.secondary">{t("setup.addAnother")}</Typography>}
                 <ConnectionSetup onDone={() => navigate("/")} />
             </ScrollArea>
         </Stack>

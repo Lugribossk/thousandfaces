@@ -1,5 +1,6 @@
 import {Alert, Card, CardActionArea, CardContent, MenuItem, Typography} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
 
 import {importLorebook, parseLorebook} from "../../characters/lorebook.ts";
@@ -17,6 +18,7 @@ export const LorebooksPage = () => {
     const db = useDb("character", "characterLorebook", "loreEntry", "lorebook");
     const [, navigate] = useLocation();
     const [importError, setImportError] = useState<string | undefined>(undefined);
+    const {t} = useTranslation();
 
     const lorebooks = db.findAll(
         db.query
@@ -59,8 +61,8 @@ export const LorebooksPage = () => {
 
     const importFile = async () => {
         const files = await window.files.openFiles({
-            title: "Import lorebooks",
-            filters: [{name: "Lorebooks", extensions: ["json"]}]
+            title: t("lorebooks.importMany"),
+            filters: [{name: t("lorebooks.fileFilter"), extensions: ["json"]}]
         });
         if (files.length > 0) {
             importFiles(files);
@@ -68,25 +70,25 @@ export const LorebooksPage = () => {
     };
 
     const newLorebook = () => {
-        const id = importLorebook(db, {name: "New lorebook", description: "", raw: null, entries: []});
+        const id = importLorebook(db, {name: t("lorebooks.new"), description: "", raw: null, entries: []});
         navigate(`/lorebooks/${id}`);
     };
 
     return (
         <LibraryLayout active="lorebooks">
-            <FileDropArea hint="Drop lorebooks to import" onFiles={importFiles} data-testid="lorebooks-page">
-                <PageHeader title="Lorebooks" variant="h3">
+            <FileDropArea hint={t("lorebooks.dropHint")} onFiles={importFiles} data-testid="lorebooks-page">
+                <PageHeader title={t("nav.lorebooks")} variant="h3">
                     <DropdownButton
-                        label="Add lorebook"
+                        label={t("lorebooks.add")}
                         startIcon={<PlusIcon />}
                         align="end"
                         data-testid="add-lorebook"
                     >
                         <MenuItem onClick={newLorebook} data-testid="new-lorebook">
-                            New lorebook
+                            {t("lorebooks.new")}
                         </MenuItem>
                         <MenuItem onClick={() => void importFile()} data-testid="import-lorebook">
-                            Import lorebooks
+                            {t("lorebooks.importMany")}
                         </MenuItem>
                     </DropdownButton>
                 </PageHeader>
@@ -96,12 +98,8 @@ export const LorebooksPage = () => {
                     </Alert>
                 )}
                 <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="lorebook-list">
-                    <Typography color="text.secondary">
-                        A lorebook is a set of facts about the world, each with keywords. When a keyword comes up in a
-                        conversation, the fact is sent to the model along with the messages. A lorebook can be used by
-                        multiple characters.
-                    </Typography>
-                    {lorebooks.length === 0 && <Typography color="text.secondary">No lorebooks yet.</Typography>}
+                    <Typography color="text.secondary">{t("lorebooks.intro")}</Typography>
+                    {lorebooks.length === 0 && <Typography color="text.secondary">{t("lorebooks.empty")}</Typography>}
                     {lorebooks.map(lorebook => (
                         <Card key={lorebook.id}>
                             <CardActionArea href={`/lorebooks/${lorebook.id}`} data-testid="lorebook-card">
@@ -111,8 +109,8 @@ export const LorebooksPage = () => {
                                     </Typography>
                                     <Typography variant="body2" color="text.secondary" noWrap>
                                         {[
-                                            `${lorebook.entryCount} ${lorebook.entryCount === 1 ? "entry" : "entries"}`,
-                                            lorebook.characterNames ?? "No characters"
+                                            t("lorebooks.entryCount", {count: lorebook.entryCount ?? 0}),
+                                            lorebook.characterNames ?? t("lorebooks.noCharacters")
                                         ].join(" · ")}
                                     </Typography>
                                 </CardContent>

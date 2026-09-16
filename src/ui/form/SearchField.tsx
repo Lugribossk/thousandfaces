@@ -1,4 +1,5 @@
 import {IconButton, InputAdornment} from "@mui/material";
+import {useTranslation} from "react-i18next";
 
 import {SearchIcon, XIcon} from "../icons/Icons.tsx";
 
@@ -14,37 +15,40 @@ type SearchFieldProps = {
 };
 
 /** A compact search box filtering a list as the user types, with a clear button once it has text. */
-export const SearchField = ({value, onChange, placeholder, autoFocus = false, testId}: SearchFieldProps) => (
-    <TextField
-        value={value}
-        onChange={onChange}
-        size="small"
-        placeholder={placeholder}
-        autoFocus={autoFocus}
-        testId={testId}
-        sx={{width: 320}}
-        slotProps={{
-            input: {
-                startAdornment: (
-                    <InputAdornment position="start">
-                        <SearchIcon fontSize="small" />
-                    </InputAdornment>
-                ),
-                // Kept in the tree while empty so the text does not shift when the button appears.
-                endAdornment: (
-                    <InputAdornment position="end">
-                        <IconButton
-                            size="small"
-                            onClick={() => onChange("")}
-                            aria-label="Clear"
-                            sx={{visibility: value === "" ? "hidden" : "visible", color: "text.secondary"}}
-                            data-testid={testId && `${testId}-clear`}
-                        >
-                            <XIcon fontSize="inherit" />
-                        </IconButton>
-                    </InputAdornment>
-                )
-            }
-        }}
-    />
-);
+export const SearchField = ({value, onChange, placeholder, autoFocus = false, testId}: SearchFieldProps) => {
+    const {t} = useTranslation();
+    return (
+        <TextField
+            value={value}
+            onChange={onChange}
+            size="small"
+            placeholder={placeholder}
+            autoFocus={autoFocus}
+            testId={testId}
+            sx={{width: 320}}
+            slotProps={{
+                input: {
+                    startAdornment: (
+                        <InputAdornment position="start">
+                            <SearchIcon fontSize="small" />
+                        </InputAdornment>
+                    ),
+                    // Kept in the tree while empty so the text does not shift when the button appears.
+                    endAdornment: (
+                        <InputAdornment position="end">
+                            <IconButton
+                                size="small"
+                                onClick={() => onChange("")}
+                                aria-label={t("common.clear")}
+                                sx={{visibility: value === "" ? "hidden" : "visible", color: "text.secondary"}}
+                                data-testid={testId && `${testId}-clear`}
+                            >
+                                <XIcon fontSize="inherit" />
+                            </IconButton>
+                        </InputAdornment>
+                    )
+                }
+            }}
+        />
+    );
+};

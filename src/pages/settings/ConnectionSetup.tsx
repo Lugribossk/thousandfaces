@@ -10,8 +10,10 @@ import {
     Stack,
     Typography
 } from "@mui/material";
+import type {TFunction} from "i18next";
 import type {Selectable} from "kysely";
 import {useCallback, useEffect, useRef, useState} from "react";
+import {Trans, useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
 import type {Connection} from "../../db/schema.ts";
@@ -37,12 +39,15 @@ import {ArrowLeftIcon} from "../../ui/icons/Icons.tsx";
 import {LlamacppGuide} from "./LlamacppGuide.tsx";
 import {ModelPicker} from "./ModelPicker.tsx";
 
-/** Hosted providers have none: their names say it all, and the rows stay short enough to fit the list on one screen. */
-const descriptions: Record<string, string> = {
-    llamacpp: "A llama.cpp server that is already running, here or on your network.",
-    koboldcpp: "A KoboldCpp server that is already running, here or on your network.",
-    [compatibleProvider]: "Any other service or server with an OpenAI-compatible chat completions API.",
-    faux: "Try the app without a model. Characters answer with fixed text."
+/**
+ * The providers with a description under their name, by the key of it. Hosted providers have none: their names say it
+ * all, and the rows stay short enough to fit the list on one screen.
+ */
+const descriptionKeys: Record<string, "llamacpp" | "koboldcpp" | "compatible" | "faux" | undefined> = {
+    llamacpp: "llamacpp",
+    koboldcpp: "koboldcpp",
+    [compatibleProvider]: "compatible",
+    faux: "faux"
 };
 
 /** Where the API key comes from, for the providers that also sell chat subscriptions people mistake for one. */
@@ -53,10 +58,6 @@ const apiKeyNotes: Record<string, {subscription: string; console: string; url: s
     xai: {subscription: "SuperGrok", console: "console.x.ai", url: "https://console.x.ai/"},
     mistral: {subscription: "Le Chat", console: "console.mistral.ai", url: "https://console.mistral.ai/"}
 };
-
-const compatibleUrlHint =
-    "The URL the service documents for OpenAI clients, usually ending in /v1, like https://api.example.com/v1 or " +
-    "http://localhost:11434/v1 for Ollama.";
 
 type Step = {kind: "choice"} | {kind: "guide"} | {kind: "form"; provider: string; baseUrl?: string};
 
@@ -86,11 +87,7 @@ export const ConnectionSetup = ({onDone}: {onDone: (connectionId: string) => voi
     return <ConnectionForm provider={step.provider} initialBaseUrl={step.baseUrl} onBack={toChoice} onDone={onDone} />;
 };
 
-const groupHeadings: Record<ProviderGroup, string> = {
-    local: "Run a model on this machine",
-    hosted: "Use a hosted model",
-    other: "Other"
-};
+const providerGroups: ProviderGroup[] = ["local", "hosted", "other"];
 
 /** A local server that answered while the list was shown. */
 type RunningServer = {provider: string; url: string; models: LocalModel[]};
@@ -103,13 +100,18 @@ const ProviderChoice = ({
     onGuide: () => void;
 }) => {
     const running = useRunningServers();
+    const {t} = useTranslation();
     const groups = Object.groupBy(Object.keys(providerInfo), provider => providerInfo[provider]!.group);
+    const describe = (provider: string): string | undefined => {
+        const key = descriptionKeys[provider];
+        return key && t(`setup.providers.${key}`);
+    };
 
     return (
         <Stack spacing={2} data-testid="provider-choice">
-            {(["local", "hosted", "other"] as const).map(group => (
+            {providerGroups.map(group => (
                 <Stack key={group} spacing={0.5}>
-                    <Typography variant="h6">{groupHeadings[group]}</Typography>
+                    <Typography variant="h6">{t(`setup.groups.${group}`)}</Typography>
                     <List disablePadding sx={{pl: 2}}>
                         {group === "local" &&
                             running.map(server => (
@@ -119,17 +121,17 @@ const ProviderChoice = ({
                                     data-testid="running-server"
                                 >
                                     <ListItemText
-                                        primary={`${providerLabel(server.provider)} at ${server.url}`}
-                                        secondary={`Running now: ${describeModels(server.models)}`}
+                                        primary={t("setup.runningAt", {
+                                            label: providerLabel(server.provider),
+                                            url: server.url
+                                        })}
+                                        secondary={t("setup.runningNow", {models: describeModels(server.models, t)})}
                                     />
                                 </ListItemButton>
                             ))}
                         {group === "local" && (
                             <ListItemButton onClick={onGuide} data-testid="provider-guide">
-                                <ListItemText
-                                    primary="Help me set up llama.cpp"
-                                    secondary="Install it and start a model that fits your graphics card, step by step."
-                                />
+                                <ListItemText primary={t("setup.guide.title")} secondary={t("setup.guide.subtitle")} />
                             </ListItemButton>
                         )}
                         {(groups[group] ?? []).map(provider => (
@@ -138,7 +140,7 @@ const ProviderChoice = ({
                                 onClick={() => onPick(provider)}
                                 data-testid={`provider-${provider}`}
                             >
-                                <ListItemText primary={providerLabel(provider)} secondary={descriptions[provider]} />
+                                <ListItemText primary={providerLabel(provider)} secondary={describe(provider)} />
                             </ListItemButton>
                         ))}
                     </List>
@@ -191,6 +193,7 @@ const ConnectionForm = ({
 }) => {
     const db = useDb("connection", "setting");
     const activeModel = useActiveModelStore();
+    const {t} = useTranslation();
     const fields = providerInfo[provider]?.fields ?? [];
     const models = hostedModels(provider);
     const server = localServer(provider);
@@ -223,12 +226,15 @@ const ConnectionForm = ({
             skipTest: false
         },
         validate: {
-            name: name => name.trim() === "" && "Give the connection a name.",
-            baseUrl: baseUrl => fields.includes("baseUrl") && baseUrl.trim() === "" && "Enter the server URL.",
+            name: name => name.trim() === "" && t("setup.nameRequired"),
+            baseUrl: baseUrl => fields.includes("baseUrl") && baseUrl.trim() === "" && t("setup.urlRequired"),
             model: model =>
-                fields.includes("model") && (!server || serverModels.length > 1) && model === "" && "Pick a model.",
+                fields.includes("model") &&
+                (!server || serverModels.length > 1) &&
+                model === "" &&
+                t("setup.modelRequired"),
             // Servers set up by the user may well be keyless; the catalog providers never are.
-            apiKey: apiKey => !!models && apiKey.trim() === "" && "Enter the API key."
+            apiKey: apiKey => !!models && apiKey.trim() === "" && t("setup.apiKeyRequired")
         },
         onSubmit: async values => {
             const {createdAt, ...row} = toRow(values);
@@ -257,7 +263,7 @@ const ConnectionForm = ({
             >
                 {providerLabel(provider)}
             </Button>
-            <TextField label="Name" fullWidth testId="connection-name" {...form.field("name")} />
+            <TextField label={t("common.name")} fullWidth testId="connection-name" {...form.field("name")} />
             {server && (
                 <LocalServers
                     server={server}
@@ -276,9 +282,9 @@ const ConnectionForm = ({
             )}
             {fields.includes("baseUrl") && !server && (
                 <TextField
-                    label="Server URL"
+                    label={t("settings.connections.serverUrl")}
                     placeholder="https://example.com/v1"
-                    helperText={compatibleUrlHint}
+                    helperText={t("setup.compatibleUrlHint")}
                     fullWidth
                     testId="connection-base-url"
                     {...form.field("baseUrl")}
@@ -286,8 +292,8 @@ const ConnectionForm = ({
             )}
             {fields.includes("model") && !models && !server && (
                 <TextField
-                    label="Model"
-                    placeholder="The model name the service expects"
+                    label={t("settings.connections.model")}
+                    placeholder={t("setup.modelPlaceholder")}
                     fullWidth
                     testId="connection-model"
                     {...form.field("model")}
@@ -295,8 +301,8 @@ const ConnectionForm = ({
             )}
             {fields.includes("model") && !models && server && serverModels.length > 1 && (
                 <Select
-                    label="Model"
-                    placeholder="Pick a model"
+                    label={t("settings.connections.model")}
+                    placeholder={t("setup.pickModel")}
                     testId="connection-model"
                     {...form.field("model")}
                     onChange={name => {
@@ -316,13 +322,16 @@ const ConnectionForm = ({
             )}
             {fields.includes("apiKey") && apiKeyNote && (
                 <Alert severity="info" data-testid="api-key-note">
-                    {`A ${apiKeyNote.subscription} subscription does not include API access and cannot be used here. The key comes from a developer account at `}
-                    <Link href={apiKeyNote.url}>{apiKeyNote.console}</Link>, where usage is billed separately.
+                    <Trans
+                        i18nKey="setup.apiKeyNote"
+                        values={{subscription: apiKeyNote.subscription, console: apiKeyNote.console}}
+                        components={{link: <Link href={apiKeyNote.url} />}}
+                    />
                 </Alert>
             )}
             {fields.includes("apiKey") && (
                 <TextField
-                    label={models ? "API key" : "API key, if the server wants one"}
+                    label={models ? t("settings.connections.apiKey") : t("setup.apiKeyOptional")}
                     type="password"
                     fullWidth
                     testId="connection-api-key"
@@ -331,20 +340,24 @@ const ConnectionForm = ({
             )}
             {fields.includes("thinking") && (
                 <Checkbox
-                    label="Let the model think before replying"
+                    label={t("settings.connections.thinking")}
                     testId="connection-thinking"
                     {...form.field("thinking")}
                 />
             )}
             {fields.includes("vision") && (
-                <Checkbox label="The model can see images" testId="connection-vision" {...form.field("vision")} />
+                <Checkbox
+                    label={t("settings.connections.vision")}
+                    testId="connection-vision"
+                    {...form.field("vision")}
+                />
             )}
             {form.submitError && (
                 <Alert
                     severity="error"
                     action={
                         <Button color="error" size="small" onClick={() => void form.submit({skipTest: true})}>
-                            Add anyway
+                            {t("setup.addAnyway")}
                         </Button>
                     }
                     data-testid="connection-test-error"
@@ -358,7 +371,7 @@ const ConnectionForm = ({
                 data-testid="add-connection"
                 {...form.submitButton}
             >
-                {provider === "faux" ? "Add" : "Test and add"}
+                {provider === "faux" ? t("common.add") : t("setup.testAndAdd")}
             </Button>
         </Stack>
     );
@@ -398,6 +411,7 @@ const LocalServers = ({
     error?: boolean;
     helperText?: string;
 }) => {
+    const {t} = useTranslation();
     // The URL picked before the form opened is probed like the defaults, so its models are taken over when they arrive.
     const [probes, setProbes] = useState<Probe[]>(() =>
         [...new Set([...server.defaultUrls, ...(value ? [value] : [])])].map(url => ({url, state: "probing"}))
@@ -453,14 +467,14 @@ const LocalServers = ({
                         onClick={() => pick(entry)}
                         disabled={disabled}
                     >
-                        <ListItemText primary={entry.url} secondary={describeProbe(entry)} />
+                        <ListItemText primary={entry.url} secondary={describeProbe(entry, t)} />
                         {entry.state === "probing" && <CircularProgress size={16} />}
                     </ListItemButton>
                 ))}
             </List>
             <FieldRow>
                 <TextField
-                    label="Server URL"
+                    label={t("settings.connections.serverUrl")}
                     placeholder={server.defaultUrls[0]}
                     value={value}
                     onChange={onChange}
@@ -478,7 +492,7 @@ const LocalServers = ({
                     sx={{flexShrink: 0}}
                     data-testid="probe-server"
                 >
-                    Check
+                    {t("setup.check")}
                 </Button>
             </FieldRow>
             <Typography variant="caption" color="text.secondary">
@@ -488,22 +502,24 @@ const LocalServers = ({
     );
 };
 
-const describeProbe = ({state}: Probe): string => {
+const describeProbe = ({state}: Probe, t: TFunction): string => {
     if (state === "probing") {
-        return "Looking…";
+        return t("setup.probing");
     }
     if (!Array.isArray(state)) {
-        return "Not reachable";
+        return t("setup.notReachable");
     }
-    return describeModels(state);
+    return describeModels(state, t);
 };
 
-const describeModels = (models: LocalModel[]): string => {
+const describeModels = (models: LocalModel[], t: TFunction): string => {
     const [model] = models;
     if (model && models.length === 1) {
         // Context sizes are powers of two, so 32768 reads as the 32k everyone calls it rather than 33k.
-        const context = model.contextWindow ? `${Math.round(model.contextWindow / 1024)}k tokens of context` : "";
+        const context = model.contextWindow
+            ? t("setup.contextSize", {kiloTokens: Math.round(model.contextWindow / 1024)})
+            : "";
         return [localModelName(model), context].filter(part => part).join(", ");
     }
-    return `${models.length} models: ${models.map(localModelName).join(", ")}`;
+    return t("setup.modelList", {count: models.length, names: models.map(localModelName).join(", ")});
 };

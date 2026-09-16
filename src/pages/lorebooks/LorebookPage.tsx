@@ -1,5 +1,6 @@
 import {Box, List, ListItemButton, ListItemText, MenuItem, Typography} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 import {Redirect, useLocation, useParams} from "wouter";
 
 import {useDb} from "../../db/useDb.ts";
@@ -17,6 +18,7 @@ export const LorebookPage = () => {
     const db = useDb("character", "characterLorebook", "lorebook");
     const [, navigate] = useLocation();
     const [confirmingDelete, setConfirmingDelete] = useState(false);
+    const {t} = useTranslation();
 
     const lorebook = db.findOne(db.query.selectFrom("lorebook").selectAll().where("id", "=", lorebookId));
     if (!lorebook) {
@@ -34,7 +36,7 @@ export const LorebookPage = () => {
 
     return (
         <SidebarLayout
-            title="Lorebooks"
+            title={t("nav.lorebooks")}
             backTo="/lorebooks"
             sidebarTestId="lorebooks-sidebar"
             sidebar={
@@ -63,15 +65,17 @@ export const LorebookPage = () => {
                         </Typography>
                         <Typography variant="caption" color="text.secondary" noWrap sx={{display: "block"}}>
                             {characters.length === 0
-                                ? "Not used by any character"
-                                : `Used by ${characters.map(character => character.name).join(", ")}`}
+                                ? t("lorebooks.notUsed")
+                                : t("lorebooks.usedBy", {
+                                      names: characters.map(character => character.name).join(", ")
+                                  })}
                         </Typography>
                     </Box>
                 }
             >
                 <DropdownButton icon={<EllipsisVerticalIcon />} align="end" data-testid="lorebook-menu">
                     <MenuItem onClick={() => setConfirmingDelete(true)} data-testid="delete-lorebook">
-                        Delete lorebook
+                        {t("lorebooks.deleteLorebook")}
                     </MenuItem>
                 </DropdownButton>
             </PageHeader>

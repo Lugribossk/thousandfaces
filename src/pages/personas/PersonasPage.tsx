@@ -1,4 +1,5 @@
 import {Box, Button, Card, CardActionArea, CardContent, Typography} from "@mui/material";
+import {useTranslation} from "react-i18next";
 
 import {useDb} from "../../db/useDb.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
@@ -10,20 +11,18 @@ import {PortraitAvatar} from "../PortraitAvatar.tsx";
 /** The personas the user can play. Each new conversation picks one and copies its description into its prompt. */
 export const PersonasPage = () => {
     const db = useDb("image", "persona");
+    const {t} = useTranslation();
     const personas = db.findAll(db.query.selectFrom("persona").selectAll().orderBy("createdAt"));
 
     return (
         <LibraryLayout active="personas">
-            <PageHeader title="Personas" variant="h3">
+            <PageHeader title={t("nav.personas")} variant="h3">
                 <Button variant="contained" startIcon={<PlusIcon />} href="/personas/new" data-testid="add-persona">
-                    Add persona
+                    {t("persona.add")}
                 </Button>
             </PageHeader>
             <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="persona-list">
-                <Typography color="text.secondary">
-                    A persona is who you play in a conversation. It has a name and description that is sent to the
-                    model.
-                </Typography>
+                <Typography color="text.secondary">{t("persona.intro")}</Typography>
                 {personas.map(persona => (
                     <Card key={persona.id}>
                         <CardActionArea href={`/personas/${persona.id}/edit`} data-testid="persona">
@@ -34,7 +33,7 @@ export const PersonasPage = () => {
                                         {persona.name}
                                     </Typography>
                                     <Typography variant="body2" color="text.secondary" noWrap>
-                                        {persona.description || "No description"}
+                                        {persona.description || t("persona.noDescription")}
                                     </Typography>
                                 </Box>
                             </CardContent>

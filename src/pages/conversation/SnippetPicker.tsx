@@ -1,5 +1,6 @@
 import {MenuItem, Stack, Typography} from "@mui/material";
 import type {Selectable} from "kysely";
+import {useTranslation} from "react-i18next";
 
 import type {PromptSnippet} from "../../db/schema.ts";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
@@ -17,6 +18,7 @@ type SnippetPickerProps = {
  * it fixes beside it, and a select per exclusive group with an empty choice for leaving it to the character card.
  */
 export const SnippetPicker = ({snippets, enabledIds, onChange, disabled = false}: SnippetPickerProps) => {
+    const {t} = useTranslation();
     const enabled = new Set(enabledIds);
     const independent = snippets.filter(snippet => snippet.exclusiveGroup === null);
     const groups = [...new Set(snippets.flatMap(snippet => (snippet.exclusiveGroup ? [snippet.exclusiveGroup] : [])))];
@@ -75,7 +77,7 @@ export const SnippetPicker = ({snippets, enabledIds, onChange, disabled = false}
                         sx={{minWidth: 180}}
                         testId={`snippet-group-${group}`}
                     >
-                        <MenuItem value="">As written</MenuItem>
+                        <MenuItem value="">{t("conversation.snippets.asWritten")}</MenuItem>
                         {snippets
                             .filter(snippet => snippet.exclusiveGroup === group)
                             .map(snippet => (

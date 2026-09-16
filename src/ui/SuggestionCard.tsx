@@ -1,5 +1,6 @@
 import {Alert, Button, Card, CardActions, CardContent, Divider} from "@mui/material";
 import {type ReactNode, useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../data/errors.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
@@ -24,6 +25,7 @@ export const SuggestionCard = ({title, children, changePlaceholder, onRevise, on
     const [instruction, setInstruction] = useState("");
     const [revising, setRevising] = useState(false);
     const [reviseError, setReviseError] = useState<string | undefined>(undefined);
+    const {t} = useTranslation();
 
     const revise = async () => {
         if (instruction.trim() === "") {
@@ -70,10 +72,10 @@ export const SuggestionCard = ({title, children, changePlaceholder, onRevise, on
                     disabled={instruction.trim() === ""}
                     data-testid="change-suggestion"
                 >
-                    Change
+                    {t("suggestion.change")}
                 </Button>
                 <Button variant="contained" onClick={onUse} disabled={revising} data-testid="use-suggestion">
-                    Use this
+                    {t("suggestion.useThis")}
                 </Button>
             </CardActions>
         </Card>

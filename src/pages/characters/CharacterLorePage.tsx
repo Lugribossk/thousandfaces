@@ -1,5 +1,6 @@
 import {Alert, MenuItem} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 import {useParams} from "wouter";
 
 import {importLorebook, parseLorebook} from "../../characters/lorebook.ts";
@@ -19,6 +20,7 @@ export const CharacterLorePage = () => {
     const {characterId} = useParams<{characterId: string}>();
     const db = useDb("character", "characterLorebook", "loreEntry", "lorebook");
     const [importError, setImportError] = useState<string | undefined>(undefined);
+    const {t} = useTranslation();
 
     const character = db.findUnique(
         db.query
@@ -54,7 +56,11 @@ export const CharacterLorePage = () => {
     );
 
     const addLorebook = () => {
-        importLorebook(db, {name: `${character.name}'s lore`, description: "", raw: null, entries: []}, characterId);
+        importLorebook(
+            db,
+            {name: t("character.lore.newBookName", {name: character.name}), description: "", raw: null, entries: []},
+            characterId
+        );
     };
 
     const linkLorebook = (lorebookId: string) => {
@@ -64,8 +70,8 @@ export const CharacterLorePage = () => {
     const importFile = async () => {
         setImportError(undefined);
         const file = await window.files.openFile({
-            title: "Import a lorebook",
-            filters: [{name: "Lorebooks", extensions: ["json"]}]
+            title: t("lorebooks.importDialogTitle"),
+            filters: [{name: t("lorebooks.fileFilter"), extensions: ["json"]}]
         });
         if (!file) {
             return;
@@ -80,13 +86,13 @@ export const CharacterLorePage = () => {
 
     return (
         <CharacterLayout character={character} backTo={`/characters/${characterId}`} linkFacts>
-            <PageHeader title="Lore" variant="h3">
+            <PageHeader title={t("character.lore.title")} variant="h3">
                 <DropdownButton icon={<PlusIcon />} align="end" data-testid="add-lorebook">
                     <MenuItem onClick={addLorebook} data-testid="new-lorebook">
-                        New lorebook
+                        {t("lorebooks.new")}
                     </MenuItem>
                     <MenuItem onClick={() => void importFile()} data-testid="import-lorebook">
-                        Import lorebook
+                        {t("lorebooks.import")}
                     </MenuItem>
                     {otherLorebooks.map(lorebook => (
                         <MenuItem
@@ -94,7 +100,7 @@ export const CharacterLorePage = () => {
                             onClick={() => linkLorebook(lorebook.id)}
                             data-testid="link-lorebook"
                         >
-                            {`Add ${lorebook.name}`}
+                            {t("lorebooks.addExisting", {name: lorebook.name})}
                         </MenuItem>
                     ))}
                 </DropdownButton>
@@ -104,11 +110,7 @@ export const CharacterLorePage = () => {
                     {importError}
                 </Alert>
             )}
-            {lorebooks.length === 0 && (
-                <EmptyState>
-                    No lore yet. Entries are sent to the model when their keywords come up in the conversation.
-                </EmptyState>
-            )}
+            {lorebooks.length === 0 && <EmptyState>{t("character.lore.empty")}</EmptyState>}
             {lorebooks.length > 0 && (
                 <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="lorebook-list">
                     {lorebooks.map(lorebook => (

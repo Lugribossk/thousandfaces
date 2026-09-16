@@ -1,5 +1,6 @@
 import {Box, ButtonBase, CircularProgress, Collapse, Typography} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {BrainIcon, ChevronDownIcon, ChevronRightIcon} from "../icons/Icons.tsx";
 
@@ -9,6 +10,7 @@ import {BrainIcon, ChevronDownIcon, ChevronRightIcon} from "../icons/Icons.tsx";
  */
 export const ThinkingBlock = ({thinking, streaming}: {thinking: string; streaming: boolean}) => {
     const [expanded, setExpanded] = useState(false);
+    const {t} = useTranslation();
     return (
         <Box sx={{mb: 0.5}}>
             <ButtonBase
@@ -24,7 +26,7 @@ export const ThinkingBlock = ({thinking, streaming}: {thinking: string; streamin
                 data-testid="thinking-toggle"
             >
                 <BrainIcon fontSize="inherit" />
-                <span>{streaming ? "Thinking" : "Thought"}</span>
+                <span>{streaming ? t("message.thinking") : t("message.thought")}</span>
                 {streaming && <CircularProgress size={10} color="inherit" />}
                 {expanded && <ChevronDownIcon fontSize="inherit" />}
                 {!expanded && <ChevronRightIcon fontSize="inherit" />}

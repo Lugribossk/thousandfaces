@@ -1,4 +1,5 @@
 import {Alert, Button, Stack} from "@mui/material";
+import {useTranslation} from "react-i18next";
 
 import {useActiveModel, useActiveModelStore} from "../../llm/useActiveModel.ts";
 
@@ -6,6 +7,7 @@ import {useActiveModel, useActiveModelStore} from "../../llm/useActiveModel.ts";
 export const ActiveModelBanner = () => {
     const activeModel = useActiveModelStore();
     const active = useActiveModel();
+    const {t} = useTranslation();
     if (!active.error) {
         return null;
     }
@@ -16,10 +18,10 @@ export const ActiveModelBanner = () => {
             action={
                 <Stack direction="row" spacing={1}>
                     <Button color="inherit" size="small" onClick={() => activeModel.forget()}>
-                        Retry
+                        {t("conversation.activeModel.retry")}
                     </Button>
                     <Button color="inherit" size="small" href="/settings/connections">
-                        Connections
+                        {t("conversation.activeModel.connections")}
                     </Button>
                 </Stack>
             }

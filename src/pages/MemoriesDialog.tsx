@@ -1,5 +1,6 @@
 import {Button, DialogContent, IconButton, Stack, Tooltip, Typography} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {useDb} from "../db/useDb.ts";
 import {activeMemories, startingMemories} from "../prompt/memories.ts";
@@ -24,6 +25,7 @@ type Props = {
 export const MemoriesDialog = ({characterId, characterName, conversationId, onClose}: Props) => {
     const db = useDb("conversation", "memory", "message");
     const [draft, setDraft] = useState("");
+    const {t} = useTranslation();
 
     const memories = db.findAll(
         db.query
@@ -55,12 +57,15 @@ export const MemoriesDialog = ({characterId, characterName, conversationId, onCl
     const groups = new Map<string, {title: string; memories: typeof memories}>();
     const groupOf = (memory: (typeof memories)[number]) => {
         if (memory.sourceMessageId === null) {
-            return {key: "hand", title: "Added by hand"};
+            return {key: "hand", title: t("memories.addedByHand")};
         }
         if (conversationId && memory.conversationId === conversationId) {
-            return {key: "here", title: "This conversation"};
+            return {key: "here", title: t("memories.thisConversation")};
         }
-        return {key: memory.conversationId ?? "gone", title: memory.conversationName ?? "A deleted conversation"};
+        return {
+            key: memory.conversationId ?? "gone",
+            title: memory.conversationName ?? t("memories.deletedConversation")
+        };
     };
     for (const memory of memories) {
         const {key, title} = groupOf(memory);
@@ -88,14 +93,15 @@ export const MemoriesDialog = ({characterId, characterName, conversationId, onCl
     };
 
     return (
-        <DialogWithClose title={`What ${characterName} remembers`} onClose={onClose} maxWidth="md" testId="memories">
+        <DialogWithClose
+            title={t("memories.title", {name: characterName})}
+            onClose={onClose}
+            maxWidth="md"
+            testId="memories"
+        >
             <DialogContent>
                 <Stack spacing={3}>
-                    {memories.length === 0 && (
-                        <Typography color="text.secondary">
-                            Nothing yet. The character saves memories during conversations, or add one below.
-                        </Typography>
-                    )}
+                    {memories.length === 0 && <Typography color="text.secondary">{t("memories.empty")}</Typography>}
                     {ordered.map(([key, group]) => (
                         <Stack key={key} spacing={1} data-testid="memory-group">
                             <Typography variant="caption" color="text.secondary">
@@ -108,14 +114,14 @@ export const MemoriesDialog = ({characterId, characterName, conversationId, onCl
                                         onChange={content => update(memory.id, content)}
                                         helperText={
                                             memory.sourceMessageId !== null && !applying.has(memory.id)
-                                                ? "On a branch that was swiped away, so it does not apply."
+                                                ? t("memories.notApplying")
                                                 : undefined
                                         }
                                         multiline
                                         fullWidth
                                         testId="memory"
                                     />
-                                    <Tooltip title="Forget">
+                                    <Tooltip title={t("memories.forget")}>
                                         <IconButton onClick={() => remove(memory.id)} data-testid="forget-memory">
                                             <Trash2Icon />
                                         </IconButton>
@@ -126,7 +132,7 @@ export const MemoriesDialog = ({characterId, characterName, conversationId, onCl
                     ))}
                     <FieldRow>
                         <TextField
-                            placeholder="Something the character should remember"
+                            placeholder={t("memories.placeholder")}
                             value={draft}
                             onChange={setDraft}
                             onSubmit={add}
@@ -142,7 +148,7 @@ export const MemoriesDialog = ({characterId, characterName, conversationId, onCl
                             sx={{flexShrink: 0}}
                             data-testid="add-memory"
                         >
-                            Add
+                            {t("common.add")}
                         </Button>
                     </FieldRow>
                 </Stack>

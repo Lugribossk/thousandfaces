@@ -1,6 +1,7 @@
 import {Box, Card, CardActionArea, Stack, Typography} from "@mui/material";
 import {sql} from "kysely";
 import type {ReactNode} from "react";
+import {useTranslation} from "react-i18next";
 
 import {formatDbTimestamp} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
@@ -140,45 +141,50 @@ type ConversationListProps = {
 };
 
 /** The scrolling list of conversation cards: name, when last active and a line of the latest message. */
-export const ConversationList = ({conversations, searchText = "", showCharacter, hrefState}: ConversationListProps) => (
-    <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="conversation-list">
-        {conversations.map(conversation => {
-            const names = {char: conversation.characterName, user: conversation.personaName ?? "User"};
-            const count = conversation.messageCount ?? 0;
-            const facts = [
-                ...(showCharacter ? [conversation.characterName] : []),
-                formatDbTimestamp(conversation.lastMessageAt ?? conversation.createdAt),
-                `${count} ${count === 1 ? "message" : "messages"}`
-            ].join(" · ");
-            return (
-                <Card key={conversation.id}>
-                    <CardActionArea href={`/conversations/${conversation.id}`} hrefState={hrefState}>
-                        <Stack direction="row" spacing={2} sx={{alignItems: "center", px: 2, py: 1.5}}>
-                            {showCharacter && (
-                                <PortraitAvatar
-                                    imageId={conversation.avatarImageId}
-                                    name={conversation.characterName}
-                                    size={56}
-                                />
-                            )}
-                            <Stack spacing={0.25} sx={{minWidth: 0, flexGrow: 1}}>
-                                {/* The name leads, the facts step back, and the preview is what the story reads like. */}
-                                <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3, fontWeight: "medium"}}>
-                                    {conversation.name}
-                                </Typography>
-                                <Typography variant="caption" color="text.secondary" noWrap>
-                                    {facts}
-                                </Typography>
-                                {conversation.previewContent !== null && (
-                                    <Typography variant="body2" noWrap data-testid="conversation-preview">
-                                        {preview(resolveMacros(conversation.previewContent, names), searchText)}
-                                    </Typography>
+export const ConversationList = ({conversations, searchText = "", showCharacter, hrefState}: ConversationListProps) => {
+    const {t} = useTranslation();
+    return (
+        <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="conversation-list">
+            {conversations.map(conversation => {
+                const names = {
+                    char: conversation.characterName,
+                    user: conversation.personaName ?? t("persona.fallbackName")
+                };
+                const facts = [
+                    ...(showCharacter ? [conversation.characterName] : []),
+                    formatDbTimestamp(conversation.lastMessageAt ?? conversation.createdAt),
+                    t("conversations.messageCount", {count: conversation.messageCount ?? 0})
+                ].join(" · ");
+                return (
+                    <Card key={conversation.id}>
+                        <CardActionArea href={`/conversations/${conversation.id}`} hrefState={hrefState}>
+                            <Stack direction="row" spacing={2} sx={{alignItems: "center", px: 2, py: 1.5}}>
+                                {showCharacter && (
+                                    <PortraitAvatar
+                                        imageId={conversation.avatarImageId}
+                                        name={conversation.characterName}
+                                        size={56}
+                                    />
                                 )}
+                                <Stack spacing={0.25} sx={{minWidth: 0, flexGrow: 1}}>
+                                    {/* The name leads, the facts step back, and the preview is what the story reads like. */}
+                                    <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3, fontWeight: "medium"}}>
+                                        {conversation.name}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary" noWrap>
+                                        {facts}
+                                    </Typography>
+                                    {conversation.previewContent !== null && (
+                                        <Typography variant="body2" noWrap data-testid="conversation-preview">
+                                            {preview(resolveMacros(conversation.previewContent, names), searchText)}
+                                        </Typography>
+                                    )}
+                                </Stack>
                             </Stack>
-                        </Stack>
-                    </CardActionArea>
-                </Card>
-            );
-        })}
-    </ScrollArea>
-);
+                        </CardActionArea>
+                    </Card>
+                );
+            })}
+        </ScrollArea>
+    );
+};

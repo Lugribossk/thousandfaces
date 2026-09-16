@@ -1,6 +1,7 @@
 import {Card, CardContent, MenuItem} from "@mui/material";
 import type {Selectable} from "kysely";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import type {Lorebook} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
@@ -14,6 +15,7 @@ import {LorebookEditor} from "../LorebookEditor.tsx";
 export const LorebookCard = ({lorebook, characterId}: {lorebook: Selectable<Lorebook>; characterId: string}) => {
     const db = useDb("characterLorebook", "loreEntry", "lorebook");
     const [confirmingDelete, setConfirmingDelete] = useState(false);
+    const {t} = useTranslation();
     const {count} = db.findUnique(
         db.query
             .selectFrom("loreEntry")
@@ -25,11 +27,11 @@ export const LorebookCard = ({lorebook, characterId}: {lorebook: Selectable<Lore
         <Card data-testid="lorebook">
             <CardHeader
                 title={lorebook.name}
-                subheader={`${count} ${count === 1 ? "entry" : "entries"}`}
+                subheader={t("lorebooks.entryCount", {count})}
                 action={
                     <DropdownButton icon={<EllipsisVerticalIcon />} align="end" data-testid="lorebook-menu">
                         <MenuItem href={`/lorebooks/${lorebook.id}`} data-testid="open-lorebook">
-                            Open lorebook page
+                            {t("lorebooks.openPage")}
                         </MenuItem>
                         <MenuItem
                             onClick={() =>
@@ -42,10 +44,10 @@ export const LorebookCard = ({lorebook, characterId}: {lorebook: Selectable<Lore
                             }
                             data-testid="unlink-lorebook"
                         >
-                            Remove from character
+                            {t("lorebooks.removeFromCharacter")}
                         </MenuItem>
                         <MenuItem onClick={() => setConfirmingDelete(true)} data-testid="delete-lorebook">
-                            Delete lorebook
+                            {t("lorebooks.deleteLorebook")}
                         </MenuItem>
                     </DropdownButton>
                 }

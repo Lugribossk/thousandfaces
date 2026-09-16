@@ -39,7 +39,7 @@ The renderer does almost everything, including database access. The preload open
 - Pages are a `Stack` with a `PageHeader` and a `ScrollArea` for the content, the only thing on a page that scrolls. Each feature folder in `src/pages` holds its page and the components only it uses, shared ones sit at the top of `src/pages`.
 - Icons come from lucide-static through the generated `src/ui/icons/Icons.tsx` and take Mui's icon props. Don't load that entire file into context.
 - Navigation is by `href` on Mui's buttons, menu items and links, routed through Wouter. Routes live in the URL hash.
-- UI text is translated with react-i18next: `const {t} = useTranslation()` and `t("section.key")`, with the `Trans` component for text around elements. Keys are nested by feature in `src/locales/en.json`. The `{{char}}` and `{{user}}` macros clash with i18next's interpolation, so pass them as values instead of writing them into a locale file.
+- UI text is translated with react-i18next: `const {t} = useTranslation()` and `t("section.key")`, with the `Trans` component for text around elements. Keys are nested by feature in `src/locales/en.json`. The `{{char}}` and `{{user}}` macros can be written into a locale file as they are: a placeholder without a value is left alone, so never pass `char` or `user` as an interpolation value.
 - Layout goes through `sx`, Mui 9 has no system props on components.
 
 

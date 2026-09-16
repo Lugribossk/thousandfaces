@@ -10,6 +10,7 @@ import {
     Typography
 } from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
 import {useLlm} from "../../llm/useLlm.ts";
@@ -51,6 +52,7 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
     const [suggesting, setSuggesting] = useState(false);
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
     const [suggestions, setSuggestions] = useState<ScenarioSuggestion[]>([]);
+    const {t} = useTranslation();
 
     const effectiveInput: ScenarioInput = useMemories ? input : {...input, memories: []};
 
@@ -71,13 +73,13 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
         setSuggestions(current => current.map((s, i) => (i === index ? revised : s)));
 
     return (
-        <DialogWithClose title="Create a scenario" onClose={onClose} maxWidth="md" testId="scenario-creator">
+        <DialogWithClose title={t("creator.scenario.title")} onClose={onClose} maxWidth="md" testId="scenario-creator">
             <DialogContent>
                 <Stack spacing={2}>
                     <Stack direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
                         <TextField
-                            label="What should the scenario be about?"
-                            helperText="Optional. Every suggestion will follow it."
+                            label={t("creator.scenario.wish")}
+                            helperText={t("creator.wishHelp")}
                             value={wish}
                             onChange={setWish}
                             onSubmit={() => void suggest()}
@@ -86,7 +88,7 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
                             testId="scenario-wish"
                         />
                         <Select
-                            label="Suggestions"
+                            label={t("creator.count")}
                             value={count}
                             onChange={setCount}
                             disabled={suggesting}
@@ -102,7 +104,7 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
                     <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
                         {input.memories.length > 0 && (
                             <Checkbox
-                                label={`Include what ${input.character.name} remembers`}
+                                label={t("creator.scenario.includeMemories", {name: input.character.name})}
                                 value={useMemories}
                                 onChange={setUseMemories}
                                 disabled={suggesting}
@@ -117,7 +119,7 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
                             sx={{ml: "auto"}}
                             data-testid="suggest-scenarios"
                         >
-                            {suggestions.length === 0 ? "Suggest scenarios" : "Suggest again"}
+                            {suggestions.length === 0 ? t("creator.scenario.suggest") : t("creator.suggestAgain")}
                         </Button>
                     </Stack>
                     {suggestError && (
@@ -139,7 +141,10 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
                         <Stack direction="row" spacing={1} sx={{alignItems: "center"}} data-testid="suggesting">
                             <CircularProgress size={16} />
                             <Typography variant="caption" color="text.secondary">
-                                {`Writing scenario ${Math.min(suggestions.length + 1, Number(count))} of ${count}`}
+                                {t("creator.scenario.progress", {
+                                    current: Math.min(suggestions.length + 1, Number(count)),
+                                    total: count
+                                })}
                             </Typography>
                         </Stack>
                     )}
@@ -161,11 +166,12 @@ const ScenarioSuggestionCard = ({
     onUse: () => void;
 }) => {
     const llm = useLlm();
+    const {t} = useTranslation();
 
     return (
         <SuggestionCard
             title={suggestion.title}
-            changePlaceholder="Describe a change to this scenario"
+            changePlaceholder={t("creator.scenario.changePlaceholder")}
             onRevise={async instruction => onRevised(await reviseScenario(llm, input, suggestion, instruction))}
             onUse={onUse}
             testId="scenario-suggestion"
@@ -174,7 +180,7 @@ const ScenarioSuggestionCard = ({
                 <Typography sx={{userSelect: "text"}}>{suggestion.scenario}</Typography>
             </CardContent>
             <Divider />
-            <CardSection label="Opening message">
+            <CardSection label={t("creator.scenario.opening")}>
                 <MessageText
                     text={resolveMacros(suggestion.opening, {char: input.character.name, user: input.user.name})}
                 />

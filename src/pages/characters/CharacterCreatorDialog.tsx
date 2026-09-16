@@ -1,5 +1,6 @@
 import {Alert, Button, CircularProgress, DialogContent, Divider, MenuItem, Stack, Typography} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
 import {useLlm} from "../../llm/useLlm.ts";
@@ -39,6 +40,7 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
     const [suggesting, setSuggesting] = useState(false);
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
     const [suggestions, setSuggestions] = useState<CharacterSuggestion[]>([]);
+    const {t} = useTranslation();
 
     const suggest = async () => {
         setSuggesting(true);
@@ -57,13 +59,18 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
         setSuggestions(current => current.map((s, i) => (i === index ? revised : s)));
 
     return (
-        <DialogWithClose title="Suggest a character" onClose={onClose} maxWidth="md" testId="character-creator">
+        <DialogWithClose
+            title={t("creator.character.title")}
+            onClose={onClose}
+            maxWidth="md"
+            testId="character-creator"
+        >
             <DialogContent>
                 <Stack spacing={2}>
                     <FieldRow>
                         <TextField
-                            label="What kind of character?"
-                            helperText="Optional. Every suggestion will follow it."
+                            label={t("creator.character.wish")}
+                            helperText={t("creator.wishHelp")}
                             value={wish}
                             onChange={setWish}
                             onSubmit={() => void suggest()}
@@ -72,7 +79,7 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
                             testId="character-wish"
                         />
                         <Select
-                            label="Suggestions"
+                            label={t("creator.count")}
                             value={count}
                             onChange={setCount}
                             disabled={suggesting}
@@ -92,7 +99,7 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
                             sx={{flexShrink: 0}}
                             data-testid="suggest-characters"
                         >
-                            {suggestions.length === 0 ? "Suggest" : "Suggest again"}
+                            {suggestions.length === 0 ? t("creator.character.suggest") : t("creator.suggestAgain")}
                         </Button>
                     </FieldRow>
                     {suggestError && (
@@ -113,7 +120,10 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
                         <Stack direction="row" spacing={1} sx={{alignItems: "center"}} data-testid="suggesting">
                             <CircularProgress size={16} />
                             <Typography variant="caption" color="text.secondary">
-                                {`Writing character ${Math.min(suggestions.length + 1, Number(count))} of ${count}`}
+                                {t("creator.character.progress", {
+                                    current: Math.min(suggestions.length + 1, Number(count)),
+                                    total: count
+                                })}
                             </Typography>
                         </Stack>
                     )}
@@ -133,18 +143,19 @@ const CharacterSuggestionCard = ({
     onUse: () => void;
 }) => {
     const llm = useLlm();
+    const {t} = useTranslation();
     // Characters are not made for one persona, so the preview uses the plain name.
     const names = {char: suggestion.name, user: fallbackUserName};
 
     return (
         <SuggestionCard
             title={suggestion.name}
-            changePlaceholder="Describe a change to this character"
+            changePlaceholder={t("creator.character.changePlaceholder")}
             onRevise={async instruction => onRevised(await reviseCharacter(llm, suggestion, instruction))}
             onUse={onUse}
             testId="character-suggestion"
         >
-            <CardSection label="Prompt">
+            <CardSection label={t("character.fields.prompt")}>
                 <Typography sx={{whiteSpace: "pre-wrap", userSelect: "text"}}>
                     {resolveMacros(suggestion.prompt, names)}
                 </Typography>
@@ -152,7 +163,7 @@ const CharacterSuggestionCard = ({
             {suggestion.scenario !== "" && (
                 <>
                     <Divider />
-                    <CardSection label="Scenario">
+                    <CardSection label={t("character.fields.scenario")}>
                         <Typography sx={{whiteSpace: "pre-wrap", userSelect: "text"}}>
                             {resolveMacros(suggestion.scenario, names)}
                         </Typography>
@@ -162,7 +173,7 @@ const CharacterSuggestionCard = ({
             {suggestion.examples !== "" && (
                 <>
                     <Divider />
-                    <CardSection label="Example dialogue">
+                    <CardSection label={t("character.fields.examples")}>
                         <ExampleDialogue text={resolveMacros(suggestion.examples, names)} />
                     </CardSection>
                 </>
@@ -170,7 +181,7 @@ const CharacterSuggestionCard = ({
             {suggestion.greetings.length > 0 && (
                 <>
                     <Divider />
-                    <CardSection label={suggestion.greetings.length === 1 ? "Greeting" : "Greetings"}>
+                    <CardSection label={t("character.fields.greeting", {count: suggestion.greetings.length})}>
                         {suggestion.greetings.map((greeting, index) => (
                             <MessageText key={index} text={resolveMacros(greeting, names)} />
                         ))}

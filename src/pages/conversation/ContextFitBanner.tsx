@@ -1,4 +1,5 @@
 import {Alert, Button} from "@mui/material";
+import {useTranslation} from "react-i18next";
 
 import {formatTokens} from "../../llm/textTokens.ts";
 
@@ -10,23 +11,23 @@ import {type NextPromptSource, useNextPrompt} from "./useNextPrompt.ts";
  */
 export const ContextFitBanner = ({prompt, onSummarize}: {prompt: NextPromptSource; onSummarize: () => void}) => {
     const {size, fit, contextWindow} = useNextPrompt(prompt);
+    const {t} = useTranslation();
     if (!fit || contextWindow === undefined || fit.state === "fits") {
         return null;
     }
+    const tokens = {used: formatTokens(size.total), total: formatTokens(contextWindow)};
     return (
         <Alert
             severity={fit.state === "over" ? "error" : "warning"}
             square
             action={
                 <Button color="inherit" size="small" onClick={onSummarize} data-testid="banner-summarize">
-                    Summarize
+                    {t("conversation.context.summarize")}
                 </Button>
             }
             data-testid="context-fit-banner"
         >
-            {fit.state === "over"
-                ? `The conversation no longer fits the model's context, about ${formatTokens(size.total)} of ${formatTokens(contextWindow)} tokens. Summarize older messages to go on.`
-                : `The conversation is close to filling the model's context, about ${formatTokens(size.total)} of ${formatTokens(contextWindow)} tokens. Summarize older messages before it stops fitting.`}
+            {fit.state === "over" ? t("conversation.context.over", tokens) : t("conversation.context.near", tokens)}
         </Alert>
     );
 };

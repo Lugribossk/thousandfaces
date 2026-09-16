@@ -1,4 +1,5 @@
 import {Button, Typography} from "@mui/material";
+import {useTranslation} from "react-i18next";
 
 import {useDb} from "../../db/useDb.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
@@ -10,28 +11,31 @@ import {ModelProfileCard} from "./ModelProfileCard.tsx";
 /** The settings category for the defaults a conversation copies from the profile matching its model. */
 export const ModelProfilesSection = () => {
     const db = useDb("modelProfile");
+    const {t} = useTranslation();
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll().orderBy("createdAt"));
 
     const addProfile = () => {
-        db.run(db.query.insertInto("modelProfile").values({name: "New profile", pattern: "*", roleplayPrompt: ""}));
+        db.run(
+            db.query
+                .insertInto("modelProfile")
+                .values({name: t("settings.profiles.newName"), pattern: "*", roleplayPrompt: ""})
+        );
     };
 
     return (
         <>
-            <PageHeader title="Model profiles" variant="h3">
+            <PageHeader title={t("settings.profiles.title")} variant="h3">
                 <Button
                     variant="outlined"
                     startIcon={<PlusIcon />}
                     onClick={addProfile}
                     data-testid="add-model-profile"
                 >
-                    Add
+                    {t("common.add")}
                 </Button>
             </PageHeader>
             <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="model-profile-list">
-                <Typography color="text.secondary">
-                    Default prompts and sampling for a model family, matched on the model id when a conversation starts.
-                </Typography>
+                <Typography color="text.secondary">{t("settings.profiles.intro")}</Typography>
                 {profiles.map(profile => (
                     <ModelProfileCard key={profile.id} profile={profile} />
                 ))}

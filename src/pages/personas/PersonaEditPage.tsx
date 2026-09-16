@@ -1,5 +1,6 @@
 import {Alert, Button, DialogActions, DialogContent, MenuItem, Stack, Typography} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
 import {useDb} from "../../db/useDb.ts";
@@ -20,6 +21,7 @@ export const PersonaEditPage = () => {
     const db = useDb("conversation", "image", "persona");
     const [, navigate] = useLocation();
     const [pickingImage, setPickingImage] = useState(false);
+    const {t} = useTranslation();
 
     const persona = personaId
         ? db.findUnique(db.query.selectFrom("persona").selectAll().where("id", "=", personaId))
@@ -44,7 +46,7 @@ export const PersonaEditPage = () => {
             description: persona?.description ?? "",
             avatarImageId: originalImageId
         },
-        validate: {name: value => !value.trim() && "A name is required."},
+        validate: {name: value => !value.trim() && t("common.nameRequired")},
         onSubmit: ({name, description, avatarImageId}) => {
             const values = {name: name.trim(), description, avatarImageId};
             if (!persona) {
@@ -63,7 +65,10 @@ export const PersonaEditPage = () => {
     const pickImage = async () => {
         setPickingImage(true);
         try {
-            const file = await window.files.openFile({title: "Choose an image", filters: imageFileFilters});
+            const file = await window.files.openFile({
+                title: t("common.chooseImageDialogTitle"),
+                filters: imageFileFilters
+            });
             if (file) {
                 form.setValues({avatarImageId: storeImageFile(db, file.name, file.data)});
                 // Images picked but replaced before saving are never used by anything.
@@ -107,10 +112,10 @@ export const PersonaEditPage = () => {
         <Stack sx={{flexGrow: 1, minHeight: 0}} data-testid="persona-page">
             <PageHeader
                 backTo={backTo}
-                backDisabledReason={form.dirty ? "Save or cancel the changes first" : undefined}
+                backDisabledReason={form.dirty ? t("common.saveOrCancelFirst") : undefined}
                 title={
                     <Typography variant="h3" sx={{flexGrow: 1}}>
-                        {persona ? "Edit persona" : "New persona"}
+                        {persona ? t("persona.editTitle") : t("persona.newTitle")}
                     </Typography>
                 }
             >
@@ -121,36 +126,40 @@ export const PersonaEditPage = () => {
                             disabled={isLastPersona}
                             data-testid="delete-persona"
                         >
-                            {isLastPersona ? "Delete persona (the last one cannot be deleted)" : "Delete persona"}
+                            {isLastPersona ? t("persona.deleteLast") : t("persona.deletePersona")}
                         </MenuItem>
                     </DropdownButton>
                 )}
                 <Button variant="text" onClick={cancel} disabled={form.submitting}>
-                    Cancel
+                    {t("common.cancel")}
                 </Button>
                 <Button variant="contained" data-testid="persona-save" {...form.submitButton}>
-                    {persona ? "Save" : "Create"}
+                    {persona ? t("common.save") : t("common.create")}
                 </Button>
             </PageHeader>
             {persona && confirmingDelete && (
                 <DialogWithClose
-                    title={`Delete ${persona.name}`}
+                    title={t("persona.delete.title", {name: persona.name})}
                     onClose={() => setConfirmingDelete(false)}
                     testId="delete-persona-dialog"
                 >
                     <DialogContent>
-                        <Typography gutterBottom>This permanently deletes the persona and its image.</Typography>
+                        <Typography gutterBottom>{t("persona.delete.body")}</Typography>
                         {conversationCount > 0 && (
                             <Typography gutterBottom>
-                                {`The ${conversationCount} ${conversationCount === 1 ? "conversation" : "conversations"} played as ${persona.name} ${conversationCount === 1 ? "keeps" : "keep"} going, with ${persona.name} shown as User.`}
+                                {t("persona.delete.conversations", {
+                                    count: conversationCount,
+                                    name: persona.name,
+                                    fallback: t("persona.fallbackName")
+                                })}
                             </Typography>
                         )}
-                        <Typography>There is no undo.</Typography>
+                        <Typography>{t("common.noUndo")}</Typography>
                     </DialogContent>
                     <DialogActions>
-                        <Button onClick={() => setConfirmingDelete(false)}>Cancel</Button>
+                        <Button onClick={() => setConfirmingDelete(false)}>{t("common.cancel")}</Button>
                         <Button variant="contained" color="error" onClick={remove} data-testid="confirm-delete-persona">
-                            Delete
+                            {t("common.delete")}
                         </Button>
                     </DialogActions>
                 </DialogWithClose>
@@ -166,19 +175,19 @@ export const PersonaEditPage = () => {
                         disabled={form.submitting}
                         data-testid="persona-pick-image"
                     >
-                        Choose image
+                        {t("common.chooseImage")}
                     </Button>
                 </Stack>
                 <TextField
-                    label="Name"
-                    helperText="What {{user}} stands for in the character's text and in your messages."
+                    label={t("common.name")}
+                    helperText={t("persona.nameHelp")}
                     fullWidth
                     testId="persona-name"
                     {...form.field("name")}
                 />
                 <TextField
-                    label="Description"
-                    helperText="Who you are to the model: looks, background, how you relate to the characters. Copied into each new conversation, where it can be adjusted."
+                    label={t("persona.description")}
+                    helperText={t("persona.descriptionHelp")}
                     multiline
                     minRows={3}
                     fullWidth

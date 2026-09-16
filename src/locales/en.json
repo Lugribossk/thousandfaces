@@ -1,5 +1,455 @@
 {
     "app": {
-        "name": "Thousand Faces"
+        "name": "Thousand Faces",
+        "windowTitle": "{{title}} - {{appName}}"
+    },
+    "common": {
+        "add": "Add",
+        "cancel": "Cancel",
+        "chooseImage": "Choose image",
+        "chooseImageDialogTitle": "Choose an image",
+        "clear": "Clear",
+        "close": "Close",
+        "copied": "Copied",
+        "copy": "Copy",
+        "create": "Create",
+        "delete": "Delete",
+        "edit": "Edit",
+        "empty": "Empty",
+        "export": "Export",
+        "import": "Import",
+        "name": "Name",
+        "nameRequired": "A name is required.",
+        "none": "None",
+        "noUndo": "There is no undo.",
+        "save": "Save",
+        "saveOrCancelFirst": "Save or cancel the changes first",
+        "stop": "Stop",
+        "suggest": "Suggest"
+    },
+    "nav": {
+        "characters": "Characters",
+        "conversations": "Conversations",
+        "lorebooks": "Lorebooks",
+        "personas": "Personas",
+        "settings": "Settings"
+    },
+    "message": {
+        "thinking": "Thinking",
+        "thought": "Thought",
+        "remembered_one": "Remembered something",
+        "remembered_other": "Remembered {{count}} things",
+        "rewrite": "Rewrite with direction",
+        "generateReply": "Generate a reply",
+        "regenerate": "Regenerate",
+        "regenerateHint": "{{action}} (right-click or hold a modifier key to stay on this one)",
+        "continue": "Continue"
+    },
+    "suggestion": {
+        "change": "Change",
+        "useThis": "Use this"
+    },
+    "memories": {
+        "title": "What {{name}} remembers",
+        "addedByHand": "Added by hand",
+        "thisConversation": "This conversation",
+        "deletedConversation": "A deleted conversation",
+        "empty": "Nothing yet. The character saves memories during conversations, or add one below.",
+        "notApplying": "On a branch that was swiped away, so it does not apply.",
+        "forget": "Forget",
+        "placeholder": "Something the character should remember"
+    },
+    "characters": {
+        "title": "Characters",
+        "search": "Search characters",
+        "add": "Add character",
+        "new": "New character",
+        "suggest": "Suggest character",
+        "importCards": "Import character cards",
+        "cardFileFilter": "Character cards",
+        "dropHint": "Drop character cards to import",
+        "empty": "No characters yet.",
+        "noMatch": "No characters match."
+    },
+    "character": {
+        "asPersona": "as {{name}}",
+        "facts": {
+            "conversations": "Conversations",
+            "memories": "Memories",
+            "lore": "Lore",
+            "images": "Images"
+        },
+        "fields": {
+            "name": "Name",
+            "subtitle": "Subtitle",
+            "subtitleHelp": "A tagline or scenario name shown under the name. Only for you, the model never sees it.",
+            "prompt": "Prompt",
+            "promptHelp": "Describes the character. {{char}} and {{user}} stand for the names.",
+            "scenario": "Scenario",
+            "scenarioHelp": "The situation a conversation starts in. Can be changed per conversation.",
+            "examples": "Example dialogue",
+            "examplesHelp": "Shows the model how the character speaks.",
+            "greetings": "Greetings",
+            "greeting_one": "Greeting",
+            "greeting_other": "Greetings",
+            "greetingsHelp": "One is picked to open each conversation. Without any, the user speaks first. A picture that came with an imported greeting is shown along with it.",
+            "images": "Additional images"
+        },
+        "newTitle": "New character",
+        "editTitle": "Edit character",
+        "removeGreeting": "Remove greeting",
+        "addGreeting": "Add greeting",
+        "tokens": "About {{tokens}} tokens.",
+        "tokensLongestGreeting": "Counting only the longest greeting.",
+        "images": {
+            "keyword": "Keyword",
+            "keywordHelp": "What the model picks the image by, e.g. an expression or a place.",
+            "remove": "Remove image",
+            "help": "The model can show one of these with a reply when it fits, picked by keyword.",
+            "add": "Add image",
+            "addDialogTitle": "Add an image"
+        },
+        "exportCard": "Export character card",
+        "exportCardNeedsPng": "Export character card (needs a PNG avatar)",
+        "exportDialogTitle": "Export character card",
+        "exportFileFilter": "Character card",
+        "deleteCharacter": "Delete character",
+        "delete": {
+            "title": "Delete {{name}}",
+            "body": "This permanently deletes {{name}} and everything that belongs to the character:",
+            "conversations_one": "{{count}} conversation with all of its messages",
+            "conversations_other": "{{count}} conversations with all of their messages",
+            "memories_one": "{{count}} memory",
+            "memories_other": "{{count}} memories",
+            "images_one": "{{count}} image, including the avatar and attachments",
+            "images_other": "{{count}} images, including the avatar and attachments",
+            "lorebooksKept": "Lorebooks are kept, since other characters can use them. There is no undo; export the character card first if you may want it back.",
+            "confirm": "Delete everything"
+        },
+        "lore": {
+            "title": "Lore",
+            "empty": "No lore yet. Entries are sent to the model when their keywords come up in the conversation.",
+            "newBookName": "{{name}}'s lore"
+        }
+    },
+    "creator": {
+        "wishHelp": "Optional. Every suggestion will follow it.",
+        "count": "Suggestions",
+        "suggestAgain": "Suggest again",
+        "character": {
+            "title": "Suggest a character",
+            "wish": "What kind of character?",
+            "suggest": "Suggest",
+            "progress": "Writing character {{current}} of {{total}}",
+            "changePlaceholder": "Describe a change to this character"
+        },
+        "scenario": {
+            "title": "Create a scenario",
+            "wish": "What should the scenario be about?",
+            "includeMemories": "Include what {{name}} remembers",
+            "suggest": "Suggest scenarios",
+            "progress": "Writing scenario {{current}} of {{total}}",
+            "changePlaceholder": "Describe a change to this scenario",
+            "opening": "Opening message"
+        }
+    },
+    "persona": {
+        "fallbackName": "User",
+        "add": "Add persona",
+        "intro": "A persona is who you play in a conversation. It has a name and description that is sent to the model.",
+        "noDescription": "No description",
+        "newTitle": "New persona",
+        "editTitle": "Edit persona",
+        "deletePersona": "Delete persona",
+        "deleteLast": "Delete persona (the last one cannot be deleted)",
+        "nameHelp": "What {{user}} stands for in the character's text and in your messages.",
+        "description": "Description",
+        "descriptionHelp": "Who you are to the model: looks, background, how you relate to the characters. Copied into each new conversation, where it can be adjusted.",
+        "delete": {
+            "title": "Delete {{name}}",
+            "body": "This permanently deletes the persona and its image.",
+            "conversations_one": "The {{count}} conversation played as {{name}} keeps going, with {{name}} shown as {{fallback}}.",
+            "conversations_other": "The {{count}} conversations played as {{name}} keep going, with {{name}} shown as {{fallback}}."
+        }
+    },
+    "conversations": {
+        "title": "Conversations",
+        "search": "Search messages",
+        "empty": "No conversations yet.",
+        "noMatch": "No conversations mention that.",
+        "messageCount_one": "{{count}} message",
+        "messageCount_other": "{{count}} messages"
+    },
+    "conversation": {
+        "new": "New conversation",
+        "nameEmpty": "The name cannot be empty.",
+        "prompts": {
+            "system": "System prompt",
+            "immersion": "Immersion prompt"
+        },
+        "activeModel": {
+            "retry": "Retry",
+            "connections": "Connections"
+        },
+        "context": {
+            "summarize": "Summarize",
+            "over": "The conversation no longer fits the model's context, about {{used}} of {{total}} tokens. Summarize older messages to go on.",
+            "near": "The conversation is close to filling the model's context, about {{used}} of {{total}} tokens. Summarize older messages before it stops fitting."
+        },
+        "usage": {
+            "title": "Context usage",
+            "summary": "~{{used}} of {{total}} tokens · {{percent}}%",
+            "systemPrompt": "System prompt",
+            "conversation": "Conversation",
+            "images": "Images",
+            "free": "Free",
+            "summarize": "Summarize older messages"
+        },
+        "menu": {
+            "memories": "Memories",
+            "inspectPrompt": "Inspect prompt"
+        },
+        "rename": {
+            "title": "Rename conversation"
+        },
+        "delete": {
+            "title": "Delete conversation",
+            "body": "Delete \"{{name}}\" with all of its messages? Memories the character saved during it are removed too."
+        },
+        "composer": {
+            "placeholder": "Write a message",
+            "busyElsewhere": "A reply is being generated elsewhere",
+            "removeImage": "Remove the image",
+            "stop": "Stop generating",
+            "sendHint": "Enter to send, shift-enter to insert a new line",
+            "attach": "Attach an image",
+            "dropHint": "Drop the image to attach it",
+            "cannotSeeImages": "The current model cannot see images"
+        },
+        "rewrite": {
+            "placeholder": "e.g. \"more terse\", \"he refuses first\" - empty for a different approach",
+            "banner": "Rewriting {{name}}'s reply. Describe the change and send, or send empty for a different approach. Esc cancels."
+        },
+        "snippets": {
+            "asWritten": "As written"
+        },
+        "inspector": {
+            "title": "Next prompt",
+            "ratioDefault": "estimated at {{ratio}} characters per token",
+            "ratioMeasured": "estimated at {{ratio}} characters per token as measured on this model",
+            "sizeOfWindow": "About {{used}} of {{total}} tokens, {{ratio}}.",
+            "size": "About {{used}} tokens, {{ratio}}.",
+            "withImage": "With an image, about {{tokens}} tokens.",
+            "tools_one": "Tool",
+            "tools_other": "Tools ({{count}})"
+        },
+        "editPrompt": {
+            "title": "Edit prompt",
+            "prompt": "Prompt",
+            "promptHelp": "The system prompt as it was put together when the conversation started.",
+            "immersionHelp": "Keeps the model in the fiction. Sent last.",
+            "reminder": "Reminder",
+            "reminderHelp": "Goes under the newest message of every reply, the last thing the model reads. Leave empty for none.",
+            "sampling": "Temperature: {{temperature}} · Sampling parameters: {{params}}",
+            "providerDefault": "provider default",
+            "none": "none",
+            "rebuild": "Rebuild",
+            "rebuildHint": "Put the prompts and sampling settings together again from the character, the persona and the {{source}} as they are now. Changes made when the conversation started are lost.",
+            "profileSource": "{{name}} profile",
+            "activeModelSource": "active model"
+        },
+        "summarize": {
+            "title": "Summarize older messages",
+            "divider": "Summarized up to here, the model reads the messages below in full",
+            "nothingNew": "Nothing new to summarize: the newest messages stay as they are, and the current summary covers the rest.",
+            "nothingYet": "Nothing to summarize yet: the conversation is short enough to send in full.",
+            "plan": "Folds {{older}}{{andCurrent}} into a new summary, and keeps the newest {{kept}} as they are. The messages stay here; only the model reads the summary instead.",
+            "olderMessages_one": "{{count}} older message",
+            "olderMessages_other": "{{count}} older messages",
+            "andCurrent": " and the current summary",
+            "current": "Current summary",
+            "removeCurrent": "Remove, and send the messages in full again",
+            "draftPlaceholder": "The summary appears here as it is written",
+            "reviewHint": "Read it over and fix what the model got wrong before saving.",
+            "again": "Again"
+        },
+        "start": {
+            "subtitle": "Changes to prompts only apply to this conversation.",
+            "start": "Start",
+            "defaultName": "Conversation {{number}}",
+            "noProfile": "No profile",
+            "model": "Model",
+            "fromProfile": "From the {{name}} profile.",
+            "noProfileMatched": "No model profile matched.",
+            "immersionHelp": "Keeps the model in the fiction.",
+            "writingRules": "Writing rules",
+            "character": "Character",
+            "characterPrompt": "Character prompt",
+            "suggestScenario": "Suggest scenario",
+            "greeting": "Greeting",
+            "greetingHelp": "Opens the conversation as the character. Leave empty to speak first.",
+            "withoutPicture": "Start without the picture",
+            "persona": "Persona",
+            "personaDescription": "Persona description"
+        }
+    },
+    "lorebooks": {
+        "add": "Add lorebook",
+        "new": "New lorebook",
+        "import": "Import lorebook",
+        "importMany": "Import lorebooks",
+        "importDialogTitle": "Import a lorebook",
+        "fileFilter": "Lorebooks",
+        "dropHint": "Drop lorebooks to import",
+        "intro": "A lorebook is a set of facts about the world, each with keywords. When a keyword comes up in a conversation, the fact is sent to the model along with the messages. A lorebook can be used by multiple characters.",
+        "empty": "No lorebooks yet.",
+        "entryCount_one": "{{count}} entry",
+        "entryCount_other": "{{count}} entries",
+        "noCharacters": "No characters",
+        "notUsed": "Not used by any character",
+        "usedBy": "Used by {{names}}",
+        "openPage": "Open lorebook page",
+        "removeFromCharacter": "Remove from character",
+        "deleteLorebook": "Delete lorebook",
+        "addExisting": "Add {{name}}",
+        "delete": {
+            "title": "Delete {{name}}",
+            "body_one": "This permanently deletes the lorebook and its {{count}} entry.",
+            "body_other": "This permanently deletes the lorebook and its {{count}} entries.",
+            "usedBy": "It is used by {{names}}, whose conversations will no longer get its facts."
+        },
+        "entry": {
+            "title": "Title",
+            "always": "Always",
+            "enabled": "Enabled",
+            "disabled": "Disabled",
+            "delete": "Delete entry",
+            "keywords": "Keywords",
+            "secondaryKeywords": "Secondary keywords",
+            "noKeywords": "No keywords",
+            "logic": {
+                "and_any": "and any of",
+                "and_all": "and all of",
+                "not_any": "and none of",
+                "not_all": "and not all of"
+            },
+            "content": "Content",
+            "contentHelp": "Sent when a keyword appears in the recent messages, or always when so marked. {{char}} and {{user}} stand for the names.",
+            "search": "Search entries",
+            "noMatch": "No entries match.",
+            "untitled": "Untitled entry",
+            "add": "Add entry"
+        }
+    },
+    "settings": {
+        "categories": {
+            "connections": "Connections",
+            "language": "Language",
+            "model-profiles": "Model profiles",
+            "themes": "Themes"
+        },
+        "connections": {
+            "title": "Connections",
+            "add": "Add connection",
+            "intro": "Connections to an LLM that will generate responses for characters. Can be either one that runs locally or one that is hosted by a commercial service.",
+            "activate": "Use this connection for conversations",
+            "delete": "Delete connection",
+            "serverUrl": "Server URL",
+            "model": "Model",
+            "modelPickerPlaceholder": "Pick a model or type its id",
+            "serverModel": "Whatever the server has loaded",
+            "apiKey": "API key",
+            "thinking": "Let the model think before replying",
+            "vision": "The model can see images"
+        },
+        "profiles": {
+            "title": "Model profiles",
+            "intro": "Default prompts and sampling for a model family, matched on the model id when a conversation starts.",
+            "newName": "New profile",
+            "delete": "Delete profile",
+            "pattern": "Model id pattern",
+            "patternHelp": "Case-insensitive, * matches anything. The longest matching pattern wins.",
+            "roleplayPrompt": "Roleplay prompt",
+            "roleplayPromptHelp": "The roleplay framing that starts the system prompt of each new conversation.",
+            "immersionPromptHelp": "Keeps the model in the fiction, sent last to each conversation and to the character and scenario creators.",
+            "temperature": "Temperature",
+            "temperatureHelp": "Leave empty for the provider's default.",
+            "samplingParams": "Sampling parameters",
+            "samplingParamsHelp": "JSON passed through to OpenAI-compatible servers, e.g. {\"top_k\": 64}."
+        },
+        "themes": {
+            "title": "Themes",
+            "theme": "Theme",
+            "importDialogTitle": "Import a theme",
+            "exportDialogTitle": "Export the theme",
+            "fileFilter": "Theme files",
+            "builtinConflict": "\"{{name}}\" is a built-in theme. Give the file another name.",
+            "importHint": "Import a theme from a JSON file, replacing one of the same name",
+            "exportHint": "Save the theme as a JSON file, to change and import under another name",
+            "builtinNoDelete": "Built-in themes cannot be deleted",
+            "delete": "Delete the theme",
+            "intro": "A theme is a JSON file that describes the colors and font to use. In the themes folder next to the app there is a theme.schema.json file, which an editor can use to ensure the structure is correct. See sepia.json in the same folder for an example."
+        },
+        "language": {
+            "title": "Language",
+            "keys": "Translation keys"
+        }
+    },
+    "setup": {
+        "welcome": "Welcome to {{appName}}",
+        "connectTitle": "Connect to a model",
+        "intro": "In {{appName}} you chat with characters that are written by an AI model. The app does not come with a model of its own. It can use one that runs on your computer, or an online service you have an API key for.",
+        "pickOne": "Pick one below to get started. You can add more connections later in the settings.",
+        "addAnother": "Pick where the model runs. The new connection is added next to the existing ones.",
+        "groups": {
+            "local": "Run a model on this machine",
+            "hosted": "Use a hosted model",
+            "other": "Other"
+        },
+        "providers": {
+            "llamacpp": "A llama.cpp server that is already running, here or on your network.",
+            "koboldcpp": "A KoboldCpp server that is already running, here or on your network.",
+            "compatible": "Any other service or server with an OpenAI-compatible chat completions API.",
+            "faux": "Try the app without a model. Characters answer with fixed text."
+        },
+        "runningAt": "{{label}} at {{url}}",
+        "runningNow": "Running now: {{models}}",
+        "guide": {
+            "title": "Help me set up llama.cpp",
+            "subtitle": "Install it and start a model that fits your graphics card, step by step."
+        },
+        "nameRequired": "Give the connection a name.",
+        "urlRequired": "Enter the server URL.",
+        "modelRequired": "Pick a model.",
+        "apiKeyRequired": "Enter the API key.",
+        "compatibleUrlHint": "The URL the service documents for OpenAI clients, usually ending in /v1, like https://api.example.com/v1 or http://localhost:11434/v1 for Ollama.",
+        "modelPlaceholder": "The model name the service expects",
+        "pickModel": "Pick a model",
+        "apiKeyNote": "A {{subscription}} subscription does not include API access and cannot be used here. The key comes from a developer account at <link>{{console}}</link>, where usage is billed separately.",
+        "apiKeyOptional": "API key, if the server wants one",
+        "addAnyway": "Add anyway",
+        "testAndAdd": "Test and add",
+        "check": "Check",
+        "probing": "Looking…",
+        "notReachable": "Not reachable",
+        "contextSize": "{{kiloTokens}}k tokens of context",
+        "modelList_one": "{{count}} model: {{names}}",
+        "modelList_other": "{{count}} models: {{names}}",
+        "llamacpp": {
+            "title": "Set up llama.cpp",
+            "intro": "llama.cpp runs the model on your own computer. It is free and nothing you write leaves the machine. You need a graphics card with at least 6 GB of memory, and the model download is several gigabytes.",
+            "install": "Install llama.cpp",
+            "openPowershell": "Open PowerShell and paste this command.",
+            "openTerminal": "Open a terminal and paste this command.",
+            "installBody": "It installs the version that matches your graphics card. Read more about llama.cpp at <link>llama.app</link>.",
+            "serve": "Start it with a model",
+            "serveBody": "Bigger models are better at writing dialogue but need more graphics memory. Pick how much your card has to get a command that downloads a model that fits it, and starts the server. On a Mac, use the amount of unified memory. If you don't have a graphics card then a hosted model is the better choice.",
+            "graphicsMemory": "Graphics memory",
+            "pickSize": "Pick a size",
+            "connect": "Connect",
+            "waiting": "Waiting for the server to start. Keep the terminal open, a button appears here when the server is ready.",
+            "running": "{{models}} is running at {{url}}.",
+            "copyCommand": "Copy command"
+        }
     }
 }

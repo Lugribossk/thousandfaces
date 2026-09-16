@@ -1,4 +1,5 @@
 import {List, ListItemButton, ListItemIcon, ListItemText} from "@mui/material";
+import {useTranslation} from "react-i18next";
 import {Redirect, useParams} from "wouter";
 
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
@@ -13,17 +14,18 @@ import {ModelProfilesSection} from "./ModelProfilesSection.tsx";
 /** Where /settings without a category lands, and where an unknown one is sent. */
 const defaultCategory = "connections";
 
-/** The categories in sidebar order. Each renders its own header with the actions belonging to it. */
+/** The categories in sidebar order, named by their id. Each renders its own header with the actions belonging to it. */
 const categories = [
-    {id: defaultCategory, name: "Connections", icon: <PlugIcon />, Content: ConnectionsSection},
-    {id: "language", name: "Language", icon: <LanguagesIcon />, Content: LanguageSection},
-    {id: "model-profiles", name: "Model profiles", icon: <SlidersHorizontalIcon />, Content: ModelProfilesSection},
-    {id: "themes", name: "Themes", icon: <PaletteIcon />, Content: ThemesSection}
-];
+    {id: defaultCategory, icon: <PlugIcon />, Content: ConnectionsSection},
+    {id: "language", icon: <LanguagesIcon />, Content: LanguageSection},
+    {id: "model-profiles", icon: <SlidersHorizontalIcon />, Content: ModelProfilesSection},
+    {id: "themes", icon: <PaletteIcon />, Content: ThemesSection}
+] as const;
 
 /** Everything that is configured: a sidebar of categories beside the selected one. */
 export const SettingsPage = () => {
     const {category} = useParams<{category: string}>();
+    const {t} = useTranslation();
     const active = categories.find(entry => entry.id === category);
 
     if (!active) {
@@ -32,7 +34,7 @@ export const SettingsPage = () => {
 
     return (
         <SidebarLayout
-            title="Settings"
+            title={t("nav.settings")}
             backTo="/"
             sidebarTestId="settings-sidebar"
             sidebar={
@@ -47,7 +49,10 @@ export const SettingsPage = () => {
                                 data-testid={`settings-${entry.id}`}
                             >
                                 <ListItemIcon sx={{minWidth: 36}}>{entry.icon}</ListItemIcon>
-                                <ListItemText primary={entry.name} slotProps={{primary: {noWrap: true}}} />
+                                <ListItemText
+                                    primary={t(`settings.categories.${entry.id}`)}
+                                    slotProps={{primary: {noWrap: true}}}
+                                />
                             </ListItemButton>
                         ))}
                     </List>

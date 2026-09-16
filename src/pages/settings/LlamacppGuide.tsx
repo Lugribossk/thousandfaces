@@ -1,5 +1,6 @@
 import {Alert, Button, IconButton, Link, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
 import {Fragment, type ReactNode, useEffect, useState} from "react";
+import {Trans, useTranslation} from "react-i18next";
 
 import {llamacppServer} from "../../llm/llamacpp.ts";
 import {currentPlatform, installCommand, type ModelTier, modelTiers, serveCommand} from "../../llm/llamacppSetup.ts";
@@ -25,6 +26,7 @@ export const LlamacppGuide = ({
     const [tierId, setTierId] = useState<string>("");
     const tier: ModelTier | undefined = modelTiers.find(candidate => candidate.id === tierId);
     const found = useServerWatch();
+    const {t} = useTranslation();
 
     return (
         <Stack spacing={2} data-testid="llamacpp-guide">
@@ -34,34 +36,28 @@ export const LlamacppGuide = ({
                 sx={{alignSelf: "flex-start"}}
                 data-testid="setup-back"
             >
-                Set up llama.cpp
+                {t("setup.llamacpp.title")}
             </Button>
-            <Typography color="text.secondary">
-                llama.cpp runs the model on your own computer. It is free and nothing you write leaves the machine. You
-                need a graphics card with at least 6 GB of memory, and the model download is several gigabytes.
-            </Typography>
+            <Typography color="text.secondary">{t("setup.llamacpp.intro")}</Typography>
 
-            <Step number={1} title="Install llama.cpp">
+            <Step number={1} title={t("setup.llamacpp.install")}>
                 <Typography color="text.secondary">
                     {currentPlatform() === "windows"
-                        ? "Open PowerShell and paste this command. "
-                        : "Open a terminal and paste this command. "}
-                    It installs the version that matches your graphics card. Read more about llama.cpp at{" "}
-                    <Link href="https://llama.app">llama.app</Link>.
+                        ? t("setup.llamacpp.openPowershell")
+                        : t("setup.llamacpp.openTerminal")}{" "}
+                    <Trans
+                        i18nKey="setup.llamacpp.installBody"
+                        components={{link: <Link href="https://llama.app" />}}
+                    />
                 </Typography>
                 <Command text={installCommand(currentPlatform())} testId="install-command" />
             </Step>
 
-            <Step number={2} title="Start it with a model">
-                <Typography color="text.secondary">
-                    Bigger models are better at writing dialogue but need more graphics memory. Pick how much your card
-                    has to get a command that downloads a model that fits it, and starts the server. On a Mac, use the
-                    amount of unified memory. If you don't have a graphics card then a hosted model is the better
-                    choice.
-                </Typography>
+            <Step number={2} title={t("setup.llamacpp.serve")}>
+                <Typography color="text.secondary">{t("setup.llamacpp.serveBody")}</Typography>
                 <Select
-                    label="Graphics memory"
-                    placeholder="Pick a size"
+                    label={t("setup.llamacpp.graphicsMemory")}
+                    placeholder={t("setup.llamacpp.pickSize")}
                     value={tierId}
                     onChange={setTierId}
                     testId="model-tier"
@@ -81,11 +77,10 @@ export const LlamacppGuide = ({
                 )}
             </Step>
 
-            <Step number={3} title="Connect">
+            <Step number={3} title={t("setup.llamacpp.connect")}>
                 {!found && (
                     <Typography color="text.secondary" data-testid="server-watch">
-                        Waiting for the server to start. Keep the terminal open, a button appears here when the server
-                        is ready.
+                        {t("setup.llamacpp.waiting")}
                     </Typography>
                 )}
                 {found && (
@@ -98,12 +93,15 @@ export const LlamacppGuide = ({
                                 onClick={() => onFound(found.url)}
                                 data-testid="use-server"
                             >
-                                Connect
+                                {t("setup.llamacpp.connect")}
                             </Button>
                         }
                         data-testid="server-watch"
                     >
-                        {`${found.models.map(model => model.alias ?? model.id).join(", ")} is running at ${found.url}.`}
+                        {t("setup.llamacpp.running", {
+                            models: found.models.map(model => model.alias ?? model.id).join(", "),
+                            url: found.url
+                        })}
                     </Alert>
                 )}
             </Step>
@@ -121,6 +119,7 @@ const Step = ({number, title, children}: {number: number; title: string; childre
 /** A command line with a button that copies it, since typing it is the one thing that goes wrong. */
 const Command = ({text, testId}: {text: string; testId: string}) => {
     const [copied, setCopied] = useState(false);
+    const {t} = useTranslation();
     useEffect(() => {
         if (!copied) {
             return;
@@ -149,11 +148,11 @@ const Command = ({text, testId}: {text: string; testId: string}) => {
                     </Fragment>
                 ))}
             </Typography>
-            <Tooltip title={copied ? "Copied" : "Copy"}>
+            <Tooltip title={copied ? t("common.copied") : t("common.copy")}>
                 <IconButton
                     size="small"
                     onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}
-                    aria-label="Copy command"
+                    aria-label={t("setup.llamacpp.copyCommand")}
                 >
                     {copied && <CheckIcon fontSize="small" />}
                     {!copied && <CopyIcon fontSize="small" />}

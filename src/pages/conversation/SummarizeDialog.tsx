@@ -1,5 +1,6 @@
 import {Alert, Button, CircularProgress, DialogActions, DialogContent, Stack, Typography} from "@mui/material";
 import {Suspense, useEffect, useRef, useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/useDb.ts";
@@ -25,9 +26,10 @@ type Props = {
  */
 export const SummarizeDialog = (props: Props) => {
     const [dirty, setDirty] = useState(false);
+    const {t} = useTranslation();
     return (
         <DialogWithClose
-            title="Summarize older messages"
+            title={t("conversation.summarize.title")}
             onClose={props.onClose}
             fullWidth
             maxWidth="md"
@@ -51,6 +53,7 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
     } = prompt;
     const db = useDb("summary");
     const llm = useLlm();
+    const {t} = useTranslation();
     const {charsPerToken, contextWindow} = useNextPrompt(prompt);
     const [draft, setDraft] = useState<string | undefined>(undefined);
     const [running, setRunning] = useState(false);
@@ -107,15 +110,13 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
 
     let plan: string;
     if (toSummarize.length === 0) {
-        plan = summary
-            ? "Nothing new to summarize: the newest messages stay as they are, and the current summary covers the rest."
-            : "Nothing to summarize yet: the conversation is short enough to send in full.";
+        plan = summary ? t("conversation.summarize.nothingNew") : t("conversation.summarize.nothingYet");
     } else {
-        plan =
-            `Folds ${toSummarize.length} older ${toSummarize.length === 1 ? "message" : "messages"}` +
-            `${summary ? " and the current summary" : ""} into a new summary, and keeps the newest ${kept.length} ` +
-            `${kept.length === 1 ? "message" : "messages"} as they are. The messages stay here; only the model reads ` +
-            "the summary instead.";
+        plan = t("conversation.summarize.plan", {
+            older: t("conversation.summarize.olderMessages", {count: toSummarize.length}),
+            andCurrent: summary ? t("conversation.summarize.andCurrent") : "",
+            kept: t("conversations.messageCount", {count: kept.length})
+        });
     }
 
     return (
@@ -125,7 +126,7 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
                     {summary && draft === undefined && (
                         <Stack spacing={1}>
                             <Typography variant="caption" color="text.secondary">
-                                Current summary
+                                {t("conversation.summarize.current")}
                             </Typography>
                             <TextField
                                 value={summary.content}
@@ -144,7 +145,7 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
                                 sx={{alignSelf: "flex-start"}}
                                 data-testid="remove-summary"
                             >
-                                Remove, and send the messages in full again
+                                {t("conversation.summarize.removeCurrent")}
                             </Button>
                         </Stack>
                     )}
@@ -154,7 +155,7 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
                             <TextField
                                 value={draft}
                                 onChange={setDraft}
-                                placeholder="The summary appears here as it is written"
+                                placeholder={t("conversation.summarize.draftPlaceholder")}
                                 multiline
                                 minRows={6}
                                 maxRows={20}
@@ -165,7 +166,7 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
                         )}
                         {draft !== undefined && !running && (
                             <Typography variant="caption" color="text.secondary">
-                                Read it over and fix what the model got wrong before saving.
+                                {t("conversation.summarize.reviewHint")}
                             </Typography>
                         )}
                         {error && (
@@ -186,21 +187,21 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
                     sx={{mr: "auto"}}
                     data-testid="run-summarize"
                 >
-                    {draft === undefined ? "Summarize" : "Again"}
+                    {draft === undefined ? t("conversation.context.summarize") : t("conversation.summarize.again")}
                 </Button>
                 {running && (
                     <Button onClick={() => abort.current?.abort()} data-testid="stop-summarize">
-                        Stop
+                        {t("common.stop")}
                     </Button>
                 )}
-                {!running && <Button onClick={onClose}>Cancel</Button>}
+                {!running && <Button onClick={onClose}>{t("common.cancel")}</Button>}
                 <Button
                     variant="contained"
                     onClick={save}
                     disabled={running || (draft?.trim() ?? "") === ""}
                     data-testid="save-summary"
                 >
-                    Save
+                    {t("common.save")}
                 </Button>
             </DialogActions>
         </>

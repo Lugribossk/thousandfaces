@@ -1,5 +1,6 @@
 import {Alert, Box, Button, CircularProgress, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
 import {Suspense, useState} from "react";
+import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
 import {dbNow} from "../../data/timestamps.ts";
@@ -67,6 +68,7 @@ export const NewConversationPage = () => {
 const ActiveModelCaption = () => {
     const db = useDb("modelProfile");
     const active = useActiveModel();
+    const {t} = useTranslation();
     if (!active.connection || !active.modelId) {
         return null;
     }
@@ -74,7 +76,7 @@ const ActiveModelCaption = () => {
 
     return (
         <Typography variant="caption" color="text.secondary" data-testid="active-model">
-            {`${active.connection.name} · ${active.modelId} · ${profile?.name ?? "No profile"}`}
+            {`${active.connection.name} · ${active.modelId} · ${profile?.name ?? t("conversation.start.noProfile")}`}
         </Typography>
     );
 };
@@ -114,6 +116,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
     );
     const llm = useLlm();
     const [, navigate] = useLocation();
+    const {t} = useTranslation();
 
     // Suspends until the active connection has told us which model it serves, since that picks the profile.
     const active = useActiveModel();
@@ -146,7 +149,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
 
     const form = useForm<StartValues>({
         initialValues: {
-            name: `Conversation ${existing + 1}`,
+            name: t("conversation.start.defaultName", {number: existing + 1}),
             systemPrompt: profile?.roleplayPrompt ?? "",
             immersionPrompt: profile?.immersionPrompt ?? "",
             snippetIds: defaultSnippetIds(snippets),
@@ -156,7 +159,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
             examples: character.examples,
             greeting: greetings[0]?.content ?? ""
         },
-        validate: {name: value => value.trim() === "" && "The name cannot be empty."},
+        validate: {name: value => value.trim() === "" && t("conversation.nameEmpty")},
         onSubmit: values => start(values)
     });
     const personaName = personas.find(persona => persona.id === personaId)?.name ?? fallbackUserName;
@@ -255,17 +258,17 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                         }}
                     >
                         <Typography variant="h3" sx={{lineHeight: 1.2}}>
-                            New conversation
+                            {t("conversation.new")}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" sx={{display: "block", lineHeight: 1.2}}>
-                            Changes to prompts only apply to this conversation.
+                            {t("conversation.start.subtitle")}
                         </Typography>
                     </Box>
                 }
             >
                 <ActiveModelCaption />
                 <Button variant="contained" data-testid="start-conversation" {...form.submitButton}>
-                    Start
+                    {t("conversation.start.start")}
                 </Button>
             </PageHeader>
             <ScrollArea padding={2} maxWidth="md" sx={{scrollbarGutter: "stable"}} data-testid="new-conversation-form">
@@ -275,7 +278,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                             severity="error"
                             action={
                                 <Button color="error" size="small" onClick={retry}>
-                                    Retry
+                                    {t("conversation.activeModel.retry")}
                                 </Button>
                             }
                             data-testid="active-model-error"
@@ -283,7 +286,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                             {active.error}
                         </Alert>
                     )}
-                    <TextField label="Name" fullWidth testId="conversation-name" {...form.field("name")} />
+                    <TextField label={t("common.name")} fullWidth testId="conversation-name" {...form.field("name")} />
 
                     {creatingScenario && (
                         <ScenarioCreatorDialog
@@ -303,28 +306,32 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                     )}
 
                     <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
-                        Model
+                        {t("conversation.start.model")}
                     </Typography>
                     <CollapsibleField
-                        label="System prompt"
-                        helperText={profile ? `From the ${profile.name} profile.` : "No model profile matched."}
+                        label={t("conversation.prompts.system")}
+                        helperText={
+                            profile
+                                ? t("conversation.start.fromProfile", {name: profile.name})
+                                : t("conversation.start.noProfileMatched")
+                        }
                         testId="system-prompt"
                         {...form.field("systemPrompt")}
                     />
                     <CollapsibleField
-                        label="Immersion prompt"
-                        helperText="Keeps the model in the fiction."
+                        label={t("conversation.prompts.immersion")}
+                        helperText={t("conversation.start.immersionHelp")}
                         testId="immersion-prompt"
                         {...form.field("immersionPrompt")}
                     />
 
                     <CollapsibleSection
-                        label="Writing rules"
+                        label={t("conversation.start.writingRules")}
                         summary={
                             snippets
                                 .filter(snippet => form.values.snippetIds.includes(snippet.id))
                                 .map(snippet => snippet.name)
-                                .join(", ") || "None"
+                                .join(", ") || t("common.none")
                         }
                         testId="snippets-toggle"
                     >
@@ -337,16 +344,20 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                     </CollapsibleSection>
 
                     <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
-                        Character
+                        {t("conversation.start.character")}
                     </Typography>
                     <CollapsibleField
-                        label="Character prompt"
+                        label={t("conversation.start.characterPrompt")}
                         testId="character-prompt"
                         {...form.field("characterPrompt")}
                     />
-                    <CollapsibleField label="Example dialogue" testId="examples" {...form.field("examples")} />
                     <CollapsibleField
-                        label="Scenario"
+                        label={t("character.fields.examples")}
+                        testId="examples"
+                        {...form.field("examples")}
+                    />
+                    <CollapsibleField
+                        label={t("character.fields.scenario")}
                         testId="scenario"
                         {...form.field("scenario")}
                         expandedAction={
@@ -359,14 +370,14 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                                     sx={{flexShrink: 0}}
                                     data-testid="create-scenario"
                                 >
-                                    Suggest scenario
+                                    {t("conversation.start.suggestScenario")}
                                 </Button>
                             </Stack>
                         }
                     />
                     <CollapsibleField
-                        label="Greeting"
-                        helperText="Opens the conversation as the character. Leave empty to speak first."
+                        label={t("conversation.start.greeting")}
+                        helperText={t("conversation.start.greetingHelp")}
                         action={
                             greetings.length > 1 && (
                                 <Stack direction="row" sx={{alignItems: "center", flexShrink: 0, pr: 0.5}}>
@@ -394,7 +405,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                                         fit="contain"
                                         testId="greeting-image"
                                     />
-                                    <Tooltip title="Start without the picture">
+                                    <Tooltip title={t("conversation.start.withoutPicture")}>
                                         <IconButton
                                             size="small"
                                             onClick={() => setGreetingImageId(null)}
@@ -410,17 +421,17 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                     />
 
                     <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
-                        Persona
+                        {t("conversation.start.persona")}
                     </Typography>
 
                     <CollapsibleField
-                        label="Persona description"
+                        label={t("conversation.start.personaDescription")}
                         testId="persona-description"
                         {...form.field("persona")}
                         expandedAction={
                             <FieldRow>
                                 <Select
-                                    label="Persona"
+                                    label={t("conversation.start.persona")}
                                     value={personaId ?? ""}
                                     onChange={pickPersona}
                                     disabled={form.submitting}
@@ -440,7 +451,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                                     sx={{flexShrink: 0}}
                                     data-testid="personas"
                                 >
-                                    Personas
+                                    {t("nav.personas")}
                                 </Button>
                             </FieldRow>
                         }

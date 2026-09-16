@@ -1,4 +1,5 @@
 import {useDeferredValue, useState} from "react";
+import {useTranslation} from "react-i18next";
 import {useHistoryState} from "wouter/use-browser-location";
 
 import {useDb} from "../../db/useDb.ts";
@@ -23,22 +24,23 @@ export const ConversationsPage = () => {
     // Lets the input keep up with typing while the scan over the messages runs on the previous value.
     const searchText = useDeferredValue(input.trim());
     const searching = searchText !== "";
+    const {t} = useTranslation();
 
     const conversations = findConversations(db, {searchText});
 
     return (
         <LibraryLayout active="conversations">
-            <PageHeader title="Conversations" variant="h3">
+            <PageHeader title={t("conversations.title")} variant="h3">
                 <SearchField
                     value={input}
                     onChange={setInput}
-                    placeholder="Search messages"
+                    placeholder={t("conversations.search")}
                     autoFocus
                     testId="conversation-search"
                 />
             </PageHeader>
-            {conversations.length === 0 && !searching && <EmptyState>No conversations yet.</EmptyState>}
-            {conversations.length === 0 && searching && <EmptyState>No conversations mention that.</EmptyState>}
+            {conversations.length === 0 && !searching && <EmptyState>{t("conversations.empty")}</EmptyState>}
+            {conversations.length === 0 && searching && <EmptyState>{t("conversations.noMatch")}</EmptyState>}
             {conversations.length > 0 && (
                 <ConversationList
                     conversations={conversations}

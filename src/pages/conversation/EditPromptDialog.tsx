@@ -1,5 +1,6 @@
 import {Button, DialogActions, DialogContent, Stack, Tooltip, Typography} from "@mui/material";
 import {Suspense} from "react";
+import {useTranslation} from "react-i18next";
 
 import {useDb} from "../../db/useDb.ts";
 import {useActiveModel} from "../../llm/useActiveModel.ts";
@@ -34,6 +35,7 @@ type EditPromptDialogProps = {
  */
 export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps) => {
     const db = useDb();
+    const {t} = useTranslation();
     const form = useForm<Steering>({
         initialValues: {
             prompt: conversation.prompt,
@@ -61,13 +63,19 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
     const {temperature, samplingParams} = form.values;
 
     return (
-        <DialogWithClose title="Edit prompt" onClose={onClose} fullWidth maxWidth="md" testId="edit-prompt-dialog">
+        <DialogWithClose
+            title={t("conversation.editPrompt.title")}
+            onClose={onClose}
+            fullWidth
+            maxWidth="md"
+            testId="edit-prompt-dialog"
+        >
             <DialogContent>
                 <Stack spacing={2}>
                     <TextField
                         {...form.field("prompt")}
-                        label="Prompt"
-                        helperText="The system prompt as it was put together when the conversation started."
+                        label={t("conversation.editPrompt.prompt")}
+                        helperText={t("conversation.editPrompt.promptHelp")}
                         multiline
                         minRows={8}
                         maxRows={20}
@@ -77,8 +85,8 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
                     />
                     <TextField
                         {...form.field("immersionPrompt")}
-                        label="Immersion prompt"
-                        helperText="Keeps the model in the fiction. Sent last."
+                        label={t("conversation.prompts.immersion")}
+                        helperText={t("conversation.editPrompt.immersionHelp")}
                         multiline
                         minRows={2}
                         maxRows={8}
@@ -87,8 +95,8 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
                     />
                     <TextField
                         {...form.field("reminderPrompt")}
-                        label="Reminder"
-                        helperText="Goes under the newest message of every reply, the last thing the model reads. Leave empty for none."
+                        label={t("conversation.editPrompt.reminder")}
+                        helperText={t("conversation.editPrompt.reminderHelp")}
                         multiline
                         minRows={1}
                         maxRows={6}
@@ -96,7 +104,10 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
                         testId="conversation-reminder-prompt"
                     />
                     <Typography variant="caption" color="text.secondary" data-testid="conversation-sampling">
-                        {`Temperature: ${temperature ?? "provider default"} · Sampling parameters: ${samplingParams ?? "none"}`}
+                        {t("conversation.editPrompt.sampling", {
+                            temperature: temperature ?? t("conversation.editPrompt.providerDefault"),
+                            params: samplingParams ?? t("conversation.editPrompt.none")
+                        })}
                     </Typography>
                 </Stack>
             </DialogContent>
@@ -105,7 +116,7 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
                 <Suspense
                     fallback={
                         <Button variant="text" startIcon={<RefreshCwIcon />} loading sx={{mr: "auto"}}>
-                            Rebuild
+                            {t("conversation.editPrompt.rebuild")}
                         </Button>
                     }
                 >
@@ -116,9 +127,9 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
                         onRebuild={prompts => form.setValues(prompts)}
                     />
                 </Suspense>
-                <Button onClick={onClose}>Cancel</Button>
+                <Button onClick={onClose}>{t("common.cancel")}</Button>
                 <Button variant="contained" {...form.submitButton} data-testid="save-prompt">
-                    Save
+                    {t("common.save")}
                 </Button>
             </DialogActions>
         </DialogWithClose>
@@ -139,6 +150,7 @@ const RebuildButton = ({
 }) => {
     const db = useDb("character", "modelProfile", "persona", "promptSnippet");
     const active = useActiveModel();
+    const {t} = useTranslation();
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll());
     const profile = active.modelNames ? matchModelProfile(profiles, active.modelNames) : undefined;
 
@@ -171,7 +183,11 @@ const RebuildButton = ({
 
     return (
         <Tooltip
-            title={`Put the prompts and sampling settings together again from the character, the persona and the ${profile ? `${profile.name} profile` : "active model"} as they are now. Changes made when the conversation started are lost.`}
+            title={t("conversation.editPrompt.rebuildHint", {
+                source: profile
+                    ? t("conversation.editPrompt.profileSource", {name: profile.name})
+                    : t("conversation.editPrompt.activeModelSource")
+            })}
         >
             <Button
                 variant="text"
@@ -181,7 +197,7 @@ const RebuildButton = ({
                 sx={{mr: "auto"}}
                 data-testid="rebuild-prompt"
             >
-                Rebuild
+                {t("conversation.editPrompt.rebuild")}
             </Button>
         </Tooltip>
     );

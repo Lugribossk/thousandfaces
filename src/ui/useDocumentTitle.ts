@@ -1,13 +1,14 @@
 import {useEffect} from "react";
-
-const appName = "Thousand Faces";
+import {useTranslation} from "react-i18next";
 
 /** Puts the title in the window's title, and thereby the taskbar and Alt-Tab, for as long as the caller is mounted. */
 export const useDocumentTitle = (title: string) => {
+    const {t} = useTranslation();
     useEffect(() => {
-        document.title = title === appName ? appName : `${title} - ${appName}`;
+        const appName = t("app.name");
+        document.title = title === appName ? appName : t("app.windowTitle", {title, appName});
         return () => {
             document.title = appName;
         };
-    }, [title]);
+    }, [title, t]);
 };

@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import {sum} from "es-toolkit";
 import {useRef, useState} from "react";
+import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
 import {type GreetingFields, plainGreetings, replaceGreetings} from "../../characters/greetings.ts";
@@ -29,20 +30,16 @@ import {ImageIcon, ImagePlusIcon, PlusIcon, Trash2Icon} from "../../ui/icons/Ico
 import {sectionAttribute, useActiveSection} from "../../ui/useActiveSection.ts";
 import {CharacterPortrait} from "../CharacterPortrait.tsx";
 
-/** The parts of the form in page order, listed in the sidebar to jump between. Images only exist for saved characters. */
-const sections = [
-    {id: "name", name: "Name"},
-    {id: "prompt", name: "Prompt"},
-    {id: "scenario", name: "Scenario"},
-    {id: "examples", name: "Example dialogue"},
-    {id: "greetings", name: "Greetings"},
-    {id: "images", name: "Additional images"}
-] as const;
-const sectionIds = sections.map(section => section.id);
+/**
+ * The parts of the form in page order, listed in the sidebar to jump between and named by the matching field label.
+ * Images only exist for saved characters.
+ */
+const sectionIds = ["name", "prompt", "scenario", "examples", "greetings", "images"] as const;
 const sectionIdsWithoutImages = sectionIds.filter(id => id !== "images");
+type SectionId = (typeof sectionIds)[number];
 
 /** One part of the form, found by the sidebar. The scroll margin keeps the page padding when jumped to. */
-const Section = ({id, ...props}: StackProps & {id: (typeof sections)[number]["id"]}) => (
+const Section = ({id, ...props}: StackProps & {id: SectionId}) => (
     <Stack spacing={2} {...{[sectionAttribute]: id}} sx={{scrollMarginTop: 16}} {...props} />
 );
 
@@ -53,6 +50,7 @@ const Section = ({id, ...props}: StackProps & {id: (typeof sections)[number]["id
 const CharacterImages = ({characterId}: {characterId: string}) => {
     const db = useDb("characterImage", "image");
     const [adding, setAdding] = useState(false);
+    const {t} = useTranslation();
 
     const images = db.findAll(
         db.query.selectFrom("characterImage").selectAll().where("characterId", "=", characterId).orderBy("createdAt")
@@ -61,7 +59,10 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
     const addImage = async () => {
         setAdding(true);
         try {
-            const file = await window.files.openFile({title: "Add an image", filters: imageFileFilters});
+            const file = await window.files.openFile({
+                title: t("character.images.addDialogTitle"),
+                filters: imageFileFilters
+            });
             if (file) {
                 const imageId = storeImageFile(db, file.name, file.data);
                 // The file name is a usable keyword until the user writes a better one.
@@ -80,20 +81,20 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
     return (
         <Section id="images" spacing={1} data-testid="character-images">
             <Typography variant="caption" color="text.secondary">
-                Additional images
+                {t("character.fields.images")}
             </Typography>
             {images.map(image => (
                 <Stack key={image.id} direction="row" spacing={1} sx={{alignItems: "center"}}>
                     <StoredImage imageId={image.imageId} width={64} height={64} />
                     <TextField
-                        label="Keyword"
-                        helperText="What the model picks the image by, e.g. an expression or a place."
+                        label={t("character.images.keyword")}
+                        helperText={t("character.images.keywordHelp")}
                         value={image.keyword}
                         onChange={keyword => setKeyword(image.id, keyword)}
                         sx={{flexGrow: 1}}
                         testId="character-image-keyword"
                     />
-                    <Tooltip title="Remove image">
+                    <Tooltip title={t("character.images.remove")}>
                         <IconButton onClick={() => remove(image.imageId)} data-testid="character-remove-image">
                             <Trash2Icon />
                         </IconButton>
@@ -101,7 +102,7 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
                 </Stack>
             ))}
             <Typography variant="caption" color="text.secondary">
-                The model can show one of these with a reply when it fits, picked by keyword.
+                {t("character.images.help")}
             </Typography>
             <Button
                 variant="text"
@@ -111,7 +112,7 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
                 sx={{alignSelf: "flex-start"}}
                 data-testid="character-add-image"
             >
-                Add image
+                {t("character.images.add")}
             </Button>
         </Section>
     );
@@ -129,6 +130,7 @@ export const CharacterEditPage = () => {
     const [pickingImage, setPickingImage] = useState(false);
     const formRef = useRef<HTMLDivElement>(null);
     const {active, jumpTo} = useActiveSection(formRef, characterId ? sectionIds : sectionIdsWithoutImages);
+    const {t} = useTranslation();
 
     const character = characterId
         ? db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId))
@@ -155,7 +157,7 @@ export const CharacterEditPage = () => {
             greetings: originalGreetings.length > 0 ? originalGreetings : plainGreetings([""]),
             avatarImageId: originalImageId
         },
-        validate: {name: value => !value.trim() && "A name is required."},
+        validate: {name: value => !value.trim() && t("common.nameRequired")},
         onSubmit: ({name, subtitle, prompt, scenario, examples, greetings, avatarImageId}) => {
             const values = {name: name.trim(), subtitle: subtitle.trim(), prompt, scenario, examples, avatarImageId};
             const kept = greetings
@@ -187,7 +189,7 @@ export const CharacterEditPage = () => {
     });
     const {avatarImageId, greetings} = form.values;
 
-    const sectionTokens: Partial<Record<(typeof sections)[number]["id"], number>> = {
+    const sectionTokens: Partial<Record<SectionId, number>> = {
         prompt: estimateTextTokens(form.values.prompt),
         scenario: estimateTextTokens(form.values.scenario),
         examples: estimateTextTokens(form.values.examples),
@@ -198,7 +200,10 @@ export const CharacterEditPage = () => {
     const pickImage = async () => {
         setPickingImage(true);
         try {
-            const file = await window.files.openFile({title: "Choose an image", filters: imageFileFilters});
+            const file = await window.files.openFile({
+                title: t("common.chooseImageDialogTitle"),
+                filters: imageFileFilters
+            });
             if (file) {
                 form.setValues({avatarImageId: storeImageFile(db, file.name, file.data)});
                 // Images picked but replaced before saving are never used by anything.
@@ -225,53 +230,54 @@ export const CharacterEditPage = () => {
 
     return (
         <SidebarLayout
-            title={character ? character.name : "New character"}
+            title={character ? character.name : t("character.newTitle")}
             backTo={backTo}
-            backDisabledReason={form.dirty ? "Save or cancel the changes first" : undefined}
+            backDisabledReason={form.dirty ? t("common.saveOrCancelFirst") : undefined}
             sidebarTestId="character-edit-sidebar"
             sidebar={
                 <ScrollArea padding={1} spacing={1}>
                     <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
-                        {sections
-                            .filter(section => character !== undefined || section.id !== "images")
-                            .map(section => {
-                                const tokens = sectionTokens[section.id];
-                                return (
-                                    <ListItemButton
-                                        key={section.id}
-                                        onClick={() => jumpTo(section.id)}
-                                        selected={section.id === active}
-                                        sx={{borderRadius: 1}}
-                                        data-testid={`section-${section.id}`}
-                                    >
-                                        <ListItemText primary={section.name} slotProps={{primary: {noWrap: true}}} />
-                                        {tokens !== undefined && tokens > 0 && (
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                                sx={{fontVariantNumeric: "tabular-nums"}}
-                                            >
-                                                {`~${formatTokens(tokens)}`}
-                                            </Typography>
-                                        )}
-                                    </ListItemButton>
-                                );
-                            })}
+                        {(character ? sectionIds : sectionIdsWithoutImages).map(id => {
+                            const tokens = sectionTokens[id];
+                            return (
+                                <ListItemButton
+                                    key={id}
+                                    onClick={() => jumpTo(id)}
+                                    selected={id === active}
+                                    sx={{borderRadius: 1}}
+                                    data-testid={`section-${id}`}
+                                >
+                                    <ListItemText
+                                        primary={t(`character.fields.${id}`)}
+                                        slotProps={{primary: {noWrap: true}}}
+                                    />
+                                    {tokens !== undefined && tokens > 0 && (
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            sx={{fontVariantNumeric: "tabular-nums"}}
+                                        >
+                                            {`~${formatTokens(tokens)}`}
+                                        </Typography>
+                                    )}
+                                </ListItemButton>
+                            );
+                        })}
                     </List>
                     <Divider />
                     <Typography variant="caption" color="text.secondary" sx={{px: 1}} data-testid="character-tokens">
-                        {`About ${formatTokens(totalTokens)} tokens.`}
-                        {greetings.length > 1 && " Counting only the longest greeting."}
+                        {t("character.tokens", {tokens: formatTokens(totalTokens)})}
+                        {greetings.length > 1 && ` ${t("character.tokensLongestGreeting")}`}
                     </Typography>
                 </ScrollArea>
             }
         >
-            <PageHeader title={character ? "Edit character" : "New character"} variant="h3">
+            <PageHeader title={character ? t("character.editTitle") : t("character.newTitle")} variant="h3">
                 <Button variant="text" onClick={cancel} disabled={form.submitting}>
-                    Cancel
+                    {t("common.cancel")}
                 </Button>
                 <Button variant="contained" data-testid="character-save" {...form.submitButton}>
-                    {character ? "Save" : "Create"}
+                    {character ? t("common.save") : t("common.create")}
                 </Button>
             </PageHeader>
             <ScrollArea ref={formRef} spacing={2} padding={2} maxWidth="md" data-testid="character-form">
@@ -291,13 +297,18 @@ export const CharacterEditPage = () => {
                             disabled={form.submitting}
                             data-testid="character-pick-image"
                         >
-                            Choose image
+                            {t("common.chooseImage")}
                         </Button>
                     </Stack>
-                    <TextField label="Name" fullWidth testId="character-name" {...form.field("name")} />
                     <TextField
-                        label="Subtitle"
-                        helperText="A tagline or scenario name shown under the name. Only for you, the model never sees it."
+                        label={t("character.fields.name")}
+                        fullWidth
+                        testId="character-name"
+                        {...form.field("name")}
+                    />
+                    <TextField
+                        label={t("character.fields.subtitle")}
+                        helperText={t("character.fields.subtitleHelp")}
                         fullWidth
                         testId="character-subtitle"
                         {...form.field("subtitle")}
@@ -306,8 +317,8 @@ export const CharacterEditPage = () => {
                 {/* No maxRows anywhere: a field scrolling inside the page would take the wheel from the page. */}
                 <Section id="prompt">
                     <TextField
-                        label="Prompt"
-                        helperText="Describes the character. {{char}} and {{user}} stand for the names."
+                        label={t("character.fields.prompt")}
+                        helperText={t("character.fields.promptHelp")}
                         multiline
                         minRows={3}
                         fullWidth
@@ -317,8 +328,8 @@ export const CharacterEditPage = () => {
                 </Section>
                 <Section id="scenario">
                     <TextField
-                        label="Scenario"
-                        helperText="The situation a conversation starts in. Can be changed per conversation."
+                        label={t("character.fields.scenario")}
+                        helperText={t("character.fields.scenarioHelp")}
                         multiline
                         minRows={2}
                         fullWidth
@@ -328,8 +339,8 @@ export const CharacterEditPage = () => {
                 </Section>
                 <Section id="examples">
                     <TextField
-                        label="Example dialogue"
-                        helperText="Shows the model how the character speaks."
+                        label={t("character.fields.examples")}
+                        helperText={t("character.fields.examplesHelp")}
                         multiline
                         minRows={2}
                         fullWidth
@@ -339,7 +350,7 @@ export const CharacterEditPage = () => {
                 </Section>
                 <Section id="greetings">
                     <Typography variant="caption" color="text.secondary">
-                        Greetings
+                        {t("character.fields.greetings")}
                     </Typography>
                     {greetings.map((greeting, index) => (
                         // Index keys are fine since the list is only edited in place.
@@ -358,7 +369,7 @@ export const CharacterEditPage = () => {
                                 sx={{flexGrow: 1}}
                                 testId={`character-greeting-${index}`}
                             />
-                            <Tooltip title="Remove greeting">
+                            <Tooltip title={t("character.removeGreeting")}>
                                 <span>
                                     <IconButton
                                         onClick={() => removeGreeting(index)}
@@ -372,8 +383,7 @@ export const CharacterEditPage = () => {
                         </Stack>
                     ))}
                     <Typography variant="caption" color="text.secondary">
-                        One is picked to open each conversation. Without any, the user speaks first. A picture that came
-                        with an imported greeting is shown along with it.
+                        {t("character.fields.greetingsHelp")}
                     </Typography>
                     <Button
                         variant="text"
@@ -383,7 +393,7 @@ export const CharacterEditPage = () => {
                         sx={{alignSelf: "flex-start"}}
                         data-testid="character-add-greeting"
                     >
-                        Add greeting
+                        {t("character.addGreeting")}
                     </Button>
                 </Section>
                 {character && <CharacterImages characterId={character.id} />}

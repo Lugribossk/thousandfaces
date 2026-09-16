@@ -1,5 +1,6 @@
 import {Alert, Button, Divider, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/useDb.ts";
@@ -20,6 +21,7 @@ export const ThemesSection = () => {
     const db = useDb("setting", "theme");
     const [importing, setImporting] = useState(false);
     const [fileError, setFileError] = useState<string | undefined>(undefined);
+    const {t} = useTranslation();
 
     const {themeId} = db.findUnique(db.query.selectFrom("setting").select("themeId"));
     const themes = db.findAll(db.query.selectFrom("theme").selectAll().orderBy("createdAt"));
@@ -48,8 +50,8 @@ export const ThemesSection = () => {
         setFileError(undefined);
         try {
             const file = await window.files.openFile({
-                title: "Import a theme",
-                filters: [{name: "Theme files", extensions: ["json"]}]
+                title: t("settings.themes.importDialogTitle"),
+                filters: [{name: t("settings.themes.fileFilter"), extensions: ["json"]}]
             });
             if (!file) {
                 return;
@@ -57,7 +59,7 @@ export const ThemesSection = () => {
             const {name, ...definition} = parseThemeFile(JSON.parse(new TextDecoder().decode(file.data)));
             const existing = themes.find(theme => theme.name === name);
             if (existing?.builtin === 1) {
-                throw new Error(`"${name}" is a built-in theme. Give the file another name.`);
+                throw new Error(t("settings.themes.builtinConflict", {name}));
             }
             using tx = db.transaction();
             let id: string;
@@ -95,8 +97,8 @@ export const ThemesSection = () => {
         try {
             const file = {$schema: "./theme.schema.json", name: activeTheme.name, ...activeTheme.definition};
             await window.files.saveFile({
-                title: "Export the theme",
-                filters: [{name: "Theme files", extensions: ["json"]}],
+                title: t("settings.themes.exportDialogTitle"),
+                filters: [{name: t("settings.themes.fileFilter"), extensions: ["json"]}],
                 defaultName: `${activeTheme.name.toLowerCase()}.json`,
                 data: new TextEncoder().encode(`${JSON.stringify(file, null, 4)}\n`)
             });
@@ -107,7 +109,7 @@ export const ThemesSection = () => {
 
     return (
         <>
-            <PageHeader title="Themes" variant="h3" />
+            <PageHeader title={t("settings.themes.title")} variant="h3" />
             {fileError && (
                 <Alert severity="error" square onClose={() => setFileError(undefined)} data-testid="theme-file-error">
                     {fileError}
@@ -117,7 +119,7 @@ export const ThemesSection = () => {
                 <Stack spacing={2}>
                     <FieldRow>
                         <Select
-                            label="Theme"
+                            label={t("settings.themes.theme")}
                             value={activeTheme?.id ?? ""}
                             onChange={id =>
                                 db.run(db.query.updateTable("setting").set({themeId: id}).where("id", "=", 1))
@@ -131,7 +133,7 @@ export const ThemesSection = () => {
                                 </MenuItem>
                             ))}
                         </Select>
-                        <Tooltip title="Import a theme from a JSON file, replacing one of the same name">
+                        <Tooltip title={t("settings.themes.importHint")}>
                             <Button
                                 variant="outlined"
                                 startIcon={<UploadIcon />}
@@ -139,22 +141,24 @@ export const ThemesSection = () => {
                                 loading={importing}
                                 data-testid="import-theme"
                             >
-                                Import
+                                {t("common.import")}
                             </Button>
                         </Tooltip>
-                        <Tooltip title="Save the theme as a JSON file, to change and import under another name">
+                        <Tooltip title={t("settings.themes.exportHint")}>
                             <Button
                                 variant="outlined"
                                 startIcon={<DownloadIcon />}
                                 onClick={() => void exportTheme()}
                                 data-testid="export-theme"
                             >
-                                Export
+                                {t("common.export")}
                             </Button>
                         </Tooltip>
                         <Tooltip
                             title={
-                                activeTheme?.builtin === 1 ? "Built-in themes cannot be deleted" : "Delete the theme"
+                                activeTheme?.builtin === 1
+                                    ? t("settings.themes.builtinNoDelete")
+                                    : t("settings.themes.delete")
                             }
                         >
                             <span>
@@ -169,9 +173,7 @@ export const ThemesSection = () => {
                         </Tooltip>
                     </FieldRow>
                     <Typography color="text.secondary" sx={{maxWidth: 720}}>
-                        A theme is a JSON file that describes the colors and font to use. In the themes folder next to
-                        the app there is a theme.schema.json file, which an editor can use to ensure the structure is
-                        correct. See sepia.json in the same folder for an example.
+                        {t("settings.themes.intro")}
                     </Typography>
                 </Stack>
                 <Divider />

@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import type {Selectable} from "kysely";
 import {Fragment, Suspense, useEffect, useRef, useState} from "react";
+import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 import {useHistoryState} from "wouter/use-browser-location";
 
@@ -65,6 +66,7 @@ export const ConversationPage = () => {
         "summary"
     );
     const llm = useLlm();
+    const {t} = useTranslation();
 
     const conversation = db.findUnique(
         db.query
@@ -238,22 +240,22 @@ export const ConversationPage = () => {
                 </Suspense>
                 <DropdownButton icon={<EllipsisVerticalIcon />} align="end" data-testid="conversation-menu">
                     <MenuItem onClick={() => setShowingMemories(true)} data-testid="show-memories">
-                        Memories
+                        {t("conversation.menu.memories")}
                     </MenuItem>
                     <MenuItem onClick={() => setSummarizing(true)} data-testid="summarize">
-                        Summarize older messages
+                        {t("conversation.summarize.title")}
                     </MenuItem>
                     <MenuItem onClick={() => setInspectingPrompt(true)} data-testid="inspect-prompt">
-                        Inspect prompt
+                        {t("conversation.menu.inspectPrompt")}
                     </MenuItem>
                     <MenuItem onClick={() => setEditingPrompt(true)} data-testid="edit-prompt">
-                        Edit prompt
+                        {t("conversation.editPrompt.title")}
                     </MenuItem>
                     <MenuItem onClick={() => setRenaming(true)} data-testid="rename-conversation">
-                        Rename conversation
+                        {t("conversation.rename.title")}
                     </MenuItem>
                     <MenuItem onClick={() => setConfirmingDelete(true)} data-testid="delete-conversation">
-                        Delete conversation
+                        {t("conversation.delete.title")}
                     </MenuItem>
                 </DropdownButton>
             </PageHeader>
@@ -281,24 +283,22 @@ export const ConversationPage = () => {
             )}
             {confirmingDelete && (
                 <DialogWithClose
-                    title="Delete conversation"
+                    title={t("conversation.delete.title")}
                     onClose={() => setConfirmingDelete(false)}
                     testId="delete-conversation-dialog"
                 >
                     <DialogContent>
-                        <Typography>
-                            {`Delete "${conversation.name}" with all of its messages? Memories the character saved during it are removed too.`}
-                        </Typography>
+                        <Typography>{t("conversation.delete.body", {name: conversation.name})}</Typography>
                     </DialogContent>
                     <DialogActions>
-                        <Button onClick={() => setConfirmingDelete(false)}>Cancel</Button>
+                        <Button onClick={() => setConfirmingDelete(false)}>{t("common.cancel")}</Button>
                         <Button
                             variant="contained"
                             color="error"
                             onClick={deleteConversation}
                             data-testid="confirm-delete-conversation"
                         >
-                            Delete
+                            {t("common.delete")}
                         </Button>
                     </DialogActions>
                 </DialogWithClose>
@@ -326,7 +326,7 @@ export const ConversationPage = () => {
                                     <Divider sx={{my: 1}}>
                                         <Chip
                                             icon={<ScrollTextIcon />}
-                                            label="Summarized up to here, the model reads the messages below in full"
+                                            label={t("conversation.summarize.divider")}
                                             size="small"
                                             variant="outlined"
                                             onClick={() => setSummarizing(true)}

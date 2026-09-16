@@ -10,14 +10,14 @@ import {Select} from "../../ui/form/Select.tsx";
 export const LanguageSection = () => {
     const db = useDb("setting");
     // The language in effect, which follows the setting through LanguageFromDb.
-    const {i18n} = useTranslation();
+    const {t, i18n} = useTranslation();
 
     return (
         <>
-            <PageHeader title="Language" variant="h3" />
+            <PageHeader title={t("settings.language.title")} variant="h3" />
             <ScrollArea spacing={2} padding={3}>
                 <Select
-                    label="Language"
+                    label={t("settings.language.title")}
                     value={i18n.language}
                     onChange={code => db.run(db.query.updateTable("setting").set({language: code}).where("id", "=", 1))}
                     sx={{minWidth: 200, alignSelf: "flex-start"}}
@@ -28,7 +28,7 @@ export const LanguageSection = () => {
                             {languageName(code)}
                         </MenuItem>
                     ))}
-                    {import.meta.env.DEV && <MenuItem value="cimode">Translation keys</MenuItem>}
+                    {import.meta.env.DEV && <MenuItem value="cimode">{t("settings.language.keys")}</MenuItem>}
                 </Select>
             </ScrollArea>
         </>

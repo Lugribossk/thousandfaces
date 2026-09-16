@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import {sumBy} from "es-toolkit";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {formatTokens} from "../../llm/textTokens.ts";
 import {summaryPartLabel} from "../../prompt/contextBudget.ts";
@@ -27,6 +28,7 @@ export const ContextUsage = ({prompt, onSummarize}: {prompt: NextPromptSource; o
     const theme = useTheme();
     const {size, fit, contextWindow} = useNextPrompt(prompt);
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+    const {t} = useTranslation();
     if (contextWindow === undefined || fit === undefined) {
         return null;
     }
@@ -35,16 +37,28 @@ export const ContextUsage = ({prompt, onSummarize}: {prompt: NextPromptSource; o
     const summaryTokens = size.parts.find(part => part.label === summaryPartLabel)?.tokens ?? 0;
     const systemTokens = sumBy(size.parts, part => part.tokens) - summaryTokens + size.toolTokens;
     const segments: {label: string; tokens: number; color: string}[] = [
-        {label: "System prompt", tokens: systemTokens, color: theme.palette.primary.dark}
+        {label: t("conversation.usage.systemPrompt"), tokens: systemTokens, color: theme.palette.primary.dark}
     ];
     if (summaryTokens > 0) {
         segments.push({label: summaryPartLabel, tokens: summaryTokens, color: theme.palette.primary.main});
     }
-    segments.push({label: "Conversation", tokens: size.messageTokens, color: theme.palette.primary.light});
+    segments.push({
+        label: t("conversation.usage.conversation"),
+        tokens: size.messageTokens,
+        color: theme.palette.primary.light
+    });
     if (size.imageTokens > 0) {
-        segments.push({label: "Images", tokens: size.imageTokens, color: theme.palette.text.action});
+        segments.push({
+            label: t("conversation.usage.images"),
+            tokens: size.imageTokens,
+            color: theme.palette.text.action
+        });
     }
-    segments.push({label: "Free", tokens: Math.max(0, contextWindow - size.total), color: theme.palette.divider});
+    segments.push({
+        label: t("conversation.usage.free"),
+        tokens: Math.max(0, contextWindow - size.total),
+        color: theme.palette.divider
+    });
 
     return (
         <>
@@ -69,8 +83,12 @@ export const ContextUsage = ({prompt, onSummarize}: {prompt: NextPromptSource; o
             >
                 {/* The popover's paper is the card itself. */}
                 <CardHeader
-                    title="Context usage"
-                    subheader={`~${formatTokens(size.total)} of ${formatTokens(contextWindow)} tokens · ${Math.round(fraction * 100)}%`}
+                    title={t("conversation.usage.title")}
+                    subheader={t("conversation.usage.summary", {
+                        used: formatTokens(size.total),
+                        total: formatTokens(contextWindow),
+                        percent: Math.round(fraction * 100)
+                    })}
                 />
                 <CardContent component={Stack} spacing={1.5}>
                     <Stack direction="row" sx={{height: 8, borderRadius: 1, overflow: "hidden"}}>
@@ -103,7 +121,7 @@ export const ContextUsage = ({prompt, onSummarize}: {prompt: NextPromptSource; o
                             }}
                             data-testid="context-usage-summarize"
                         >
-                            Summarize older messages
+                            {t("conversation.usage.summarize")}
                         </Button>
                     )}
                 </CardContent>

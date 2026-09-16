@@ -1,6 +1,7 @@
 import {Card, CardContent, IconButton, Stack, Tooltip} from "@mui/material";
 import type {Selectable} from "kysely";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import type {ModelProfile} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
@@ -55,6 +56,7 @@ const validSamplingParams = (text: string): string | null | undefined => {
 /** Edits a model profile in place. */
 export const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
     const db = useDb("modelProfile");
+    const {t} = useTranslation();
 
     const update = (values: Partial<Selectable<ModelProfile>>) =>
         db.run(db.query.updateTable("modelProfile").set(values).where("id", "=", profile.id));
@@ -74,7 +76,7 @@ export const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>})
                 title={profile.name}
                 subheader={profile.pattern}
                 action={
-                    <Tooltip title="Delete profile">
+                    <Tooltip title={t("settings.profiles.delete")}>
                         <IconButton
                             onClick={() => db.run(db.query.deleteFrom("modelProfile").where("id", "=", profile.id))}
                             data-testid="delete-model-profile"
@@ -86,17 +88,22 @@ export const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>})
             />
             <CardContent>
                 <Stack spacing={2}>
-                    <TextField label="Name" value={profile.name} onChange={name => update({name})} fullWidth />
                     <TextField
-                        label="Model id pattern"
-                        helperText="Case-insensitive, * matches anything. The longest matching pattern wins."
+                        label={t("common.name")}
+                        value={profile.name}
+                        onChange={name => update({name})}
+                        fullWidth
+                    />
+                    <TextField
+                        label={t("settings.profiles.pattern")}
+                        helperText={t("settings.profiles.patternHelp")}
                         value={profile.pattern}
                         onChange={pattern => update({pattern})}
                         fullWidth
                     />
                     <TextField
-                        label="Roleplay prompt"
-                        helperText="The roleplay framing that starts the system prompt of each new conversation."
+                        label={t("settings.profiles.roleplayPrompt")}
+                        helperText={t("settings.profiles.roleplayPromptHelp")}
                         value={profile.roleplayPrompt}
                         onChange={roleplayPrompt => update({roleplayPrompt})}
                         multiline
@@ -105,8 +112,8 @@ export const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>})
                         fullWidth
                     />
                     <TextField
-                        label="Immersion prompt"
-                        helperText="Keeps the model in the fiction, sent last to each conversation and to the character and scenario creators."
+                        label={t("conversation.prompts.immersion")}
+                        helperText={t("settings.profiles.immersionPromptHelp")}
                         value={profile.immersionPrompt}
                         onChange={immersionPrompt => update({immersionPrompt})}
                         multiline
@@ -115,14 +122,14 @@ export const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>})
                         fullWidth
                     />
                     <TextField
-                        label="Temperature"
-                        helperText="Leave empty for the provider's default."
+                        label={t("settings.profiles.temperature")}
+                        helperText={t("settings.profiles.temperatureHelp")}
                         {...temperature}
                         fullWidth
                     />
                     <TextField
-                        label="Sampling parameters"
-                        helperText='JSON passed through to OpenAI-compatible servers, e.g. {"top_k": 64}.'
+                        label={t("settings.profiles.samplingParams")}
+                        helperText={t("settings.profiles.samplingParamsHelp")}
                         placeholder="{}"
                         {...samplingParams}
                         fullWidth

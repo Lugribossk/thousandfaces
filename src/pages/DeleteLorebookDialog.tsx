@@ -1,4 +1,5 @@
 import {Button, DialogActions, DialogContent, Typography} from "@mui/material";
+import {useTranslation} from "react-i18next";
 
 import {useDb} from "../db/useDb.ts";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
@@ -13,6 +14,7 @@ type DeleteLorebookDialogProps = {
 /** Asks before deleting a lorebook, spelling out what goes with it and who was using it. */
 export const DeleteLorebookDialog = ({lorebook, onDeleted, onClose}: DeleteLorebookDialogProps) => {
     const db = useDb("character", "characterLorebook", "loreEntry", "lorebook");
+    const {t} = useTranslation();
     const {count: entryCount} = db.findUnique(
         db.query
             .selectFrom("loreEntry")
@@ -35,22 +37,26 @@ export const DeleteLorebookDialog = ({lorebook, onDeleted, onClose}: DeleteLoreb
     };
 
     return (
-        <DialogWithClose title={`Delete ${lorebook.name}`} onClose={onClose} testId="delete-lorebook-dialog">
+        <DialogWithClose
+            title={t("lorebooks.delete.title", {name: lorebook.name})}
+            onClose={onClose}
+            testId="delete-lorebook-dialog"
+        >
             <DialogContent>
-                <Typography gutterBottom>
-                    {`This permanently deletes the lorebook and its ${entryCount} ${entryCount === 1 ? "entry" : "entries"}.`}
-                </Typography>
+                <Typography gutterBottom>{t("lorebooks.delete.body", {count: entryCount})}</Typography>
                 {characters.length > 0 && (
                     <Typography gutterBottom>
-                        {`It is used by ${characters.map(character => character.name).join(", ")}, whose conversations will no longer get its facts.`}
+                        {t("lorebooks.delete.usedBy", {
+                            names: characters.map(character => character.name).join(", ")
+                        })}
                     </Typography>
                 )}
-                <Typography>There is no undo.</Typography>
+                <Typography>{t("common.noUndo")}</Typography>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose}>Cancel</Button>
+                <Button onClick={onClose}>{t("common.cancel")}</Button>
                 <Button variant="contained" color="error" onClick={remove} data-testid="confirm-delete-lorebook">
-                    Delete
+                    {t("common.delete")}
                 </Button>
             </DialogActions>
         </DialogWithClose>

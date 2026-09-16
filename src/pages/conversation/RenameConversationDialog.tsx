@@ -1,6 +1,7 @@
 import {Alert, Button, DialogActions, DialogContent, Stack} from "@mui/material";
 import type {Selectable} from "kysely";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
 import type {Message} from "../../db/schema.ts";
@@ -32,9 +33,10 @@ export const RenameConversationDialog = ({
     const llm = useLlm();
     const [suggesting, setSuggesting] = useState(false);
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
+    const {t} = useTranslation();
     const form = useForm({
         initialValues: {name},
-        validate: {name: value => value.trim() === "" && "The name cannot be empty."},
+        validate: {name: value => value.trim() === "" && t("conversation.nameEmpty")},
         onSubmit: values => {
             db.run(
                 db.query.updateTable("conversation").set({name: values.name.trim()}).where("id", "=", conversationId)
@@ -56,10 +58,16 @@ export const RenameConversationDialog = ({
     };
 
     return (
-        <DialogWithClose title="Rename conversation" onClose={onClose} testId="rename-conversation-dialog">
+        <DialogWithClose title={t("conversation.rename.title")} onClose={onClose} testId="rename-conversation-dialog">
             <DialogContent>
                 <Stack spacing={1}>
-                    <TextField {...form.field("name")} label="Name" autoFocus fullWidth testId="conversation-name" />
+                    <TextField
+                        {...form.field("name")}
+                        label={t("common.name")}
+                        autoFocus
+                        fullWidth
+                        testId="conversation-name"
+                    />
                     {suggestError && (
                         <Alert severity="error" onClose={() => setSuggestError(undefined)} data-testid="suggest-error">
                             {suggestError}
@@ -77,11 +85,11 @@ export const RenameConversationDialog = ({
                     sx={{mr: "auto"}}
                     data-testid="suggest-conversation-name"
                 >
-                    Suggest
+                    {t("common.suggest")}
                 </Button>
-                <Button onClick={onClose}>Cancel</Button>
+                <Button onClick={onClose}>{t("common.cancel")}</Button>
                 <Button variant="contained" {...form.submitButton} data-testid="save-conversation-name">
-                    Save
+                    {t("common.save")}
                 </Button>
             </DialogActions>
         </DialogWithClose>

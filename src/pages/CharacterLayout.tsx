@@ -1,5 +1,6 @@
 import {Box, List, ListItem, ListItemButton, ListItemText, Stack, Typography} from "@mui/material";
 import {type ReactNode, useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {useDb} from "../db/useDb.ts";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
@@ -41,53 +42,59 @@ export const CharacterLayout = ({
     backState,
     linkFacts = false,
     children
-}: CharacterLayoutProps) => (
-    <SidebarLayout
-        title={character.name}
-        backTo={backTo}
-        backState={backState}
-        sidebarTestId="portrait-sidebar"
-        sidebar={
-            <ScrollArea spacing={1.5} padding={sidebarPadding} sx={{overflowX: "hidden"}}>
-                <CharacterPortrait
-                    imageId={character.avatarImageId}
-                    name={character.name}
-                    width={portraitWidth}
-                    testId="portrait"
-                />
-                {character.subtitle.trim() !== "" && (
-                    <Typography variant="body2" color="text.secondary">
-                        {character.subtitle}
-                    </Typography>
-                )}
-                <CharacterFacts characterId={character.id} characterName={character.name} link={linkFacts} />
-                {persona && (
-                    <>
-                        {/* Pushes the persona to the bottom of the sidebar while there is room, so the character stands
+}: CharacterLayoutProps) => {
+    const {t} = useTranslation();
+    return (
+        <SidebarLayout
+            title={character.name}
+            backTo={backTo}
+            backState={backState}
+            sidebarTestId="portrait-sidebar"
+            sidebar={
+                <ScrollArea spacing={1.5} padding={sidebarPadding} sx={{overflowX: "hidden"}}>
+                    <CharacterPortrait
+                        imageId={character.avatarImageId}
+                        name={character.name}
+                        width={portraitWidth}
+                        testId="portrait"
+                    />
+                    {character.subtitle.trim() !== "" && (
+                        <Typography variant="body2" color="text.secondary">
+                            {character.subtitle}
+                        </Typography>
+                    )}
+                    <CharacterFacts characterId={character.id} characterName={character.name} link={linkFacts} />
+                    {persona && (
+                        <>
+                            {/* Pushes the persona to the bottom of the sidebar while there is room, so the character stands
                             alone. */}
-                        <Box sx={{flexGrow: 1}} />
-                        <Stack direction="row" spacing={1.5} sx={{alignItems: "center"}} data-testid="persona-row">
-                            <PortraitAvatar imageId={persona.avatarImageId} name={persona.name} />
-                            <Typography variant="body2" color="text.secondary" noWrap>
-                                {`as ${persona.name}`}
-                            </Typography>
-                        </Stack>
-                    </>
-                )}
-            </ScrollArea>
-        }
-    >
-        {children}
-    </SidebarLayout>
-);
+                            <Box sx={{flexGrow: 1}} />
+                            <Stack direction="row" spacing={1.5} sx={{alignItems: "center"}} data-testid="persona-row">
+                                <PortraitAvatar imageId={persona.avatarImageId} name={persona.name} />
+                                <Typography variant="body2" color="text.secondary" noWrap>
+                                    {t("character.asPersona", {name: persona.name})}
+                                </Typography>
+                            </Stack>
+                        </>
+                    )}
+                </ScrollArea>
+            }
+        >
+            {children}
+        </SidebarLayout>
+    );
+};
 
 /** A label with its count, opening what it counts where there is somewhere to go. */
 const FactRow = ({
+    id,
     label,
     count,
     href,
     onClick
 }: {
+    /** Names the row's test id. */
+    id: string;
     label: string;
     count: number;
     href?: string;
@@ -102,7 +109,7 @@ const FactRow = ({
         </>
     );
     const sx = {px: 0.5, borderBottom: 1, borderColor: "divider"};
-    const testId = `fact-${label.toLowerCase()}`;
+    const testId = `fact-${id}`;
     if (href) {
         return (
             <ListItemButton href={href} sx={sx} data-testid={testId}>
@@ -136,6 +143,7 @@ const CharacterFacts = ({
 }) => {
     const db = useDb("characterImage", "characterLorebook", "conversation", "loreEntry", "memory");
     const [showingMemories, setShowingMemories] = useState(false);
+    const {t} = useTranslation();
 
     const {count: conversations} = db.findUnique(
         db.query
@@ -166,10 +174,25 @@ const CharacterFacts = ({
     return (
         <>
             <List dense disablePadding sx={{borderTop: 1, borderColor: "divider"}} data-testid="character-facts">
-                <FactRow label="Conversations" count={conversations} />
-                <FactRow label="Memories" count={memories} onClick={() => setShowingMemories(true)} />
-                <FactRow label="Lore" count={loreEntries} href={link ? `/characters/${characterId}/lore` : undefined} />
-                <FactRow label="Images" count={images} href={link ? `/characters/${characterId}/edit` : undefined} />
+                <FactRow id="conversations" label={t("character.facts.conversations")} count={conversations} />
+                <FactRow
+                    id="memories"
+                    label={t("character.facts.memories")}
+                    count={memories}
+                    onClick={() => setShowingMemories(true)}
+                />
+                <FactRow
+                    id="lore"
+                    label={t("character.facts.lore")}
+                    count={loreEntries}
+                    href={link ? `/characters/${characterId}/lore` : undefined}
+                />
+                <FactRow
+                    id="images"
+                    label={t("character.facts.images")}
+                    count={images}
+                    href={link ? `/characters/${characterId}/edit` : undefined}
+                />
             </List>
             {showingMemories && (
                 <MemoriesDialog

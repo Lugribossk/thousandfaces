@@ -1,6 +1,7 @@
 import {Card, CardContent, IconButton, MenuItem, Radio, Stack, Tooltip} from "@mui/material";
 import type {Selectable} from "kysely";
 import {useEffect, useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import type {Connection} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
@@ -53,6 +54,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
     const models = hostedModels(connection.provider);
     const server = localServer(connection.provider);
     const serverModels = useLocalModels(connection);
+    const {t} = useTranslation();
 
     const update = (values: Partial<Selectable<Connection>>) =>
         db.run(db.query.updateTable("connection").set(values).where("id", "=", connection.id));
@@ -69,7 +71,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                 title={connection.name}
                 subheader={providerLabel(connection.provider)}
                 avatar={
-                    <Tooltip title="Use this connection for conversations">
+                    <Tooltip title={t("settings.connections.activate")}>
                         <Radio
                             checked={active}
                             onChange={() =>
@@ -85,7 +87,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                     </Tooltip>
                 }
                 action={
-                    <Tooltip title="Delete connection">
+                    <Tooltip title={t("settings.connections.delete")}>
                         <IconButton
                             onClick={() => db.run(db.query.deleteFrom("connection").where("id", "=", connection.id))}
                             data-testid="delete-connection"
@@ -97,10 +99,15 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
             />
             <CardContent>
                 <Stack spacing={2}>
-                    <TextField label="Name" value={connection.name} onChange={name => update({name})} fullWidth />
+                    <TextField
+                        label={t("common.name")}
+                        value={connection.name}
+                        onChange={name => update({name})}
+                        fullWidth
+                    />
                     {fields.includes("baseUrl") && (
                         <TextField
-                            label="Server URL"
+                            label={t("settings.connections.serverUrl")}
                             placeholder={server?.defaultUrls[0]}
                             value={connection.baseUrl ?? ""}
                             onChange={baseUrl => update({baseUrl: baseUrl || null})}
@@ -109,7 +116,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                     )}
                     {fields.includes("model") && !models && !server && (
                         <TextField
-                            label="Model"
+                            label={t("settings.connections.model")}
                             value={connection.model ?? ""}
                             onChange={model => update({model: model || null})}
                             fullWidth
@@ -118,13 +125,13 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                     )}
                     {fields.includes("model") && !models && server && (
                         <Select
-                            label="Model"
+                            label={t("settings.connections.model")}
                             value={connection.model ?? ""}
                             onChange={model => update({model: model || null})}
                             testId="connection-model"
                         >
                             {/* Right for a single-model server; a router needs one of its models named. */}
-                            <MenuItem value="">Whatever the server has loaded</MenuItem>
+                            <MenuItem value="">{t("settings.connections.serverModel")}</MenuItem>
                             {modelNames.map(name => (
                                 <MenuItem key={name} value={name}>
                                     {name}
@@ -142,7 +149,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                     )}
                     {fields.includes("apiKey") && (
                         <TextField
-                            label="API key"
+                            label={t("settings.connections.apiKey")}
                             value={connection.apiKey ?? ""}
                             onChange={apiKey => update({apiKey: apiKey || null})}
                             fullWidth
@@ -150,7 +157,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                     )}
                     {fields.includes("thinking") && (
                         <Checkbox
-                            label="Let the model think before replying"
+                            label={t("settings.connections.thinking")}
                             value={connection.thinking === 1}
                             onChange={thinking => update({thinking: thinking ? 1 : 0})}
                             testId="connection-thinking"
@@ -158,7 +165,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                     )}
                     {fields.includes("vision") && (
                         <Checkbox
-                            label="The model can see images"
+                            label={t("settings.connections.vision")}
                             value={connection.vision === 1}
                             onChange={vision => update({vision: vision ? 1 : 0})}
                             testId="connection-vision"

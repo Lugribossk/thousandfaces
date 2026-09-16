@@ -1,5 +1,6 @@
 import {Alert, Button, DialogActions, DialogContent, MenuItem, Typography} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
 import {exportCharacterCard} from "../../characters/characterCard.ts";
@@ -35,6 +36,7 @@ export const CharacterPage = () => {
     const [exporting, setExporting] = useState(false);
     const [exportError, setExportError] = useState<string | undefined>(undefined);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
+    const {t} = useTranslation();
 
     const character = db.findUnique(
         db.query
@@ -109,15 +111,13 @@ export const CharacterPage = () => {
         tx.commit();
     };
 
-    const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
-
     const exportCard = async () => {
         setExporting(true);
         setExportError(undefined);
         try {
             await window.files.saveFile({
-                title: "Export character card",
-                filters: [{name: "Character card", extensions: ["png"]}],
+                title: t("character.exportDialogTitle"),
+                filters: [{name: t("character.exportFileFilter"), extensions: ["png"]}],
                 defaultName: `${character.name}.png`,
                 data: exportCharacterCard(db, characterId)
             });
@@ -130,7 +130,7 @@ export const CharacterPage = () => {
 
     return (
         <CharacterLayout character={character} backTo="/" linkFacts>
-            <PageHeader title="Conversations" variant="h3">
+            <PageHeader title={t("conversations.title")} variant="h3">
                 <DropdownButton
                     icon={<EllipsisVerticalIcon />}
                     align="end"
@@ -138,10 +138,10 @@ export const CharacterPage = () => {
                     data-testid="character-menu"
                 >
                     <MenuItem onClick={() => void exportCard()} disabled={!canExport} data-testid="export-character">
-                        {canExport ? "Export character card" : "Export character card (needs a PNG avatar)"}
+                        {canExport ? t("character.exportCard") : t("character.exportCardNeedsPng")}
                     </MenuItem>
                     <MenuItem onClick={() => setConfirmingDelete(true)} data-testid="delete-character">
-                        Delete character
+                        {t("character.deleteCharacter")}
                     </MenuItem>
                 </DropdownButton>
                 <Button
@@ -150,7 +150,7 @@ export const CharacterPage = () => {
                     href={`/characters/${characterId}/edit`}
                     data-testid="edit-character"
                 >
-                    Edit
+                    {t("common.edit")}
                 </Button>
                 <Button
                     variant="contained"
@@ -158,7 +158,7 @@ export const CharacterPage = () => {
                     href={`/characters/${characterId}/new`}
                     data-testid="new-conversation"
                 >
-                    New conversation
+                    {t("conversation.new")}
                 </Button>
             </PageHeader>
             {exportError && (
@@ -168,38 +168,33 @@ export const CharacterPage = () => {
             )}
             {confirmingDelete && (
                 <DialogWithClose
-                    title={`Delete ${character.name}`}
+                    title={t("character.delete.title", {name: character.name})}
                     onClose={() => setConfirmingDelete(false)}
                     testId="delete-character-dialog"
                 >
                     <DialogContent>
-                        <Typography gutterBottom>
-                            {`This permanently deletes ${character.name} and everything that belongs to the character:`}
-                        </Typography>
+                        <Typography gutterBottom>{t("character.delete.body", {name: character.name})}</Typography>
                         <Typography component="ul" sx={{pl: 3, my: 1}}>
-                            <li>{`${plural(conversations.length, "conversation")} with all of their messages`}</li>
-                            <li>{memoryCount === 1 ? "1 memory" : `${memoryCount} memories`}</li>
-                            <li>{`${plural(imageCount, "image")}, including the avatar and attachments`}</li>
+                            <li>{t("character.delete.conversations", {count: conversations.length})}</li>
+                            <li>{t("character.delete.memories", {count: memoryCount})}</li>
+                            <li>{t("character.delete.images", {count: imageCount})}</li>
                         </Typography>
-                        <Typography gutterBottom>
-                            Lorebooks are kept, since other characters can use them. There is no undo; export the
-                            character card first if you may want it back.
-                        </Typography>
+                        <Typography gutterBottom>{t("character.delete.lorebooksKept")}</Typography>
                     </DialogContent>
                     <DialogActions>
-                        <Button onClick={() => setConfirmingDelete(false)}>Cancel</Button>
+                        <Button onClick={() => setConfirmingDelete(false)}>{t("common.cancel")}</Button>
                         <Button
                             variant="contained"
                             color="error"
                             onClick={deleteCharacter}
                             data-testid="confirm-delete-character"
                         >
-                            Delete everything
+                            {t("character.delete.confirm")}
                         </Button>
                     </DialogActions>
                 </DialogWithClose>
             )}
-            {conversations.length === 0 && <EmptyState>No conversations yet.</EmptyState>}
+            {conversations.length === 0 && <EmptyState>{t("conversations.empty")}</EmptyState>}
             {conversations.length > 0 && <ConversationList conversations={conversations} showCharacter={false} />}
         </CharacterLayout>
     );

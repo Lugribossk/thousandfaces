@@ -1,5 +1,6 @@
 import {Alert, Avatar, Box, Card, CardActionArea, CardContent, MenuItem, Typography} from "@mui/material";
 import {useDeferredValue, useState} from "react";
+import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
 
 import {importCharacterCard} from "../../characters/characterCard.ts";
@@ -65,6 +66,7 @@ export const CharacterList = () => {
     const [suggesting, setSuggesting] = useState(false);
     const [input, setInput] = useState("");
     const searchText = useDeferredValue(input.trim().toLowerCase());
+    const {t} = useTranslation();
 
     const allCharacters = db.findAll(db.query.selectFrom("character").selectAll().orderBy("name"));
     const characters = allCharacters.filter(
@@ -101,8 +103,8 @@ export const CharacterList = () => {
 
     const importCard = async () => {
         const files = await window.files.openFiles({
-            title: "Import character cards",
-            filters: [{name: "Character cards", extensions: ["png", "json"]}]
+            title: t("characters.importCards"),
+            filters: [{name: t("characters.cardFileFilter"), extensions: ["png", "json"]}]
         });
         if (files.length > 0) {
             importCards(files);
@@ -110,26 +112,31 @@ export const CharacterList = () => {
     };
 
     return (
-        <FileDropArea hint="Drop character cards to import" onFiles={importCards} data-testid="characters-page">
-            <PageHeader title="Characters" variant="h3">
+        <FileDropArea hint={t("characters.dropHint")} onFiles={importCards} data-testid="characters-page">
+            <PageHeader title={t("characters.title")} variant="h3">
                 {allCharacters.length > 0 && (
                     <SearchField
                         value={input}
                         onChange={setInput}
-                        placeholder="Search characters"
+                        placeholder={t("characters.search")}
                         autoFocus
                         testId="character-search"
                     />
                 )}
-                <DropdownButton label="Add character" startIcon={<PlusIcon />} align="end" data-testid="add-character">
+                <DropdownButton
+                    label={t("characters.add")}
+                    startIcon={<PlusIcon />}
+                    align="end"
+                    data-testid="add-character"
+                >
                     <MenuItem href="/characters/new" data-testid="new-character">
-                        New character
+                        {t("characters.new")}
                     </MenuItem>
                     <MenuItem onClick={() => setSuggesting(true)} data-testid="suggest-character">
-                        Suggest character
+                        {t("characters.suggest")}
                     </MenuItem>
                     <MenuItem onClick={() => void importCard()} data-testid="import-character">
-                        Import character cards
+                        {t("characters.importCards")}
                     </MenuItem>
                 </DropdownButton>
             </PageHeader>
@@ -152,8 +159,8 @@ export const CharacterList = () => {
                     {importError}
                 </Alert>
             )}
-            {allCharacters.length === 0 && <EmptyState>No characters yet.</EmptyState>}
-            {allCharacters.length > 0 && characters.length === 0 && <EmptyState>No characters match.</EmptyState>}
+            {allCharacters.length === 0 && <EmptyState>{t("characters.empty")}</EmptyState>}
+            {allCharacters.length > 0 && characters.length === 0 && <EmptyState>{t("characters.noMatch")}</EmptyState>}
             {characters.length > 0 && (
                 <ScrollArea padding={2} data-testid="character-list">
                     <Box

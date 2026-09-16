@@ -1,5 +1,6 @@
 import {Button, DialogContent, Typography} from "@mui/material";
 import {useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {useDb} from "../../db/useDb.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
@@ -14,25 +15,26 @@ import {ConnectionSetup} from "./ConnectionSetup.tsx";
 export const ConnectionsSection = () => {
     const db = useDb("connection", "setting");
     const [addingConnection, setAddingConnection] = useState(false);
+    const {t} = useTranslation();
 
     const setting = db.findUnique(db.query.selectFrom("setting").selectAll());
     const connections = db.findAll(db.query.selectFrom("connection").selectAll().orderBy("createdAt"));
 
     return (
         <>
-            <PageHeader title="Connections" variant="h3">
+            <PageHeader title={t("settings.connections.title")} variant="h3">
                 <Button
                     variant="outlined"
                     startIcon={<PlusIcon />}
                     onClick={() => setAddingConnection(true)}
                     data-testid="add-connection"
                 >
-                    Add
+                    {t("common.add")}
                 </Button>
             </PageHeader>
             {addingConnection && (
                 <DialogWithClose
-                    title="Add connection"
+                    title={t("settings.connections.add")}
                     onClose={() => setAddingConnection(false)}
                     disableBackdropClose
                     fullWidth
@@ -45,10 +47,7 @@ export const ConnectionsSection = () => {
                 </DialogWithClose>
             )}
             <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="connection-list">
-                <Typography color="text.secondary">
-                    Connections to an LLM that will generate responses for characters. Can be either one that runs
-                    locally or one that is hosted by a commercial service.
-                </Typography>
+                <Typography color="text.secondary">{t("settings.connections.intro")}</Typography>
                 {connections.map(connection => (
                     <ConnectionCard
                         key={connection.id}

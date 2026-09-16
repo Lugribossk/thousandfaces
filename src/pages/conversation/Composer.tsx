@@ -1,5 +1,6 @@
 import {Box, IconButton, Stack, Tooltip} from "@mui/material";
 import {type DragEvent, type ReactNode, Suspense, useEffect, useMemo, useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {shrinkImage} from "../../images/shrinkImage.ts";
 import {imageFileFilters} from "../../images/storeImageFile.ts";
@@ -26,11 +27,12 @@ export type ComposerProps = {
 export const Composer = ({
     onSend,
     disabled = false,
-    placeholder = "Write a message",
+    placeholder,
     allowEmpty = false,
     sendIcon,
     onStop
 }: ComposerProps) => {
+    const {t} = useTranslation();
     const [draft, setDraft] = useState("");
     const [attachment, setAttachment] = useState<Attachment | undefined>(undefined);
     const [dropping, setDropping] = useState(false);
@@ -71,7 +73,7 @@ export const Composer = ({
                         alt={attachment.name}
                         sx={{height: 64, maxWidth: 160, objectFit: "contain", borderRadius: 1}}
                     />
-                    <Tooltip title="Remove the image">
+                    <Tooltip title={t("conversation.composer.removeImage")}>
                         <IconButton
                             size="small"
                             onClick={() => setAttachment(undefined)}
@@ -85,7 +87,7 @@ export const Composer = ({
             <Stack direction="row" spacing={1} sx={{alignItems: "flex-end"}}>
                 <Suspense fallback={<ComposerField />}>
                     <AttachableComposerField
-                        placeholder={placeholder}
+                        placeholder={placeholder ?? t("conversation.composer.placeholder")}
                         draft={draft}
                         setDraft={setDraft}
                         send={send}
@@ -96,14 +98,14 @@ export const Composer = ({
                     />
                 </Suspense>
                 {onStop && (
-                    <Tooltip title="Stop generating">
+                    <Tooltip title={t("conversation.composer.stop")}>
                         <IconButton onClick={onStop} data-testid="stop">
                             <SquareIcon />
                         </IconButton>
                     </Tooltip>
                 )}
                 {!onStop && (
-                    <Tooltip title="Enter to send, shift-enter to insert a new line">
+                    <Tooltip title={t("conversation.composer.sendHint")}>
                         <span>
                             <IconButton
                                 onClick={send}
@@ -146,6 +148,7 @@ const ComposerField = ({
     setDropping,
     disabled = false
 }: FieldProps) => {
+    const {t} = useTranslation();
     const hasFiles = (event: DragEvent<HTMLElement>) => !!onFile && event.dataTransfer.types.includes("Files");
     const onDrop = async (event: DragEvent<HTMLElement>) => {
         event.preventDefault();
@@ -156,7 +159,7 @@ const ComposerField = ({
         }
     };
     const pick = async () => {
-        const file = await window.files.openFile({title: "Attach an image", filters: imageFileFilters});
+        const file = await window.files.openFile({title: t("conversation.composer.attach"), filters: imageFileFilters});
         if (file) {
             onFile?.(file.name, file.data);
         }
@@ -186,7 +189,7 @@ const ComposerField = ({
                 }}
             >
                 <TextField
-                    placeholder={dropping ? "Drop the image to attach it" : placeholder}
+                    placeholder={dropping ? t("conversation.composer.dropHint") : placeholder}
                     value={draft}
                     onChange={setDraft ?? (() => {})}
                     onSubmit={send}
@@ -199,7 +202,7 @@ const ComposerField = ({
                     testId="composer"
                 />
             </Box>
-            <Tooltip title={onFile ? "Attach an image" : "The current model cannot see images"}>
+            <Tooltip title={onFile ? t("conversation.composer.attach") : t("conversation.composer.cannotSeeImages")}>
                 <span>
                     <IconButton onClick={() => void pick()} disabled={disabled || !onFile} data-testid="attach">
                         <PaperclipIcon />

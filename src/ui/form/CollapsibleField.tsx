@@ -1,5 +1,6 @@
 import {Box, ButtonBase, Collapse, Divider, Stack, Switch, Typography} from "@mui/material";
 import {type ReactNode, useState} from "react";
+import {useTranslation} from "react-i18next";
 
 import {estimateTextTokens, formatTokens} from "../../llm/textTokens.ts";
 import {ChevronDownIcon, ChevronRightIcon} from "../icons/Icons.tsx";
@@ -46,6 +47,7 @@ export const CollapsibleField = ({
     testId
 }: CollapsibleFieldProps) => {
     const [expanded, setExpanded] = useState(false);
+    const {t} = useTranslation();
     const off = enabled === false;
     const empty = value.trim() === "";
 
@@ -84,7 +86,7 @@ export const CollapsibleField = ({
                             sx={{flexGrow: 1, minWidth: 0, fontStyle: "italic"}}
                             data-testid={testId && `${testId}-preview`}
                         >
-                            {empty ? "Empty" : preview(value)}
+                            {empty ? t("common.empty") : preview(value)}
                         </Typography>
                     )}
                     {expanded && <Box sx={{flexGrow: 1}} />}

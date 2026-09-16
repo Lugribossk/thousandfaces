@@ -1,5 +1,6 @@
 import {Alert, Button} from "@mui/material";
 import type {Selectable} from "kysely";
+import {useTranslation} from "react-i18next";
 
 import {dbNow} from "../../data/timestamps.ts";
 import type {Message} from "../../db/schema.ts";
@@ -28,6 +29,7 @@ export const ConversationComposer = ({
 }) => {
     const db = useDb("conversation", "image", "message");
     const llm = useLlm();
+    const {t} = useTranslation();
 
     // Only one reply is generated at a time, also across conversations.
     const busy = llm.generation !== undefined;
@@ -56,9 +58,9 @@ export const ConversationComposer = ({
 
     let placeholder: string | undefined;
     if (rewrite) {
-        placeholder = `e.g. "more terse", "he refuses first" - empty for a different approach`;
+        placeholder = t("conversation.rewrite.placeholder");
     } else if (busy && !generatingHere) {
-        placeholder = "A reply is being generated elsewhere";
+        placeholder = t("conversation.composer.busyElsewhere");
     }
 
     return (
@@ -69,12 +71,12 @@ export const ConversationComposer = ({
                     square
                     action={
                         <Button color="inherit" size="small" onClick={onCancelRewrite} data-testid="cancel-rewrite">
-                            Cancel
+                            {t("common.cancel")}
                         </Button>
                     }
                     data-testid="rewrite-banner"
                 >
-                    {`Rewriting ${characterName}'s reply. Describe the change and send, or send empty for a different approach. Esc cancels.`}
+                    {t("conversation.rewrite.banner", {name: characterName})}
                 </Alert>
             )}
             <Composer
