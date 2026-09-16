@@ -2,19 +2,21 @@ import zlib from "node:zlib";
 
 type Rgb = [number, number, number];
 
-/** A valid RGB PNG, with optional tEXt chunks, for seeds and tests that need a real image. The color may vary per row. */
+/** A valid RGB PNG, with optional tEXt chunks, for seeds and tests that need a real image. The color may vary per pixel. */
 export const createPng = (
     width: number,
     height: number,
-    {color = [0x3b, 0x82, 0xf6], text = {}}: {color?: Rgb | ((y: number) => Rgb); text?: Record<string, string>} = {}
+    {
+        color = [0x3b, 0x82, 0xf6],
+        text = {}
+    }: {color?: Rgb | ((x: number, y: number) => Rgb); text?: Record<string, string>} = {}
 ): Buffer => {
     const scanlines = Buffer.alloc((1 + width * 3) * height);
     for (let y = 0; y < height; y++) {
         const start = y * (1 + width * 3);
-        const rowColor = typeof color === "function" ? color(y) : color;
         // Filter byte 0 (none), then RGB per pixel.
         for (let x = 0; x < width; x++) {
-            scanlines.set(rowColor, start + 1 + x * 3);
+            scanlines.set(typeof color === "function" ? color(x, y) : color, start + 1 + x * 3);
         }
     }
 

@@ -46,7 +46,7 @@ export const testData = (db: Database): void => {
                 mimeType: "image/png",
                 width: 64,
                 height: 128,
-                data: createPng(64, 128, {color: y => (y < 64 ? [0xb4, 0x53, 0x09] : [0x1e, 0x29, 0x3b])})
+                data: createPng(64, 128, {color: (_x, y) => (y < 64 ? [0xb4, 0x53, 0x09] : [0x1e, 0x29, 0x3b])})
             })
             .returning("id")
     );
@@ -445,10 +445,10 @@ const minutesAgo = (minutes: number) => sql<string>`datetime('now', ${`-${minute
 export const seedOutputDir = path.resolve("target", "seeded");
 
 /**
- * Creates a fresh, migrated and seeded database file under target/seeded/ and returns its path, for launching the app
- * against with --db. Each call gets its own file so runs do not interfere.
+ * Creates a fresh, migrated database file under target/seeded/, fills it with the seed and returns its path, for
+ * launching the app against with --db. Each call gets its own file so runs do not interfere.
  */
-export const createSeededDatabaseFile = async (): Promise<string> => {
+export const createSeededDatabaseFile = async (seed: (db: Database) => void = testData): Promise<string> => {
     const file = path.join(seedOutputDir, `db-${Date.now()}-${process.pid}.sqlite`);
     for (const suffix of ["", "-wal", "-shm"]) {
         fs.rmSync(file + suffix, {force: true});
@@ -456,7 +456,7 @@ export const createSeededDatabaseFile = async (): Promise<string> => {
     // openSqlite makes the folder.
     const db = createDatabase(openSqlite(file));
     await migrateDatabase(db);
-    testData(db);
+    seed(db);
     db.close();
     return file;
 };

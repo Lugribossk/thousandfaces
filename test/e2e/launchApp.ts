@@ -2,6 +2,7 @@ import {createRequire} from "node:module";
 
 import {_electron as electron, type ElectronApplication, type Page} from "playwright-core";
 
+import type {Database} from "../../src/db/Database.ts";
 import {createSeededDatabaseFile, seedIds} from "../support/testData.ts";
 
 // The electron package's default export is the path of its binary.
@@ -19,6 +20,8 @@ type LaunchOptions = {
     route?: string;
     /** Opens Chromium's devtools protocol on this port, for tools like playwright-cli to attach to. */
     remoteDebuggingPort?: number;
+    /** What to fill the database with, the test data unless given. */
+    seed?: (db: Database) => void;
 };
 
 /** Replaces {name} with the seeded id of that name, e.g. /conversations/{conversation}. */
@@ -31,8 +34,8 @@ const resolveSeedRoute = (route: string): string =>
  * Starts the app from the sources against a freshly seeded database, opened at the route, and waits for the page to
  * render. It renders offscreen, so nothing appears on the screen while it runs.
  */
-export const launchApp = async ({route = "/", remoteDebuggingPort}: LaunchOptions = {}): Promise<LaunchedApp> => {
-    const dbFile = await createSeededDatabaseFile();
+export const launchApp = async ({route = "/", remoteDebuggingPort, seed}: LaunchOptions = {}): Promise<LaunchedApp> => {
+    const dbFile = await createSeededDatabaseFile(seed);
     const args = ["src/main.ts", `--db=${dbFile}`, `--path=${resolveSeedRoute(route)}`, "--headless"];
     if (remoteDebuggingPort !== undefined) {
         args.push(`--remote-debugging-port=${remoteDebuggingPort}`);

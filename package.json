@@ -36,6 +36,7 @@
         "agent:debug": "node test/e2e/debugApp.ts",
         "agent:screenshot": "node test/e2e/screenshot.ts",
         "generate:icons": "node src/ui/icons/generateIcons.ts",
+        "generate:screenshots": "node test/e2e/readmeScreenshots.ts",
         "generate:database-schema": "node src/db/generateDatabaseSchema.ts",
         "generate:theme-schema": "node src/ui/theme/generateThemeSchema.ts"
     },
