@@ -4,7 +4,7 @@ import type {Message} from "../db/schema.ts";
 
 import type {Completer} from "./Completer.ts";
 import type {MacroNames} from "./macros.ts";
-import {conversationNamePrompt} from "./promptTexts.ts";
+import {conversationNamePrompt, withLanguage} from "./promptTexts.ts";
 
 /** Long conversations are cut down to what fits comfortably in a small local model's context. */
 const maxTranscriptChars = 6000;
@@ -22,10 +22,11 @@ export const suggestConversationName = async (
     llm: Completer,
     messages: Selectable<Message>[],
     names: MacroNames,
+    language: string,
     signal?: AbortSignal
 ): Promise<string> => {
     const answer = await llm.complete({
-        systemPrompt: conversationNamePrompt,
+        systemPrompt: withLanguage(conversationNamePrompt, language),
         prompt: transcript(messages, names),
         signal
     });

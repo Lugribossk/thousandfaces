@@ -58,6 +58,8 @@ const comments: Record<string, string> = {
         "Keeps the model inside the story and cooperative. Kept apart from the prompt so it can go last in the system prompt, after memories and images.",
     "conversation.reminderPrompt":
         "Appended under the newest user message of every reply, as the last thing the model reads, for rules that fade at the top of a long prompt. Composed from the prompt snippets placed at the end; empty for none.",
+    "conversation.language":
+        "The language the replies are written in, as typed by the user: a BCP 47 code like 'fr' or written out. Also steers the summary and title of the conversation. Empty for English, which adds nothing to the prompt since models fall into it on their own.",
     "conversation.temperature": "Sampling temperature, null for the provider's default.",
     "conversation.samplingParams":
         "JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k.",

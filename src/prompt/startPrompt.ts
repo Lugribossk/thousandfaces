@@ -1,8 +1,10 @@
-import {examplesPart, personaPart, scenarioPart} from "./promptTexts.ts";
+import {examplesPart, personaPart, scenarioPart, writeInLanguage} from "./promptTexts.ts";
 
 type StartPromptParts = {
     /** The model profile's roleplay framing. */
     systemPrompt: string;
+    /** The BCP 47 code of the language the replies are written in. */
+    language: string;
     /** The texts of the prompt snippets switched on, in their sort order. */
     snippets: string[];
     characterPrompt: string;
@@ -18,13 +20,22 @@ type StartPromptParts = {
  */
 export const composeStartPrompt = ({
     systemPrompt,
+    language,
     snippets,
     characterPrompt,
     persona,
     scenario,
     examples
 }: StartPromptParts): string =>
-    [systemPrompt, ...snippets, characterPrompt, personaPart(persona), scenarioPart(scenario), examplesPart(examples)]
+    [
+        systemPrompt,
+        writeInLanguage(language) ?? "",
+        ...snippets,
+        characterPrompt,
+        personaPart(persona),
+        scenarioPart(scenario),
+        examplesPart(examples)
+    ]
         .map(part => part.trim())
         .filter(part => part !== "")
         .join("\n\n");

@@ -166,6 +166,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("persona_id", "text")
             .addColumn("immersion_prompt", "text", col => col.notNull().defaultTo(""))
             .addColumn("reminder_prompt", "text", col => col.notNull().defaultTo(""))
+            .addColumn("language", "text", col => col.notNull().defaultTo(""))
             .addColumn("active_leaf_id", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("conversation_character_fk", ["character_id"], "character", ["id"], fk =>

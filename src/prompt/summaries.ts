@@ -7,7 +7,7 @@ import {estimateTextTokens} from "../llm/textTokens.ts";
 import type {Completer} from "./Completer.ts";
 import {replyReserveTokens} from "./contextBudget.ts";
 import {type MacroNames, resolveMacros} from "./macros.ts";
-import {summarizePrompt, summarizeRequest, withImmersion} from "./promptTexts.ts";
+import {summarizePrompt, summarizeRequest, withImmersion, withLanguage} from "./promptTexts.ts";
 
 /** A ceiling on the summary itself, above the length the prompt asks for so a slightly long one is not cut mid-sentence. */
 export const summaryMaxTokens = 1500;
@@ -102,6 +102,7 @@ export const summarizeMessages = async (
     {
         messages,
         names,
+        language,
         previousSummary,
         contextWindow,
         charsPerToken,
@@ -110,6 +111,7 @@ export const summarizeMessages = async (
     }: {
         messages: Pick<Selectable<Message>, "role" | "content">[];
         names: MacroNames;
+        language: string;
         previousSummary: string | undefined;
         contextWindow: number;
         charsPerToken: number;
@@ -117,7 +119,7 @@ export const summarizeMessages = async (
         signal?: AbortSignal;
     }
 ): Promise<string> => {
-    const systemPrompt = withImmersion(summarizePrompt, await llm.immersionPrompt());
+    const systemPrompt = withImmersion(withLanguage(summarizePrompt, language), await llm.immersionPrompt());
     const lines = messages
         .filter(message => message.content !== null)
         .map(

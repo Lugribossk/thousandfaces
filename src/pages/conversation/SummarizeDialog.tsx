@@ -75,6 +75,7 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
             const text = await summarizeMessages(llm, {
                 messages: toSummarize,
                 names,
+                language: conversation.language,
                 previousSummary: summary?.content,
                 contextWindow: contextSize,
                 charsPerToken,

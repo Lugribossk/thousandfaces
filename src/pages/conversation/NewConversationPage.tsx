@@ -12,6 +12,7 @@ import {fallbackUserName} from "../../prompt/macros.ts";
 import {startingMemories} from "../../prompt/memories.ts";
 import {matchModelProfile} from "../../prompt/modelProfiles.ts";
 import {defaultPersonaId} from "../../prompt/personas.ts";
+import {languageName} from "../../prompt/promptTexts.ts";
 import type {ScenarioSuggestion} from "../../prompt/scenarioCreator.ts";
 import {defaultSnippetIds, snippetTexts} from "../../prompt/snippets.ts";
 import {composeReminder, composeStartPrompt} from "../../prompt/startPrompt.ts";
@@ -93,6 +94,8 @@ type StartValues = {
     scenario: string;
     examples: string;
     greeting: string;
+    /** What the replies are written in, as a code or written out; empty for English. */
+    language: string;
 };
 
 type NewConversationFormProps = {
@@ -112,7 +115,8 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
         "message",
         "modelProfile",
         "persona",
-        "promptSnippet"
+        "promptSnippet",
+        "setting"
     );
     const llm = useLlm();
     const [, navigate] = useLocation();
@@ -126,6 +130,8 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll());
     const profile = active.modelNames ? matchModelProfile(profiles, active.modelNames) : undefined;
 
+    // The app's language, by its English name since that is what the prompt says; English itself is the empty default.
+    const {language: appLanguage} = db.findUnique(db.query.selectFrom("setting").select("language"));
     const personas = db.findAll(db.query.selectFrom("persona").selectAll().orderBy("createdAt"));
     const snippets = db.findAll(db.query.selectFrom("promptSnippet").selectAll().orderBy("sortOrder"));
     const greetings = db.findAll(
@@ -157,7 +163,8 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
             persona: personas.find(persona => persona.id === personaId)?.description ?? "",
             scenario: character.scenario,
             examples: character.examples,
-            greeting: greetings[0]?.content ?? ""
+            greeting: greetings[0]?.content ?? "",
+            language: appLanguage === "en" ? "" : languageName(appLanguage)
         },
         validate: {name: value => value.trim() === "" && t("conversation.nameEmpty")},
         onSubmit: values => start(values)
@@ -193,11 +200,13 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
         persona,
         scenario,
         examples,
-        greeting
+        greeting,
+        language
     }: StartValues) => {
         const texts = snippetTexts(snippets, snippetIds);
         const prompt = composeStartPrompt({
             systemPrompt,
+            language,
             snippets: texts.system,
             characterPrompt,
             persona,
@@ -214,6 +223,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                     personaId: personaId ?? null,
                     name: name.trim(),
                     prompt,
+                    language: language.trim(),
                     immersionPrompt: immersionPrompt.trim(),
                     reminderPrompt: composeReminder(texts.end),
                     temperature: profile?.temperature ?? null,
@@ -300,6 +310,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                                 user: {name: personaName, description: form.values.persona},
                                 memories: startingMemories(db, characterId).map(memory => memory.content)
                             }}
+                            language={form.values.language}
                             onUse={useScenario}
                             onClose={() => setCreatingScenario(false)}
                         />
@@ -328,10 +339,12 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                     <CollapsibleSection
                         label={t("conversation.start.writingRules")}
                         summary={
-                            snippets
-                                .filter(snippet => form.values.snippetIds.includes(snippet.id))
-                                .map(snippet => snippet.name)
-                                .join(", ") || t("common.none")
+                            [
+                                ...snippets
+                                    .filter(snippet => form.values.snippetIds.includes(snippet.id))
+                                    .map(snippet => snippet.name),
+                                ...(form.values.language.trim() === "" ? [] : [form.values.language.trim()])
+                            ].join(", ") || t("common.none")
                         }
                         testId="snippets-toggle"
                     >
@@ -340,6 +353,14 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                             enabledIds={form.values.snippetIds}
                             onChange={snippetIds => form.setValues({snippetIds})}
                             disabled={form.submitting}
+                        />
+                        <TextField
+                            label={t("conversation.start.language")}
+                            placeholder={t("conversation.start.languagePlaceholder")}
+                            helperText={t("conversation.start.languageHelp")}
+                            sx={{maxWidth: 320, mt: 2}}
+                            testId="conversation-language"
+                            {...form.field("language")}
                         />
                     </CollapsibleSection>
 

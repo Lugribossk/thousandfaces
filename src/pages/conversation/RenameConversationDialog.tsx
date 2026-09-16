@@ -17,12 +17,14 @@ import {SparklesIcon} from "../../ui/icons/Icons.tsx";
 export const RenameConversationDialog = ({
     conversationId,
     name,
+    language,
     names,
     messages,
     onClose
 }: {
     conversationId: string;
     name: string;
+    language: string;
     /** Who speaks in the transcript the suggested name is based on. */
     names: MacroNames;
     /** The active branch, which the suggested name is based on. */
@@ -49,7 +51,7 @@ export const RenameConversationDialog = ({
         setSuggesting(true);
         setSuggestError(undefined);
         try {
-            form.setValues({name: await suggestConversationName(llm, messages, names)});
+            form.setValues({name: await suggestConversationName(llm, messages, names, language)});
         } catch (error) {
             setSuggestError(errorMessage(error));
         } finally {

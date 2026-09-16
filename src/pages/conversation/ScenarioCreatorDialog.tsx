@@ -35,6 +35,7 @@ const counts = Array.from({length: maxSuggestionCount}, (_, i) => String(i + 1))
 
 type Props = {
     input: ScenarioInput;
+    language: string;
     /** Called with the chosen suggestion; the dialog is closed by the caller. */
     onUse: (suggestion: ScenarioSuggestion) => void;
     onClose: () => void;
@@ -44,7 +45,7 @@ type Props = {
  * Lets the model suggest opening scenarios for the character. Each can be changed with a line of instruction before
  * one is chosen to fill in the new conversation's scenario, greeting and name.
  */
-export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
+export const ScenarioCreatorDialog = ({input, language, onUse, onClose}: Props) => {
     const llm = useLlm();
     const [wish, setWish] = useState("");
     const [count, setCount] = useState("3");
@@ -61,7 +62,9 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
         setSuggestError(undefined);
         setSuggestions([]);
         try {
-            setSuggestions(await suggestScenarios(llm, effectiveInput, {wish, count: Number(count)}, setSuggestions));
+            setSuggestions(
+                await suggestScenarios(llm, effectiveInput, {wish, count: Number(count), language}, setSuggestions)
+            );
         } catch (error) {
             setSuggestError(errorMessage(error));
         } finally {
@@ -133,6 +136,7 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
                             key={index}
                             suggestion={suggestion}
                             input={effectiveInput}
+                            language={language}
                             onRevised={revised => replaceSuggestion(index, revised)}
                             onUse={() => onUse(suggestion)}
                         />
@@ -157,11 +161,13 @@ export const ScenarioCreatorDialog = ({input, onUse, onClose}: Props) => {
 const ScenarioSuggestionCard = ({
     suggestion,
     input,
+    language,
     onRevised,
     onUse
 }: {
     suggestion: ScenarioSuggestion;
     input: ScenarioInput;
+    language: string;
     onRevised: (suggestion: ScenarioSuggestion) => void;
     onUse: () => void;
 }) => {
@@ -172,7 +178,9 @@ const ScenarioSuggestionCard = ({
         <SuggestionCard
             title={suggestion.title}
             changePlaceholder={t("creator.scenario.changePlaceholder")}
-            onRevise={async instruction => onRevised(await reviseScenario(llm, input, suggestion, instruction))}
+            onRevise={async instruction =>
+                onRevised(await reviseScenario(llm, input, suggestion, instruction, language))
+            }
             onUse={onUse}
             testId="scenario-suggestion"
         >

@@ -4,6 +4,26 @@
  * The {{char}} and {{user}} macros are allowed here since the texts are resolved before they are sent.
  */
 
+// --- The language of a conversation, told to the model by its English name ---
+
+/** Models fall into English on their own, so it adds nothing to the prompt; empty stands for it. */
+const isDefaultLanguage = (language: string): boolean => language.trim() === "" || language.trim() === "en";
+
+const englishLanguageNames = new Intl.DisplayNames(["en"], {type: "language"});
+
+/**
+ * A language as the model is told about it: a code becomes its English name, e.g. "French" for "fr", and anything
+ * else, like a language written out or "Shakespearean English", is passed on as typed.
+ */
+export const languageName = (language: string): string => {
+    const text = language.trim();
+    try {
+        return englishLanguageNames.of(text) ?? text;
+    } catch {
+        return text;
+    }
+};
+
 // --- The system prompt of a conversation, composed when it starts ---
 
 /** The persona description as a part of the conversation prompt, or empty when there is nothing to say. */
@@ -15,6 +35,19 @@ export const scenarioPart = (scenario: string): string =>
 
 export const examplesPart = (examples: string): string =>
     examples.trim() === "" ? "" : `Example dialogue:\n${examples.trim()}`;
+
+/**
+ * Placed right after the roleplay prompt, for any language but English.
+ */
+export const writeInLanguage = (language: string): string | undefined =>
+    isDefaultLanguage(language) ? undefined : `Write in ${languageName(language)}.`;
+
+/** Appends the language line to a utility's system prompt. */
+export const withLanguage = (systemPrompt: string, language: string): string =>
+    [systemPrompt, writeInLanguage(language)].filter(part => part !== undefined).join("\n\n");
+
+export const withFieldsLanguage = (systemPrompt: string, language: string): string =>
+    isDefaultLanguage(language) ? systemPrompt : `${systemPrompt}\n\nWrite all fields in ${languageName(language)}.`;
 
 // --- The parts added to the system prompt per reply ---
 

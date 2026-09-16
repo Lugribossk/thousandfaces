@@ -276,6 +276,7 @@ export const ConversationPage = () => {
                 <RenameConversationDialog
                     conversationId={conversationId}
                     name={conversation.name}
+                    language={conversation.language}
                     names={names}
                     messages={messages}
                     onClose={() => setRenaming(false)}

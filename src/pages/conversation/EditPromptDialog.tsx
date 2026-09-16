@@ -23,7 +23,7 @@ type Steering = {
 };
 
 type EditPromptDialogProps = {
-    conversation: {id: string; characterId: string; personaId: string | null} & Steering;
+    conversation: {id: string; characterId: string; personaId: string | null; language: string} & Steering;
     onClose: () => void;
 };
 
@@ -122,6 +122,7 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
                 >
                     <RebuildButton
                         characterId={conversation.characterId}
+                        language={conversation.language}
                         personaId={conversation.personaId}
                         disabled={form.submitting}
                         onRebuild={prompts => form.setValues(prompts)}
@@ -140,11 +141,13 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
 const RebuildButton = ({
     characterId,
     personaId,
+    language,
     disabled,
     onRebuild
 }: {
     characterId: string;
     personaId: string | null;
+    language: string;
     disabled: boolean;
     onRebuild: (steering: Steering) => void;
 }) => {
@@ -168,6 +171,7 @@ const RebuildButton = ({
         onRebuild({
             prompt: composeStartPrompt({
                 systemPrompt: profile?.roleplayPrompt ?? "",
+                language,
                 snippets: texts.system,
                 characterPrompt: character.prompt,
                 persona: persona?.description ?? "",

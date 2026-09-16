@@ -114,6 +114,7 @@ describe("summarizeMessages", () => {
         const summary = await summarizeMessages(llm, {
             messages,
             names,
+            language: "fr",
             previousSummary: "Before, {{user}} arrived.",
             contextWindow: 32000,
             charsPerToken: 4,
@@ -124,7 +125,7 @@ describe("summarizeMessages", () => {
         expect(llm.prompts).toHaveLength(1);
         expect(llm.prompts[0]).toContain("Danaë: Hello Perseus\n\nPerseus: Hail, Danaë.");
         expect(llm.prompts[0]).toContain("to be folded into the new one:\nBefore, Danaë arrived.");
-        expect(systemPrompt?.endsWith("Stay in it.")).toBe(true);
+        expect(systemPrompt?.endsWith("Write in French.\n\nStay in it.")).toBe(true);
         expect(partials).toEqual(["partial"]);
     });
 
@@ -140,6 +141,7 @@ describe("summarizeMessages", () => {
         const summary = await summarizeMessages(llm, {
             messages: long,
             names,
+            language: "en",
             previousSummary: undefined,
             contextWindow: 8000,
             charsPerToken: 4

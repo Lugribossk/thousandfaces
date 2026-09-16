@@ -12,8 +12,6 @@ export const defaultRoleplayPrompt =
     "turn in prose. Never write {{user}}'s actions, dialogue, thoughts or feelings: {{char}} can observe and guess, " +
     "and can be wrong.";
 
-// You are taking part in a roleplay. Stay in character and write in prose.
-
 /**
  * Keeps the model inside the story and willing. What that takes differs per model family, which is why it is a profile
  * setting; this is the version local models need.
@@ -59,7 +57,7 @@ export const defaultSnippets: SeedSnippet[] = [
     },
     {
         name: "Own agenda",
-        why: "The character acts on their own wants and moves the scene even when you say little.",
+        why: "The character will act on their own wants and move the scene even when you say little.",
         content:
             "{{char}} wants something in every scene and pursues it: they start things, change the subject, refuse, " +
             "leave or ask. Keep the scene moving even when the user is passive, and end the turn on something " +
@@ -67,7 +65,7 @@ export const defaultSnippets: SeedSnippet[] = [
     },
     {
         name: "Slow burn",
-        why: "The character does not escalate ahead of the scene, even when you do.",
+        why: "The character will not escalate ahead of the scene, even when you do.",
         content:
             "Do not escalate faster than the scene has earned. Attraction builds through delay and near " +
             "misses. {{char}} can want something and not act on it yet, and may push back when the user rushes."

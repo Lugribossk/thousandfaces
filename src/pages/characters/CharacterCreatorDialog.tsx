@@ -3,6 +3,7 @@ import {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
+import {useDb} from "../../db/useDb.ts";
 import {useLlm} from "../../llm/useLlm.ts";
 import {
     type CharacterSuggestion,
@@ -34,7 +35,9 @@ type Props = {
  * the character form.
  */
 export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
+    const db = useDb("setting");
     const llm = useLlm();
+    const {language} = db.findUnique(db.query.selectFrom("setting").select("language"));
     const [wish, setWish] = useState("");
     const [count, setCount] = useState("2");
     const [suggesting, setSuggesting] = useState(false);
@@ -47,7 +50,7 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
         setSuggestError(undefined);
         setSuggestions([]);
         try {
-            setSuggestions(await suggestCharacters(llm, {wish, count: Number(count)}, setSuggestions));
+            setSuggestions(await suggestCharacters(llm, {wish, count: Number(count), language}, setSuggestions));
         } catch (error) {
             setSuggestError(errorMessage(error));
         } finally {
@@ -112,6 +115,7 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
                             // Suggestions have no ids, and a change replaces the one at the same index.
                             key={index}
                             suggestion={suggestion}
+                            language={language}
                             onRevised={revised => replaceSuggestion(index, revised)}
                             onUse={() => onUse(suggestion)}
                         />
@@ -135,10 +139,12 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
 
 const CharacterSuggestionCard = ({
     suggestion,
+    language,
     onRevised,
     onUse
 }: {
     suggestion: CharacterSuggestion;
+    language: string;
     onRevised: (suggestion: CharacterSuggestion) => void;
     onUse: () => void;
 }) => {
@@ -151,7 +157,7 @@ const CharacterSuggestionCard = ({
         <SuggestionCard
             title={suggestion.name}
             changePlaceholder={t("creator.character.changePlaceholder")}
-            onRevise={async instruction => onRevised(await reviseCharacter(llm, suggestion, instruction))}
+            onRevise={async instruction => onRevised(await reviseCharacter(llm, suggestion, instruction, language))}
             onUse={onUse}
             testId="character-suggestion"
         >

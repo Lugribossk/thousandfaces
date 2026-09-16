@@ -9,6 +9,7 @@ import {
     scenarioSheet,
     suggestScenariosPrompt,
     suggestScenariosRequest,
+    withFieldsLanguage,
     withImmersion
 } from "./promptTexts.ts";
 
@@ -43,14 +44,14 @@ export const maxSuggestionCount = 5;
 export const suggestScenarios = async (
     llm: Completer,
     input: ScenarioInput,
-    {wish, count}: {wish: string; count: number},
+    {wish, count, language}: {wish: string; count: number; language: string},
     /** Gets the scenarios finished so far while the answer streams in. */
     onPartial?: (suggestions: ScenarioSuggestion[]) => void,
     signal?: AbortSignal
 ): Promise<ScenarioSuggestion[]> => {
     const wanted = clamp(count, 1, maxSuggestionCount);
     const answer = await llm.complete({
-        systemPrompt: withImmersion(suggestScenariosPrompt, await llm.immersionPrompt()),
+        systemPrompt: withImmersion(withFieldsLanguage(suggestScenariosPrompt, language), await llm.immersionPrompt()),
         prompt: `${scenarioSheet(input)}\n\n${suggestScenariosRequest(wanted, wish)}`,
         temperature: 1,
         // Room for five full scenarios, and a cut-off answer still yields the complete ones.
@@ -71,10 +72,11 @@ export const reviseScenario = async (
     input: ScenarioInput,
     suggestion: ScenarioSuggestion,
     instruction: string,
+    language: string,
     signal?: AbortSignal
 ): Promise<ScenarioSuggestion> => {
     const answer = await llm.complete({
-        systemPrompt: withImmersion(reviseScenarioPrompt, await llm.immersionPrompt()),
+        systemPrompt: withImmersion(withFieldsLanguage(reviseScenarioPrompt, language), await llm.immersionPrompt()),
         prompt: `${scenarioSheet(input)}\n\n${reviseScenarioRequest(JSON.stringify(suggestion, null, 1), instruction)}`,
         temperature: 0.9,
         maxTokens: 2000,

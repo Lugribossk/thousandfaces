@@ -9,9 +9,11 @@ const resources = Object.fromEntries(
 /** The codes of the bundled languages, in file name order. */
 export const languages = Object.keys(resources).sort();
 
-/** A language name in its own language. */
-export const languageName = (code: string): string =>
-    new Intl.DisplayNames([code], {type: "language"}).of(code) ?? code;
+/** A language name in its own language, capitalized since some languages write it in lower case, e.g. "français". */
+export const languageName = (code: string): string => {
+    const name = new Intl.DisplayNames([code], {type: "language"}).of(code) ?? code;
+    return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
+};
 
 /** The bundled language matching the system's, by its base tag so "en-US" finds "en", or English when none does. */
 export const systemLanguage = (): string => {

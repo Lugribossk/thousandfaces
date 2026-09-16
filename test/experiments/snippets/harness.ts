@@ -53,6 +53,7 @@ const systemPrompt = (arm: Arm): string =>
     resolveMacros(
         `${composeStartPrompt({
             systemPrompt: arm.roleplay ?? defaultRoleplayPrompt,
+            language: "en",
             snippets: arm.snippets ?? [],
             characterPrompt: character.prompt,
             persona,

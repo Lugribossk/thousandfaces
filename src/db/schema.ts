@@ -101,6 +101,12 @@ export type Conversation = {
      * prompt, after memories and images.
      */
     immersionPrompt: Generated<string>;
+    /**
+     * The language the replies are written in, as typed by the user: a BCP 47 code like 'fr' or written out. Also
+     * steers the summary and title of the conversation. Empty for English, which adds nothing to the prompt since
+     * models fall into it on their own.
+     */
+    language: Generated<string>;
     name: string;
     /**
      * Whose name resolves {{user}} in this conversation. Only the name is read live, the description is frozen into the
@@ -326,7 +332,7 @@ export type Setting = {
     id: Generated<number>;
     /**
      * The UI language as the code of a file in src/locales, e.g. 'en'. The first start replaces the default with the
-     * system language when that is bundled.
+     * system language if it is supported.
      */
     language: Generated<string>;
     /**

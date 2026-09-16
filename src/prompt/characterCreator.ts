@@ -8,6 +8,7 @@ import {
     reviseCharacterRequest,
     suggestCharactersPrompt,
     suggestCharactersRequest,
+    withFieldsLanguage,
     withImmersion
 } from "./promptTexts.ts";
 
@@ -25,14 +26,14 @@ export const maxCharacterSuggestionCount = 5;
 /** Asks for several distinct characters at once. The wish, when given, is a requirement on all of them. */
 export const suggestCharacters = async (
     llm: Completer,
-    {wish, count}: {wish: string; count: number},
+    {wish, count, language}: {wish: string; count: number; language: string},
     /** Gets the characters finished so far while the answer streams in. */
     onPartial?: (suggestions: CharacterSuggestion[]) => void,
     signal?: AbortSignal
 ): Promise<CharacterSuggestion[]> => {
     const wanted = clamp(count, 1, maxCharacterSuggestionCount);
     const answer = await llm.complete({
-        systemPrompt: withImmersion(suggestCharactersPrompt, await llm.immersionPrompt()),
+        systemPrompt: withImmersion(withFieldsLanguage(suggestCharactersPrompt, language), await llm.immersionPrompt()),
         prompt: suggestCharactersRequest(wanted, wish),
         temperature: 1,
         // Characters are long, and a cut-off answer still yields the complete ones.
@@ -52,10 +53,11 @@ export const reviseCharacter = async (
     llm: Completer,
     suggestion: CharacterSuggestion,
     instruction: string,
+    language: string,
     signal?: AbortSignal
 ): Promise<CharacterSuggestion> => {
     const answer = await llm.complete({
-        systemPrompt: withImmersion(reviseCharacterPrompt, await llm.immersionPrompt()),
+        systemPrompt: withImmersion(withFieldsLanguage(reviseCharacterPrompt, language), await llm.immersionPrompt()),
         prompt: reviseCharacterRequest(JSON.stringify(suggestion, null, 1), instruction),
         temperature: 0.9,
         maxTokens: 4000,

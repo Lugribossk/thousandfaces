@@ -3,10 +3,11 @@ import {describe, expect, it} from "vitest";
 import {composeReminder, composeStartPrompt} from "../../src/prompt/startPrompt.ts";
 
 describe("composeStartPrompt", () => {
-    it("puts the snippets between the framing and the character, labelling scenario and examples", () => {
+    it("puts the language and snippets between the framing and the character, labelling scenario and examples", () => {
         expect(
             composeStartPrompt({
                 systemPrompt: "Roleplay.",
+                language: "fr",
                 snippets: ["No echo.", "Own agenda."],
                 characterPrompt: "Perseus is a hero.",
                 persona: "A traveller.",
@@ -14,7 +15,7 @@ describe("composeStartPrompt", () => {
                 examples: "<START>\n{{char}}: Hail."
             })
         ).toBe(
-            "Roleplay.\n\nNo echo.\n\nOwn agenda.\n\nPerseus is a hero.\n\n" +
+            "Roleplay.\n\nWrite in French.\n\nNo echo.\n\nOwn agenda.\n\nPerseus is a hero.\n\n" +
                 "About {{user}}, whom the user plays:\nA traveller.\n\nScenario: A beach.\n\n" +
                 "Example dialogue:\n<START>\n{{char}}: Hail."
         );
@@ -24,6 +25,7 @@ describe("composeStartPrompt", () => {
         expect(
             composeStartPrompt({
                 systemPrompt: "",
+                language: "en",
                 snippets: [],
                 characterPrompt: " Perseus. ",
                 persona: "",
