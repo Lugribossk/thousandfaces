@@ -409,6 +409,10 @@
             "hosted": "Use a hosted model",
             "other": "Other"
         },
+        "providerNames": {
+            "compatible": "OpenAI-compatible",
+            "faux": "Canned replies"
+        },
         "providers": {
             "llamacpp": "A llama.cpp server that is already running, here or on your network.",
             "koboldcpp": "A KoboldCpp server that is already running, here or on your network.",
@@ -428,7 +432,7 @@
         "compatibleUrlHint": "The URL the service documents for OpenAI clients, usually ending in /v1, like https://api.example.com/v1 or http://localhost:11434/v1 for Ollama.",
         "modelPlaceholder": "The model name the service expects",
         "pickModel": "Pick a model",
-        "apiKeyNote": "A {{subscription}} subscription does not include API access and cannot be used here. The key comes from a developer account at <link>{{console}}</link>, where usage is billed separately.",
+        "apiKeyNote": "A {{subscription}} subscription does not include API access and cannot be used here. The key comes from a developer account at <0>{{console}}</0>, where usage is billed separately.",
         "apiKeyOptional": "API key, if the server wants one",
         "addAnyway": "Add anyway",
         "testAndAdd": "Test and add",
@@ -444,7 +448,7 @@
             "install": "Install llama.cpp",
             "openPowershell": "Open PowerShell and paste this command.",
             "openTerminal": "Open a terminal and paste this command.",
-            "installBody": "It installs the version that matches your graphics card. Read more about llama.cpp at <link>llama.app</link>.",
+            "installBody": "It installs the version that matches your graphics card. Read more about llama.cpp at <0>llama.app</0>.",
             "serve": "Start it with a model",
             "serveBody": "Bigger models are better at writing dialogue but need more graphics memory. Pick how much your card has to get a command that downloads a model that fits it, and starts the server. On a Mac, use the amount of unified memory. If you don't have a graphics card then a hosted model is the better choice.",
             "graphicsMemory": "Graphics memory",

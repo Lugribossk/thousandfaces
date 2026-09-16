@@ -5,7 +5,7 @@ import {useTranslation} from "react-i18next";
 
 import type {Connection} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
-import {hostedModels, localServer, providerInfo, providerLabel} from "../../llm/connections.ts";
+import {hostedModels, localServer, providerInfo} from "../../llm/connections.ts";
 import type {LocalModel} from "../../llm/localServer.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
@@ -14,6 +14,7 @@ import {TextField} from "../../ui/form/TextField.tsx";
 import {Trash2Icon} from "../../ui/icons/Icons.tsx";
 
 import {ModelPicker} from "./ModelPicker.tsx";
+import {providerName} from "./providerName.ts";
 
 const probeDelayMs = 500;
 
@@ -69,7 +70,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
         <Card data-testid="connection">
             <CardHeader
                 title={connection.name}
-                subheader={providerLabel(connection.provider)}
+                subheader={providerName(connection.provider, t)}
                 avatar={
                     <Tooltip title={t("settings.connections.activate")}>
                         <Radio

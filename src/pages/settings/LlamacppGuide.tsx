@@ -45,10 +45,9 @@ export const LlamacppGuide = ({
                     {currentPlatform() === "windows"
                         ? t("setup.llamacpp.openPowershell")
                         : t("setup.llamacpp.openTerminal")}{" "}
-                    <Trans
-                        i18nKey="setup.llamacpp.installBody"
-                        components={{link: <Link href="https://llama.app" />}}
-                    />
+                    <Trans i18nKey="setup.llamacpp.installBody">
+                        <Link href="https://llama.app" />
+                    </Trans>
                 </Typography>
                 <Command text={installCommand(currentPlatform())} testId="install-command" />
             </Step>

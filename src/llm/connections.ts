@@ -48,10 +48,10 @@ const hostedProviders: Record<string, {label: string; create: () => Provider}> =
 export type ProviderGroup = "local" | "hosted" | "other";
 
 /**
- * Display name, group and the connection fields each provider actually uses, for the settings UI, in the order to offer
- * them.
+ * Group and the connection fields each provider actually uses, for the settings UI, in the order to offer them. The
+ * label is the product's name; the providers without one are named by the UI in its language.
  */
-export const providerInfo: Record<string, {label: string; group: ProviderGroup; fields: ConnectionField[]}> = {
+export const providerInfo: Record<string, {label?: string; group: ProviderGroup; fields: ConnectionField[]}> = {
     llamacpp: {label: llamacppServer.label, group: "local", fields: ["baseUrl", "model", "thinking", "vision"]},
     // No model field: it serves one model at a time, so the probe already knows which.
     koboldcpp: {label: koboldcppServer.label, group: "local", fields: ["baseUrl", "thinking", "vision"]},
@@ -61,12 +61,8 @@ export const providerInfo: Record<string, {label: string; group: ProviderGroup; 
             {label, group: "hosted", fields: ["model", "apiKey", "thinking"] satisfies ConnectionField[]}
         ])
     ),
-    [compatibleProvider]: {
-        label: "OpenAI-compatible",
-        group: "other",
-        fields: ["baseUrl", "model", "apiKey", "thinking", "vision"]
-    },
-    faux: {label: "Canned replies", group: "other", fields: []}
+    [compatibleProvider]: {group: "other", fields: ["baseUrl", "model", "apiKey", "thinking", "vision"]},
+    faux: {group: "other", fields: []}
 };
 
 /** The local servers to look for while the provider list is shown, so a running one can be picked directly. */
@@ -80,7 +76,10 @@ export const probedServers: {provider: string; server: LocalServer}[] = Object.e
  */
 export const testsWithRequest = (provider: string): boolean => !localServers[provider] && provider !== "faux";
 
-/** A connection with a provider this version does not know, e.g. from a newer database, still shows up in the settings. */
+/**
+ * The product's name, or the provider id itself for the ones without one and for a provider this version does not
+ * know, e.g. from a newer database, which still shows up in the settings.
+ */
 export const providerLabel = (provider: string): string => providerInfo[provider]?.label ?? provider;
 
 /**

@@ -203,9 +203,9 @@ export const showcaseData =
             })
         );
         // Older conversations that stopped after the greeting, so the lists have more than one row.
-        const startedConversation = (key: string, name: string, daysAgo: number) => {
+        const startedConversation = (key: string, name: string, days: number) => {
             const character = characters.find(candidate => candidate.key === key)!;
-            const createdAt = sql<string>`datetime('now', ${`-${daysAgo} days`}, 'subsec')`;
+            const createdAt = daysAgo(days);
             const {id} = db.run(
                 db.query
                     .insertInto("conversation")
@@ -323,7 +323,10 @@ export const showcaseData =
         tx.commit();
     };
 
-const minutesAgo = (minutes: number) => sql<string>`datetime('now', ${`-${minutes} minutes`}, 'subsec')`;
+const showcaseNow = "2026-09-14 18:00:00";
+
+const minutesAgo = (minutes: number) => sql<string>`datetime(${showcaseNow}, ${`-${minutes} minutes`}, 'subsec')`;
+const daysAgo = (days: number) => sql<string>`datetime(${showcaseNow}, ${`-${days} days`}, 'subsec')`;
 
 /** The portrait file for the key when there is one, otherwise a 2:3 gradient in the character's colors. */
 const portrait = (key: string, [top, bottom]: [Rgb, Rgb]) => {

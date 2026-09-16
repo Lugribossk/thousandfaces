@@ -24,8 +24,7 @@ import {
     localServer,
     probedServers,
     type ProviderGroup,
-    providerInfo,
-    providerLabel
+    providerInfo
 } from "../../llm/connections.ts";
 import type {LocalModel, LocalServer} from "../../llm/localServer.ts";
 import {useActiveModelStore} from "../../llm/useActiveModel.ts";
@@ -38,6 +37,7 @@ import {ArrowLeftIcon} from "../../ui/icons/Icons.tsx";
 
 import {LlamacppGuide} from "./LlamacppGuide.tsx";
 import {ModelPicker} from "./ModelPicker.tsx";
+import {providerName} from "./providerName.ts";
 
 /**
  * The providers with a description under their name, by the key of it. Hosted providers have none: their names say it
@@ -122,7 +122,7 @@ const ProviderChoice = ({
                                 >
                                     <ListItemText
                                         primary={t("setup.runningAt", {
-                                            label: providerLabel(server.provider),
+                                            label: providerName(server.provider, t),
                                             url: server.url
                                         })}
                                         secondary={t("setup.runningNow", {models: describeModels(server.models, t)})}
@@ -140,7 +140,7 @@ const ProviderChoice = ({
                                 onClick={() => onPick(provider)}
                                 data-testid={`provider-${provider}`}
                             >
-                                <ListItemText primary={providerLabel(provider)} secondary={describe(provider)} />
+                                <ListItemText primary={providerName(provider, t)} secondary={describe(provider)} />
                             </ListItemButton>
                         ))}
                     </List>
@@ -217,7 +217,7 @@ const ConnectionForm = ({
 
     const form = useForm<Values>({
         initialValues: {
-            name: providerLabel(provider),
+            name: providerName(provider, t),
             baseUrl: initialBaseUrl ?? "",
             model: "",
             apiKey: "",
@@ -261,7 +261,7 @@ const ConnectionForm = ({
                 disabled={form.submitting}
                 data-testid="setup-back"
             >
-                {providerLabel(provider)}
+                {providerName(provider, t)}
             </Button>
             <TextField label={t("common.name")} fullWidth testId="connection-name" {...form.field("name")} />
             {server && (
@@ -325,8 +325,9 @@ const ConnectionForm = ({
                     <Trans
                         i18nKey="setup.apiKeyNote"
                         values={{subscription: apiKeyNote.subscription, console: apiKeyNote.console}}
-                        components={{link: <Link href={apiKeyNote.url} />}}
-                    />
+                    >
+                        <Link href={apiKeyNote.url} />
+                    </Trans>
                 </Alert>
             )}
             {fields.includes("apiKey") && (
