@@ -5,14 +5,18 @@ import {useTranslation} from "react-i18next";
 import {errorMessage} from "../data/errors.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
+import {useRequestSignal} from "../ui/useRequestSignal.ts";
 
 type Props = {
     title: string;
     /** The suggestion's parts, typically CardSections with Dividers between them. */
     children: ReactNode;
     changePlaceholder: string;
-    /** Asks the model for a changed suggestion; the caller swaps it in. Rejecting shows the error on the card. */
-    onRevise: (instruction: string) => Promise<void>;
+    /**
+     * Asks the model for a changed suggestion; the caller swaps it in. Rejecting shows the error on the card. The signal
+     * fires when the card goes away.
+     */
+    onRevise: (instruction: string, signal: AbortSignal) => Promise<void>;
     onUse: () => void;
     testId: string;
 };
@@ -26,18 +30,22 @@ export const SuggestionCard = ({title, children, changePlaceholder, onRevise, on
     const [revising, setRevising] = useState(false);
     const [reviseError, setReviseError] = useState<string | undefined>(undefined);
     const {t} = useTranslation();
+    const request = useRequestSignal();
 
     const revise = async () => {
         if (instruction.trim() === "") {
             return;
         }
+        const signal = request.start();
         setRevising(true);
         setReviseError(undefined);
         try {
-            await onRevise(instruction);
+            await onRevise(instruction, signal);
             setInstruction("");
         } catch (error) {
-            setReviseError(errorMessage(error));
+            if (!signal.aborted) {
+                setReviseError(errorMessage(error));
+            }
         } finally {
             setRevising(false);
         }

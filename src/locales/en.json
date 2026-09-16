@@ -5,6 +5,7 @@
     },
     "common": {
         "add": "Add",
+        "backToStart": "Back to the start page",
         "cancel": "Cancel",
         "chooseImage": "Choose image",
         "chooseImageDialogTitle": "Choose an image",
@@ -200,6 +201,7 @@
             "title": "Context usage",
             "summary": "~{{used}} of {{total}} tokens · {{percent}}%",
             "systemPrompt": "System prompt",
+            "memories": "Memories",
             "conversation": "Conversation",
             "images": "Images",
             "free": "Free",

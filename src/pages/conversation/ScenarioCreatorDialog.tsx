@@ -30,6 +30,7 @@ import {Select} from "../../ui/form/Select.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {SparklesIcon} from "../../ui/icons/Icons.tsx";
 import {MessageText} from "../../ui/message/MessageText.tsx";
+import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 
 const counts = Array.from({length: maxSuggestionCount}, (_, i) => String(i + 1));
 
@@ -54,19 +55,29 @@ export const ScenarioCreatorDialog = ({input, language, onUse, onClose}: Props) 
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
     const [suggestions, setSuggestions] = useState<ScenarioSuggestion[]>([]);
     const {t} = useTranslation();
+    const request = useRequestSignal();
 
     const effectiveInput: ScenarioInput = useMemories ? input : {...input, memories: []};
 
     const suggest = async () => {
+        const signal = request.start();
         setSuggesting(true);
         setSuggestError(undefined);
         setSuggestions([]);
         try {
             setSuggestions(
-                await suggestScenarios(llm, effectiveInput, {wish, count: Number(count), language}, setSuggestions)
+                await suggestScenarios(
+                    llm,
+                    effectiveInput,
+                    {wish, count: Number(count), language},
+                    setSuggestions,
+                    signal
+                )
             );
         } catch (error) {
-            setSuggestError(errorMessage(error));
+            if (!signal.aborted) {
+                setSuggestError(errorMessage(error));
+            }
         } finally {
             setSuggesting(false);
         }
@@ -178,8 +189,8 @@ const ScenarioSuggestionCard = ({
         <SuggestionCard
             title={suggestion.title}
             changePlaceholder={t("creator.scenario.changePlaceholder")}
-            onRevise={async instruction =>
-                onRevised(await reviseScenario(llm, input, suggestion, instruction, language))
+            onRevise={async (instruction, signal) =>
+                onRevised(await reviseScenario(llm, input, suggestion, instruction, language, signal))
             }
             onUse={onUse}
             testId="scenario-suggestion"

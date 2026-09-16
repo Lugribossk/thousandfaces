@@ -39,7 +39,7 @@ describe("SuggestionCard", () => {
         await view.user.type(view.getByTestId("change-instruction"), "Make it rain");
         await view.user.click(view.getByTestId("change-suggestion"));
 
-        expect(onRevise).toHaveBeenCalledWith("Make it rain");
+        expect(onRevise).toHaveBeenCalledWith("Make it rain", expect.any(AbortSignal));
         expect((view.getByTestId("change-instruction") as HTMLInputElement).value).toBe("");
     });
 

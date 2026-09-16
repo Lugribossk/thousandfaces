@@ -21,6 +21,7 @@ import {TextField} from "../../ui/form/TextField.tsx";
 import {SparklesIcon} from "../../ui/icons/Icons.tsx";
 import {ExampleDialogue} from "../../ui/message/ExampleDialogue.tsx";
 import {MessageText} from "../../ui/message/MessageText.tsx";
+import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 
 const counts = Array.from({length: maxCharacterSuggestionCount}, (_, i) => String(i + 1));
 
@@ -44,15 +45,21 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
     const [suggestions, setSuggestions] = useState<CharacterSuggestion[]>([]);
     const {t} = useTranslation();
+    const request = useRequestSignal();
 
     const suggest = async () => {
+        const signal = request.start();
         setSuggesting(true);
         setSuggestError(undefined);
         setSuggestions([]);
         try {
-            setSuggestions(await suggestCharacters(llm, {wish, count: Number(count), language}, setSuggestions));
+            setSuggestions(
+                await suggestCharacters(llm, {wish, count: Number(count), language}, setSuggestions, signal)
+            );
         } catch (error) {
-            setSuggestError(errorMessage(error));
+            if (!signal.aborted) {
+                setSuggestError(errorMessage(error));
+            }
         } finally {
             setSuggesting(false);
         }
@@ -157,7 +164,9 @@ const CharacterSuggestionCard = ({
         <SuggestionCard
             title={suggestion.name}
             changePlaceholder={t("creator.character.changePlaceholder")}
-            onRevise={async instruction => onRevised(await reviseCharacter(llm, suggestion, instruction, language))}
+            onRevise={async (instruction, signal) =>
+                onRevised(await reviseCharacter(llm, suggestion, instruction, language, signal))
+            }
             onUse={onUse}
             testId="character-suggestion"
         >

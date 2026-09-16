@@ -223,8 +223,9 @@ void app.whenReady().then(async () => {
             return;
         }
         // The renderer talks to the LLM providers directly, and some of them, like OpenCode, answer without CORS headers,
-        // which Chromium then refuses to hand over. Granting our origin here is fine since the renderer only ever runs our
-        // own code, see the policy above. Any headers the server did send are replaced, as duplicates would not count.
+        // which Chromium then refuses to hand over. Granting every origin here is fine since the renderer only ever runs
+        // our own code, see the policy above. Any headers the server did send are replaced, as duplicates would not
+        // count.
         for (const name of Object.keys(responseHeaders)) {
             if (name.toLowerCase().startsWith("access-control-")) {
                 delete responseHeaders[name];
@@ -233,7 +234,9 @@ void app.whenReady().then(async () => {
         callback({
             responseHeaders: {
                 ...responseHeaders,
-                "Access-Control-Allow-Origin": [new URL(server.url).origin],
+                // The wildcard rather than our origin because Node gives the app: scheme the origin "null", which
+                // Chromium would not match against the Origin: app://renderer it sends.
+                "Access-Control-Allow-Origin": ["*"],
                 "Access-Control-Allow-Methods": ["GET, POST, OPTIONS"],
                 // The wildcard leaves out Authorization by design, so that one is listed.
                 "Access-Control-Allow-Headers": ["Authorization, *"]
@@ -290,7 +293,8 @@ void app.whenReady().then(async () => {
     });
     // Reloads count as navigation too, and Vite's full-reload fallback in dev needs those to go through.
     win.webContents.on("will-navigate", (event, target) => {
-        if (new URL(target).origin !== new URL(server.url).origin) {
+        // A prefix rather than URL.origin, which is "null" for the app: scheme and so for any other non-special scheme.
+        if (!target.startsWith(server.url)) {
             event.preventDefault();
         }
     });

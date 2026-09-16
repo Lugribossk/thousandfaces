@@ -1,5 +1,5 @@
 import {Alert, Button, CircularProgress, DialogActions, DialogContent, Stack, Typography} from "@mui/material";
-import {Suspense, useEffect, useRef, useState} from "react";
+import {Suspense, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
@@ -10,6 +10,7 @@ import {splitForSummary, summarizeMessages} from "../../prompt/summaries.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {SparklesIcon, Trash2Icon} from "../../ui/icons/Icons.tsx";
+import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 
 import {type NextPromptSource, useNextPrompt} from "./useNextPrompt.ts";
 
@@ -58,15 +59,14 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
     const [draft, setDraft] = useState<string | undefined>(undefined);
     const [running, setRunning] = useState(false);
     const [error, setError] = useState<string | undefined>(undefined);
-    const abort = useRef<AbortController | undefined>(undefined);
-    useEffect(() => () => abort.current?.abort(), []);
+    const request = useRequestSignal();
 
     const contextSize = contextWindow ?? fallbackContextWindow;
     const {toSummarize, kept} = splitForSummary(path, summary?.anchorMessageId, contextSize, charsPerToken);
     const anchor = toSummarize.at(-1);
 
     const summarize = async () => {
-        abort.current = new AbortController();
+        const signal = request.start();
         setRunning(true);
         setError(undefined);
         setDraft("");
@@ -80,11 +80,11 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
                 contextWindow: contextSize,
                 charsPerToken,
                 onPartial: setDraft,
-                signal: abort.current.signal
+                signal
             });
             setDraft(text);
         } catch (failure) {
-            if (!abort.current.signal.aborted) {
+            if (!signal.aborted) {
                 setError(errorMessage(failure));
             }
         } finally {
@@ -191,7 +191,7 @@ const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => vo
                     {draft === undefined ? t("conversation.context.summarize") : t("conversation.summarize.again")}
                 </Button>
                 {running && (
-                    <Button onClick={() => abort.current?.abort()} data-testid="stop-summarize">
+                    <Button onClick={request.abort} data-testid="stop-summarize">
                         {t("common.stop")}
                     </Button>
                 )}

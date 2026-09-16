@@ -1,17 +1,66 @@
-import {afterEach, describe, expect, it} from "vitest";
+import http from "node:http";
+import type {AddressInfo} from "node:net";
+
+import {afterAll, afterEach, beforeAll, describe, expect, it} from "vitest";
 
 import {launchApp, type LaunchedApp} from "./launchApp.ts";
 
-/** The app running in Electron against a seeded database, so what the unit tests cannot cover is exercised once. */
+/**
+ * A provider that knows nothing about CORS: no Access-Control headers, and a preflight gets a 404 like any other. Except
+ * on one route, where it grants an origin that is not ours, as a server set up for a browser on localhost would.
+ */
+const startBareServer = (): Promise<{url: string; requests: string[]; close: () => Promise<void>}> =>
+    new Promise(resolve => {
+        const requests: string[] = [];
+        const server = http.createServer((request, response) => {
+            requests.push(`${request.method} ${request.url}`);
+            if (request.method === "POST" && request.url === "/v1/chat/completions") {
+                response.setHeader("Content-Type", "application/json");
+                response.end(JSON.stringify({choices: [{message: {content: "Hello"}}]}));
+                return;
+            }
+            if (request.method === "GET" && request.url === "/v1/models") {
+                response.setHeader("Content-Type", "application/json");
+                response.setHeader("Access-Control-Allow-Origin", "http://localhost:3000");
+                response.end(JSON.stringify({data: [{id: "local-model"}]}));
+                return;
+            }
+            response.statusCode = 404;
+            response.end();
+        });
+        server.listen(0, "127.0.0.1", () => {
+            const {port} = server.address() as AddressInfo;
+            resolve({
+                url: `http://127.0.0.1:${port}`,
+                requests,
+                close: () => new Promise(done => server.close(() => done()))
+            });
+        });
+    });
+
+/**
+ * The packaged app running in Electron against a seeded database, so what the unit tests cannot cover is exercised
+ * once. Packaged rather than from the sources since that is what ships, and the asar and the app: scheme the renderer
+ * is served on only exist there.
+ */
 describe("app", () => {
     let launched: LaunchedApp;
+    let server: Awaited<ReturnType<typeof startBareServer>>;
+
+    beforeAll(async () => {
+        server = await startBareServer();
+    });
 
     afterEach(async () => {
         await launched.close();
     });
 
+    afterAll(async () => {
+        await server.close();
+    });
+
     it("starts and navigates between pages", async () => {
-        launched = await launchApp();
+        launched = await launchApp({packaged: true});
         const {page} = launched;
 
         await page.getByTestId("character-list").getByText("Perseus").click();
@@ -25,7 +74,7 @@ describe("app", () => {
     });
 
     it("lists and searches conversations across characters", async () => {
-        launched = await launchApp();
+        launched = await launchApp({packaged: true});
         const {page} = launched;
 
         await page.getByTestId("library-conversations").click();
@@ -45,5 +94,67 @@ describe("app", () => {
         await page.getByTestId("conversation-search").waitFor();
         expect(await page.getByTestId("conversation-search").inputValue()).toBe("red thread");
         expect(await list.getByTestId("conversation-preview").count()).toBe(1);
+    });
+
+    it("survives a reload and stays on its own page when sent elsewhere", async () => {
+        launched = await launchApp({packaged: true});
+        const {page} = launched;
+
+        await page.reload();
+        await page.getByTestId("character-list").getByText("Perseus").waitFor();
+
+        await page.evaluate(() => {
+            window.location.href = "https://example.com/";
+        });
+        await page.waitForTimeout(1000);
+        // Checked from inside the page: Playwright's locators keep waiting for the cancelled navigation to finish.
+        expect(
+            await page.evaluate(() => ({
+                href: window.location.href,
+                list: document.querySelectorAll('[data-testid="character-list"]').length
+            }))
+        ).toEqual({href: "app://renderer/#/", list: 1});
+    });
+
+    it("shows a stale route as an error with a way back to the start page", async () => {
+        launched = await launchApp({packaged: true, route: "/characters/does-not-exist"});
+        const {page} = launched;
+
+        await page.getByTestId("error-boundary").waitFor();
+        await page.getByTestId("error-boundary-leave").click();
+        await page.getByTestId("character-list").getByText("Perseus").waitFor();
+        expect(page.url()).toBe("app://renderer/#/");
+    });
+
+    it("lets the renderer reach a provider that sends no CORS headers", async () => {
+        launched = await launchApp({packaged: true});
+        const {page} = launched;
+        expect(await page.evaluate(() => window.location.origin)).toBe("app://renderer");
+
+        // What a chat completion looks like: a JSON body and a bearer token, which makes Chromium preflight it.
+        const answer = await page.evaluate(
+            async url =>
+                fetch(`${url}/v1/chat/completions`, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json", Authorization: "Bearer token"},
+                    body: JSON.stringify({messages: []})
+                }).then(response => response.json()),
+            server.url
+        );
+
+        expect(answer).toEqual({choices: [{message: {content: "Hello"}}]});
+        expect(server.requests).toEqual(["OPTIONS /v1/chat/completions", "POST /v1/chat/completions"]);
+    });
+
+    it("lets the renderer reach a provider that grants another origin", async () => {
+        launched = await launchApp({packaged: true});
+        const {page} = launched;
+
+        const answer = await page.evaluate(
+            url => fetch(`${url}/v1/models`).then(response => response.json()),
+            server.url
+        );
+
+        expect(answer).toEqual({data: [{id: "local-model"}]});
     });
 });

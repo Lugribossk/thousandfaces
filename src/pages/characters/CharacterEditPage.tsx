@@ -44,6 +44,30 @@ const Section = ({id, ...props}: StackProps & {id: SectionId}) => (
 );
 
 /**
+ * One image's keyword, saved trimmed on every change. The field keeps its own text so that a space being typed is not
+ * trimmed away before the next word comes.
+ */
+const KeywordField = ({id, keyword}: {id: string; keyword: string}) => {
+    const db = useDb();
+    const [text, setText] = useState(keyword);
+    const {t} = useTranslation();
+    const change = (value: string) => {
+        setText(value);
+        db.run(db.query.updateTable("characterImage").set({keyword: value.trim()}).where("id", "=", id));
+    };
+    return (
+        <TextField
+            label={t("character.images.keyword")}
+            helperText={t("character.images.keywordHelp")}
+            value={text}
+            onChange={change}
+            sx={{flexGrow: 1}}
+            testId="character-image-keyword"
+        />
+    );
+};
+
+/**
  * The character's extra images with their keywords, saved as they are changed since the images are stored when picked
  * anyway. Only for characters that exist, so the rows have something to belong to.
  */
@@ -73,8 +97,6 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
             setAdding(false);
         }
     };
-    const setKeyword = (id: string, keyword: string) =>
-        db.run(db.query.updateTable("characterImage").set({keyword: keyword.trim()}).where("id", "=", id));
     // Deleting the image row takes the character image with it through the cascade.
     const remove = (imageId: string) => db.run(db.query.deleteFrom("image").where("id", "=", imageId));
 
@@ -86,14 +108,7 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
             {images.map(image => (
                 <Stack key={image.id} direction="row" spacing={1} sx={{alignItems: "center"}}>
                     <StoredImage imageId={image.imageId} width={64} height={64} />
-                    <TextField
-                        label={t("character.images.keyword")}
-                        helperText={t("character.images.keywordHelp")}
-                        value={image.keyword}
-                        onChange={keyword => setKeyword(image.id, keyword)}
-                        sx={{flexGrow: 1}}
-                        testId="character-image-keyword"
-                    />
+                    <KeywordField id={image.id} keyword={image.keyword} />
                     <Tooltip title={t("character.images.remove")}>
                         <IconButton onClick={() => remove(image.imageId)} data-testid="character-remove-image">
                             <Trash2Icon />

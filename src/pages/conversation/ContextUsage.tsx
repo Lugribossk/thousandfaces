@@ -14,7 +14,7 @@ import {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {formatTokens} from "../../llm/textTokens.ts";
-import {summaryPartLabel} from "../../prompt/contextBudget.ts";
+import {memoriesPartLabel, summaryPartLabel} from "../../prompt/contextBudget.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {ScrollTextIcon} from "../../ui/icons/Icons.tsx";
 
@@ -34,11 +34,20 @@ export const ContextUsage = ({prompt, onSummarize}: {prompt: NextPromptSource; o
     }
     const fraction = Math.min(1, size.total / contextWindow);
 
-    const summaryTokens = size.parts.find(part => part.label === summaryPartLabel)?.tokens ?? 0;
-    const systemTokens = sumBy(size.parts, part => part.tokens) - summaryTokens + size.toolTokens;
+    const partTokens = (label: string) => size.parts.find(part => part.label === label)?.tokens ?? 0;
+    const summaryTokens = partTokens(summaryPartLabel);
+    const memoryTokens = partTokens(memoriesPartLabel);
+    const systemTokens = sumBy(size.parts, part => part.tokens) - summaryTokens - memoryTokens + size.toolTokens;
     const segments: {label: string; tokens: number; color: string}[] = [
         {label: t("conversation.usage.systemPrompt"), tokens: systemTokens, color: theme.palette.primary.dark}
     ];
+    if (memoryTokens > 0) {
+        segments.push({
+            label: t("conversation.usage.memories"),
+            tokens: memoryTokens,
+            color: theme.palette.text.dialogue
+        });
+    }
     if (summaryTokens > 0) {
         segments.push({label: summaryPartLabel, tokens: summaryTokens, color: theme.palette.primary.main});
     }

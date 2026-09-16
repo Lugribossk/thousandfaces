@@ -5,7 +5,7 @@ import {parseDbTimestamp} from "../data/timestamps.ts";
 import type {Conversation, Message, Summary} from "../db/schema.ts";
 
 import {imagesPrompt, showImageTool} from "./characterImages.ts";
-import {summaryPartLabel} from "./contextBudget.ts";
+import {memoriesPartLabel, summaryPartLabel} from "./contextBudget.ts";
 import {type LoreCandidate, loreScanDepth, selectLore} from "./lore.ts";
 import {type MacroNames, resolveMacros} from "./macros.ts";
 import {rememberTool} from "./memories.ts";
@@ -89,7 +89,7 @@ export const assembleContext = ({
     const systemParts: PromptPart[] = [
         {label: "Conversation prompt", text: conversation.prompt},
         {label: "Lore", text: lorePrompt(selectLore(lore, scannedText)) ?? ""},
-        {label: "Memories", text: memoriesPrompt(memories) ?? ""},
+        {label: memoriesPartLabel, text: memoriesPrompt(memories) ?? ""},
         {label: summaryPartLabel, text: anchorIndex === -1 ? "" : summaryPart(summary!.content)},
         {label: "Character images", text: imagesPrompt(imageKeywords) ?? ""},
         {label: "Immersion prompt", text: conversation.immersionPrompt}

@@ -38,4 +38,21 @@ describe("ErrorBoundary", () => {
 
         expect(view.getByText("Kaboom")).toBeDefined();
     });
+
+    it("goes back to the start page and renders the children again", async () => {
+        let fail = true;
+        const Sometimes = () => (fail ? <Throws message="Kaboom" /> : <Typography>Recovered</Typography>);
+        window.location.hash = "#/characters/gone";
+        const view = render(
+            <ErrorBoundary>
+                <Sometimes />
+            </ErrorBoundary>
+        );
+
+        fail = false;
+        await view.user.click(view.getByTestId("error-boundary-leave"));
+
+        expect(window.location.hash).toBe("#/");
+        expect(view.getByText("Recovered")).toBeDefined();
+    });
 });

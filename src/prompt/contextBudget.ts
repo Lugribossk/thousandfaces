@@ -16,8 +16,9 @@ const nearlyFullShare = 0.9;
 /** When the context size is not known, a small local model's is assumed for sizing the summary and the kept tail. */
 export const fallbackContextWindow = 8192;
 
-/** The label of the system prompt part carrying the summary, for the size breakdown to show it apart. */
+/** The labels of the system prompt parts carrying the summary and the memories, for the size breakdown to show apart. */
 export const summaryPartLabel = "Story so far";
+export const memoriesPartLabel = "Memories";
 
 /** The estimated tokens of a prompt, split the way the context usage shows them. */
 export type PromptSize = {

@@ -13,6 +13,7 @@ import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {useForm} from "../../ui/form/useForm.ts";
 import {SparklesIcon} from "../../ui/icons/Icons.tsx";
+import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 
 export const RenameConversationDialog = ({
     conversationId,
@@ -36,6 +37,7 @@ export const RenameConversationDialog = ({
     const [suggesting, setSuggesting] = useState(false);
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
     const {t} = useTranslation();
+    const request = useRequestSignal();
     const form = useForm({
         initialValues: {name},
         validate: {name: value => value.trim() === "" && t("conversation.nameEmpty")},
@@ -48,12 +50,15 @@ export const RenameConversationDialog = ({
     });
 
     const suggest = async () => {
+        const signal = request.start();
         setSuggesting(true);
         setSuggestError(undefined);
         try {
-            form.setValues({name: await suggestConversationName(llm, messages, names, language)});
+            form.setValues({name: await suggestConversationName(llm, messages, names, language, signal)});
         } catch (error) {
-            setSuggestError(errorMessage(error));
+            if (!signal.aborted) {
+                setSuggestError(errorMessage(error));
+            }
         } finally {
             setSuggesting(false);
         }
