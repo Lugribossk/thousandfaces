@@ -137,7 +137,8 @@ const Command = ({text, testId}: {text: string; testId: string}) => {
         >
             <Typography
                 component="code"
-                sx={{fontFamily: "monospace", fontSize: "0.875rem", flexGrow: 1}}
+                // The bare monospace keyword is Courier New on Windows.
+                sx={{fontFamily: '"Cascadia Mono", Consolas, Menlo, monospace', fontSize: "0.875rem", flexGrow: 1}}
                 data-testid={testId}
             >
                 {/* Each argument wraps as a whole, since a hyphen split in the middle of a flag reads wrong. */}

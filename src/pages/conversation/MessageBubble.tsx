@@ -148,8 +148,7 @@ export const MessageBubble = memo(
                             display: "flex",
                             flexDirection: "column",
                             gap: 0.5,
-                            // The user's messages sit flat on the page, the character's are raised.
-                            ...(fromUser ? {bgcolor: "background.default"} : {})
+                            ...(fromUser ? {bgcolor: "background.user"} : {})
                         }}
                     >
                         {message.thinking !== null && (

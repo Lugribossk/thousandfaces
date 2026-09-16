@@ -129,13 +129,13 @@ const ThemeList = () => {
     );
 };
 
-/** A message as the conversation shows it: the speaker above a Paper, flat for the user and raised for the character. */
+/** A message as the conversation shows it: the speaker above a Paper in the user's or the character's color. */
 const ThemeMessage = ({speaker, text, fromUser}: {speaker: string; text: string; fromUser: boolean}) => (
     <Stack spacing={0.25} sx={{width: "100%"}}>
         <Typography variant="caption" color="text.secondary" sx={{fontWeight: "medium"}}>
             {speaker}
         </Typography>
-        <Paper sx={{py: 1, px: 1.5, ...(fromUser ? {bgcolor: "background.default"} : {})}}>
+        <Paper sx={{py: 1, px: 1.5, ...(fromUser ? {bgcolor: "background.user"} : {})}}>
             <MessageText text={text} />
         </Paper>
     </Stack>

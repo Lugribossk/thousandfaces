@@ -73,7 +73,7 @@ export const CollapsibleField = ({
                 >
                     {expanded && <ChevronDownIcon fontSize="small" sx={{flexShrink: 0}} />}
                     {!expanded && <ChevronRightIcon fontSize="small" sx={{flexShrink: 0}} />}
-                    <Typography variant="body2" sx={{flexShrink: 0, fontWeight: 500}}>
+                    <Typography variant="body2" sx={{flexShrink: 0, fontWeight: "medium"}}>
                         {label}
                     </Typography>
                     {!expanded && (

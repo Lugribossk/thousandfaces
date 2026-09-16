@@ -43,10 +43,10 @@ No. Clone the project and ask a coding agent to modify it to do what you want.
 
 ## Development
 
-1. Clone the repo
+1. Clone the repo.
 2. Install Node.js v24.
 3. `npm install`
 4. `playwright-cli install --skills`
 5. `npm run dev`
 
-See [CLAUDE.md](.claude/CLAUDE.md) for more details.
+See [CLAUDE.md](.claude/CLAUDE.md) for details.

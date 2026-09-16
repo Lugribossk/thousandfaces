@@ -14,7 +14,11 @@ const spanSx: Record<SpanKind, object> = {
 
 /** A message body with the roleplay conventions from parseSpans styled. */
 export const MessageText = ({text, testId}: {text: string; testId?: string}) => (
-    <Typography sx={{whiteSpace: "pre-wrap", overflowWrap: "anywhere", userSelect: "text"}} data-testid={testId}>
+    // Prose gets more leading than the UI text around it.
+    <Typography
+        sx={{whiteSpace: "pre-wrap", overflowWrap: "anywhere", userSelect: "text", lineHeight: 1.55}}
+        data-testid={testId}
+    >
         {parseSpans(text).map((span, index) => {
             if (span.kind === "narration") {
                 return span.text;

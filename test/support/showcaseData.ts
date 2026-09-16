@@ -79,7 +79,7 @@ const characters: {
     {
         key: "hermes",
         name: "Hermes",
-        subtitle: "Messenger, thief, guide",
+        subtitle: "Messenger and thief",
         prompt: "{{char}} is the god of travelers, thieves and messages. Quick, friendly, never entirely honest.",
         scenario:
             "{{user}} is lost on a mountain road at dusk when a young man in a traveler's hat falls into step beside them.",

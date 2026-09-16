@@ -244,6 +244,11 @@
                             "type": "string",
                             "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
                             "description": "A CSS hex color like #1a2b3c, with an optional alpha byte."
+                        },
+                        "user": {
+                            "type": "string",
+                            "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                            "description": "The user's message bubbles, the default background unless given."
                         }
                     }
                 },
@@ -260,6 +265,22 @@
                 "fontFamily": {
                     "type": "string",
                     "description": "A CSS font-family list."
+                },
+                "headingFontFamily": {
+                    "type": "string",
+                    "description": "A CSS font-family list for headings and titles, the body font unless given."
+                },
+                "fontSize": {
+                    "type": "number",
+                    "minimum": 12,
+                    "maximum": 18,
+                    "description": "Size of body text in pixels, 14 unless given. Smaller text follows it one and two below."
+                },
+                "fontWeight": {
+                    "type": "number",
+                    "minimum": 100,
+                    "maximum": 600,
+                    "description": "Weight of body text, 400 unless given. Medium is 100 more. Variable fonts take any value, others only their available weights."
                 }
             }
         },

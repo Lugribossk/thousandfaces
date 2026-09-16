@@ -14,6 +14,11 @@ declare module "@mui/material/styles" {
         /** Actions in roleplay messages, the text between asterisks. */
         action: string;
     }
+    // oxlint-disable-next-line typescript/consistent-type-definitions
+    interface TypeBackground {
+        /** The user's message bubbles. */
+        user: string;
+    }
 }
 
 /** The color of the foreground laid over the background at the given opacity, as an opaque color. */
@@ -37,20 +42,40 @@ const opaqueActionColors = ({mode, palette: {text, background}}: ThemeDefinition
 /** The Mui theme for a definition from the theme table: its colors, font and radius on top of the app's fixed styling. */
 export const createMuiTheme = (definition: ThemeDefinition): Theme => {
     const {mode, palette, typography, shape} = definition;
+    const fontWeight = typography?.fontWeight ?? 400;
+    const fontSize = typography?.fontSize ?? 14;
+    // Line heights leave the same room over the text at every size, a little less as the text gets smaller.
+    const text = (size: number, leading: number) => ({fontSize: size, lineHeight: (size + leading) / size});
+    // The variable Segoe on Windows 11, since the static Segoe UI has no medium weight.
+    const fontFamily = typography?.fontFamily ?? '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+    const headingFontFamily = typography?.headingFontFamily ?? fontFamily;
     return createTheme({
-        palette: {mode, ...palette, action: opaqueActionColors(definition)},
+        palette: {
+            mode,
+            ...palette,
+            background: {...palette.background, user: palette.background.user ?? palette.background.default},
+            action: opaqueActionColors(definition)
+        },
         shape: {borderRadius: shape?.borderRadius ?? 6},
         typography: {
-            // The variable Segoe on Windows 11, since the static Segoe UI has no medium weight.
-            fontFamily: typography?.fontFamily ?? '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',
-            fontSize: 14,
-            h1: {fontSize: 32, fontWeight: 700, lineHeight: 40 / 32},
-            h2: {fontSize: 24, fontWeight: 600, lineHeight: 32 / 24},
-            h3: {fontSize: 18, fontWeight: 600, lineHeight: 26 / 18},
-            body1: {fontSize: 14, lineHeight: 20 / 14},
-            body2: {fontSize: 13, lineHeight: 18 / 13},
-            caption: {fontSize: 12, lineHeight: 16 / 12},
-            button: {fontSize: 14, fontWeight: 500, lineHeight: 20 / 14, textTransform: "none", whiteSpace: "nowrap"}
+            fontFamily,
+            fontSize,
+            fontWeightRegular: fontWeight,
+            fontWeightMedium: fontWeight + 100,
+            fontWeightBold: fontWeight + 300,
+            h1: {fontFamily: headingFontFamily, fontSize: 32, fontWeight: 700, lineHeight: 40 / 32},
+            h2: {fontFamily: headingFontFamily, fontSize: 24, fontWeight: 600, lineHeight: 32 / 24},
+            h3: {fontFamily: headingFontFamily, fontSize: 18, fontWeight: 600, lineHeight: 26 / 18},
+            h6: {fontFamily: headingFontFamily},
+            body1: text(fontSize, 6),
+            body2: text(fontSize - 1, 5),
+            caption: text(fontSize - 2, 4),
+            button: {
+                ...text(fontSize, 6),
+                fontWeight: fontWeight + 100,
+                textTransform: "none",
+                whiteSpace: "nowrap"
+            }
         },
         components: {
             MuiAlert: {

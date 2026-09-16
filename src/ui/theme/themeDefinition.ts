@@ -29,12 +29,37 @@ const themeDefinitionSchema = Type.Object({
             dialogue: color("Spoken lines in messages."),
             action: color("Actions between asterisks in messages.")
         }),
-        background: Type.Object({default: color(), paper: color()}),
+        background: Type.Object({
+            default: color(),
+            paper: color(),
+            user: Type.Optional(color("The user's message bubbles, the default background unless given."))
+        }),
         divider: color()
     }),
     typography: Type.Optional(
         Type.Object({
-            fontFamily: Type.Optional(Type.String({description: "A CSS font-family list."}))
+            fontFamily: Type.Optional(Type.String({description: "A CSS font-family list."})),
+            headingFontFamily: Type.Optional(
+                Type.String({
+                    description: "A CSS font-family list for headings and titles, the body font unless given."
+                })
+            ),
+            fontSize: Type.Optional(
+                Type.Number({
+                    minimum: 12,
+                    maximum: 18,
+                    description:
+                        "Size of body text in pixels, 14 unless given. Smaller text follows it one and two below."
+                })
+            ),
+            fontWeight: Type.Optional(
+                Type.Number({
+                    minimum: 100,
+                    maximum: 600,
+                    description:
+                        "Weight of body text, 400 unless given. Medium is 100 more. Variable fonts take any value, others only their available weights."
+                })
+            )
         })
     ),
     shape: Type.Optional(
@@ -105,7 +130,8 @@ export const builtinThemes: ThemeFile[] = [
     {
         name: "Sepia",
         mode: "light",
-        typography: {fontFamily: '"Lora Variable", Georgia, "Times New Roman", serif'},
+        // Both serifs have a smaller x-height than Segoe, so they need a pixel more to read as the same size.
+        typography: {fontFamily: '"Lora Variable", Georgia, "Times New Roman", serif', fontSize: 15},
         shape: {borderRadius: 2},
         palette: {
             primary: {main: "#8a5a2b", light: "#a8743f", dark: "#6b4420", contrastText: "#ffffff"},
@@ -121,7 +147,12 @@ export const builtinThemes: ThemeFile[] = [
     {
         name: "Umber",
         mode: "dark",
-        typography: {fontFamily: '"Literata Variable", Georgia, "Times New Roman", serif'},
+        // Literata is drawn heavy for print sizes and light text on dark looks bolder still, so it runs lighter.
+        typography: {
+            fontFamily: '"Literata Variable", Georgia, "Times New Roman", serif',
+            fontSize: 15,
+            fontWeight: 300
+        },
         shape: {borderRadius: 2},
         palette: {
             primary: {main: "#d9a45b", light: "#e6bb7d", dark: "#b98436", contrastText: "#2b2622"},

@@ -20,9 +20,12 @@ const previewLeadCharacters = 40;
 const contains = (column: string, searchText: string) =>
     sql<boolean>`instr(lower(${sql.ref(column)}), ${searchText.toLowerCase()}) > 0`;
 
-/** The message text around the first match, with the match itself in bold, or its start when nothing matches. */
+/**
+ * The message text around the first match, with the match itself in bold, or its start when nothing matches. The
+ * asterisks around actions are markup and are dropped, like the message itself shows them.
+ */
 const preview = (content: string, searchText: string): ReactNode => {
-    const text = content.replace(/\s+/g, " ").trim();
+    const text = content.replaceAll("*", "").replace(/\s+/g, " ").trim();
     const index = searchText === "" ? -1 : text.toLowerCase().indexOf(searchText.toLowerCase());
     if (index === -1) {
         return text;
@@ -32,7 +35,7 @@ const preview = (content: string, searchText: string): ReactNode => {
         <>
             {start > 0 && "…"}
             {text.slice(start, index)}
-            <Box component="strong" sx={{color: "text.primary"}}>
+            <Box component="strong" sx={{color: "primary.main"}}>
                 {text.slice(index, index + searchText.length)}
             </Box>
             {text.slice(index + searchText.length)}
@@ -150,32 +153,28 @@ export const ConversationList = ({conversations, searchText = "", showCharacter,
             return (
                 <Card key={conversation.id}>
                     <CardActionArea href={`/conversations/${conversation.id}`} hrefState={hrefState}>
-                        <Stack direction="row" spacing={1.5} sx={{alignItems: "center", px: 1.5, py: 1}}>
+                        <Stack direction="row" spacing={2} sx={{alignItems: "center", px: 2, py: 1.5}}>
                             {showCharacter && (
                                 <PortraitAvatar
                                     imageId={conversation.avatarImageId}
                                     name={conversation.characterName}
-                                    size={48}
+                                    size={56}
                                 />
                             )}
-                            <Box sx={{minWidth: 0, flexGrow: 1}}>
-                                <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3}}>
+                            <Stack spacing={0.25} sx={{minWidth: 0, flexGrow: 1}}>
+                                {/* The name leads, the facts step back, and the preview is what the story reads like. */}
+                                <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3, fontWeight: "medium"}}>
                                     {conversation.name}
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary" noWrap>
+                                <Typography variant="caption" color="text.secondary" noWrap>
                                     {facts}
                                 </Typography>
                                 {conversation.previewContent !== null && (
-                                    <Typography
-                                        variant="body2"
-                                        color="text.secondary"
-                                        noWrap
-                                        data-testid="conversation-preview"
-                                    >
+                                    <Typography variant="body2" noWrap data-testid="conversation-preview">
                                         {preview(resolveMacros(conversation.previewContent, names), searchText)}
                                     </Typography>
                                 )}
-                            </Box>
+                            </Stack>
                         </Stack>
                     </CardActionArea>
                 </Card>
