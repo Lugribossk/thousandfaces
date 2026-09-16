@@ -173,7 +173,7 @@ export const showcaseData =
         db.run(db.query.insertInto("characterLorebook").values({characterId: showcaseIds.circe, lorebookId}));
 
         const {id: themeId} = db.findUnique(db.query.selectFrom("theme").select("id").where("name", "=", theme));
-        db.run(db.query.updateTable("setting").set({themeId}).where("id", "=", 1));
+        db.run(db.query.updateTable("setting").set({themeId, language: "en"}).where("id", "=", 1));
         if (firstRun) {
             tx.commit();
             return;

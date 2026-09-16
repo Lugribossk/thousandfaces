@@ -325,6 +325,11 @@ export type Setting = {
     activeConnectionId: string | null;
     id: Generated<number>;
     /**
+     * The UI language as the code of a file in src/locales, e.g. 'en'. The first start replaces the default with the
+     * system language when that is bundled.
+     */
+    language: Generated<string>;
+    /**
      * The UI theme in use. Null on a fresh database until the first start picks one for the system's light or dark
      * preference; null otherwise falls back to the oldest theme.
      */

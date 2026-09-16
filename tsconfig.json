@@ -25,7 +25,7 @@
         "sourceMap": true,
         "strict": true,
         "target": "es2024",
-        "types": ["node"],
+        "types": ["node", "vite/client"],
         "verbatimModuleSyntax": true
     },
     "exclude": ["node_modules", "target"]

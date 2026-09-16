@@ -5,7 +5,9 @@ import {StrictMode} from "react";
 import {createRoot} from "react-dom/client";
 
 import {Application} from "./Application.tsx";
+import {LanguageFromDb} from "./app/LanguageFromDb.tsx";
 import {ThemeFromDbProvider} from "./app/ThemeFromDbProvider.tsx";
+import {configureI18n, systemLanguage} from "./app/i18n.ts";
 import {configureLogging, getLogger} from "./app/logging.ts";
 import {createDatabase, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/useDb.ts";
@@ -30,7 +32,7 @@ const llm = new Llm(db, activeModel);
 llm.recoverInterrupted();
 
 // A fresh database has no theme picked; the first start takes the serif one matching the system's light or dark setting,
-// which Chromium reports through this media query.
+// which Chromium reports through this media query, and the system's language when a translation is bundled.
 if (db.findUnique(db.query.selectFrom("setting").select("themeId")).themeId === null) {
     const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const theme = db.findOne(
@@ -39,14 +41,16 @@ if (db.findUnique(db.query.selectFrom("setting").select("themeId")).themeId === 
             .select("id")
             .where("name", "=", dark ? "Umber" : "Sepia")
     );
-    if (theme) {
-        db.run(db.query.updateTable("setting").set({themeId: theme.id}).where("id", "=", 1));
-        getLogger("ui").info("First start on a {scheme} system, using the {theme} theme", {
-            scheme: dark ? "dark" : "light",
-            theme: dark ? "Umber" : "Sepia"
-        });
-    }
+    const language = systemLanguage();
+    db.run(db.query.updateTable("setting").set({themeId: theme?.id, language}).where("id", "=", 1));
+    getLogger("ui").info("First start on a {scheme} system in {language}, using the {theme} theme", {
+        scheme: dark ? "dark" : "light",
+        language,
+        theme: dark ? "Umber" : "Sepia"
+    });
 }
+
+configureI18n(db.findUnique(db.query.selectFrom("setting").select("language")).language);
 
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
@@ -54,6 +58,7 @@ createRoot(document.getElementById("root")!).render(
             <ActiveModelProvider value={activeModel}>
                 <LlmProvider value={llm}>
                     <ThemeFromDbProvider>
+                        <LanguageFromDb />
                         <Application />
                     </ThemeFromDbProvider>
                 </LlmProvider>

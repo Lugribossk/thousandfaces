@@ -1,18 +1,22 @@
-import {Stack, Typography} from "@mui/material";
+import {MenuItem, Stack, Typography} from "@mui/material";
+import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
 
+import {languageName, languages} from "../../app/i18n.ts";
 import {useDb} from "../../db/useDb.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
+import {LanguagesIcon} from "../../ui/icons/Icons.tsx";
 
 import {ConnectionSetup} from "./ConnectionSetup.tsx";
 
 /** The first thing a fresh install shows, since nothing works without a model to talk to. */
 export const SetupPage = () => {
-    const db = useDb("connection");
+    const db = useDb("connection", "setting");
     const [, navigate] = useLocation();
+    const {i18n} = useTranslation();
     const {count} = db.findUnique(db.query.selectFrom("connection").select(eb => eb.fn.countAll<number>().as("count")));
-
     const firstRun = count === 0;
 
     return (
@@ -21,7 +25,29 @@ export const SetupPage = () => {
             <PageHeader
                 title={firstRun ? "Welcome to Thousand Faces" : "Connect to a model"}
                 backTo={firstRun ? undefined : "/"}
-            />
+            >
+                {firstRun && (
+                    <DropdownButton
+                        label={languageName(i18n.language)}
+                        variant="outlined"
+                        startIcon={<LanguagesIcon />}
+                        align="end"
+                        data-testid="setup-language"
+                    >
+                        {languages.map(code => (
+                            <MenuItem
+                                key={code}
+                                selected={code === i18n.language}
+                                onClick={() =>
+                                    db.run(db.query.updateTable("setting").set({language: code}).where("id", "=", 1))
+                                }
+                            >
+                                {languageName(code)}
+                            </MenuItem>
+                        ))}
+                    </DropdownButton>
+                )}
+            </PageHeader>
             <ScrollArea spacing={2} padding={2} maxWidth="sm">
                 {firstRun && (
                     <>

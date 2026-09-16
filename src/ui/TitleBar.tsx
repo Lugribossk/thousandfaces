@@ -1,5 +1,6 @@
 import {Box, Stack, Typography, useTheme} from "@mui/material";
 import {useEffect} from "react";
+import {useTranslation} from "react-i18next";
 
 import {titleBarHeight} from "../electron/windowBridge.ts";
 
@@ -10,6 +11,7 @@ import {titleBarHeight} from "../electron/windowBridge.ts";
  */
 export const TitleBar = () => {
     const {palette} = useTheme();
+    const {t} = useTranslation();
     useEffect(() => {
         window.appWindow.setTitleBarColors({color: palette.background.default, symbolColor: palette.text.primary});
     }, [palette.background.default, palette.text.primary]);
@@ -43,7 +45,7 @@ export const TitleBar = () => {
                 }}
             >
                 <Typography variant="caption" color="text.secondary" noWrap>
-                    Thousand Faces
+                    {t("app.name")}
                 </Typography>
             </Stack>
         </Box>

@@ -1,0 +1,36 @@
+import {MenuItem} from "@mui/material";
+import {useTranslation} from "react-i18next";
+
+import {languageName, languages} from "../../app/i18n.ts";
+import {useDb} from "../../db/useDb.ts";
+import {PageHeader} from "../../ui/PageHeader.tsx";
+import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {Select} from "../../ui/form/Select.tsx";
+
+export const LanguageSection = () => {
+    const db = useDb("setting");
+    // The language in effect, which follows the setting through LanguageFromDb.
+    const {i18n} = useTranslation();
+
+    return (
+        <>
+            <PageHeader title="Language" variant="h3" />
+            <ScrollArea spacing={2} padding={3}>
+                <Select
+                    label="Language"
+                    value={i18n.language}
+                    onChange={code => db.run(db.query.updateTable("setting").set({language: code}).where("id", "=", 1))}
+                    sx={{minWidth: 200, alignSelf: "flex-start"}}
+                    testId="language"
+                >
+                    {languages.map(code => (
+                        <MenuItem key={code} value={code}>
+                            {languageName(code)}
+                        </MenuItem>
+                    ))}
+                    {import.meta.env.DEV && <MenuItem value="cimode">Translation keys</MenuItem>}
+                </Select>
+            </ScrollArea>
+        </>
+    );
+};

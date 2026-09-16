@@ -3,10 +3,11 @@ import {Redirect, useParams} from "wouter";
 
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
-import {PaletteIcon, PlugIcon, SlidersHorizontalIcon} from "../../ui/icons/Icons.tsx";
+import {LanguagesIcon, PaletteIcon, PlugIcon, SlidersHorizontalIcon} from "../../ui/icons/Icons.tsx";
 import {ThemesSection} from "../themes/ThemesSection.tsx";
 
 import {ConnectionsSection} from "./ConnectionsSection.tsx";
+import {LanguageSection} from "./LanguageSection.tsx";
 import {ModelProfilesSection} from "./ModelProfilesSection.tsx";
 
 /** Where /settings without a category lands, and where an unknown one is sent. */
@@ -15,6 +16,7 @@ const defaultCategory = "connections";
 /** The categories in sidebar order. Each renders its own header with the actions belonging to it. */
 const categories = [
     {id: defaultCategory, name: "Connections", icon: <PlugIcon />, Content: ConnectionsSection},
+    {id: "language", name: "Language", icon: <LanguagesIcon />, Content: LanguageSection},
     {id: "model-profiles", name: "Model profiles", icon: <SlidersHorizontalIcon />, Content: ModelProfilesSection},
     {id: "themes", name: "Themes", icon: <PaletteIcon />, Content: ThemesSection}
 ];

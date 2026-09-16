@@ -229,7 +229,8 @@ export const testData = (db: Database): void => {
     db.run(
         db.query
             .updateTable("setting")
-            .set({activeConnectionId: dummyConnectionId, themeId: darkThemeId})
+            // English regardless of the machine's language, so tests can assert on the text.
+            .set({activeConnectionId: dummyConnectionId, themeId: darkThemeId, language: "en"})
             .where("id", "=", 1)
     );
 

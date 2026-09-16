@@ -244,6 +244,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             )
             .addColumn("active_connection_id", "text")
             .addColumn("theme_id", "text")
+            .addColumn("language", "text", col => col.notNull().defaultTo("en"))
             .addForeignKeyConstraint("setting_connection_fk", ["active_connection_id"], "connection", ["id"], fk =>
                 fk.onDelete("set null")
             )
