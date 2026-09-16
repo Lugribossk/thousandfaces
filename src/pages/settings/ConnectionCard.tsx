@@ -153,6 +153,7 @@ export const ConnectionCard = ({connection, active}: {connection: Selectable<Con
                             label={t("settings.connections.apiKey")}
                             value={connection.apiKey ?? ""}
                             onChange={apiKey => update({apiKey: apiKey || null})}
+                            type="password"
                             fullWidth
                         />
                     )}

@@ -52,7 +52,7 @@ export const promptInputs = (
                 .where("characterId", "=", conversation.characterId)
                 .orderBy("createdAt")
         )
-        .map(image => image.keyword.trim())
+        .map(image => image.keyword)
 });
 
 /** What the prompt is built for. */

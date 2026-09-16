@@ -159,7 +159,7 @@ const resolveHosted = (provider: Provider, connection: Selectable<Connection>): 
  */
 const catalogLookalike = (catalog: readonly Model<Api>[], modelId: string): Model<Api> | undefined => {
     let template: Model<Api> | undefined;
-    let longest = -1;
+    let longest = 0;
     for (const candidate of catalog) {
         const shared = commonPrefixLength(candidate.id, modelId);
         if (shared > longest) {

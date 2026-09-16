@@ -7,16 +7,23 @@
 // --- The language of a conversation, told to the model by its English name ---
 
 /** Models fall into English on their own, so it adds nothing to the prompt; empty stands for it. */
-const isDefaultLanguage = (language: string): boolean => language.trim() === "" || language.trim() === "en";
+const isDefaultLanguage = (language: string): boolean => /^(|en|english)$/i.test(language.trim());
 
 const englishLanguageNames = new Intl.DisplayNames(["en"], {type: "language"});
 
+/** A BCP 47 tag like "fr", "pt-BR" or "zh-Hant", as opposed to a language written out. */
+const languageTagPattern = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i;
+
 /**
  * A language as the model is told about it: a code becomes its English name, e.g. "French" for "fr", and anything
- * else, like a language written out or "Shakespearean English", is passed on as typed.
+ * else, like a language written out or "Shakespearean English", is passed on as typed. Names pass through unchanged, so
+ * a name that came out of this can go in again.
  */
 export const languageName = (language: string): string => {
     const text = language.trim();
+    if (!languageTagPattern.test(text)) {
+        return text;
+    }
     try {
         return englishLanguageNames.of(text) ?? text;
     } catch {

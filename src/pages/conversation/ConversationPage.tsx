@@ -147,7 +147,14 @@ export const ConversationPage = () => {
         const {id} = db.run(
             db.query
                 .insertInto("message")
-                .values({conversationId, role: "user", parentId: message.parentId, content, completedAt: dbNow})
+                .values({
+                    conversationId,
+                    role: "user",
+                    parentId: message.parentId,
+                    content,
+                    attachmentImageId: message.attachmentImageId,
+                    completedAt: dbNow
+                })
                 .returning("id")
         );
         db.run(db.query.updateTable("conversation").set({activeLeafId: id}).where("id", "=", conversationId));

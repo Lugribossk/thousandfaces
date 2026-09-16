@@ -171,7 +171,6 @@ const textChunk = (keyword: string, card: CharacterCard): Uint8Array => {
  */
 export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: string): string => {
     let card: CharacterCard;
-    let avatarImageId: string | null = null;
     const info = readImageInfo(file);
     if (info?.mimeType === "image/png") {
         const embedded = readCardFromPng(info.text);
@@ -179,12 +178,6 @@ export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: stri
             throw new Error("The image has no character card in it.");
         }
         card = embedded;
-        avatarImageId = db.run(
-            db.query
-                .insertInto("image")
-                .values({mimeType: info.mimeType, width: info.width, height: info.height, data: file})
-                .returning("id")
-        ).id;
     } else if (fileName.toLowerCase().endsWith(".json")) {
         card = parseCharacterCard(JSON.parse(utf8.decode(file)));
     } else {
@@ -196,6 +189,15 @@ export const importCharacterCard = (db: CardDb, file: Uint8Array, fileName: stri
         throw new Error("The character card has no name.");
     }
     using tx = db.transaction();
+    let avatarImageId: string | null = null;
+    if (info?.mimeType === "image/png") {
+        avatarImageId = db.run(
+            db.query
+                .insertInto("image")
+                .values({mimeType: info.mimeType, width: info.width, height: info.height, data: file})
+                .returning("id")
+        ).id;
+    }
     const {greetings, ...columns} = fields;
     const {id} = db.run(
         db.query

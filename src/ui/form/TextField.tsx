@@ -14,7 +14,8 @@ type TextFieldProps = Omit<MuiTextFieldProps, "value" | "onChange"> & {
 export const TextField = ({value, onChange, onSubmit, testId, onKeyDown, slotProps, ...props}: TextFieldProps) => {
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
-        if (onSubmit && event.key === "Enter" && !event.shiftKey) {
+        // Enter also commits an IME candidate, which must not send the text before the characters land in it.
+        if (onSubmit && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault();
             onSubmit();
         }

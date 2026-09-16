@@ -66,7 +66,7 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
             if (file) {
                 const imageId = storeImageFile(db, file.name, file.data);
                 // The file name is a usable keyword until the user writes a better one.
-                const keyword = file.name.replace(/\.[^.]+$/, "");
+                const keyword = file.name.replace(/\.[^.]+$/, "").trim();
                 db.run(db.query.insertInto("characterImage").values({characterId, imageId, keyword}));
             }
         } finally {
@@ -74,7 +74,7 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
         }
     };
     const setKeyword = (id: string, keyword: string) =>
-        db.run(db.query.updateTable("characterImage").set({keyword}).where("id", "=", id));
+        db.run(db.query.updateTable("characterImage").set({keyword: keyword.trim()}).where("id", "=", id));
     // Deleting the image row takes the character image with it through the cascade.
     const remove = (imageId: string) => db.run(db.query.deleteFrom("image").where("id", "=", imageId));
 
