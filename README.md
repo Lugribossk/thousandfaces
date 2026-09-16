@@ -2,18 +2,16 @@
 
 A desktop app for roleplaying and storytelling with characters played by an AI language model. Works with a local model through llama.cpp, KoboldCpp or hosted models. Easy to get started with, including instructions for setting up a local model with llama.cpp on first run.
 
-![Characters in the Sepia theme](docs/screenshots/characters.jpg)
-
-![A conversation in the Umber theme](docs/screenshots/conversation.jpg)
-
-<details>
-<summary>More screenshots</summary>
-
-![All conversations in the Sepia theme](docs/screenshots/conversations.jpg)
-
-![Setting up llama.cpp on first run, in the Umber theme](docs/screenshots/llamacpp-setup.jpg)
-
-</details>
+<table>
+  <tr>
+    <td><a href="docs/screenshots/characters.jpg"><img src="docs/screenshots/characters.jpg" alt="Characters in the Sepia theme"></a></td>
+    <td><a href="docs/screenshots/conversation.jpg"><img src="docs/screenshots/conversation.jpg" alt="A conversation in the Umber theme"></a></td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/conversations.jpg"><img src="docs/screenshots/conversations.jpg" alt="All conversations in the Sepia theme"></a></td>
+    <td><a href="docs/screenshots/llamacpp-setup.jpg"><img src="docs/screenshots/llamacpp-setup.jpg" alt="Setting up llama.cpp on first run, in the Umber theme"></a></td>
+  </tr>
+</table>
 
 
 ## Features
