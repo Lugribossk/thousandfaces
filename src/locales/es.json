@@ -1,0 +1,486 @@
+{
+    "app": {
+        "name": "Thousand Faces",
+        "windowTitle": "{{title}} - {{appName}}"
+    },
+    "common": {
+        "add": "Añadir",
+        "backToStart": "Volver a la página de inicio",
+        "cancel": "Cancelar",
+        "chooseImage": "Elegir imagen",
+        "chooseImageDialogTitle": "Elegir una imagen",
+        "clear": "Borrar",
+        "close": "Cerrar",
+        "copied": "Copiado",
+        "copy": "Copiar",
+        "create": "Crear",
+        "delete": "Eliminar",
+        "edit": "Editar",
+        "empty": "Vacío",
+        "export": "Exportar",
+        "import": "Importar",
+        "name": "Nombre",
+        "nameRequired": "Se requiere un nombre.",
+        "none": "Ninguno",
+        "noUndo": "No se puede deshacer.",
+        "save": "Guardar",
+        "saveOrCancelFirst": "Guarda o cancela primero los cambios",
+        "stop": "Detener",
+        "suggest": "Sugerir"
+    },
+    "nav": {
+        "characters": "Personajes",
+        "conversations": "Conversaciones",
+        "lorebooks": "Libros de lore",
+        "personas": "Personas",
+        "settings": "Ajustes"
+    },
+    "message": {
+        "thinking": "Pensando",
+        "thought": "Pensamiento",
+        "remembered_one": "Recordó algo",
+        "remembered_many": "Recordó {{count}} cosas",
+        "remembered_other": "Recordó {{count}} cosas",
+        "rewrite": "Reescribir con una indicación",
+        "generateReply": "Generar una respuesta",
+        "regenerate": "Regenerar",
+        "regenerateHint": "{{action}} (clic derecho o mantén una tecla modificadora para quedarte en esta)",
+        "continue": "Continuar"
+    },
+    "suggestion": {
+        "change": "Cambiar",
+        "useThis": "Usar esta"
+    },
+    "memories": {
+        "title": "Lo que {{name}} recuerda",
+        "addedByHand": "Añadido a mano",
+        "thisConversation": "Esta conversación",
+        "deletedConversation": "Una conversación eliminada",
+        "empty": "Nada todavía. El personaje guarda recuerdos durante las conversaciones, o añade uno abajo.",
+        "notApplying": "Proviene de una variante descartada, así que no se aplica.",
+        "forget": "Olvidar",
+        "placeholder": "Algo que el personaje debería recordar"
+    },
+    "characters": {
+        "title": "Personajes",
+        "search": "Buscar personajes",
+        "add": "Añadir personaje",
+        "new": "Nuevo personaje",
+        "suggest": "Sugerir personaje",
+        "importCards": "Importar tarjetas de personaje",
+        "cardFileFilter": "Tarjetas de personaje",
+        "dropHint": "Suelta tarjetas de personaje para importarlas",
+        "empty": "Aún no hay personajes.",
+        "noMatch": "Ningún personaje coincide."
+    },
+    "character": {
+        "asPersona": "como {{name}}",
+        "facts": {
+            "conversations": "Conversaciones",
+            "memories": "Recuerdos",
+            "lore": "Lore",
+            "images": "Imágenes"
+        },
+        "fields": {
+            "name": "Nombre",
+            "subtitle": "Subtítulo",
+            "subtitleHelp": "Un eslogan o nombre de escenario que aparece bajo el nombre. Solo para ti, el modelo nunca lo ve.",
+            "prompt": "Prompt",
+            "promptHelp": "Describe al personaje. {{char}} y {{user}} representan los nombres.",
+            "scenario": "Escenario",
+            "scenarioHelp": "La situación con la que empieza una conversación. Se puede cambiar en cada conversación.",
+            "examples": "Diálogo de ejemplo",
+            "examplesHelp": "Muestra al modelo cómo habla el personaje.",
+            "greetings": "Saludos",
+            "greeting_one": "Saludo",
+            "greeting_many": "Saludos",
+            "greeting_other": "Saludos",
+            "greetingsHelp": "Se elige uno para abrir cada conversación. Sin ninguno, tú hablas primero. Una imagen que venga con un saludo importado se muestra junto a él.",
+            "images": "Imágenes adicionales"
+        },
+        "newTitle": "Nuevo personaje",
+        "editTitle": "Editar personaje",
+        "removeGreeting": "Eliminar saludo",
+        "addGreeting": "Añadir saludo",
+        "tokens": "Unos {{tokens}} tokens.",
+        "tokensLongestGreeting": "Contando solo el saludo más largo.",
+        "images": {
+            "keyword": "Palabra clave",
+            "keywordHelp": "Según lo que el modelo elige la imagen, p. ej. una expresión o un lugar.",
+            "remove": "Eliminar imagen",
+            "help": "El modelo puede mostrar una con una respuesta cuando encaje, elegida por palabra clave.",
+            "add": "Añadir imagen",
+            "addDialogTitle": "Añadir una imagen"
+        },
+        "exportCard": "Exportar tarjeta de personaje",
+        "exportCardNeedsPng": "Exportar tarjeta de personaje (requiere un avatar PNG)",
+        "exportDialogTitle": "Exportar tarjeta de personaje",
+        "exportFileFilter": "Tarjeta de personaje",
+        "deleteCharacter": "Eliminar personaje",
+        "delete": {
+            "title": "Eliminar a {{name}}",
+            "body": "Esto elimina permanentemente a {{name}} y todo lo que pertenece al personaje:",
+            "conversations_one": "{{count}} conversación con todos sus mensajes",
+            "conversations_many": "{{count}} conversaciones con todos sus mensajes",
+            "conversations_other": "{{count}} conversaciones con todos sus mensajes",
+            "memories_one": "{{count}} recuerdo",
+            "memories_many": "{{count}} recuerdos",
+            "memories_other": "{{count}} recuerdos",
+            "images_one": "{{count}} imagen, incluidos el avatar y los archivos adjuntos",
+            "images_many": "{{count}} imágenes, incluidos el avatar y los archivos adjuntos",
+            "images_other": "{{count}} imágenes, incluidos el avatar y los archivos adjuntos",
+            "lorebooksKept": "Los libros de lore se conservan, ya que otros personajes pueden usarlos. No se puede deshacer; exporta primero la tarjeta del personaje si crees que podrías querer recuperarlo.",
+            "confirm": "Eliminar todo"
+        },
+        "lore": {
+            "title": "Lore",
+            "empty": "Aún no hay lore. Las entradas se envían al modelo cuando sus palabras clave aparecen en la conversación.",
+            "newBookName": "El lore de {{name}}"
+        }
+    },
+    "creator": {
+        "wishHelp": "Opcional. Cada sugerencia lo seguirá.",
+        "count": "Sugerencias",
+        "suggestAgain": "Sugerir de nuevo",
+        "character": {
+            "title": "Sugerir un personaje",
+            "wish": "¿Qué tipo de personaje?",
+            "suggest": "Sugerir",
+            "progress": "Escribiendo el personaje {{current}} de {{total}}",
+            "changePlaceholder": "Describe un cambio en este personaje"
+        },
+        "scenario": {
+            "title": "Crear un escenario",
+            "wish": "¿De qué debería tratar el escenario?",
+            "includeMemories": "Incluir lo que {{name}} recuerda",
+            "suggest": "Sugerir escenarios",
+            "progress": "Escribiendo el escenario {{current}} de {{total}}",
+            "changePlaceholder": "Describe un cambio en este escenario",
+            "opening": "Mensaje de apertura"
+        }
+    },
+    "persona": {
+        "fallbackName": "Usuario",
+        "add": "Añadir persona",
+        "intro": "Una persona es quien interpretas en una conversación. Tiene un nombre y una descripción que se envían al modelo.",
+        "noDescription": "Sin descripción",
+        "newTitle": "Nueva persona",
+        "editTitle": "Editar persona",
+        "deletePersona": "Eliminar persona",
+        "deleteLast": "Eliminar persona (la última no se puede eliminar)",
+        "nameHelp": "Lo que {{user}} representa en el texto del personaje y en tus mensajes.",
+        "description": "Descripción",
+        "descriptionHelp": "Quién eres para el modelo: aspecto, historia, relación con los personajes. Se copia en cada nueva conversación, donde se puede ajustar.",
+        "delete": {
+            "title": "Eliminar a {{name}}",
+            "body": "Esto elimina permanentemente la persona y su imagen.",
+            "conversations_one": "La {{count}} conversación jugada como {{name}} continúa, con {{name}} mostrado como {{fallback}}.",
+            "conversations_many": "Las {{count}} conversaciones jugadas como {{name}} continúan, con {{name}} mostrado como {{fallback}}.",
+            "conversations_other": "Las {{count}} conversaciones jugadas como {{name}} continúan, con {{name}} mostrado como {{fallback}}."
+        }
+    },
+    "conversations": {
+        "title": "Conversaciones",
+        "search": "Buscar en los mensajes",
+        "empty": "Aún no hay conversaciones.",
+        "noMatch": "Ninguna conversación menciona eso.",
+        "messageCount_one": "{{count}} mensaje",
+        "messageCount_many": "{{count}} mensajes",
+        "messageCount_other": "{{count}} mensajes"
+    },
+    "conversation": {
+        "new": "Nueva conversación",
+        "nameEmpty": "El nombre no puede estar vacío.",
+        "prompts": {
+            "system": "Prompt del sistema",
+            "immersion": "Prompt de inmersión"
+        },
+        "activeModel": {
+            "retry": "Reintentar",
+            "connections": "Conexiones"
+        },
+        "context": {
+            "summarize": "Resumir",
+            "over": "La conversación ya no cabe en el contexto del modelo, unos {{used}} de {{total}} tokens. Resume los mensajes antiguos para continuar.",
+            "near": "La conversación está a punto de llenar el contexto del modelo, unos {{used}} de {{total}} tokens. Resume los mensajes antiguos antes de que deje de caber."
+        },
+        "usage": {
+            "title": "Uso del contexto",
+            "summary": "~{{used}} de {{total}} tokens · {{percent}} %",
+            "systemPrompt": "Prompt del sistema",
+            "memories": "Recuerdos",
+            "conversation": "Conversación",
+            "images": "Imágenes",
+            "free": "Libre",
+            "summarize": "Resumir los mensajes antiguos"
+        },
+        "menu": {
+            "memories": "Recuerdos",
+            "inspectPrompt": "Inspeccionar el prompt"
+        },
+        "rename": {
+            "title": "Cambiar el nombre de la conversación"
+        },
+        "delete": {
+            "title": "Eliminar la conversación",
+            "body": "¿Eliminar «{{name}}» con todos sus mensajes? Los recuerdos que el personaje guardó durante ella también se eliminan."
+        },
+        "composer": {
+            "placeholder": "Escribe un mensaje",
+            "busyElsewhere": "Se está generando una respuesta en otro sitio",
+            "removeImage": "Eliminar la imagen",
+            "stop": "Detener la generación",
+            "sendHint": "Intro para enviar, mayús-intro para insertar un salto de línea",
+            "attach": "Adjuntar una imagen",
+            "dropHint": "Suelta la imagen para adjuntarla",
+            "cannotSeeImages": "El modelo actual no puede ver imágenes"
+        },
+        "rewrite": {
+            "placeholder": "p. ej. «más conciso», «primero se niega» - vacío para otro enfoque",
+            "banner": "Reescribiendo la respuesta de {{name}}. Describe el cambio y envía, o envía vacío para otro enfoque. Esc cancela."
+        },
+        "snippets": {
+            "asWritten": "Tal cual"
+        },
+        "inspector": {
+            "title": "Siguiente prompt",
+            "ratioDefault": "estimado en {{ratio}} caracteres por token",
+            "ratioMeasured": "estimado en {{ratio}} caracteres por token, medido en este modelo",
+            "sizeOfWindow": "Unos {{used}} de {{total}} tokens, {{ratio}}.",
+            "size": "Unos {{used}} tokens, {{ratio}}.",
+            "withImage": "Con una imagen, unos {{tokens}} tokens.",
+            "tools_one": "Herramienta",
+            "tools_many": "Herramientas ({{count}})",
+            "tools_other": "Herramientas ({{count}})"
+        },
+        "editPrompt": {
+            "title": "Editar prompt",
+            "prompt": "Prompt",
+            "promptHelp": "El prompt del sistema tal como se compuso al empezar la conversación.",
+            "immersionHelp": "Mantiene al modelo dentro de la ficción. Se envía al final.",
+            "reminder": "Recordatorio",
+            "reminderHelp": "Va bajo el mensaje más reciente de cada respuesta, lo último que lee el modelo. Vacío para ninguno.",
+            "sampling": "Temperatura: {{temperature}} · Parámetros de muestreo: {{params}}",
+            "providerDefault": "valor predeterminado del proveedor",
+            "none": "ninguno",
+            "rebuild": "Reconstruir",
+            "rebuildHint": "Vuelve a componer los prompts y los ajustes de muestreo a partir del personaje, la persona y la {{source}} tal como están ahora. Los cambios hechos al empezar la conversación se pierden.",
+            "profileSource": "perfil {{name}}",
+            "activeModelSource": "modelo activo"
+        },
+        "summarize": {
+            "title": "Resumir los mensajes antiguos",
+            "divider": "Resumido hasta aquí, el modelo lee los mensajes de abajo en su totalidad",
+            "nothingNew": "Nada nuevo que resumir: los mensajes más recientes se quedan como están, y el resumen actual cubre el resto.",
+            "nothingYet": "Aún no hay nada que resumir: la conversación es lo bastante corta para enviarla entera.",
+            "plan": "Agrupa {{older}}{{andCurrent}} en un nuevo resumen y mantiene los {{kept}} más recientes tal cual. Los mensajes se quedan aquí; solo el modelo lee el resumen en su lugar.",
+            "olderMessages_one": "{{count}} mensaje antiguo",
+            "olderMessages_many": "{{count}} mensajes antiguos",
+            "olderMessages_other": "{{count}} mensajes antiguos",
+            "andCurrent": " y el resumen actual",
+            "current": "Resumen actual",
+            "removeCurrent": "Eliminar y volver a enviar los mensajes enteros",
+            "draftPlaceholder": "El resumen aparece aquí a medida que se escribe",
+            "reviewHint": "Revísalo y corrige lo que el modelo entendió mal antes de guardar.",
+            "again": "Otra vez"
+        },
+        "start": {
+            "subtitle": "Los cambios en los prompts solo se aplican a esta conversación.",
+            "start": "Empezar",
+            "defaultName": "Conversación {{number}}",
+            "noProfile": "Sin perfil",
+            "model": "Modelo",
+            "fromProfile": "Del perfil {{name}}.",
+            "noProfileMatched": "Ningún perfil de modelo coincide.",
+            "immersionHelp": "Mantiene al modelo dentro de la ficción.",
+            "writingRules": "Reglas de escritura",
+            "language": "Idioma",
+            "languageEnglish": "Inglés",
+            "languageHelp": "El idioma en el que se escriben las respuestas.",
+            "character": "Personaje",
+            "characterPrompt": "Prompt del personaje",
+            "suggestScenario": "Sugerir escenario",
+            "greeting": "Saludo",
+            "greetingHelp": "Abre la conversación como el personaje. Déjalo vacío para hablar primero.",
+            "withoutPicture": "Empezar sin la imagen",
+            "persona": "Persona",
+            "personaDescription": "Descripción de la persona"
+        }
+    },
+    "lorebooks": {
+        "add": "Añadir libro de lore",
+        "new": "Nuevo libro de lore",
+        "import": "Importar libro de lore",
+        "importMany": "Importar libros de lore",
+        "importDialogTitle": "Importar un libro de lore",
+        "fileFilter": "Libros de lore",
+        "dropHint": "Suelta libros de lore para importarlos",
+        "intro": "Un libro de lore es un conjunto de hechos sobre el mundo, cada uno con palabras clave. Cuando una palabra clave aparece en una conversación, el hecho se envía al modelo junto con los mensajes. Varios personajes pueden usar un mismo libro.",
+        "empty": "Aún no hay libros de lore.",
+        "entryCount_one": "{{count}} entrada",
+        "entryCount_many": "{{count}} entradas",
+        "entryCount_other": "{{count}} entradas",
+        "noCharacters": "Sin personajes",
+        "notUsed": "No lo usa ningún personaje",
+        "usedBy": "Usado por {{names}}",
+        "openPage": "Abrir la página del libro",
+        "removeFromCharacter": "Quitar del personaje",
+        "deleteLorebook": "Eliminar el libro de lore",
+        "addExisting": "Añadir {{name}}",
+        "delete": {
+            "title": "Eliminar {{name}}",
+            "body_one": "Esto elimina permanentemente el libro de lore y su {{count}} entrada.",
+            "body_many": "Esto elimina permanentemente el libro de lore y sus {{count}} entradas.",
+            "body_other": "Esto elimina permanentemente el libro de lore y sus {{count}} entradas.",
+            "usedBy": "Lo usa {{names}}, cuyas conversaciones ya no recibirán sus hechos."
+        },
+        "entry": {
+            "title": "Título",
+            "always": "Siempre",
+            "enabled": "Activada",
+            "disabled": "Desactivada",
+            "delete": "Eliminar entrada",
+            "keywords": "Palabras clave",
+            "secondaryKeywords": "Palabras clave secundarias",
+            "noKeywords": "Sin palabras clave",
+            "logic": {
+                "and_any": "y cualquiera de",
+                "and_all": "y todos los",
+                "not_any": "y ninguno de",
+                "not_all": "y no todos los"
+            },
+            "content": "Contenido",
+            "contentHelp": "Se envía cuando una palabra clave aparece en los mensajes recientes, o siempre si está marcado así. {{char}} y {{user}} representan los nombres.",
+            "search": "Buscar entradas",
+            "noMatch": "Ninguna entrada coincide.",
+            "untitled": "Entrada sin título",
+            "add": "Añadir entrada"
+        }
+    },
+    "settings": {
+        "categories": {
+            "connections": "Conexiones",
+            "language": "Idioma",
+            "model-profiles": "Perfiles de modelo",
+            "themes": "Temas",
+            "data": "Datos"
+        },
+        "connections": {
+            "title": "Conexiones",
+            "add": "Añadir conexión",
+            "intro": "Conexiones a un LLM que generará las respuestas de los personajes. Puede ser uno que se ejecute localmente o uno alojado por un servicio comercial.",
+            "activate": "Usar esta conexión para las conversaciones",
+            "delete": "Eliminar conexión",
+            "serverUrl": "URL del servidor",
+            "model": "Modelo",
+            "modelPickerPlaceholder": "Elige un modelo o escribe su id",
+            "serverModel": "Lo que el servidor tenga cargado",
+            "apiKey": "Clave de API",
+            "thinking": "Dejar que el modelo piense antes de responder",
+            "vision": "El modelo puede ver imágenes"
+        },
+        "profiles": {
+            "title": "Perfiles de modelo",
+            "intro": "Prompts y muestreo predeterminados para una familia de modelos, que se emparejan con el id del modelo al empezar una conversación.",
+            "newName": "Nuevo perfil",
+            "delete": "Eliminar perfil",
+            "pattern": "Patrón del id del modelo",
+            "patternHelp": "No distingue mayúsculas y minúsculas, * coincide con cualquier cosa. Gana el patrón coincidente más largo.",
+            "roleplayPrompt": "Prompt de rol",
+            "roleplayPromptHelp": "El marco de rol con el que empieza el prompt del sistema de cada nueva conversación.",
+            "immersionPromptHelp": "Mantiene al modelo dentro de la ficción; se envía al final en cada conversación y a los creadores de personajes y escenarios.",
+            "temperature": "Temperatura",
+            "temperatureHelp": "Déjalo vacío para el valor predeterminado del proveedor.",
+            "samplingParams": "Parámetros de muestreo",
+            "samplingParamsHelp": "JSON que se pasa tal cual a los servidores compatibles con OpenAI, p. ej. {\"top_k\": 64}."
+        },
+        "themes": {
+            "title": "Temas",
+            "theme": "Tema",
+            "importDialogTitle": "Importar un tema",
+            "exportDialogTitle": "Exportar el tema",
+            "fileFilter": "Archivos de tema",
+            "builtinConflict": "«{{name}}» es un tema integrado. Dale otro nombre al archivo.",
+            "importHint": "Importar un tema desde un archivo JSON, reemplazando el del mismo nombre",
+            "exportHint": "Guardar el tema como archivo JSON, para cambiarlo e importarlo con otro nombre",
+            "builtinNoDelete": "Los temas integrados no se pueden eliminar",
+            "delete": "Eliminar el tema",
+            "intro": "Un tema es un archivo JSON que describe los colores y la fuente que se van a usar. En la carpeta themes junto a la aplicación hay un archivo theme.schema.json, que un editor puede usar para comprobar que la estructura es correcta. Consulta sepia.json en la misma carpeta como ejemplo."
+        },
+        "language": {
+            "title": "Idioma",
+            "keys": "Claves de traducción"
+        },
+        "data": {
+            "title": "Datos",
+            "backupTitle": "Copia de seguridad",
+            "backupHint": "Guarda una copia de todo lo que hay en la aplicación, incluidos personajes, conversaciones e imágenes, en un solo archivo. Para restaurar una copia, cierra la aplicación y reemplaza db.sqlite en su carpeta de datos por la copia.",
+            "backup": "Hacer copia de seguridad",
+            "backupDialogTitle": "Guardar copia de seguridad",
+            "fileFilter": "Copia de seguridad de la base de datos",
+            "backedUp": "La copia de seguridad se ha guardado."
+        }
+    },
+    "setup": {
+        "welcome": "Te damos la bienvenida a {{appName}}",
+        "connectTitle": "Conectar un modelo",
+        "intro": "En {{appName}} chateas con personajes escritos por un modelo de IA. La aplicación no incluye un modelo propio. Puede usar uno que se ejecute en tu ordenador, o un servicio en línea para el que tengas una clave de API.",
+        "pickOne": "Elige uno abajo para empezar. Puedes añadir más conexiones después en los ajustes.",
+        "addAnother": "Elige dónde se ejecuta el modelo. La nueva conexión se añade junto a las existentes.",
+        "groups": {
+            "local": "Ejecutar un modelo en este equipo",
+            "hosted": "Usar un modelo alojado",
+            "other": "Otro"
+        },
+        "providerNames": {
+            "compatible": "Compatible con OpenAI",
+            "faux": "Respuestas predefinidas"
+        },
+        "providers": {
+            "llamacpp": "Un servidor llama.cpp que ya se esté ejecutando, aquí o en tu red.",
+            "koboldcpp": "Un servidor KoboldCpp que ya se esté ejecutando, aquí o en tu red.",
+            "compatible": "Cualquier otro servicio o servidor con una API de chat completions compatible con OpenAI.",
+            "faux": "Prueba la aplicación sin un modelo. Los personajes responden con texto fijo."
+        },
+        "runningAt": "{{label}} en {{url}}",
+        "runningNow": "En marcha: {{models}}",
+        "guide": {
+            "title": "Ayúdame a configurar llama.cpp",
+            "subtitle": "Instálalo y arranca un modelo que encaje con tu tarjeta gráfica, paso a paso."
+        },
+        "nameRequired": "Ponle un nombre a la conexión.",
+        "urlRequired": "Introduce la URL del servidor.",
+        "modelRequired": "Elige un modelo.",
+        "apiKeyRequired": "Introduce la clave de API.",
+        "compatibleUrlHint": "La URL que el servicio documenta para clientes OpenAI, normalmente terminada en /v1, como https://api.example.com/v1 o http://localhost:11434/v1 para Ollama.",
+        "modelPlaceholder": "El nombre del modelo que espera el servicio",
+        "pickModel": "Elegir un modelo",
+        "apiKeyNote": "Una suscripción de {{subscription}} no incluye acceso a la API y no se puede usar aquí. La clave procede de una cuenta de desarrollador en <0>{{console}}</0>, donde el uso se factura aparte.",
+        "apiKeyOptional": "Clave de API, si el servidor quiere una",
+        "addAnyway": "Añadir de todos modos",
+        "testAndAdd": "Probar y añadir",
+        "check": "Comprobar",
+        "probing": "Buscando…",
+        "notReachable": "No accesible",
+        "contextSize": "{{kiloTokens}}k tokens de contexto",
+        "modelList_one": "{{count}} modelo: {{names}}",
+        "modelList_many": "{{count}} modelos: {{names}}",
+        "modelList_other": "{{count}} modelos: {{names}}",
+        "llamacpp": {
+            "title": "Configurar llama.cpp",
+            "intro": "llama.cpp ejecuta el modelo en tu propio ordenador. Es gratis y nada de lo que escribas sale del equipo. Necesitas una tarjeta gráfica con al menos 6 GB de memoria, y la descarga del modelo ocupa varios gigabytes.",
+            "install": "Instalar llama.cpp",
+            "openPowershell": "Abre PowerShell y pega este comando.",
+            "openTerminal": "Abre un terminal y pega este comando.",
+            "installBody": "Instala la versión que corresponde a tu tarjeta gráfica. Más información sobre llama.cpp en <0>llama.app</0>.",
+            "serve": "Arrancarlo con un modelo",
+            "serveBody": "Los modelos más grandes escriben mejor los diálogos, pero necesitan más memoria gráfica. Elige cuánta tiene tu tarjeta para obtener un comando que descargue un modelo que encaje con ella y arranque el servidor. En un Mac, usa la cantidad de memoria unificada. Si no tienes tarjeta gráfica, un modelo alojado es la mejor opción.",
+            "graphicsMemory": "Memoria gráfica",
+            "pickSize": "Elegir un tamaño",
+            "connect": "Conectar",
+            "waiting": "Esperando a que arranque el servidor. Mantén el terminal abierto; aparecerá un botón aquí cuando el servidor esté listo.",
+            "running": "{{models}} se está ejecutando en {{url}}.",
+            "copyCommand": "Copiar comando"
+        }
+    }
+}
