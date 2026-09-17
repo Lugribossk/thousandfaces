@@ -207,6 +207,7 @@ export const ConversationPage = () => {
         // Leave first, so the page is not rendered against a row that is gone.
         navigate(backTo, {state: opened?.backState});
         db.run(db.query.deleteFrom("conversation").where("id", "=", conversationId));
+        db.sqlite.exec("PRAGMA incremental_vacuum");
     };
 
     // Refreshed every render so the memoized bubbles always reach the handlers closing over the current tree.

@@ -340,7 +340,8 @@
             "connections": "接続",
             "language": "言語",
             "model-profiles": "モデルプロファイル",
-            "themes": "テーマ"
+            "themes": "テーマ",
+            "data": "データ"
         },
         "connections": {
             "title": "接続",
@@ -387,6 +388,15 @@
         "language": {
             "title": "言語",
             "keys": "翻訳キー"
+        },
+        "data": {
+            "title": "データ",
+            "backupTitle": "バックアップ",
+            "backupHint": "キャラクター、会話、画像など、アプリ内のすべてを1つのファイルに保存します。復元するには、アプリを終了してデータフォルダーの db.sqlite をこのコピーで置き換えてください。",
+            "backup": "バックアップ",
+            "backupDialogTitle": "バックアップを保存",
+            "fileFilter": "データベースのバックアップ",
+            "backedUp": "バックアップを保存しました。"
         }
     },
     "setup": {

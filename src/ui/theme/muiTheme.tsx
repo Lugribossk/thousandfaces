@@ -144,6 +144,9 @@ export const createMuiTheme = (definition: ThemeDefinition): Theme => {
                     "#root": {
                         display: "flex",
                         flexDirection: "column"
+                    },
+                    a: {
+                        WebkitUserDrag: "none"
                     }
                 }
             },
@@ -177,6 +180,9 @@ export const createMuiTheme = (definition: ThemeDefinition): Theme => {
                         // "& .MuiSvgIcon-root": {
                         //     strokeWidth: 2.2
                         // }
+                    },
+                    sizeMedium: {
+                        fontSize: 24
                     },
                     sizeLarge: {
                         padding: 8,
@@ -242,15 +248,13 @@ export const createMuiTheme = (definition: ThemeDefinition): Theme => {
                 }
             },
             MuiSvgIcon: {
-                // Lucide's strokes are drawn for 24px, so they thicken a little when small and thin out when large.
-                // styleOverrides: {
-                //     fontSizeSmall: {
-                //         strokeWidth: 2.2
-                //     },
-                //     fontSizeLarge: {
-                //         strokeWidth: 1.6
-                //     }
-                // }
+                // Mui sizes icons in rem scaled by the theme's font size, which would make a 24px icon 25.7px in a 15px
+                // theme and push a 40px icon button past the header's height. Lucide is drawn for 24px, so fixed pixels.
+                styleOverrides: {
+                    fontSizeSmall: {fontSize: 20},
+                    fontSizeMedium: {fontSize: 24},
+                    fontSizeLarge: {fontSize: 32}
+                }
             },
             MuiTextField: {
                 defaultProps: {

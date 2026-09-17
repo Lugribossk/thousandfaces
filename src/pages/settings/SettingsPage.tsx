@@ -4,10 +4,11 @@ import {Redirect, useParams} from "wouter";
 
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
-import {LanguagesIcon, PaletteIcon, PlugIcon, SlidersHorizontalIcon} from "../../ui/icons/Icons.tsx";
+import {DatabaseIcon, LanguagesIcon, PaletteIcon, PlugIcon, SlidersHorizontalIcon} from "../../ui/icons/Icons.tsx";
 import {ThemesSection} from "../themes/ThemesSection.tsx";
 
 import {ConnectionsSection} from "./ConnectionsSection.tsx";
+import {DataSection} from "./DataSection.tsx";
 import {LanguageSection} from "./LanguageSection.tsx";
 import {ModelProfilesSection} from "./ModelProfilesSection.tsx";
 
@@ -19,7 +20,8 @@ const categories = [
     {id: defaultCategory, icon: <PlugIcon />, Content: ConnectionsSection},
     {id: "language", icon: <LanguagesIcon />, Content: LanguageSection},
     {id: "model-profiles", icon: <SlidersHorizontalIcon />, Content: ModelProfilesSection},
-    {id: "themes", icon: <PaletteIcon />, Content: ThemesSection}
+    {id: "themes", icon: <PaletteIcon />, Content: ThemesSection},
+    {id: "data", icon: <DatabaseIcon />, Content: DataSection}
 ] as const;
 
 /** Everything that is configured: a sidebar of categories beside the selected one. */

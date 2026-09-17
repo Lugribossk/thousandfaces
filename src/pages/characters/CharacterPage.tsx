@@ -109,6 +109,7 @@ export const CharacterPage = () => {
         }
         db.run(db.query.deleteFrom("character").where("id", "=", characterId));
         tx.commit();
+        db.sqlite.exec("PRAGMA incremental_vacuum");
     };
 
     const exportCard = async () => {

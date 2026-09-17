@@ -48,6 +48,7 @@ The renderer does almost everything, including database access. The preload open
 - Don't use the ternary operator to render either one component or another, write out the condition for both branches.
 - Only export variables that are actually used in other files.
 - Comments must be short and add non-obvious information. Don't restate the name or type, don't describe how code used to be or the discussion that led to it. Put units like seconds in the variable name.
+- Use plain language and not metaphors in comments and variable names.
 - Lines are 120 characters, also for multiline comments.
 
 

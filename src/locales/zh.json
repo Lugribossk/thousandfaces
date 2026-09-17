@@ -340,7 +340,8 @@
             "connections": "连接",
             "language": "语言",
             "model-profiles": "模型配置",
-            "themes": "主题"
+            "themes": "主题",
+            "data": "数据"
         },
         "connections": {
             "title": "连接",
@@ -387,6 +388,15 @@
         "language": {
             "title": "语言",
             "keys": "翻译键"
+        },
+        "data": {
+            "title": "数据",
+            "backupTitle": "备份",
+            "backupHint": "将应用中的所有内容（包括角色、对话和图片）保存为一个文件。要恢复备份，请关闭应用，然后用该副本替换数据文件夹中的 db.sqlite。",
+            "backup": "备份",
+            "backupDialogTitle": "保存备份",
+            "fileFilter": "数据库备份",
+            "backedUp": "备份已保存。"
         }
     },
     "setup": {

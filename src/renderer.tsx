@@ -1,6 +1,7 @@
 // The fonts of the built-in serif themes.
 import "@fontsource-variable/literata";
 import "@fontsource-variable/lora";
+import {Alert, AlertTitle} from "@mui/material";
 import {StrictMode} from "react";
 import {createRoot} from "react-dom/client";
 
@@ -17,52 +18,70 @@ import {ActiveModelStore} from "./llm/ActiveModelStore.ts";
 import {Llm} from "./llm/Llm.ts";
 import {ActiveModelProvider} from "./llm/useActiveModel.ts";
 import {LlmProvider} from "./llm/useLlm.ts";
+import {ThemeProvider} from "./ui/theme/ThemeProvider.tsx";
+import {builtinThemes} from "./ui/theme/themeDefinition.ts";
 
-// The italics need to be laoded separately.
+// The italics need to be loaded separately.
 import "@fontsource-variable/literata/wght-italic.css";
 import "@fontsource-variable/lora/wght-italic.css";
 
 configureLogging();
+const log = getLogger("ui");
 
-const db = createDatabase(bridgedSqlite(window.sqlite)).withProfiling();
-await migrateDatabase(db);
+const root = createRoot(document.getElementById("root")!);
 
-const activeModel = new ActiveModelStore(db);
-const llm = new Llm(db, activeModel);
-llm.recoverInterrupted();
+try {
+    const db = createDatabase(bridgedSqlite(window.sqlite)).withProfiling();
+    await migrateDatabase(db);
 
-// A fresh database has no theme picked; the first start takes the serif one matching the system's light or dark setting,
-// which Chromium reports through this media query, and the system's language when a translation is bundled.
-if (db.findUnique(db.query.selectFrom("setting").select("themeId")).themeId === null) {
-    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const theme = db.findOne(
-        db.query
-            .selectFrom("theme")
-            .select("id")
-            .where("name", "=", dark ? "Umber" : "Sepia")
+    const activeModel = new ActiveModelStore(db);
+    const llm = new Llm(db, activeModel);
+    llm.recoverInterrupted();
+
+    // A fresh database has no settings. The first start selects a theme that matches the system's light or dark
+    // setting (which Chromium reports through this media query) and the system's language when it matches an existing translation.
+    if (db.findUnique(db.query.selectFrom("setting").select("themeId")).themeId === null) {
+        const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = db.findOne(
+            db.query
+                .selectFrom("theme")
+                .select("id")
+                .where("name", "=", dark ? "Umber" : "Sepia")
+        );
+        const language = systemLanguage();
+        db.run(db.query.updateTable("setting").set({themeId: theme?.id, language}).where("id", "=", 1));
+
+        log.info("First start on a {scheme} system in {language}, using the {theme} theme", {
+            scheme: dark ? "dark" : "light",
+            language,
+            theme: dark ? "Umber" : "Sepia"
+        });
+    }
+
+    configureI18n(db.findUnique(db.query.selectFrom("setting").select("language")).language);
+
+    root.render(
+        <StrictMode>
+            <DatabaseProvider value={db}>
+                <ActiveModelProvider value={activeModel}>
+                    <LlmProvider value={llm}>
+                        <ThemeFromDbProvider>
+                            <LanguageFromDb />
+                            <Application />
+                        </ThemeFromDbProvider>
+                    </LlmProvider>
+                </ActiveModelProvider>
+            </DatabaseProvider>
+        </StrictMode>
     );
-    const language = systemLanguage();
-    db.run(db.query.updateTable("setting").set({themeId: theme?.id, language}).where("id", "=", 1));
-    getLogger("ui").info("First start on a {scheme} system in {language}, using the {theme} theme", {
-        scheme: dark ? "dark" : "light",
-        language,
-        theme: dark ? "Umber" : "Sepia"
-    });
+} catch (error) {
+    log.error("Startup failed: {error}", {error});
+    root.render(
+        <ThemeProvider definition={builtinThemes[0]!}>
+            <Alert severity="error" sx={{m: 2}} data-testid="startup-error">
+                <AlertTitle>The app could not start</AlertTitle>
+                {error instanceof Error ? error.message : String(error)}
+            </Alert>
+        </ThemeProvider>
+    );
 }
-
-configureI18n(db.findUnique(db.query.selectFrom("setting").select("language")).language);
-
-createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-        <DatabaseProvider value={db}>
-            <ActiveModelProvider value={activeModel}>
-                <LlmProvider value={llm}>
-                    <ThemeFromDbProvider>
-                        <LanguageFromDb />
-                        <Application />
-                    </ThemeFromDbProvider>
-                </LlmProvider>
-            </ActiveModelProvider>
-        </DatabaseProvider>
-    </StrictMode>
-);

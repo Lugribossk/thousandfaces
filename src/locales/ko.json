@@ -340,7 +340,8 @@
             "connections": "연결",
             "language": "언어",
             "model-profiles": "모델 프로필",
-            "themes": "테마"
+            "themes": "테마",
+            "data": "데이터"
         },
         "connections": {
             "title": "연결",
@@ -387,6 +388,15 @@
         "language": {
             "title": "언어",
             "keys": "번역 키"
+        },
+        "data": {
+            "title": "데이터",
+            "backupTitle": "백업",
+            "backupHint": "캐릭터, 대화, 이미지 등 앱의 모든 내용을 하나의 파일로 저장합니다. 복원하려면 앱을 종료하고 데이터 폴더의 db.sqlite를 이 복사본으로 바꾸세요.",
+            "backup": "백업",
+            "backupDialogTitle": "백업 저장",
+            "fileFilter": "데이터베이스 백업",
+            "backedUp": "백업을 저장했습니다."
         }
     },
     "setup": {

@@ -38,6 +38,7 @@ export const openSqlite = (filename: string): SqliteHandle => {
     sqlite.exec("PRAGMA cache_size = -20000");
     sqlite.exec("PRAGMA temp_store = MEMORY");
     sqlite.exec("PRAGMA mmap_size = 1000000000");
+    sqlite.exec("PRAGMA optimize = 0x10002");
 
     sqlite.function("uuid4", () => crypto.randomUUID());
 

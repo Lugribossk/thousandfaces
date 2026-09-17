@@ -351,7 +351,8 @@
             "connections": "Connections",
             "language": "Language",
             "model-profiles": "Model profiles",
-            "themes": "Themes"
+            "themes": "Themes",
+            "data": "Data"
         },
         "connections": {
             "title": "Connections",
@@ -398,6 +399,15 @@
         "language": {
             "title": "Language",
             "keys": "Translation keys"
+        },
+        "data": {
+            "title": "Data",
+            "backupTitle": "Backup",
+            "backupHint": "Saves a copy of everything in the app, including characters, conversations and images, as one file. To restore a backup, close the app and replace db.sqlite in its data folder with the copy.",
+            "backup": "Back up",
+            "backupDialogTitle": "Save backup",
+            "fileFilter": "Database backup",
+            "backedUp": "The backup was saved."
         }
     },
     "setup": {

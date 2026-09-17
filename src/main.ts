@@ -17,7 +17,13 @@ import {
     shell
 } from "electron";
 
-import {fileChannels, type OpenFileOptions, type PickedFile, type SaveFileOptions} from "./electron/fileBridge.ts";
+import {
+    fileChannels,
+    type OpenFileOptions,
+    type PickedFile,
+    type PickSavePathOptions,
+    type SaveFileOptions
+} from "./electron/fileBridge.ts";
 import {type LogFile, openLogFile} from "./electron/logFile.ts";
 import {type TitleBarColors, titleBarHeight, windowChannels} from "./electron/windowBridge.ts";
 
@@ -44,29 +50,26 @@ const {values: args} = parseArgs({
 const stringArg = (value: string | boolean | undefined): string | undefined =>
     typeof value === "string" ? value : undefined;
 
-// Everything the app writes lives next to the exe when packaged, so an extracted zip is self-contained and copies of it
-// can sit side by side. Chromium's profile, caches and local storage go there too instead of the user's AppData, which
-// has to be set before the app is ready.
+// Everything the app writes lives next to the exe when packaged, so an extracted zip is self-containede.
+// Chromium's profile, caches and local storage are also saved there instead of the user's AppData.
 const dataDir = app.isPackaged
     ? path.join(path.dirname(app.getPath("exe")), "data")
     : path.join(process.cwd(), "target/data");
 app.setPath("userData", path.join(dataDir, "chromium"));
 
-// Only the packaged app takes the lock: dev runs and test scripts start several instances on purpose. Quitting does not
-// stop the ready handler from running, so that checks the flag too.
+// Only the packaged app is locked to a single isntance, dev runs and test scripts start several instances on purpose.
 const singleInstance = !app.isPackaged || app.requestSingleInstanceLock();
 if (!singleInstance) {
     app.quit();
 }
 
-// Opening the log file is also the check that the data folder is writable, e.g. not under Program Files. Console output is
-// invisible in the packaged app on Windows, so this is where its messages end up.
+// Opening the log file also checks that the data folder is writable, e.g. not under Program Files.
 //
-// Logtape only runs in the renderer, where its sink is the console, see logging.ts. Electron hands everything the renderer
-// prints to main as console-message events, and the listener below the window feeds them into writeLog too. So main stamps
-// the time, level and process onto every line, its own and the renderer's, and the renderer's formatter leaves those out.
-// The levels are filtered in the renderer's logtape config; main writes whatever arrives, so anything else the renderer
-// prints, like an uncaught exception, lands in the file too.
+// Logtape only runs in the renderer, where its sink is the console, see logging.ts. Electron sends everything the renderer
+// prints to main as "console-message events", and the listener then sends to writeLog. So main sets the time, level and
+// process for every line, both its own and the renderer's, and the renderer's formatter leaves those out.
+// The levels are filtered in the renderer's logtape config. Main writes whatever arrives, so anything else the renderer
+// prints, like an uncaught exception, ends up in the file too.
 let logFile: LogFile;
 try {
     logFile = openLogFile(path.join(dataDir, "app.log"));
@@ -167,17 +170,28 @@ ipcMain.handle(fileChannels.open, async (event, options: OpenFileOptions): Promi
 ipcMain.handle(fileChannels.openMany, (event, options: OpenFileOptions): Promise<PickedFile[]> =>
     pickFiles(event, options, true)
 );
-ipcMain.handle(fileChannels.save, async (event, options: SaveFileOptions): Promise<boolean> => {
+const pickSavePath = async (event: IpcMainInvokeEvent, options: PickSavePathOptions): Promise<string | undefined> => {
     const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender)!, {
         title: options.title,
         filters: options.filters,
         defaultPath: options.defaultName
     });
-    if (result.canceled || !result.filePath) {
+    return result.canceled || !result.filePath ? undefined : result.filePath;
+};
+ipcMain.handle(fileChannels.save, async (event, options: SaveFileOptions): Promise<boolean> => {
+    const filePath = await pickSavePath(event, options);
+    if (!filePath) {
         return false;
     }
-    await fs.promises.writeFile(result.filePath, options.data);
+    await fs.promises.writeFile(filePath, options.data);
     return true;
+});
+ipcMain.handle(fileChannels.pickSavePath, async (event, options: PickSavePathOptions): Promise<string | undefined> => {
+    const filePath = await pickSavePath(event, options);
+    if (filePath) {
+        await fs.promises.rm(filePath, {force: true});
+    }
+    return filePath;
 });
 
 ipcMain.on(windowChannels.setTitleBarColors, (event, colors: TitleBarColors) => {
@@ -189,11 +203,12 @@ ipcMain.on(windowChannels.setTitleBarColors, (event, colors: TitleBarColors) => 
 
 void app.whenReady().then(async () => {
     if (!singleInstance) {
+        //  app.quit() above does not stop the ready handler from running, so check here too.
         return;
     }
     log(
         "info",
-        // Name and version come from Electron's own package in dev, so they only mean something when packaged.
+        // Name and version come from Electron's own package in dev, so they are only useful when packaged.
         `Starting application ${app.isPackaged ? app.getVersion() : "from sources"} on Electron ${process.versions.electron}, data in ${dataDir}`
     );
     let server: DevServer;
@@ -255,7 +270,6 @@ void app.whenReady().then(async () => {
         height: 1024,
         name: "main",
         windowStatePersistence: !headless,
-        // Enough for the sidebar plus a usable conversation column, and for the title bar's buttons.
         minWidth: 800,
         minHeight: 600,
         show: false,
