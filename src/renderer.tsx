@@ -12,8 +12,8 @@ import {configureI18n, systemLanguage} from "./app/i18n.ts";
 import {configureLogging, getLogger} from "./app/logging.ts";
 import {createDatabase, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/useDb.ts";
-import "./electron/bridges.ts";
-import {bridgedSqlite} from "./electron/sqliteBridge.ts";
+import "./electron/api.ts";
+import {unwrapSqlite} from "./electron/sqliteWrapper.ts";
 import {ActiveModelStore} from "./llm/ActiveModelStore.ts";
 import {Llm} from "./llm/Llm.ts";
 import {ActiveModelProvider} from "./llm/useActiveModel.ts";
@@ -31,7 +31,7 @@ const log = getLogger("ui");
 const root = createRoot(document.getElementById("root")!);
 
 try {
-    const db = createDatabase(bridgedSqlite(window.sqlite)).withProfiling();
+    const db = createDatabase(unwrapSqlite(window.sqlite)).withProfiling();
     await migrateDatabase(db);
 
     const activeModel = new ActiveModelStore(db);

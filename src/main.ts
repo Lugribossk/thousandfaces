@@ -4,28 +4,12 @@ import path from "node:path";
 import {pathToFileURL} from "node:url";
 import {format, parseArgs} from "node:util";
 
-import {
-    app,
-    BrowserWindow,
-    dialog,
-    ipcMain,
-    type IpcMainInvokeEvent,
-    Menu,
-    net,
-    protocol,
-    session,
-    shell
-} from "electron";
+import {app, BrowserWindow, dialog, Menu, net, protocol, session, shell} from "electron";
 
-import {
-    fileChannels,
-    type OpenFileOptions,
-    type PickedFile,
-    type PickSavePathOptions,
-    type SaveFileOptions
-} from "./electron/fileBridge.ts";
-import {type LogFile, openLogFile} from "./electron/logFile.ts";
-import {type TitleBarColors, titleBarHeight, windowChannels} from "./electron/windowBridge.ts";
+import {titleBarHeight} from "./electron/api.ts";
+import {registerFileHandlers} from "./electron/fileHandlers.ts";
+import {type Logging, openLogging} from "./electron/mainLogging.ts";
+import {registerWindowHandlers} from "./electron/windowHandlers.ts";
 
 const built = process.env.NODE_ENV === "production";
 const rendererDir = path.join(import.meta.dirname, "renderer");
@@ -57,22 +41,16 @@ const dataDir = app.isPackaged
     : path.join(process.cwd(), "target/data");
 app.setPath("userData", path.join(dataDir, "chromium"));
 
-// Only the packaged app is locked to a single isntance, dev runs and test scripts start several instances on purpose.
+// Only the packaged app is locked to a single instance, dev runs and test scripts start several instances on purpose.
 const singleInstance = !app.isPackaged || app.requestSingleInstanceLock();
 if (!singleInstance) {
     app.quit();
 }
 
 // Opening the log file also checks that the data folder is writable, e.g. not under Program Files.
-//
-// Logtape only runs in the renderer, where its sink is the console, see logging.ts. Electron sends everything the renderer
-// prints to main as "console-message events", and the listener then sends to writeLog. So main sets the time, level and
-// process for every line, both its own and the renderer's, and the renderer's formatter leaves those out.
-// The levels are filtered in the renderer's logtape config. Main writes whatever arrives, so anything else the renderer
-// prints, like an uncaught exception, ends up in the file too.
-let logFile: LogFile;
+let logging: Logging;
 try {
-    logFile = openLogFile(path.join(dataDir, "app.log"));
+    logging = openLogging(path.join(dataDir, "app.log"));
 } catch (error) {
     dialog.showErrorBox(
         "Thousand Faces cannot start",
@@ -80,20 +58,6 @@ try {
     );
     process.exit(1);
 }
-type LogLevel = "debug" | "info" | "warning" | "error";
-
-/** Writes a line as `time LEVEL [process] message`, where the renderer's messages start with their logtape category. */
-const writeLog = (level: LogLevel, process: "main" | "renderer", message: string) => {
-    const line = `${new Date().toISOString()} ${level.toUpperCase().padEnd(7)} [${process}] ${message}`;
-    if (level === "error" || level === "warning") {
-        console.error(line);
-    } else {
-        console.log(line);
-    }
-    logFile.write(line);
-};
-/** Main's own messages, under a category alongside the renderer's app.* ones. */
-const log = (level: LogLevel, ...parts: unknown[]) => writeLog(level, "main", `app.main: ${format(...parts)}`);
 
 /**
  * The renderer only ever runs our own code and must never load or navigate to anything remote. The policy enforces that
@@ -149,64 +113,15 @@ const startDevServer = async (): Promise<DevServer> => {
     return {url, inlineScriptHashes};
 };
 
-// The file dialogs and the reading and writing that goes with them, see fileBridge.ts.
-const pickFiles = async (event: IpcMainInvokeEvent, options: OpenFileOptions, many: boolean): Promise<PickedFile[]> => {
-    const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender)!, {
-        title: options.title,
-        filters: options.filters,
-        properties: many ? ["openFile", "multiSelections"] : ["openFile"]
-    });
-    if (result.canceled) {
-        return [];
-    }
-    return Promise.all(
-        result.filePaths.map(async file => ({name: path.basename(file), data: await fs.promises.readFile(file)}))
-    );
-};
-ipcMain.handle(fileChannels.open, async (event, options: OpenFileOptions): Promise<PickedFile | undefined> => {
-    const [file] = await pickFiles(event, options, false);
-    return file;
-});
-ipcMain.handle(fileChannels.openMany, (event, options: OpenFileOptions): Promise<PickedFile[]> =>
-    pickFiles(event, options, true)
-);
-const pickSavePath = async (event: IpcMainInvokeEvent, options: PickSavePathOptions): Promise<string | undefined> => {
-    const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender)!, {
-        title: options.title,
-        filters: options.filters,
-        defaultPath: options.defaultName
-    });
-    return result.canceled || !result.filePath ? undefined : result.filePath;
-};
-ipcMain.handle(fileChannels.save, async (event, options: SaveFileOptions): Promise<boolean> => {
-    const filePath = await pickSavePath(event, options);
-    if (!filePath) {
-        return false;
-    }
-    await fs.promises.writeFile(filePath, options.data);
-    return true;
-});
-ipcMain.handle(fileChannels.pickSavePath, async (event, options: PickSavePathOptions): Promise<string | undefined> => {
-    const filePath = await pickSavePath(event, options);
-    if (filePath) {
-        await fs.promises.rm(filePath, {force: true});
-    }
-    return filePath;
-});
-
-ipcMain.on(windowChannels.setTitleBarColors, (event, colors: TitleBarColors) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    if (win && process.platform !== "darwin") {
-        win.setTitleBarOverlay({color: colors.color, symbolColor: colors.symbolColor});
-    }
-});
+registerFileHandlers();
+registerWindowHandlers();
 
 void app.whenReady().then(async () => {
     if (!singleInstance) {
         //  app.quit() above does not stop the ready handler from running, so check here too.
         return;
     }
-    log(
+    logging.log(
         "info",
         // Name and version come from Electron's own package in dev, so they are only useful when packaged.
         `Starting application ${app.isPackaged ? app.getVersion() : "from sources"} on Electron ${process.versions.electron}, data in ${dataDir}`
@@ -262,7 +177,7 @@ void app.whenReady().then(async () => {
     });
 
     const dbPath = stringArg(args.db) ?? path.join(dataDir, "db.sqlite");
-    log("info", "Database:", dbPath);
+    logging.log("info", "Database:", dbPath);
 
     const headless = !!args.headless;
     const win = new BrowserWindow({
@@ -312,15 +227,15 @@ void app.whenReady().then(async () => {
             event.preventDefault();
         }
     });
-    // The renderer's logging arrives here, see writeLog for the whole path.
-    win.webContents.on("console-message", event => writeLog(event.level, "renderer", event.message));
+    // The renderer's logging arrives here, see mainLogging.ts for the whole path.
+    win.webContents.on("console-message", event => logging.writeLine(event.level, "renderer", event.message));
     win.webContents.on("preload-error", (_event, preloadPath, error) =>
-        log("error", "Preload failed:", preloadPath, error)
+        logging.log("error", "Preload failed:", preloadPath, error)
     );
     win.webContents.on("did-fail-load", (_event, code, description, failedUrl) =>
-        log("error", "Load failed:", code, description, failedUrl)
+        logging.log("error", "Load failed:", code, description, failedUrl)
     );
-    win.webContents.on("did-finish-load", () => log("info", "Loaded", win.webContents.getURL()));
+    win.webContents.on("did-finish-load", () => logging.log("info", "Loaded", win.webContents.getURL()));
     app.on("second-instance", () => {
         if (win.isMinimized()) {
             win.restore();
@@ -338,4 +253,4 @@ void app.whenReady().then(async () => {
 });
 
 app.on("window-all-closed", () => app.quit());
-app.on("will-quit", () => log("info", "Quitting"));
+app.on("will-quit", () => logging.log("info", "Quitting"));

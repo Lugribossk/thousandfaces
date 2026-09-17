@@ -2,7 +2,7 @@ import {Box, Stack, Typography, useTheme} from "@mui/material";
 import {useEffect} from "react";
 import {useTranslation} from "react-i18next";
 
-import {titleBarHeight} from "../electron/windowBridge.ts";
+import {titleBarHeight} from "../electron/api.ts";
 
 /**
  * The strip along the top of the window in place of the native title bar: drags the window, double-clicks to maximize,

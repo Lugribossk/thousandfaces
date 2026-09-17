@@ -1,5 +1,17 @@
-// The file dialogs, which only the main process can show, together with reading and writing the picked file since the
-// renderer has no filesystem. The preload exposes these on window.files and main.ts answers them.
+import type {SqliteApi} from "./sqliteWrapper.ts";
+
+// The types and channel names shared by the renderer, the preload and main for each API. Nothing here can import
+// Electron or Node since the renderer imports this too.
+
+/** What the preload exposes on window, see preload.ts. */
+declare global {
+    // oxlint-disable-next-line typescript/consistent-type-definitions
+    interface Window {
+        sqlite: SqliteApi;
+        files: FileApi;
+        appWindow: WindowApi;
+    }
+}
 
 type FileFilter = {
     name: string;
@@ -26,7 +38,7 @@ export type PickedFile = {
     data: Uint8Array;
 };
 
-export type FileBridge = {
+export type FileApi = {
     /** Asks for a file and resolves with its contents, or undefined when cancelled. */
     openFile: (options: OpenFileOptions) => Promise<PickedFile | undefined>;
     /** Asks for any number of files and resolves with their contents, empty when cancelled. */
@@ -37,9 +49,30 @@ export type FileBridge = {
     pickSavePath: (options: PickSavePathOptions) => Promise<string | undefined>;
 };
 
-export const fileChannels = {
+export const FILE_CHANNELS = {
     open: "files:open",
     openMany: "files:openMany",
     save: "files:save",
     pickSavePath: "files:pickSavePath"
+};
+
+// The window's own title bar is hidden and the renderer draws one, see TitleBar.tsx. Windows still paints the minimize,
+// maximize and close buttons over it, and only main can recolor those to match the theme.
+
+/** The height of the overlay buttons and thereby of the bar the renderer draws behind them. */
+export const titleBarHeight = 36;
+
+export type TitleBarColors = {
+    /** Behind the buttons. */
+    color: string;
+    /** The button glyphs. */
+    symbolColor: string;
+};
+
+export type WindowApi = {
+    setTitleBarColors: (colors: TitleBarColors) => void;
+};
+
+export const WINDOW_CHANNELS = {
+    setTitleBarColors: "window:setTitleBarColors"
 };
