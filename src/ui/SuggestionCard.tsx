@@ -1,13 +1,18 @@
 import {Alert, Button, Card, CardActions, CardContent, Divider} from "@mui/material";
-import {type ReactNode, useState} from "react";
+import React, {type ReactNode, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../data/errors.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
-import {useRequestSignal} from "../ui/useRequestSignal.ts";
 
-type Props = {
+import {useRequestSignal} from "./useRequestSignal.ts";
+
+/**
+ * A suggestion from the model, with a line of instruction at the bottom to have it changed, and a button to take it. What
+ * the suggestion is made of is up to the caller.
+ */
+export const SuggestionCard: React.FunctionComponent<{
     title: string;
     /** The suggestion's parts, typically CardSections with Dividers between them. */
     children: ReactNode;
@@ -19,13 +24,7 @@ type Props = {
     onRevise: (instruction: string, signal: AbortSignal) => Promise<void>;
     onUse: () => void;
     testId: string;
-};
-
-/**
- * A suggestion from the model, with a line of instruction at the bottom to have it changed, and a button to take it. What
- * the suggestion is made of is up to the caller.
- */
-export const SuggestionCard = ({title, children, changePlaceholder, onRevise, onUse, testId}: Props) => {
+}> = ({title, children, changePlaceholder, onRevise, onUse, testId}) => {
     const [instruction, setInstruction] = useState("");
     const [revising, setRevising] = useState(false);
     const [reviseError, setReviseError] = useState<string | undefined>(undefined);

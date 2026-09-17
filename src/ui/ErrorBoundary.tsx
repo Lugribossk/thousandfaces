@@ -15,7 +15,7 @@ type State = {
 };
 
 /** The alert with a way out: the start page is the one route that renders whatever state the database is in. */
-const ErrorAlert = ({error, onLeave}: {error: Error; onLeave: () => void}) => {
+const ErrorAlert: React.FunctionComponent<{error: Error; onLeave: () => void}> = ({error, onLeave}) => {
     const {t} = useTranslation();
     return (
         <Alert

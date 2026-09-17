@@ -1,4 +1,5 @@
 import {Dialog, type DialogProps, DialogTitle, IconButton, Stack, Typography} from "@mui/material";
+import React from "react";
 
 import {XIcon} from "./icons/Icons.tsx";
 
@@ -12,7 +13,7 @@ type DialogWithCloseProps = Omit<DialogProps, "open" | "title" | "onClose"> & {
 };
 
 /** Mui's Dialog with a title row that has a close button, which every dialog in the app has. */
-export const DialogWithClose = ({
+export const DialogWithClose: React.FunctionComponent<DialogWithCloseProps> = ({
     title,
     onClose,
     children,
@@ -20,7 +21,7 @@ export const DialogWithClose = ({
     testId,
     slotProps,
     ...props
-}: DialogWithCloseProps) => (
+}) => (
     <Dialog
         {...props}
         open

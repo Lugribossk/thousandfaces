@@ -1,19 +1,17 @@
 import {Box, ButtonBase, Collapse, Divider, Stack, Typography} from "@mui/material";
-import {type ReactNode, useState} from "react";
+import React, {type ReactNode, useState} from "react";
 
 import {ChevronDownIcon, ChevronRightIcon} from "../icons/Icons.tsx";
 
-type CollapsibleSectionProps = {
+/** A group of controls folded into a one-line header like a CollapsibleField, for options that are rarely changed. */
+export const CollapsibleSection: React.FunctionComponent<{
     label: string;
     /** What the section currently amounts to, shown in the header while collapsed. */
     summary: string;
     children: ReactNode;
     /** Goes on the header button. */
     testId?: string;
-};
-
-/** A group of controls folded into a one-line header like a CollapsibleField, for options that are rarely changed. */
-export const CollapsibleSection = ({label, summary, children, testId}: CollapsibleSectionProps) => {
+}> = ({label, summary, children, testId}) => {
     const [expanded, setExpanded] = useState(false);
 
     return (

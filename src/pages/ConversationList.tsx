@@ -1,6 +1,6 @@
 import {Box, Card, CardActionArea, Stack, Typography} from "@mui/material";
 import {sql} from "kysely";
-import type {ReactNode} from "react";
+import React, {type ReactNode} from "react";
 import {useTranslation} from "react-i18next";
 
 import {formatDbTimestamp} from "../data/timestamps.ts";
@@ -130,7 +130,8 @@ export const findConversations = (
     );
 };
 
-type ConversationListProps = {
+/** The scrolling list of conversation cards: name, when last active and a line of the latest message. */
+export const ConversationList: React.FunctionComponent<{
     conversations: ReturnType<typeof findConversations>;
     /** Highlighted in the previews. */
     searchText?: string;
@@ -138,10 +139,7 @@ type ConversationListProps = {
     showCharacter: boolean;
     /** Left in the history entry each card's link creates, see ConversationPageState. */
     hrefState?: unknown;
-};
-
-/** The scrolling list of conversation cards: name, when last active and a line of the latest message. */
-export const ConversationList = ({conversations, searchText = "", showCharacter, hrefState}: ConversationListProps) => {
+}> = ({conversations, searchText = "", showCharacter, hrefState}) => {
     const {t} = useTranslation();
     return (
         <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="conversation-list">

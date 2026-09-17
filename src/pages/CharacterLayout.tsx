@@ -1,10 +1,10 @@
 import {Box, List, ListItem, ListItemButton, ListItemText, Stack, Typography} from "@mui/material";
-import {type ReactNode, useState} from "react";
+import React, {type ReactNode, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {useDb} from "../db/useDb.ts";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
-import {SidebarLayout, sidebarInnerWidth} from "../ui/SidebarLayout.tsx";
+import {sidebarInnerWidth, SidebarLayout} from "../ui/SidebarLayout.tsx";
 
 import {CharacterPortrait} from "./CharacterPortrait.tsx";
 import {MemoriesDialog} from "./MemoriesDialog.tsx";
@@ -14,7 +14,11 @@ const sidebarPadding = 2;
 /** The portrait fills the sidebar between its padding. */
 const portraitWidth = sidebarInnerWidth - 2 * 8 * sidebarPadding;
 
-type CharacterLayoutProps = {
+/**
+ * The pages about one character: the character's portrait in the sidebar, the page beside it. The sidebar carries the
+ * character's identity and a few facts about it, so the header beside it only needs the page's own title and actions.
+ */
+export const CharacterLayout: React.FunctionComponent<{
     character: {id: string; name: string; subtitle: string; avatarImageId: string | null};
     /** Who the user plays, shown small at the bottom of the sidebar when a conversation has one. */
     persona?: {name: string; avatarImageId: string | null};
@@ -29,20 +33,7 @@ type CharacterLayoutProps = {
     linkFacts?: boolean;
     /** The main column: header, content and whatever sits under it. */
     children: ReactNode;
-};
-
-/**
- * The pages about one character: the character's portrait in the sidebar, the page beside it. The sidebar carries the
- * character's identity and a few facts about it, so the header beside it only needs the page's own title and actions.
- */
-export const CharacterLayout = ({
-    character,
-    persona,
-    backTo,
-    backState,
-    linkFacts = false,
-    children
-}: CharacterLayoutProps) => {
+}> = ({character, persona, backTo, backState, linkFacts = false, children}) => {
     const {t} = useTranslation();
     return (
         <SidebarLayout
@@ -86,20 +77,14 @@ export const CharacterLayout = ({
 };
 
 /** A label with its count, opening what it counts where there is somewhere to go. */
-const FactRow = ({
-    id,
-    label,
-    count,
-    href,
-    onClick
-}: {
+const FactRow: React.FunctionComponent<{
     /** Names the row's test id. */
     id: string;
     label: string;
     count: number;
     href?: string;
     onClick?: () => void;
-}) => {
+}> = ({id, label, count, href, onClick}) => {
     const content = (
         <>
             <ListItemText primary={label} />
@@ -132,15 +117,11 @@ const FactRow = ({
 };
 
 /** What there is of the character: how much has been talked, remembered, written down and pictured. */
-const CharacterFacts = ({
-    characterId,
-    characterName,
-    link
-}: {
+const CharacterFacts: React.FunctionComponent<{
     characterId: string;
     characterName: string;
     link: boolean;
-}) => {
+}> = ({characterId, characterName, link}) => {
     const db = useDb("characterImage", "characterLorebook", "conversation", "loreEntry", "memory");
     const [showingMemories, setShowingMemories] = useState(false);
     const {t} = useTranslation();

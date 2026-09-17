@@ -1,5 +1,5 @@
 import {Alert, Box, Button, CircularProgress, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
-import {Suspense, useState} from "react";
+import React, {Suspense, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
@@ -36,7 +36,7 @@ import {SnippetPicker} from "./SnippetPicker.tsx";
  * state, can be tweaked, and are written into the new conversation on Start. The greeting becomes its first message, so
  * the user writes their reply on the conversation page with the greeting in view.
  */
-export const NewConversationPage = () => {
+export const NewConversationPage: React.FunctionComponent = () => {
     const {characterId} = useParams<{characterId: string}>();
     const db = useDb("character", "conversation", "persona");
 
@@ -66,7 +66,7 @@ export const NewConversationPage = () => {
 };
 
 /** Which connection, model and profile the conversation will be started with; nothing on failure, the form reports that. */
-const ActiveModelCaption = () => {
+const ActiveModelCaption: React.FunctionComponent = () => {
     const db = useDb("modelProfile");
     const active = useActiveModel();
     const {t} = useTranslation();
@@ -98,14 +98,12 @@ type StartValues = {
     language: string;
 };
 
-type NewConversationFormProps = {
+const NewConversationForm: React.FunctionComponent<{
     characterId: string;
     /** Undefined only when every persona has been deleted while this page is open. */
     personaId: string | undefined;
     onPickPersona: (id: string) => void;
-};
-
-const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConversationFormProps) => {
+}> = ({characterId, personaId, onPickPersona}) => {
     const db = useDb(
         "character",
         "conversation",

@@ -1,5 +1,5 @@
 import {Alert, Button, Divider, IconButton, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
@@ -17,7 +17,7 @@ import {ThemeShowcase} from "./ThemeShowcase.tsx";
  * The settings category where themes are picked, imported and deleted, showing the theme on the custom components and
  * the common Mui ones so it can be judged by eye.
  */
-export const ThemesSection = () => {
+export const ThemesSection: React.FunctionComponent = () => {
     const db = useDb("setting", "theme");
     const [importing, setImporting] = useState(false);
     const [fileError, setFileError] = useState<string | undefined>(undefined);

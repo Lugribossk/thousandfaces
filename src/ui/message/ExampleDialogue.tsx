@@ -1,5 +1,5 @@
 import {Box, Typography} from "@mui/material";
-import {Fragment} from "react";
+import React, {Fragment} from "react";
 
 import {MessageText} from "./MessageText.tsx";
 
@@ -7,7 +7,7 @@ import {MessageText} from "./MessageText.tsx";
  * A character's example dialogue as a transcript: "Name: line" rows get a speaker label and the message formatting, and
  * the <START> separators between exchanges become a gap.
  */
-export const ExampleDialogue = ({text}: {text: string}) => {
+export const ExampleDialogue: React.FunctionComponent<{text: string}> = ({text}) => {
     const rows = text
         .split("\n")
         .map(line => line.trim())

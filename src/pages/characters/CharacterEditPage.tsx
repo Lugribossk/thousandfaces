@@ -12,7 +12,7 @@ import {
     Typography
 } from "@mui/material";
 import {sum} from "es-toolkit";
-import {useRef, useState} from "react";
+import React, {useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
@@ -39,7 +39,7 @@ const sectionIdsWithoutImages = sectionIds.filter(id => id !== "images");
 type SectionId = (typeof sectionIds)[number];
 
 /** One part of the form, found by the sidebar. The scroll margin keeps the page padding when jumped to. */
-const Section = ({id, ...props}: StackProps & {id: SectionId}) => (
+const Section: React.FunctionComponent<StackProps & {id: SectionId}> = ({id, ...props}) => (
     <Stack spacing={2} {...{[sectionAttribute]: id}} sx={{scrollMarginTop: 16}} {...props} />
 );
 
@@ -47,7 +47,7 @@ const Section = ({id, ...props}: StackProps & {id: SectionId}) => (
  * One image's keyword, saved trimmed on every change. The field keeps its own text so that a space being typed is not
  * trimmed away before the next word comes.
  */
-const KeywordField = ({id, keyword}: {id: string; keyword: string}) => {
+const KeywordField: React.FunctionComponent<{id: string; keyword: string}> = ({id, keyword}) => {
     const db = useDb();
     const [text, setText] = useState(keyword);
     const {t} = useTranslation();
@@ -71,7 +71,7 @@ const KeywordField = ({id, keyword}: {id: string; keyword: string}) => {
  * The character's extra images with their keywords, saved as they are changed since the images are stored when picked
  * anyway. Only for characters that exist, so the rows have something to belong to.
  */
-const CharacterImages = ({characterId}: {characterId: string}) => {
+const CharacterImages: React.FunctionComponent<{characterId: string}> = ({characterId}) => {
     const db = useDb("characterImage", "image");
     const [adding, setAdding] = useState(false);
     const {t} = useTranslation();
@@ -137,7 +137,7 @@ const CharacterImages = ({characterId}: {characterId: string}) => {
  * Creates or edits a character. A page rather than a dialog so the long text fields can grow freely instead of scrolling
  * inside a scrolling dialog. Nothing is written until saved, except images, which are stored when picked.
  */
-export const CharacterEditPage = () => {
+export const CharacterEditPage: React.FunctionComponent = () => {
     // Without an id the page creates a new character.
     const {characterId} = useParams<{characterId?: string}>();
     const db = useDb("character", "greeting", "image");

@@ -1,5 +1,5 @@
 import {Box, IconButton, Stack, Tooltip} from "@mui/material";
-import {type DragEvent, type ReactNode, Suspense, useEffect, useMemo, useState} from "react";
+import React, {type DragEvent, type ReactNode, Suspense, useEffect, useMemo, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {shrinkImage} from "../../images/shrinkImage.ts";
@@ -11,7 +11,8 @@ import {PaperclipIcon, SendIcon, SquareIcon, XIcon} from "../../ui/icons/Icons.t
 /** An image file picked or dropped to go with the message. */
 export type Attachment = {name: string; data: Uint8Array};
 
-export type ComposerProps = {
+/** The message input at the bottom of a conversation, with an optional image attached. Clears itself after sending. */
+export const Composer: React.FunctionComponent<{
     onSend: (content: string, attachment: Attachment | undefined) => void;
     disabled?: boolean;
     placeholder?: string;
@@ -21,17 +22,7 @@ export type ComposerProps = {
     sendIcon?: ReactNode;
     /** When set, a stop button replaces the send button and calls this. */
     onStop?: () => void;
-};
-
-/** The message input at the bottom of a conversation, with an optional image attached. Clears itself after sending. */
-export const Composer = ({
-    onSend,
-    disabled = false,
-    placeholder,
-    allowEmpty = false,
-    sendIcon,
-    onStop
-}: ComposerProps) => {
+}> = ({onSend, disabled = false, placeholder, allowEmpty = false, sendIcon, onStop}) => {
     const {t} = useTranslation();
     const [draft, setDraft] = useState("");
     const [attachment, setAttachment] = useState<Attachment | undefined>(undefined);
@@ -138,7 +129,7 @@ type FieldProps = {
  * The text field with the paperclip next to it. Without onFile, attaching is off with a tooltip saying why, which is
  * also what shows while the active model is still being looked up.
  */
-const ComposerField = ({
+const ComposerField: React.FunctionComponent<FieldProps> = ({
     placeholder,
     draft = "",
     setDraft,
@@ -147,7 +138,7 @@ const ComposerField = ({
     dropping = false,
     setDropping,
     disabled = false
-}: FieldProps) => {
+}) => {
     const {t} = useTranslation();
     const hasFiles = (event: DragEvent<HTMLElement>) => !!onFile && event.dataTransfer.types.includes("Files");
     const onDrop = async (event: DragEvent<HTMLElement>) => {
@@ -214,7 +205,10 @@ const ComposerField = ({
 };
 
 /** The field once the active model is known, which decides whether attaching is on. Suspends until then. */
-const AttachableComposerField = ({attach, ...props}: Omit<FieldProps, "onFile"> & {attach: FieldProps["onFile"]}) => {
+const AttachableComposerField: React.FunctionComponent<Omit<FieldProps, "onFile"> & {attach: FieldProps["onFile"]}> = ({
+    attach,
+    ...props
+}) => {
     const active = useActiveModel();
     return <ComposerField {...props} onFile={active.acceptsImages ? attach : undefined} />;
 };

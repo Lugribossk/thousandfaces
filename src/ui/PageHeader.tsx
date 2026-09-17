@@ -1,9 +1,10 @@
 import {Divider, IconButton, Stack, Tooltip, Typography} from "@mui/material";
-import type {ReactNode} from "react";
+import React, {type ReactNode} from "react";
 
 import {ArrowLeftIcon} from "./icons/Icons.tsx";
 
-type PageHeaderProps = {
+/** The row at the top of every page, with a divider under it. */
+export const PageHeader: React.FunctionComponent<{
     /** A string renders as a heading; pass a node for a title with a caption under it. */
     title: ReactNode;
     /** Where the back button goes. No button without it. */
@@ -18,18 +19,7 @@ type PageHeaderProps = {
     children?: ReactNode;
     /** Heading variant for a string title. */
     variant?: "h2" | "h3";
-};
-
-/** The row at the top of every page, with a divider under it. */
-export const PageHeader = ({
-    title,
-    backTo,
-    backState,
-    backDisabledReason,
-    avatar,
-    children,
-    variant = "h2"
-}: PageHeaderProps) => (
+}> = ({title, backTo, backState, backDisabledReason, avatar, children, variant = "h2"}) => (
     <>
         {/* 64px is a 40px icon button plus the padding, so headers are the same height whether or not they have one
             and a sidebar's lines up with the one of the pane beside it. */}

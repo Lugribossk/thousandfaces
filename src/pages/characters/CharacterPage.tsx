@@ -1,5 +1,5 @@
 import {Alert, Button, DialogActions, DialogContent, MenuItem, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
@@ -16,7 +16,7 @@ import {CharacterLayout} from "../CharacterLayout.tsx";
 import {ConversationList, findConversations} from "../ConversationList.tsx";
 
 /** One character: its conversations beside its portrait, with the card export in the menu. */
-export const CharacterPage = () => {
+export const CharacterPage: React.FunctionComponent = () => {
     const {characterId} = useParams<{characterId: string}>();
     const db = useDb(
         "character",

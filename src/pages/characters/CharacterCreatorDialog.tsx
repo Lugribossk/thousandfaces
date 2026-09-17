@@ -1,5 +1,5 @@
 import {Alert, Button, CircularProgress, DialogContent, Divider, MenuItem, Stack, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
@@ -25,17 +25,15 @@ import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 
 const counts = Array.from({length: maxCharacterSuggestionCount}, (_, i) => String(i + 1));
 
-type Props = {
-    /** Called with the chosen suggestion; the dialog is closed by the caller. */
-    onUse: (suggestion: CharacterSuggestion) => void;
-    onClose: () => void;
-};
-
 /**
  * Lets the model suggest whole characters. Each can be changed with a line of instruction before one is chosen to fill in
  * the character form.
  */
-export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
+export const CharacterCreatorDialog: React.FunctionComponent<{
+    /** Called with the chosen suggestion; the dialog is closed by the caller. */
+    onUse: (suggestion: CharacterSuggestion) => void;
+    onClose: () => void;
+}> = ({onUse, onClose}) => {
     const db = useDb("setting");
     const llm = useLlm();
     const {language} = db.findUnique(db.query.selectFrom("setting").select("language"));
@@ -144,17 +142,12 @@ export const CharacterCreatorDialog = ({onUse, onClose}: Props) => {
     );
 };
 
-const CharacterSuggestionCard = ({
-    suggestion,
-    language,
-    onRevised,
-    onUse
-}: {
+const CharacterSuggestionCard: React.FunctionComponent<{
     suggestion: CharacterSuggestion;
     language: string;
     onRevised: (suggestion: CharacterSuggestion) => void;
     onUse: () => void;
-}) => {
+}> = ({suggestion, language, onRevised, onUse}) => {
     const llm = useLlm();
     const {t} = useTranslation();
     // Characters are not made for one persona, so the preview uses the plain name.

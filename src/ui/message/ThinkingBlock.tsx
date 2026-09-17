@@ -1,5 +1,5 @@
 import {Box, ButtonBase, CircularProgress, Collapse, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {BrainIcon, ChevronDownIcon, ChevronRightIcon} from "../icons/Icons.tsx";
@@ -8,7 +8,10 @@ import {BrainIcon, ChevronDownIcon, ChevronRightIcon} from "../icons/Icons.tsx";
  * A reply's thinking, collapsed to a one-line indicator since it is rarely worth reading. While the model is still
  * thinking the indicator doubles as the progress spinner, and the text can be expanded to watch it stream in.
  */
-export const ThinkingBlock = ({thinking, streaming}: {thinking: string; streaming: boolean}) => {
+export const ThinkingBlock: React.FunctionComponent<{thinking: string; streaming: boolean}> = ({
+    thinking,
+    streaming
+}) => {
     const [expanded, setExpanded] = useState(false);
     const {t} = useTranslation();
     return (

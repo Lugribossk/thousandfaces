@@ -1,5 +1,5 @@
 import {TextField as MuiTextField, type TextFieldProps as MuiTextFieldProps} from "@mui/material";
-import type {KeyboardEvent} from "react";
+import React, {type KeyboardEvent} from "react";
 
 type TextFieldProps = Omit<MuiTextFieldProps, "value" | "onChange"> & {
     value: string;
@@ -11,7 +11,15 @@ type TextFieldProps = Omit<MuiTextFieldProps, "value" | "onChange"> & {
 };
 
 /** Mui's TextField with the value itself in onChange and Enter as a submit, which is what useForm's fields expect. */
-export const TextField = ({value, onChange, onSubmit, testId, onKeyDown, slotProps, ...props}: TextFieldProps) => {
+export const TextField: React.FunctionComponent<TextFieldProps> = ({
+    value,
+    onChange,
+    onSubmit,
+    testId,
+    onKeyDown,
+    slotProps,
+    ...props
+}) => {
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
         // Enter also commits an IME candidate, which must not send the text before the characters land in it.

@@ -1,6 +1,6 @@
 import {Card, CardContent, IconButton, MenuItem, Radio, Stack, Tooltip} from "@mui/material";
 import type {Selectable} from "kysely";
-import {useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import type {Connection} from "../../db/schema.ts";
@@ -49,7 +49,10 @@ const useLocalModels = (connection: Selectable<Connection>): LocalModel[] => {
 };
 
 /** Edits a connection in place, with the radio that makes it the one conversations use. */
-export const ConnectionCard = ({connection, active}: {connection: Selectable<Connection>; active: boolean}) => {
+export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Connection>; active: boolean}> = ({
+    connection,
+    active
+}) => {
     const db = useDb("connection", "setting");
     const fields = providerInfo[connection.provider]?.fields ?? [];
     const models = hostedModels(connection.provider);

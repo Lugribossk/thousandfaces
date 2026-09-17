@@ -1,5 +1,5 @@
 import {Checkbox as MuiCheckbox, type CheckboxProps as MuiCheckboxProps, FormControlLabel} from "@mui/material";
-import type {ReactNode} from "react";
+import React, {type ReactNode} from "react";
 
 type CheckboxProps = Omit<MuiCheckboxProps, "checked" | "onChange"> & {
     value: boolean;
@@ -11,7 +11,14 @@ type CheckboxProps = Omit<MuiCheckboxProps, "checked" | "onChange"> & {
 };
 
 /** Mui's Checkbox with its label and the checked state itself in onChange, which is what useForm's fields expect. */
-export const Checkbox = ({value, onChange, label, testId, disabled, ...props}: CheckboxProps) => (
+export const Checkbox: React.FunctionComponent<CheckboxProps> = ({
+    value,
+    onChange,
+    label,
+    testId,
+    disabled,
+    ...props
+}) => (
     <FormControlLabel
         label={label}
         disabled={disabled}

@@ -1,6 +1,6 @@
 import {Card, CardContent, MenuItem} from "@mui/material";
 import type {Selectable} from "kysely";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import type {Lorebook} from "../../db/schema.ts";
@@ -12,7 +12,10 @@ import {DeleteLorebookDialog} from "../DeleteLorebookDialog.tsx";
 import {LorebookEditor} from "../LorebookEditor.tsx";
 
 /** One of a character's lorebooks, edited in place, with a menu to take it off the character or delete it outright. */
-export const LorebookCard = ({lorebook, characterId}: {lorebook: Selectable<Lorebook>; characterId: string}) => {
+export const LorebookCard: React.FunctionComponent<{lorebook: Selectable<Lorebook>; characterId: string}> = ({
+    lorebook,
+    characterId
+}) => {
     const db = useDb("characterLorebook", "loreEntry", "lorebook");
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const {t} = useTranslation();

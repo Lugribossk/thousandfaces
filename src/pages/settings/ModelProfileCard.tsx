@@ -1,6 +1,6 @@
 import {Card, CardContent, IconButton, Stack, Tooltip} from "@mui/material";
 import type {Selectable} from "kysely";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import type {ModelProfile} from "../../db/schema.ts";
@@ -54,7 +54,7 @@ const validSamplingParams = (text: string): string | null | undefined => {
 };
 
 /** Edits a model profile in place. */
-export const ModelProfileCard = ({profile}: {profile: Selectable<ModelProfile>}) => {
+export const ModelProfileCard: React.FunctionComponent<{profile: Selectable<ModelProfile>}> = ({profile}) => {
     const db = useDb("modelProfile");
     const {t} = useTranslation();
 

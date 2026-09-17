@@ -1,4 +1,5 @@
 import {Box, Button, Card, CardActionArea, CardContent, Typography} from "@mui/material";
+import React from "react";
 import {useTranslation} from "react-i18next";
 
 import {useDb} from "../../db/useDb.ts";
@@ -9,7 +10,7 @@ import {LibraryLayout} from "../LibraryLayout.tsx";
 import {PortraitAvatar} from "../PortraitAvatar.tsx";
 
 /** The personas the user can play. Each new conversation picks one and copies its description into its prompt. */
-export const PersonasPage = () => {
+export const PersonasPage: React.FunctionComponent = () => {
     const db = useDb("image", "persona");
     const {t} = useTranslation();
     const personas = db.findAll(db.query.selectFrom("persona").selectAll().orderBy("createdAt"));

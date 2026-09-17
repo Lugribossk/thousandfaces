@@ -1,5 +1,5 @@
 import {Box, Stack, Typography, useTheme} from "@mui/material";
-import {useEffect} from "react";
+import React, {useEffect} from "react";
 import {useTranslation} from "react-i18next";
 
 import {titleBarHeight} from "../electron/api.ts";
@@ -9,7 +9,7 @@ import {titleBarHeight} from "../electron/api.ts";
  * and recolors the system's minimize, maximize and close buttons that sit over its trailing end. Anything clickable put
  * in here needs `WebkitAppRegion: "no-drag"`, or the click starts a drag instead.
  */
-export const TitleBar = () => {
+export const TitleBar: React.FunctionComponent = () => {
     const {palette} = useTheme();
     const {t} = useTranslation();
     useEffect(() => {

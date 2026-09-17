@@ -1,4 +1,4 @@
-import {useDeferredValue, useState} from "react";
+import React, {useDeferredValue, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useHistoryState} from "wouter/use-browser-location";
 
@@ -17,7 +17,7 @@ type ConversationsPageState = {
 };
 
 /** Every conversation with every character, the most recently active first, filtered by what was said in them. */
-export const ConversationsPage = () => {
+export const ConversationsPage: React.FunctionComponent = () => {
     const db = useDb("character", "conversation", "image", "message", "persona");
     // Coming back from a conversation opened here, the search is as it was left.
     const [input, setInput] = useState(useHistoryState<ConversationsPageState | null>()?.search ?? "");

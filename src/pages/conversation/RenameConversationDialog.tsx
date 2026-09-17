@@ -1,6 +1,6 @@
 import {Alert, Button, DialogActions, DialogContent, Stack} from "@mui/material";
 import type {Selectable} from "kysely";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
@@ -15,14 +15,7 @@ import {useForm} from "../../ui/form/useForm.ts";
 import {SparklesIcon} from "../../ui/icons/Icons.tsx";
 import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 
-export const RenameConversationDialog = ({
-    conversationId,
-    name,
-    language,
-    names,
-    messages,
-    onClose
-}: {
+export const RenameConversationDialog: React.FunctionComponent<{
     conversationId: string;
     name: string;
     language: string;
@@ -31,7 +24,7 @@ export const RenameConversationDialog = ({
     /** The active branch, which the suggested name is based on. */
     messages: Selectable<Message>[];
     onClose: () => void;
-}) => {
+}> = ({conversationId, name, language, names, messages, onClose}) => {
     const db = useDb();
     const llm = useLlm();
     const [suggesting, setSuggesting] = useState(false);

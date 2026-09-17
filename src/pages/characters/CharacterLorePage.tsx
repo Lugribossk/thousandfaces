@@ -1,5 +1,5 @@
 import {Alert, MenuItem} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useParams} from "wouter";
 
@@ -16,7 +16,7 @@ import {CharacterLayout} from "../CharacterLayout.tsx";
 import {LorebookCard} from "./LorebookCard.tsx";
 
 /** The lorebooks linked to a character with their entries, edited in place beside the character's portrait. */
-export const CharacterLorePage = () => {
+export const CharacterLorePage: React.FunctionComponent = () => {
     const {characterId} = useParams<{characterId: string}>();
     const db = useDb("character", "characterLorebook", "loreEntry", "lorebook");
     const [importError, setImportError] = useState<string | undefined>(undefined);

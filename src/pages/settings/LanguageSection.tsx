@@ -1,4 +1,5 @@
 import {MenuItem} from "@mui/material";
+import React from "react";
 import {useTranslation} from "react-i18next";
 
 import {languageName, languages} from "../../app/i18n.ts";
@@ -7,7 +8,7 @@ import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {Select} from "../../ui/form/Select.tsx";
 
-export const LanguageSection = () => {
+export const LanguageSection: React.FunctionComponent = () => {
     const db = useDb("setting");
     // The language in effect, which follows the setting through LanguageFromDb.
     const {t, i18n} = useTranslation();

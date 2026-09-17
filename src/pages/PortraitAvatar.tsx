@@ -1,17 +1,16 @@
 import {Avatar} from "@mui/material";
+import React from "react";
 
 import {StoredImage} from "../images/StoredImage.tsx";
 
-export type PortraitAvatarProps = {
+/** A square character image cropped from the top, where the face usually is, or its initial on a colored square. */
+export const PortraitAvatar: React.FunctionComponent<{
     imageId: string | null;
     /** Falls back to the first letter of this when there is no image. */
     name: string;
     size?: number;
     testId?: string;
-};
-
-/** A square character image cropped from the top, where the face usually is, or its initial on a colored square. */
-export const PortraitAvatar = ({imageId, name, size = 40, testId}: PortraitAvatarProps) => {
+}> = ({imageId, name, size = 40, testId}) => {
     if (imageId !== null) {
         return <StoredImage imageId={imageId} width={size} height={size} align="top" testId={testId} />;
     }

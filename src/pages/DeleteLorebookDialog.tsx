@@ -1,18 +1,17 @@
 import {Button, DialogActions, DialogContent, Typography} from "@mui/material";
+import React from "react";
 import {useTranslation} from "react-i18next";
 
 import {useDb} from "../db/useDb.ts";
 import {DialogWithClose} from "../ui/DialogWithClose.tsx";
 
-type DeleteLorebookDialogProps = {
+/** Asks before deleting a lorebook, spelling out what goes with it and who was using it. */
+export const DeleteLorebookDialog: React.FunctionComponent<{
     lorebook: {id: string; name: string};
     /** Called after the book is gone, e.g. to leave its page. */
     onDeleted?: () => void;
     onClose: () => void;
-};
-
-/** Asks before deleting a lorebook, spelling out what goes with it and who was using it. */
-export const DeleteLorebookDialog = ({lorebook, onDeleted, onClose}: DeleteLorebookDialogProps) => {
+}> = ({lorebook, onDeleted, onClose}) => {
     const db = useDb("character", "characterLorebook", "loreEntry", "lorebook");
     const {t} = useTranslation();
     const {count: entryCount} = db.findUnique(

@@ -1,5 +1,5 @@
 import {Alert, Button, IconButton, Link, MenuItem, Stack, Tooltip, Typography} from "@mui/material";
-import {Fragment, type ReactNode, useEffect, useState} from "react";
+import React, {Fragment, type ReactNode, useEffect, useState} from "react";
 import {Trans, useTranslation} from "react-i18next";
 
 import {llamacppServer} from "../../llm/llamacpp.ts";
@@ -15,14 +15,11 @@ const pollIntervalMs = 4000;
  * Walks someone without llama.cpp through installing it and serving a model that fits their GPU, then hands the
  * server over as soon as it answers.
  */
-export const LlamacppGuide = ({
-    onBack,
-    onFound
-}: {
+export const LlamacppGuide: React.FunctionComponent<{
     onBack: () => void;
     /** Called when the user picks the server that appeared, with where it is. */
     onFound: (baseUrl: string) => void;
-}) => {
+}> = ({onBack, onFound}) => {
     const [tierId, setTierId] = useState<string>("");
     const tier: ModelTier | undefined = modelTiers.find(candidate => candidate.id === tierId);
     const found = useServerWatch();
@@ -108,7 +105,11 @@ export const LlamacppGuide = ({
     );
 };
 
-const Step = ({number, title, children}: {number: number; title: string; children: ReactNode}) => (
+const Step: React.FunctionComponent<{number: number; title: string; children: ReactNode}> = ({
+    number,
+    title,
+    children
+}) => (
     <Stack spacing={1}>
         <Typography variant="h6">{`${number}. ${title}`}</Typography>
         {children}
@@ -116,7 +117,7 @@ const Step = ({number, title, children}: {number: number; title: string; childre
 );
 
 /** A command line with a button that copies it, since typing it is the one thing that goes wrong. */
-const Command = ({text, testId}: {text: string; testId: string}) => {
+const Command: React.FunctionComponent<{text: string; testId: string}> = ({text, testId}) => {
     const [copied, setCopied] = useState(false);
     const {t} = useTranslation();
     useEffect(() => {

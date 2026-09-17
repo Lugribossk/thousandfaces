@@ -1,5 +1,5 @@
 import {Button, type ButtonProps, IconButton, type IconButtonProps, Menu} from "@mui/material";
-import {Children, cloneElement, isValidElement, type MouseEvent, type ReactNode, useState} from "react";
+import React, {Children, cloneElement, isValidElement, type MouseEvent, type ReactNode, useState} from "react";
 
 import {ChevronDownIcon} from "../icons/Icons.tsx";
 
@@ -15,7 +15,7 @@ type IconVariant = Omit<IconButtonProps, "onClick" | "children"> & {
     label?: never;
 };
 
-export type DropdownButtonProps = (LabelVariant | IconVariant) & {
+type DropdownButtonProps = (LabelVariant | IconVariant) & {
     /** Mui MenuItems with an onClick each. The menu closes when one is picked. */
     children: ReactNode;
     /** Which edge of the button the menu lines up with; "end" right-aligns a menu below its button. */
@@ -25,7 +25,7 @@ export type DropdownButtonProps = (LabelVariant | IconVariant) & {
 const isIconVariant = (props: LabelVariant | IconVariant): props is IconVariant => props.icon !== undefined;
 
 /** A Button or IconButton that opens a Menu of its MenuItem children. */
-export const DropdownButton = ({children, align = "start", ...props}: DropdownButtonProps) => {
+export const DropdownButton: React.FunctionComponent<DropdownButtonProps> = ({children, align = "start", ...props}) => {
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     const open = (event: MouseEvent<HTMLElement>) => setAnchor(event.currentTarget);
     const close = () => setAnchor(null);

@@ -1,23 +1,22 @@
 import {MenuItem, Stack, Typography} from "@mui/material";
 import type {Selectable} from "kysely";
+import React from "react";
 import {useTranslation} from "react-i18next";
 
 import type {PromptSnippet} from "../../db/schema.ts";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
 import {Select} from "../../ui/form/Select.tsx";
 
-type SnippetPickerProps = {
-    snippets: Selectable<PromptSnippet>[];
-    enabledIds: string[];
-    onChange: (enabledIds: string[]) => void;
-    disabled?: boolean;
-};
-
 /**
  * The switches for the prompt snippets a conversation starts with: a checkbox per independent snippet, with the failure
  * it fixes beside it, and a select per exclusive group with an empty choice for leaving it to the character card.
  */
-export const SnippetPicker = ({snippets, enabledIds, onChange, disabled = false}: SnippetPickerProps) => {
+export const SnippetPicker: React.FunctionComponent<{
+    snippets: Selectable<PromptSnippet>[];
+    enabledIds: string[];
+    onChange: (enabledIds: string[]) => void;
+    disabled?: boolean;
+}> = ({snippets, enabledIds, onChange, disabled = false}) => {
     const {t} = useTranslation();
     const enabled = new Set(enabledIds);
     const independent = snippets.filter(snippet => snippet.exclusiveGroup === null);

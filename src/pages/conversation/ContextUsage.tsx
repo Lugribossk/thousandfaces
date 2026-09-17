@@ -10,7 +10,7 @@ import {
     useTheme
 } from "@mui/material";
 import {sumBy} from "es-toolkit";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {formatTokens} from "../../llm/textTokens.ts";
@@ -24,7 +24,10 @@ import {type NextPromptSource, useNextPrompt} from "./useNextPrompt.ts";
  * How full the model's context is, as a ring that opens a breakdown. Estimated from what the next reply would send at
  * the model's measured characters per token, so it moves as soon as a message is added or the branch changes.
  */
-export const ContextUsage = ({prompt, onSummarize}: {prompt: NextPromptSource; onSummarize: () => void}) => {
+export const ContextUsage: React.FunctionComponent<{prompt: NextPromptSource; onSummarize: () => void}> = ({
+    prompt,
+    onSummarize
+}) => {
     const theme = useTheme();
     const {size, fit, contextWindow} = useNextPrompt(prompt);
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);

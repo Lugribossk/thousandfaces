@@ -1,5 +1,5 @@
 import {Alert, Card, CardActionArea, CardContent, MenuItem, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
 
@@ -14,7 +14,7 @@ import {PlusIcon} from "../../ui/icons/Icons.tsx";
 import {LibraryLayout} from "../LibraryLayout.tsx";
 
 /** Every lorebook, linked to a character or not, each opening its own page. */
-export const LorebooksPage = () => {
+export const LorebooksPage: React.FunctionComponent = () => {
     const db = useDb("character", "characterLorebook", "loreEntry", "lorebook");
     const [, navigate] = useLocation();
     const [importError, setImportError] = useState<string | undefined>(undefined);

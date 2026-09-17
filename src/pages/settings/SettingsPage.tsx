@@ -1,4 +1,5 @@
 import {List, ListItemButton, ListItemIcon, ListItemText} from "@mui/material";
+import React from "react";
 import {useTranslation} from "react-i18next";
 import {Redirect, useParams} from "wouter";
 
@@ -25,7 +26,7 @@ const categories = [
 ] as const;
 
 /** Everything that is configured: a sidebar of categories beside the selected one. */
-export const SettingsPage = () => {
+export const SettingsPage: React.FunctionComponent = () => {
     const {category} = useParams<{category: string}>();
     const {t} = useTranslation();
     const active = categories.find(entry => entry.id === category);

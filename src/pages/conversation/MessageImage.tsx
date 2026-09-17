@@ -1,5 +1,5 @@
 import {ButtonBase} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 
 import {useDb} from "../../db/useDb.ts";
 import {StoredImage} from "../../images/StoredImage.tsx";
@@ -12,7 +12,7 @@ const maxHeight = 240;
  * An image shown in a message at its own proportions, scaled down to fit a modest box. Clicking opens it as large as the
  * window allows. Nothing if the row is gone.
  */
-export const MessageImage = ({imageId, testId}: {imageId: string; testId?: string}) => {
+export const MessageImage: React.FunctionComponent<{imageId: string; testId?: string}> = ({imageId, testId}) => {
     const db = useDb("image");
     const [open, setOpen] = useState(false);
     const image = db.findOne(db.query.selectFrom("image").select(["width", "height"]).where("id", "=", imageId));

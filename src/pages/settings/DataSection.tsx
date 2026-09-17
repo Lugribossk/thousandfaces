@@ -1,5 +1,5 @@
 import {Alert, Button, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {getLogger} from "../../app/logging.ts";
@@ -11,7 +11,7 @@ import {DatabaseBackupIcon} from "../../ui/icons/Icons.tsx";
 
 const log = getLogger("db");
 
-export const DataSection = () => {
+export const DataSection: React.FunctionComponent = () => {
     const db = useDb();
     const {t} = useTranslation();
     const [backingUp, setBackingUp] = useState(false);

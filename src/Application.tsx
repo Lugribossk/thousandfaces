@@ -1,5 +1,5 @@
 import {CircularProgress} from "@mui/material";
-import {Suspense} from "react";
+import React, {Suspense} from "react";
 import {Redirect, Route, Router, Switch} from "wouter";
 import {useHashLocation} from "wouter/use-hash-location";
 
@@ -21,7 +21,7 @@ import {ErrorBoundary} from "./ui/ErrorBoundary.tsx";
 import {TitleBar} from "./ui/TitleBar.tsx";
 
 /** A fresh install lands on the setup page until it has a connection, since nothing else works without one. */
-const HomePage = () => {
+const HomePage: React.FunctionComponent = () => {
     const db = useDb("connection");
     const {count} = db.findUnique(db.query.selectFrom("connection").select(eb => eb.fn.countAll<number>().as("count")));
     if (count === 0) {
@@ -30,7 +30,7 @@ const HomePage = () => {
     return <CharactersPage />;
 };
 
-export const Application = () => (
+export const Application: React.FunctionComponent = () => (
     <>
         <TitleBar />
         <ErrorBoundary>

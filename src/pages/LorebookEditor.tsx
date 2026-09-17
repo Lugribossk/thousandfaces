@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import type {TFunction} from "i18next";
 import type {Selectable, Updateable} from "kysely";
-import {useDeferredValue, useState} from "react";
+import React, {useDeferredValue, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import type {LoreEntry, Lorebook} from "../db/schema.ts";
@@ -34,17 +34,12 @@ const logics = [
  * Keywords typed as a comma-separated line. The text being typed is kept locally, since the saved array would lose a
  * trailing comma or space on every keystroke.
  */
-const KeysField = ({
-    label,
-    keys,
-    onChange,
-    testId
-}: {
+const KeysField: React.FunctionComponent<{
     label: string;
     keys: string[];
     onChange: (keys: string[]) => void;
     testId: string;
-}) => {
+}> = ({label, keys, onChange, testId}) => {
     const [draft, setDraft] = useState(keys.join(", "));
     return (
         <TextField
@@ -65,7 +60,7 @@ const KeysField = ({
     );
 };
 
-const LoreEntryEditor = ({entry}: {entry: Selectable<LoreEntry>}) => {
+const LoreEntryEditor: React.FunctionComponent<{entry: Selectable<LoreEntry>}> = ({entry}) => {
     const db = useDb("loreEntry");
     const {t} = useTranslation();
     const update = (values: Updateable<LoreEntry>) =>
@@ -167,7 +162,7 @@ const matches = (entry: Selectable<LoreEntry>, searchText: string): boolean =>
  * hundreds of entries, and the five inputs of each take long enough to lay out that showing them all makes the page
  * take seconds to open. A search narrows the list down for the same reason.
  */
-export const LorebookEditor = ({lorebook}: {lorebook: Selectable<Lorebook>}) => {
+export const LorebookEditor: React.FunctionComponent<{lorebook: Selectable<Lorebook>}> = ({lorebook}) => {
     const db = useDb("loreEntry", "lorebook");
     const {t} = useTranslation();
     const [expandedId, setExpandedId] = useState<string | undefined>(undefined);

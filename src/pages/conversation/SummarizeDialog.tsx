@@ -1,5 +1,5 @@
 import {Alert, Button, CircularProgress, DialogActions, DialogContent, Stack, Typography} from "@mui/material";
-import {Suspense, useState} from "react";
+import React, {Suspense, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
@@ -25,7 +25,7 @@ type Props = {
  * the user reads and fixes it before it is saved, since a wrong summary is the one thing a rolling summary cannot
  * recover from. The current summary, if any, is edited here too.
  */
-export const SummarizeDialog = (props: Props) => {
+export const SummarizeDialog: React.FunctionComponent<Props> = props => {
     const [dirty, setDirty] = useState(false);
     const {t} = useTranslation();
     return (
@@ -45,7 +45,7 @@ export const SummarizeDialog = (props: Props) => {
     );
 };
 
-const SummarizeContent = ({prompt, onClose, onDirty}: Props & {onDirty: () => void}) => {
+const SummarizeContent: React.FunctionComponent<Props & {onDirty: () => void}> = ({prompt, onClose, onDirty}) => {
     const {
         conversation,
         names,

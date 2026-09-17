@@ -1,5 +1,5 @@
 import {Alert, Avatar, Box, Card, CardActionArea, CardContent, MenuItem, Typography} from "@mui/material";
-import {useDeferredValue, useState} from "react";
+import React, {useDeferredValue, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
 
@@ -25,11 +25,9 @@ const cardWidth = 180;
  * A character as a portrait plate with the name under it. The plate is always 2:3 and the text always two lines, so the
  * cards line up whatever the images' proportions, with wider images cropped to the middle and taller ones to the top.
  */
-const CharacterCard = ({
-    character
-}: {
+const CharacterCard: React.FunctionComponent<{
     character: {id: string; name: string; subtitle: string; avatarImageId: string | null};
-}) => (
+}> = ({character}) => (
     <Card>
         <CardActionArea href={`/characters/${character.id}`} data-testid="character-card">
             <Box sx={{aspectRatio: "2 / 3", display: "flex"}}>
@@ -59,7 +57,7 @@ const CharacterCard = ({
 );
 
 /** Every character, where new ones are created, suggested or imported by picking or dropping cards. */
-export const CharacterList = () => {
+export const CharacterList: React.FunctionComponent = () => {
     const db = useDb("character", "characterLorebook", "greeting", "image", "loreEntry", "lorebook");
     const [, navigate] = useLocation();
     const [importError, setImportError] = useState<string | undefined>(undefined);

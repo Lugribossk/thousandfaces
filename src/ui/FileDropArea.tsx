@@ -1,5 +1,5 @@
 import {Stack, type StackProps, Typography} from "@mui/material";
-import {type DragEvent, useState} from "react";
+import React, {type DragEvent, useState} from "react";
 
 type FileDropAreaProps = Omit<StackProps, "onDrop"> & {
     /** Shown over the content while files are dragged across. */
@@ -9,7 +9,7 @@ type FileDropAreaProps = Omit<StackProps, "onDrop"> & {
 };
 
 /** A column that fills its space and takes files dropped anywhere on it, highlighting while they hover. */
-export const FileDropArea = ({hint, onFiles, sx, children, ...props}: FileDropAreaProps) => {
+export const FileDropArea: React.FunctionComponent<FileDropAreaProps> = ({hint, onFiles, sx, children, ...props}) => {
     const [dropping, setDropping] = useState(false);
 
     const hasFiles = (event: DragEvent<HTMLElement>) => event.dataTransfer.types.includes("Files");

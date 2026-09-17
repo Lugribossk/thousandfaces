@@ -11,7 +11,7 @@ import {
     Typography
 } from "@mui/material";
 import type {Selectable} from "kysely";
-import {Fragment, Suspense, useEffect, useRef, useState} from "react";
+import React, {Fragment, Suspense, useEffect, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 import {useHistoryState} from "wouter/use-browser-location";
@@ -51,7 +51,7 @@ export type ConversationPageState = {
     backState?: unknown;
 };
 
-export const ConversationPage = () => {
+export const ConversationPage: React.FunctionComponent = () => {
     const {conversationId} = useParams<{conversationId: string}>();
     const [, navigate] = useLocation();
     const db = useDb(

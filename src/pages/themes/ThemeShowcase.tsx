@@ -21,7 +21,7 @@ import {
     Tooltip,
     Typography
 } from "@mui/material";
-import {type ReactNode, useState} from "react";
+import React, {type ReactNode, useState} from "react";
 
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
@@ -52,19 +52,19 @@ const userMessage = '*User sits down across the fire.* "Tell me about the Gorgon
 const characterMessage =
     '*Perseus turns the shield over in his hands, watching the firelight slide across the bronze.* "Through the bronze she was only a shape, a shimmer of scales. My hand shook." *He sets it down.* "I let it. A steady hand is for men who have not yet understood what they are about to do, and I *had* understood."\n\nThe fire cracks. Somewhere down the road a dog barks twice and falls silent.';
 
-const Section = ({title, children}: {title: string; children: ReactNode}) => (
+const Section: React.FunctionComponent<{title: string; children: ReactNode}> = ({title, children}) => (
     <Stack spacing={1} sx={{alignItems: "flex-start"}}>
         <Typography variant="h3">{title}</Typography>
         {children}
     </Stack>
 );
 
-const ThemeTextField = (props: Omit<Parameters<typeof TextField>[0], "value" | "onChange">) => {
+const ThemeTextField: React.FunctionComponent<Omit<Parameters<typeof TextField>[0], "value" | "onChange">> = props => {
     const [value, setValue] = useState("");
     return <TextField value={value} onChange={setValue} {...props} />;
 };
 
-const ThemeSelect = () => {
+const ThemeSelect: React.FunctionComponent = () => {
     const [value, setValue] = useState("");
 
     return (
@@ -78,7 +78,7 @@ const ThemeSelect = () => {
     );
 };
 
-const ThemeCheckboxes = () => {
+const ThemeCheckboxes: React.FunctionComponent = () => {
     const [first, setFirst] = useState(true);
     const [second, setSecond] = useState(false);
 
@@ -91,7 +91,7 @@ const ThemeCheckboxes = () => {
     );
 };
 
-const ThemeRadios = () => {
+const ThemeRadios: React.FunctionComponent = () => {
     const [value, setValue] = useState("one");
 
     return (
@@ -103,7 +103,7 @@ const ThemeRadios = () => {
     );
 };
 
-const ThemeList = () => {
+const ThemeList: React.FunctionComponent = () => {
     const [selected, setSelected] = useState("perseus");
     const items = [
         {id: "perseus", name: "Perseus", detail: "Slayer of Medusa, speaking in a heroic but weary tone."},
@@ -130,7 +130,11 @@ const ThemeList = () => {
 };
 
 /** A message as the conversation shows it: the speaker above a Paper in the user's or the character's color. */
-const ThemeMessage = ({speaker, text, fromUser}: {speaker: string; text: string; fromUser: boolean}) => (
+const ThemeMessage: React.FunctionComponent<{speaker: string; text: string; fromUser: boolean}> = ({
+    speaker,
+    text,
+    fromUser
+}) => (
     <Stack spacing={0.25} sx={{width: "100%"}}>
         <Typography variant="caption" color="text.secondary" sx={{fontWeight: "medium"}}>
             {speaker}
@@ -141,7 +145,7 @@ const ThemeMessage = ({speaker, text, fromUser}: {speaker: string; text: string;
     </Stack>
 );
 
-const ThemeDialog = () => {
+const ThemeDialog: React.FunctionComponent = () => {
     const [open, setOpen] = useState(false);
 
     return (
@@ -169,7 +173,7 @@ const ThemeDialog = () => {
 };
 
 /** The custom components and the common Mui ones in every state, so a theme can be judged by eye. */
-export const ThemeShowcase = () => (
+export const ThemeShowcase: React.FunctionComponent = () => (
     <>
         <Section title="Button">
             <Stack direction="row" spacing={1}>

@@ -1,9 +1,12 @@
+import React from "react";
+
 import {useDb} from "../db/useDb.ts";
 
 /** Image rows never change once inserted, so the object URL can be kept for as long as the app runs. */
 const imageUrls = new Map<string, string>();
 
-type StoredImageProps = {
+/** Shows an image from the image table at the given size. Renders nothing if the row is gone. */
+export const StoredImage: React.FunctionComponent<{
     imageId: string;
     /** Pixels, or a CSS length like "100%" to fill the parent. */
     width: number | string;
@@ -13,10 +16,7 @@ type StoredImageProps = {
     /** Which part of the image survives a cover crop. Top keeps faces in portraits. */
     align?: "center" | "top";
     testId?: string;
-};
-
-/** Shows an image from the image table at the given size. Renders nothing if the row is gone. */
-export const StoredImage = ({imageId, width, height, fit = "cover", align = "center", testId}: StoredImageProps) => {
+}> = ({imageId, width, height, fit = "cover", align = "center", testId}) => {
     const db = useDb("image");
 
     let url = imageUrls.get(imageId);

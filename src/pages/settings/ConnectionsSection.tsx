@@ -1,5 +1,5 @@
 import {Button, DialogContent, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {useDb} from "../../db/useDb.ts";
@@ -12,7 +12,7 @@ import {ConnectionCard} from "./ConnectionCard.tsx";
 import {ConnectionSetup} from "./ConnectionSetup.tsx";
 
 /** The settings category listing the LLM providers to talk to, one of which is the active one. */
-export const ConnectionsSection = () => {
+export const ConnectionsSection: React.FunctionComponent = () => {
     const db = useDb("connection", "setting");
     const [addingConnection, setAddingConnection] = useState(false);
     const {t} = useTranslation();

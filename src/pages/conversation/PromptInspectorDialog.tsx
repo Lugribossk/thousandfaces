@@ -1,5 +1,5 @@
 import {CircularProgress, DialogContent, Divider, Stack, Typography} from "@mui/material";
-import {Suspense} from "react";
+import React, {Suspense} from "react";
 import {useTranslation} from "react-i18next";
 
 import {formatTokens} from "../../llm/textTokens.ts";
@@ -12,7 +12,7 @@ import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {type NextPromptSource, useNextPrompt} from "./useNextPrompt.ts";
 
 /** A section caption with what the part costs, left and right. */
-const PartCaption = ({label, tokens}: {label: string; tokens: number}) => (
+const PartCaption: React.FunctionComponent<{label: string; tokens: number}> = ({label, tokens}) => (
     <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
         <Typography variant="caption" color="text.secondary" sx={{flexGrow: 1}}>
             {label}
@@ -24,7 +24,7 @@ const PartCaption = ({label, tokens}: {label: string; tokens: number}) => (
 );
 
 /** The part's text as the model reads it, which is user content, so selectable but never rendered as HTML. */
-const PartText = ({text}: {text: string}) => (
+const PartText: React.FunctionComponent<{text: string}> = ({text}) => (
     <Typography variant="body2" component="div" sx={{whiteSpace: "pre-wrap", userSelect: "text"}}>
         {text}
     </Typography>
@@ -33,7 +33,7 @@ const PartText = ({text}: {text: string}) => (
 const messageLabel = (message: PromptMessage, names: MacroNames): string =>
     message.role === "user" ? names.user : names.char;
 
-const InspectorContent = ({prompt}: {prompt: NextPromptSource}) => {
+const InspectorContent: React.FunctionComponent<{prompt: NextPromptSource}> = ({prompt}) => {
     const {names} = prompt;
     const {assembled, size, contextWindow, charsPerToken, calibrationSamples, imageTokens} = useNextPrompt(prompt);
     const {t} = useTranslation();
@@ -94,7 +94,10 @@ const InspectorContent = ({prompt}: {prompt: NextPromptSource}) => {
 };
 
 /** What the next reply would send the model: the system prompt's parts, the active branch and the tools. */
-export const PromptInspectorDialog = ({prompt, onClose}: {prompt: NextPromptSource; onClose: () => void}) => {
+export const PromptInspectorDialog: React.FunctionComponent<{prompt: NextPromptSource; onClose: () => void}> = ({
+    prompt,
+    onClose
+}) => {
     const {t} = useTranslation();
     return (
         <DialogWithClose

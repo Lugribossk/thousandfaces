@@ -1,4 +1,5 @@
 import {Button, Typography} from "@mui/material";
+import React from "react";
 import {useTranslation} from "react-i18next";
 
 import {useDb} from "../../db/useDb.ts";
@@ -9,7 +10,7 @@ import {PlusIcon} from "../../ui/icons/Icons.tsx";
 import {ModelProfileCard} from "./ModelProfileCard.tsx";
 
 /** The settings category for the defaults a conversation copies from the profile matching its model. */
-export const ModelProfilesSection = () => {
+export const ModelProfilesSection: React.FunctionComponent = () => {
     const db = useDb("modelProfile");
     const {t} = useTranslation();
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll().orderBy("createdAt"));

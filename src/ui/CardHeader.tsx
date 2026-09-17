@@ -1,7 +1,8 @@
 import {Box, Divider, Stack, Typography} from "@mui/material";
-import type {ReactNode} from "react";
+import React, {type ReactNode} from "react";
 
-type CardHeaderProps = {
+/** The row at the top of a Card, with a divider under it, laid out like PageHeader rather than Mui's CardHeader. */
+export const CardHeader: React.FunctionComponent<{
     title: string;
     /** A caption under the title. */
     subheader?: string;
@@ -9,10 +10,7 @@ type CardHeaderProps = {
     avatar?: ReactNode;
     /** Shown at the trailing edge, e.g. an IconButton. */
     action?: ReactNode;
-};
-
-/** The row at the top of a Card, with a divider under it, laid out like PageHeader rather than Mui's CardHeader. */
-export const CardHeader = ({title, subheader, avatar, action}: CardHeaderProps) => (
+}> = ({title, subheader, avatar, action}) => (
     <>
         <Stack direction="row" spacing={1} sx={{alignItems: "center", px: 2, py: 1.5}}>
             {avatar}

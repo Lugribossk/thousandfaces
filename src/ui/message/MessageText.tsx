@@ -1,4 +1,5 @@
 import {Typography} from "@mui/material";
+import React from "react";
 
 import {parseSpans, type SpanKind} from "./formatting.ts";
 
@@ -13,7 +14,7 @@ const spanSx: Record<SpanKind, object> = {
 };
 
 /** A message body with the roleplay conventions from parseSpans styled. */
-export const MessageText = ({text, testId}: {text: string; testId?: string}) => (
+export const MessageText: React.FunctionComponent<{text: string; testId?: string}> = ({text, testId}) => (
     // Prose gets more leading than the UI text around it.
     <Typography
         sx={{whiteSpace: "pre-wrap", overflowWrap: "anywhere", userSelect: "text", lineHeight: 1.55}}

@@ -1,11 +1,11 @@
-import type {ReactNode} from "react";
+import React, {type ReactNode} from "react";
 
 import {useDb} from "../db/useDb.ts";
 import {ThemeProvider} from "../ui/theme/ThemeProvider.tsx";
 import {builtinThemes} from "../ui/theme/themeDefinition.ts";
 
 /** Find the selected user theme in the database and merge it with the Mui theme. */
-export const ThemeFromDbProvider = ({children}: {children: ReactNode}) => {
+export const ThemeFromDbProvider: React.FunctionComponent<{children: ReactNode}> = ({children}) => {
     const db = useDb("setting", "theme");
     const {themeId} = db.findUnique(db.query.selectFrom("setting").select("themeId"));
     const theme =

@@ -1,5 +1,5 @@
 import {Alert, Button, DialogActions, DialogContent, MenuItem, Stack, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
@@ -15,7 +15,7 @@ import {EllipsisVerticalIcon, ImageIcon} from "../../ui/icons/Icons.tsx";
 import {PortraitAvatar} from "../PortraitAvatar.tsx";
 
 /** Creates or edits a persona, laid out like the character page. Nothing is written until saved, except images. */
-export const PersonaEditPage = () => {
+export const PersonaEditPage: React.FunctionComponent = () => {
     // Without an id the page creates a new persona.
     const {personaId} = useParams<{personaId?: string}>();
     const db = useDb("conversation", "image", "persona");

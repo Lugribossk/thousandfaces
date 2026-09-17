@@ -1,5 +1,5 @@
 import {Box, List, ListItemButton, ListItemIcon, ListItemText} from "@mui/material";
-import type {ReactNode} from "react";
+import React, {type ReactNode} from "react";
 import {useTranslation} from "react-i18next";
 
 import {ScrollArea} from "../ui/ScrollArea.tsx";
@@ -14,17 +14,15 @@ const sections = [
     {id: "personas", icon: <VenetianMaskIcon />, href: "/personas"}
 ] as const;
 
-type LibraryLayoutProps = {
-    active: (typeof sections)[number]["id"];
-    /** The main column: its own header and content. */
-    children: ReactNode;
-};
-
 /**
  * The top-level pages: a sidebar switching between what the app keeps, with settings at the bottom since the settings
  * page has a sidebar of its own and would not fit as a section here.
  */
-export const LibraryLayout = ({active, children}: LibraryLayoutProps) => {
+export const LibraryLayout: React.FunctionComponent<{
+    active: (typeof sections)[number]["id"];
+    /** The main column: its own header and content. */
+    children: ReactNode;
+}> = ({active, children}) => {
     const {t} = useTranslation();
     return (
         <SidebarLayout

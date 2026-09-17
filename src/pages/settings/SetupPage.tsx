@@ -1,4 +1,5 @@
 import {MenuItem, Stack, Typography} from "@mui/material";
+import React from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
 
@@ -12,7 +13,7 @@ import {LanguagesIcon} from "../../ui/icons/Icons.tsx";
 import {ConnectionSetup} from "./ConnectionSetup.tsx";
 
 /** The first thing a fresh install shows, since nothing works without a model to talk to. */
-export const SetupPage = () => {
+export const SetupPage: React.FunctionComponent = () => {
     const db = useDb("connection", "setting");
     const [, navigate] = useLocation();
     const {t, i18n} = useTranslation();

@@ -1,5 +1,5 @@
 import {Box, List, ListItemButton, ListItemText, MenuItem, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Redirect, useLocation, useParams} from "wouter";
 
@@ -13,7 +13,7 @@ import {DeleteLorebookDialog} from "../DeleteLorebookDialog.tsx";
 import {LorebookEditor} from "../LorebookEditor.tsx";
 
 /** One lorebook with its entries, edited in place, with the other lorebooks in the sidebar to switch to. */
-export const LorebookPage = () => {
+export const LorebookPage: React.FunctionComponent = () => {
     const {lorebookId} = useParams<{lorebookId: string}>();
     const db = useDb("character", "characterLorebook", "lorebook");
     const [, navigate] = useLocation();

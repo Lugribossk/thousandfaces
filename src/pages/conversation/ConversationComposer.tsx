@@ -1,5 +1,6 @@
 import {Alert, Button} from "@mui/material";
 import type {Selectable} from "kysely";
+import React from "react";
 import {useTranslation} from "react-i18next";
 
 import {dbNow} from "../../data/timestamps.ts";
@@ -12,13 +13,7 @@ import {WandSparklesIcon} from "../../ui/icons/Icons.tsx";
 import {type Attachment, Composer} from "./Composer.tsx";
 
 /** The composer at the bottom of a conversation, sending a new message or, in rewrite mode, a direction for a reply. */
-export const ConversationComposer = ({
-    conversationId,
-    parentId,
-    characterName,
-    rewrite,
-    onCancelRewrite
-}: {
+export const ConversationComposer: React.FunctionComponent<{
     conversationId: string;
     parentId: string | null;
     /** Who the rewrite direction is about, for the banner and placeholder. */
@@ -26,7 +21,7 @@ export const ConversationComposer = ({
     /** The message the next send rewrites, or null for normal chatting. */
     rewrite: Selectable<Message> | null;
     onCancelRewrite: () => void;
-}) => {
+}> = ({conversationId, parentId, characterName, rewrite, onCancelRewrite}) => {
     const db = useDb("conversation", "image", "message");
     const llm = useLlm();
     const {t} = useTranslation();

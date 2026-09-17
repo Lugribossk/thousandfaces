@@ -1,5 +1,6 @@
 import type {Api, Model} from "@earendil-works/pi-ai";
 import {Autocomplete, TextField, Typography} from "@mui/material";
+import React from "react";
 import {useTranslation} from "react-i18next";
 
 /** OpenRouter's names and ids differ enough that we should match on both. */
@@ -12,15 +13,7 @@ const matches = (model: Model<Api>, query: string): boolean => {
  * Picks one of a hosted provider's models, with a filter box since OpenRouter's catalog runs to hundreds. A model the
  * catalog does not have yet can be typed in by id instead.
  */
-export const ModelPicker = ({
-    models,
-    value,
-    onChange,
-    disabled,
-    error,
-    helperText,
-    testId
-}: {
+export const ModelPicker: React.FunctionComponent<{
     models: readonly Model<Api>[];
     /** The model id, empty when none is picked yet. */
     value: string;
@@ -31,7 +24,7 @@ export const ModelPicker = ({
     testId?: string;
     /** Taken so a form field can be spread on, and ignored: the enter key picks the highlighted model. */
     onSubmit?: () => void;
-}) => {
+}> = ({models, value, onChange, disabled, error, helperText, testId}) => {
     const {t} = useTranslation();
     return (
         <Autocomplete

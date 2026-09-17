@@ -9,7 +9,7 @@ import {
     Stack,
     Typography
 } from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
@@ -34,19 +34,17 @@ import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 
 const counts = Array.from({length: maxSuggestionCount}, (_, i) => String(i + 1));
 
-type Props = {
+/**
+ * Lets the model suggest opening scenarios for the character. Each can be changed with a line of instruction before
+ * one is chosen to fill in the new conversation's scenario, greeting and name.
+ */
+export const ScenarioCreatorDialog: React.FunctionComponent<{
     input: ScenarioInput;
     language: string;
     /** Called with the chosen suggestion; the dialog is closed by the caller. */
     onUse: (suggestion: ScenarioSuggestion) => void;
     onClose: () => void;
-};
-
-/**
- * Lets the model suggest opening scenarios for the character. Each can be changed with a line of instruction before
- * one is chosen to fill in the new conversation's scenario, greeting and name.
- */
-export const ScenarioCreatorDialog = ({input, language, onUse, onClose}: Props) => {
+}> = ({input, language, onUse, onClose}) => {
     const llm = useLlm();
     const [wish, setWish] = useState("");
     const [count, setCount] = useState("3");
@@ -169,19 +167,13 @@ export const ScenarioCreatorDialog = ({input, language, onUse, onClose}: Props) 
     );
 };
 
-const ScenarioSuggestionCard = ({
-    suggestion,
-    input,
-    language,
-    onRevised,
-    onUse
-}: {
+const ScenarioSuggestionCard: React.FunctionComponent<{
     suggestion: ScenarioSuggestion;
     input: ScenarioInput;
     language: string;
     onRevised: (suggestion: ScenarioSuggestion) => void;
     onUse: () => void;
-}) => {
+}> = ({suggestion, input, language, onRevised, onUse}) => {
     const llm = useLlm();
     const {t} = useTranslation();
 

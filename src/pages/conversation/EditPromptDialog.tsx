@@ -1,5 +1,5 @@
 import {Button, DialogActions, DialogContent, Stack, Tooltip, Typography} from "@mui/material";
-import {Suspense} from "react";
+import React, {Suspense} from "react";
 import {useTranslation} from "react-i18next";
 
 import {useDb} from "../../db/useDb.ts";
@@ -22,18 +22,16 @@ type Steering = {
     samplingParams: string | null;
 };
 
-type EditPromptDialogProps = {
-    conversation: {id: string; characterId: string; personaId: string | null; language: string} & Steering;
-    onClose: () => void;
-};
-
 /**
  * Edits the conversation's frozen prompts, which steer every reply from then on. Everything frozen can also be rebuilt
  * the way a new conversation's is, from the character, the persona, the active model's profile and the default
  * snippets as they are now, which drops any tweaks made when the conversation was started. The sampling settings are
  * only shown, since the profile is where they are edited.
  */
-export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps) => {
+export const EditPromptDialog: React.FunctionComponent<{
+    conversation: {id: string; characterId: string; personaId: string | null; language: string} & Steering;
+    onClose: () => void;
+}> = ({conversation, onClose}) => {
     const db = useDb();
     const {t} = useTranslation();
     const form = useForm<Steering>({
@@ -138,19 +136,13 @@ export const EditPromptDialog = ({conversation, onClose}: EditPromptDialogProps)
 };
 
 /** Fills the fields from the current character, persona and model profile, for review before saving. */
-const RebuildButton = ({
-    characterId,
-    personaId,
-    language,
-    disabled,
-    onRebuild
-}: {
+const RebuildButton: React.FunctionComponent<{
     characterId: string;
     personaId: string | null;
     language: string;
     disabled: boolean;
     onRebuild: (steering: Steering) => void;
-}) => {
+}> = ({characterId, personaId, language, disabled, onRebuild}) => {
     const db = useDb("character", "modelProfile", "persona", "promptSnippet");
     const active = useActiveModel();
     const {t} = useTranslation();

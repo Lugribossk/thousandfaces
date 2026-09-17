@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import type {TFunction} from "i18next";
 import type {Selectable} from "kysely";
-import {useCallback, useEffect, useRef, useState} from "react";
+import React, {useCallback, useEffect, useRef, useState} from "react";
 import {Trans, useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
@@ -65,7 +65,7 @@ type Step = {kind: "choice"} | {kind: "guide"} | {kind: "form"; provider: string
  * Picks a provider, fills in what it needs, tests it and saves the connection, which becomes the active one when there is
  * none. The first-run setup page and the settings' add button both show this.
  */
-export const ConnectionSetup = ({onDone}: {onDone: (connectionId: string) => void}) => {
+export const ConnectionSetup: React.FunctionComponent<{onDone: (connectionId: string) => void}> = ({onDone}) => {
     const [step, setStep] = useState<Step>({kind: "choice"});
     const toChoice = () => setStep({kind: "choice"});
     if (step.kind === "choice") {
@@ -92,13 +92,10 @@ const providerGroups: ProviderGroup[] = ["local", "hosted", "other"];
 /** A local server that answered while the list was shown. */
 type RunningServer = {provider: string; url: string; models: LocalModel[]};
 
-const ProviderChoice = ({
-    onPick,
-    onGuide
-}: {
+const ProviderChoice: React.FunctionComponent<{
     onPick: (provider: string, baseUrl?: string) => void;
     onGuide: () => void;
-}) => {
+}> = ({onPick, onGuide}) => {
     const running = useRunningServers();
     const {t} = useTranslation();
     const groups = Object.groupBy(Object.keys(providerInfo), provider => providerInfo[provider]!.group);
@@ -179,18 +176,13 @@ type Values = {
     skipTest: boolean;
 };
 
-const ConnectionForm = ({
-    provider,
-    initialBaseUrl,
-    onBack,
-    onDone
-}: {
+const ConnectionForm: React.FunctionComponent<{
     provider: string;
     /** A local server already found, so its URL is filled in and what it offers is taken over once probed again. */
     initialBaseUrl?: string;
     onBack: () => void;
     onDone: (connectionId: string) => void;
-}) => {
+}> = ({provider, initialBaseUrl, onBack, onDone}) => {
     const db = useDb("connection", "setting");
     const activeModel = useActiveModelStore();
     const {t} = useTranslation();
@@ -394,15 +386,7 @@ type Probe = {url: string; state: "probing" | LocalModel[] | {error: string}};
  * Looks for the server on the usual ports and shows what each has loaded, so picking one fills in the URL. A URL typed
  * into the field is checked on request too.
  */
-const LocalServers = ({
-    server,
-    value,
-    onChange,
-    onFound,
-    disabled,
-    error,
-    helperText
-}: {
+const LocalServers: React.FunctionComponent<{
     server: LocalServer;
     value: string;
     onChange: (value: string) => void;
@@ -411,7 +395,7 @@ const LocalServers = ({
     disabled: boolean;
     error?: boolean;
     helperText?: string;
-}) => {
+}> = ({server, value, onChange, onFound, disabled, error, helperText}) => {
     const {t} = useTranslation();
     // The URL picked before the form opened is probed like the defaults, so its models are taken over when they arrive.
     const [probes, setProbes] = useState<Probe[]>(() =>

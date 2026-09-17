@@ -1,5 +1,5 @@
 import {Button, DialogContent, IconButton, Stack, Tooltip, Typography} from "@mui/material";
-import {useState} from "react";
+import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {useDb} from "../db/useDb.ts";
@@ -9,20 +9,18 @@ import {FieldRow} from "../ui/form/FieldRow.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 import {PlusIcon, Trash2Icon} from "../ui/icons/Icons.tsx";
 
-type Props = {
-    characterId: string;
-    characterName: string;
-    /** The conversation the dialog was opened from, whose memories are listed first. None from the character page. */
-    conversationId?: string;
-    onClose: () => void;
-};
-
 /**
  * Every memory the character has, grouped by the conversation it was saved in, editable in place. Memories on branches
  * that were swiped away are still listed, marked as not applying, since editing them back into play is a way to fix a
  * lost fact.
  */
-export const MemoriesDialog = ({characterId, characterName, conversationId, onClose}: Props) => {
+export const MemoriesDialog: React.FunctionComponent<{
+    characterId: string;
+    characterName: string;
+    /** The conversation the dialog was opened from, whose memories are listed first. None from the character page. */
+    conversationId?: string;
+    onClose: () => void;
+}> = ({characterId, characterName, conversationId, onClose}) => {
     const db = useDb("conversation", "memory", "message");
     const [draft, setDraft] = useState("");
     const {t} = useTranslation();

@@ -1,4 +1,5 @@
 import {Stack, type StackProps} from "@mui/material";
+import React from "react";
 
 /**
  * The height of Mui's small outlined input with the theme's 14px font: a 20px line plus 8.5px of padding above and below.
@@ -7,7 +8,7 @@ import {Stack, type StackProps} from "@mui/material";
 const inputHeight = 37;
 
 /** A TextField or Select with a Button beside it, aligned to the top and with the button as tall as the input. */
-export const FieldRow = ({sx, ...props}: StackProps) => (
+export const FieldRow: React.FunctionComponent<StackProps> = ({sx, ...props}) => (
     <Stack
         direction="row"
         spacing={1}
