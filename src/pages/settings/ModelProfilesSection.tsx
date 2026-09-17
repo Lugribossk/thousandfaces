@@ -19,7 +19,7 @@ export const ModelProfilesSection: React.FunctionComponent = () => {
         db.run(
             db.query
                 .insertInto("modelProfile")
-                .values({name: t("settings.profiles.newName"), pattern: "*", roleplayPrompt: ""})
+                .values({name: t("settings.profiles.newName"), pattern: "", roleplayPrompt: ""})
         );
     };
 

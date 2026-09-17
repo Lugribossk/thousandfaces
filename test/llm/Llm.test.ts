@@ -8,6 +8,7 @@ import type {Message} from "../../src/db/schema.ts";
 import {ActiveModelStore} from "../../src/llm/ActiveModelStore.ts";
 import {Llm} from "../../src/llm/Llm.ts";
 import type {ResolveModel} from "../../src/llm/ResolvedModel.ts";
+import {defaultImmersionPrompt} from "../../src/prompt/promptTextDefaults.ts";
 import {createTestDatabase} from "../support/utils.tsx";
 
 describe("Llm", () => {
@@ -227,7 +228,8 @@ describe("Llm", () => {
 
     it("gives the matched profile's immersion prompt for the creators", async () => {
         const llm = createLlm();
-        expect(await llm.immersionPrompt()).toBe("");
+        // Nothing matches the faux model yet, so the seeded catch-all profile applies.
+        expect(await llm.immersionPrompt()).toBe(defaultImmersionPrompt);
 
         db.run(
             db.query.insertInto("modelProfile").values({
