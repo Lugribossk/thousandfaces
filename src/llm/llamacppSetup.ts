@@ -111,5 +111,5 @@ export const serveCommand = (tier: ModelTier): string =>
         "-ctk q8_0 -ctv q8_0",
         "-fa on",
         ...(tier.draft ? ["--spec-type draft-mtp --spec-draft-n-max 2"] : []),
-        ...(tier.visionOnCpu ? ["--no-mmproj-offload"] : [])
+        ...(tier.visionOnCpu ? ["--no-mmproj-offload --image-max-tokens 512"] : [])
     ].join(" ");
