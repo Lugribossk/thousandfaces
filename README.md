@@ -18,15 +18,16 @@ A desktop app for roleplaying and storytelling with characters played by an AI l
 
 - Simple to install. [Download](https://github.com/Lugribossk/thousandfaces/releases), unzip and run. No Python, Git or Node.js needed.
 - Portable. All data is saved in `data` inside the application's folder.
-- Straightforward interface. Works out of the box rather than infinite customizability.
+- Straightforward interface. Works out of the box rather than being infinitely customizable.
 - Branching conversations. Swipe, edit, regenerate or rewrite with directions.
 - Tavern character cards. Import, create by hand or suggested by the AI.
 - Local models. Llama.cpp, KoboldCpp or any other OpenAI-compatible server.
-- Hosted models. Anthropic, OpenAI, DeepSeek, Google Gemini, xAI, Mistral, OpenRouter or OpenCode Go.
+- Hosted models. Anthropic, OpenAI, DeepSeek, Google Gemini, xAI, Moonshot AI, Mistral, OpenRouter or OpenCode Go.
 - Lorebooks, personas and memories.
 - Additional character or scene images the model can show in its replies.
-- Context usage indicator.
-- Customizable color themes.
+- Context size tracking. Usage indicator and option to summarize conversations.
+- Multiple languages. Switch language for the UI and conversations.
+- Multiple color themes. Additional themes can be created and imported.
 
 
 ## FAQ
@@ -37,7 +38,7 @@ SillyTavern is great for customizability and tweaking, but the interface is conf
 #### Is this vibe-coded slop?
 The proof of the pudding is in the eating, not in whether the chef was Claude.
 
-#### Will there be plugins or extensions?
+#### Will there be scripting, plugins or extensions?
 No. Clone the project and ask a coding agent to modify it to do what you want.
 
 

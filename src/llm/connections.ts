@@ -3,6 +3,8 @@ import {anthropicProvider} from "@earendil-works/pi-ai/providers/anthropic";
 import {deepseekProvider} from "@earendil-works/pi-ai/providers/deepseek";
 import {googleProvider} from "@earendil-works/pi-ai/providers/google";
 import {mistralProvider} from "@earendil-works/pi-ai/providers/mistral";
+import {moonshotaiProvider} from "@earendil-works/pi-ai/providers/moonshotai";
+import {moonshotaiCnProvider} from "@earendil-works/pi-ai/providers/moonshotai-cn";
 import {openaiProvider} from "@earendil-works/pi-ai/providers/openai";
 import {opencodeGoProvider} from "@earendil-works/pi-ai/providers/opencode-go";
 import {openrouterProvider} from "@earendil-works/pi-ai/providers/openrouter";
@@ -39,6 +41,8 @@ const hostedProviders: Record<string, {label: string; create: () => Provider}> =
     deepseek: {label: "DeepSeek", create: deepseekProvider},
     google: {label: "Google Gemini", create: googleProvider},
     xai: {label: "xAI", create: xaiProvider},
+    moonshotai: {label: "Moonshot AI", create: moonshotaiProvider},
+    "moonshotai-cn": {label: "Moonshot AI (China)", create: moonshotaiCnProvider},
     mistral: {label: "Mistral", create: mistralProvider},
     openrouter: {label: "OpenRouter", create: openrouterProvider},
     "opencode-go": {label: "OpenCode Go", create: opencodeGoProvider}

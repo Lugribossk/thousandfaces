@@ -1,0 +1,452 @@
+{
+    "app": {
+        "name": "Thousand Faces",
+        "windowTitle": "{{title}} - {{appName}}"
+    },
+    "common": {
+        "add": "추가",
+        "backToStart": "시작 페이지로 돌아가기",
+        "cancel": "취소",
+        "chooseImage": "이미지 선택",
+        "chooseImageDialogTitle": "이미지 선택",
+        "clear": "지우기",
+        "close": "닫기",
+        "copied": "복사됨",
+        "copy": "복사",
+        "create": "만들기",
+        "delete": "삭제",
+        "edit": "편집",
+        "empty": "설정 안 됨",
+        "export": "내보내기",
+        "import": "가져오기",
+        "name": "이름",
+        "nameRequired": "이름을 입력하세요.",
+        "none": "없음",
+        "noUndo": "이 작업은 되돌릴 수 없습니다.",
+        "save": "저장",
+        "saveOrCancelFirst": "먼저 변경 사항을 저장하거나 취소하세요",
+        "stop": "중지",
+        "suggest": "제안 생성"
+    },
+    "nav": {
+        "characters": "캐릭터",
+        "conversations": "대화",
+        "lorebooks": "로어북",
+        "personas": "페르소나",
+        "settings": "설정"
+    },
+    "message": {
+        "thinking": "생각 중",
+        "thought": "생각",
+        "remembered_other": "{{count}}가지를 기억함",
+        "rewrite": "지시와 함께 다시 쓰기",
+        "generateReply": "답변 생성",
+        "regenerate": "다시 생성",
+        "regenerateHint": "{{action}} (오른쪽 클릭 또는 수정 키를 누른 채로 있으면 이 메시지를 유지합니다)",
+        "continue": "이어서 생성"
+    },
+    "suggestion": {
+        "change": "변경",
+        "useThis": "이걸 사용"
+    },
+    "memories": {
+        "title": "{{name}}의 기억",
+        "addedByHand": "직접 추가함",
+        "thisConversation": "이 대화",
+        "deletedConversation": "삭제된 대화",
+        "empty": "아직 없습니다. 캐릭터는 대화 중에 기억을 저장하며, 아래에서 직접 추가할 수도 있습니다.",
+        "notApplying": "스와이프로 넘긴 다른 갈래에 속해 있어 적용되지 않습니다.",
+        "forget": "잊기",
+        "placeholder": "캐릭터가 기억해야 할 것"
+    },
+    "characters": {
+        "title": "캐릭터",
+        "search": "캐릭터 검색",
+        "add": "캐릭터 추가",
+        "new": "새 캐릭터",
+        "suggest": "캐릭터 제안",
+        "importCards": "캐릭터 카드 가져오기",
+        "cardFileFilter": "캐릭터 카드",
+        "dropHint": "캐릭터 카드를 끌어다 놓아 가져오기",
+        "empty": "아직 캐릭터가 없습니다.",
+        "noMatch": "일치하는 캐릭터가 없습니다."
+    },
+    "character": {
+        "asPersona": "{{name}} 페르소나로",
+        "facts": {
+            "conversations": "대화",
+            "memories": "기억",
+            "lore": "로어",
+            "images": "이미지"
+        },
+        "fields": {
+            "name": "이름",
+            "subtitle": "부제",
+            "subtitleHelp": "이름 아래에 표시되는 한 줄 소개나 시나리오 이름. 나만 볼 수 있고 모델은 보지 못합니다.",
+            "prompt": "프롬프트",
+            "promptHelp": "캐릭터를 설명합니다. {{char}}와 {{user}}는 이름을 나타냅니다.",
+            "scenario": "시나리오",
+            "scenarioHelp": "대화가 시작되는 상황. 대화마다 변경할 수 있습니다.",
+            "examples": "예시 대화",
+            "examplesHelp": "캐릭터가 어떻게 말하는지 모델에게 보여줍니다.",
+            "greetings": "인사말",
+            "greeting_other": "인사말",
+            "greetingsHelp": "대화를 시작할 때 하나가 선택됩니다. 없으면 사용자가 먼저 말합니다. 가져온 인사말에 그림이 있으면 함께 표시됩니다.",
+            "images": "추가 이미지"
+        },
+        "newTitle": "새 캐릭터",
+        "editTitle": "캐릭터 편집",
+        "removeGreeting": "인사말 삭제",
+        "addGreeting": "인사말 추가",
+        "tokens": "약 {{tokens}} 토큰.",
+        "tokensLongestGreeting": "가장 긴 인사말만 계산합니다.",
+        "images": {
+            "keyword": "키워드",
+            "keywordHelp": "모델이 이미지를 고르는 기준. 예: 표정이나 장소.",
+            "remove": "이미지 삭제",
+            "help": "어울릴 때 모델이 답변과 함께 한 장을 보여줄 수 있습니다. 키워드로 고릅니다.",
+            "add": "이미지 추가",
+            "addDialogTitle": "이미지 추가"
+        },
+        "exportCard": "캐릭터 카드 내보내기",
+        "exportCardNeedsPng": "캐릭터 카드 내보내기 (PNG 아바타 필요)",
+        "exportDialogTitle": "캐릭터 카드 내보내기",
+        "exportFileFilter": "캐릭터 카드",
+        "deleteCharacter": "캐릭터 삭제",
+        "delete": {
+            "title": "{{name}} 삭제",
+            "body": "{{name}} 및 이 캐릭터에 속한 모든 것을 영구히 삭제합니다:",
+            "conversations_other": "모든 메시지를 포함한 대화 {{count}}개",
+            "memories_other": "기억 {{count}}건",
+            "images_other": "아바타와 첨부를 포함한 이미지 {{count}}장",
+            "lorebooksKept": "로어북은 다른 캐릭터도 사용할 수 있어 유지됩니다. 되돌릴 수 없으니 나중에 필요할 수 있다면 먼저 캐릭터 카드를 내보내세요.",
+            "confirm": "모두 삭제"
+        },
+        "lore": {
+            "title": "로어",
+            "empty": "아직 로어가 없습니다. 대화에서 키워드가 나오면 해당 항목이 모델에게 전송됩니다.",
+            "newBookName": "{{name}}의 로어"
+        }
+    },
+    "creator": {
+        "wishHelp": "선택 사항. 모든 제안이 이를 따릅니다.",
+        "count": "제안 수",
+        "suggestAgain": "다시 제안",
+        "character": {
+            "title": "캐릭터 제안",
+            "wish": "어떤 캐릭터를 원하시나요?",
+            "suggest": "제안",
+            "progress": "{{total}}개 중 {{current}}번째 캐릭터 작성 중",
+            "changePlaceholder": "이 캐릭터에 바꿀 점을 설명하세요"
+        },
+        "scenario": {
+            "title": "시나리오 만들기",
+            "wish": "시나리오는 무엇을 다루어야 하나요?",
+            "includeMemories": "{{name}}의 기억 포함",
+            "suggest": "시나리오 제안",
+            "progress": "{{total}}개 중 {{current}}번째 시나리오 작성 중",
+            "changePlaceholder": "이 시나리오에 바꿀 점을 설명하세요",
+            "opening": "첫 메시지"
+        }
+    },
+    "persona": {
+        "fallbackName": "사용자",
+        "add": "페르소나 추가",
+        "intro": "페르소나는 대화에서 당신이 연기하는 인물입니다. 모델에게 전송되는 이름과 설명을 가집니다.",
+        "noDescription": "설명 없음",
+        "newTitle": "새 페르소나",
+        "editTitle": "페르소나 편집",
+        "deletePersona": "페르소나 삭제",
+        "deleteLast": "페르소나 삭제 (마지막 하나는 삭제할 수 없습니다)",
+        "nameHelp": "캐릭터의 글과 당신의 메시지에서 {{user}}가 나타내는 이름.",
+        "description": "설명",
+        "descriptionHelp": "모델이 보는 당신: 외모, 배경, 캐릭터와의 관계. 새 대화마다 복사되며 거기서 조정할 수 있습니다.",
+        "delete": {
+            "title": "{{name}} 삭제",
+            "body": "페르소나와 그 이미지를 영구히 삭제합니다.",
+            "conversations_other": "{{name}}(으)로 진행한 대화 {{count}}개는 계속되며, {{name}}은(는) {{fallback}}(으)로 표시됩니다."
+        }
+    },
+    "conversations": {
+        "title": "대화",
+        "search": "메시지 검색",
+        "empty": "아직 대화가 없습니다.",
+        "noMatch": "그 내용을 언급한 대화가 없습니다.",
+        "messageCount_other": "메시지 {{count}}건"
+    },
+    "conversation": {
+        "new": "새 대화",
+        "nameEmpty": "이름을 입력하세요.",
+        "prompts": {
+            "system": "시스템 프롬프트",
+            "immersion": "몰입 프롬프트"
+        },
+        "activeModel": {
+            "retry": "다시 시도",
+            "connections": "연결"
+        },
+        "context": {
+            "summarize": "요약",
+            "over": "대화가 모델의 컨텍스트에 더 이상 들어가지 않습니다. 약 {{used}}/{{total}} 토큰입니다. 오래된 메시지를 요약해 계속하세요.",
+            "near": "대화가 모델의 컨텍스트를 거의 채웠습니다. 약 {{used}}/{{total}} 토큰입니다. 들어가지 않게 되기 전에 오래된 메시지를 요약하세요."
+        },
+        "usage": {
+            "title": "컨텍스트 사용량",
+            "summary": "약 {{used}}/{{total}} 토큰 · {{percent}}%",
+            "systemPrompt": "시스템 프롬프트",
+            "memories": "기억",
+            "conversation": "대화",
+            "images": "이미지",
+            "free": "여유",
+            "summarize": "오래된 메시지 요약"
+        },
+        "menu": {
+            "memories": "기억",
+            "inspectPrompt": "프롬프트 확인"
+        },
+        "rename": {
+            "title": "대화 이름 바꾸기"
+        },
+        "delete": {
+            "title": "대화 삭제",
+            "body": "\"{{name}}\" 및 모든 메시지를 삭제할까요? 캐릭터가 대화 중 저장한 기억도 함께 삭제됩니다."
+        },
+        "composer": {
+            "placeholder": "메시지 입력",
+            "busyElsewhere": "다른 곳에서 답변을 생성 중입니다",
+            "removeImage": "이미지 제거",
+            "stop": "생성 중지",
+            "sendHint": "Enter로 전송, Shift+Enter로 줄 바꿈",
+            "attach": "이미지 첨부",
+            "dropHint": "이미지를 끌어다 놓아 첨부",
+            "cannotSeeImages": "현재 모델은 이미지를 볼 수 없습니다"
+        },
+        "rewrite": {
+            "placeholder": "예: \"더 간결하게\", \"먼저 거절한다\" - 비워 두면 다른 방식으로",
+            "banner": "{{name}}의 답변을 다시 쓰는 중입니다. 바꿀 점을 설명하고 전송하거나, 비워서 전송하면 다른 방식으로 다시 씁니다. Esc로 취소."
+        },
+        "snippets": {
+            "asWritten": "원문 그대로"
+        },
+        "inspector": {
+            "title": "다음 프롬프트",
+            "ratioDefault": "토큰당 약 {{ratio}}자로 추정",
+            "ratioMeasured": "이 모델에서 측정한 토큰당 약 {{ratio}}자로 추정",
+            "sizeOfWindow": "약 {{used}}/{{total}} 토큰, {{ratio}}.",
+            "size": "약 {{used}} 토큰, {{ratio}}.",
+            "withImage": "이미지 한 장을 포함해 약 {{tokens}} 토큰.",
+            "tools_other": "도구 ({{count}})"
+        },
+        "editPrompt": {
+            "title": "프롬프트 편집",
+            "prompt": "프롬프트",
+            "promptHelp": "대화가 시작될 때 조합된 시스템 프롬프트.",
+            "immersionHelp": "모델을 이야기 속에 붙잡아 둡니다. 마지막에 전송됩니다.",
+            "reminder": "알림",
+            "reminderHelp": "매 답변의 최신 메시지 아래에 들어가며, 모델이 마지막으로 읽는 내용입니다. 비워 두면 보내지 않습니다.",
+            "sampling": "온도: {{temperature}} · 샘플링 매개변수: {{params}}",
+            "providerDefault": "제공자 기본값",
+            "none": "없음",
+            "rebuild": "다시 구성",
+            "rebuildHint": "현재 캐릭터, 페르소나, {{source}}에서 프롬프트와 샘플링 설정을 다시 조합합니다. 대화 시작 시의 변경 사항은 사라집니다.",
+            "profileSource": "{{name}} 프로필",
+            "activeModelSource": "현재 모델"
+        },
+        "summarize": {
+            "title": "오래된 메시지 요약",
+            "divider": "여기까지 요약됨. 아래 메시지는 모델이 전문을 읽습니다",
+            "nothingNew": "새로 요약할 내용이 없습니다. 최신 메시지는 그대로이고 나머지는 현재 요약이 다룹니다.",
+            "nothingYet": "아직 요약할 내용이 없습니다. 대화가 전문을 보낼 만큼 짧습니다.",
+            "plan": "{{older}}{{andCurrent}}을 새 요약으로 합치고, 최신 {{kept}}은 그대로 둡니다. 메시지는 여기 남아 있고 모델은 요약을 대신 읽습니다.",
+            "olderMessages_other": "오래된 메시지 {{count}}건",
+            "andCurrent": "과 현재 요약",
+            "current": "현재 요약",
+            "removeCurrent": "삭제하고 메시지를 다시 전문으로 보내기",
+            "draftPlaceholder": "요약이 작성되는 대로 여기에 표시됩니다",
+            "reviewHint": "저장하기 전에 읽어 보고 모델이 잘못 쓴 부분을 고치세요.",
+            "again": "다시"
+        },
+        "start": {
+            "subtitle": "프롬프트 변경은 이 대화에만 적용됩니다.",
+            "start": "시작",
+            "defaultName": "대화 {{number}}",
+            "noProfile": "프로필 없음",
+            "model": "모델",
+            "fromProfile": "{{name}} 프로필에서.",
+            "noProfileMatched": "일치하는 모델 프로필이 없습니다.",
+            "immersionHelp": "모델을 이야기 속에 붙잡아 둡니다.",
+            "writingRules": "작성 규칙",
+            "language": "언어",
+            "languageEnglish": "영어",
+            "languageHelp": "답변을 쓰는 언어.",
+            "character": "캐릭터",
+            "characterPrompt": "캐릭터 프롬프트",
+            "suggestScenario": "시나리오 제안",
+            "greeting": "인사말",
+            "greetingHelp": "캐릭터로서 대화를 시작합니다. 비워 두면 당신이 먼저 말합니다.",
+            "withoutPicture": "그림 없이 시작",
+            "persona": "페르소나",
+            "personaDescription": "페르소나 설명"
+        }
+    },
+    "lorebooks": {
+        "add": "로어북 추가",
+        "new": "새 로어북",
+        "import": "로어북 가져오기",
+        "importMany": "로어북 가져오기",
+        "importDialogTitle": "로어북 가져오기",
+        "fileFilter": "로어북",
+        "dropHint": "로어북을 끌어다 놓아 가져오기",
+        "intro": "로어북은 세계에 대한 사실을 키워드와 함께 모아 둔 것입니다. 대화에서 키워드가 나오면 그 사실이 메시지와 함께 모델에게 전송됩니다. 하나의 로어북을 여러 캐릭터가 사용할 수 있습니다.",
+        "empty": "아직 로어북이 없습니다.",
+        "entryCount_other": "항목 {{count}}개",
+        "noCharacters": "캐릭터 없음",
+        "notUsed": "어떤 캐릭터도 사용하지 않음",
+        "usedBy": "{{names}} 사용 중",
+        "openPage": "로어북 페이지 열기",
+        "removeFromCharacter": "캐릭터에서 제거",
+        "deleteLorebook": "로어북 삭제",
+        "addExisting": "{{name}} 추가",
+        "delete": {
+            "title": "{{name}} 삭제",
+            "body_other": "로어북과 항목 {{count}}개를 영구히 삭제합니다.",
+            "usedBy": "사용 중인 캐릭터({{names}})의 대화에서는 이 내용이 더 이상 전송되지 않습니다."
+        },
+        "entry": {
+            "title": "제목",
+            "always": "항상",
+            "enabled": "사용",
+            "disabled": "사용 안 함",
+            "delete": "항목 삭제",
+            "keywords": "키워드",
+            "secondaryKeywords": "보조 키워드",
+            "noKeywords": "키워드 없음",
+            "logic": {
+                "and_any": "그리고 다음 중 하나 포함",
+                "and_all": "그리고 모두 포함",
+                "not_any": "그리고 아무것도 포함하지 않음",
+                "not_all": "그리고 모두 포함하지는 않음"
+            },
+            "content": "내용",
+            "contentHelp": "최근 메시지에 키워드가 나타나면 전송되고, \"항상\"을 선택하면 항상 전송됩니다. {{char}}와 {{user}}는 이름을 나타냅니다.",
+            "search": "항목 검색",
+            "noMatch": "일치하는 항목이 없습니다.",
+            "untitled": "제목 없는 항목",
+            "add": "항목 추가"
+        }
+    },
+    "settings": {
+        "categories": {
+            "connections": "연결",
+            "language": "언어",
+            "model-profiles": "모델 프로필",
+            "themes": "테마"
+        },
+        "connections": {
+            "title": "연결",
+            "add": "연결 추가",
+            "intro": "캐릭터의 답변을 생성할 LLM 연결입니다. 로컬에서 실행하거나 상용 서비스가 호스팅하는 것을 사용할 수 있습니다.",
+            "activate": "이 연결을 대화에 사용",
+            "delete": "연결 삭제",
+            "serverUrl": "서버 URL",
+            "model": "모델",
+            "modelPickerPlaceholder": "모델을 고르거나 ID를 입력하세요",
+            "serverModel": "서버가 로드한 모델",
+            "apiKey": "API 키",
+            "thinking": "답변 전에 모델이 생각하도록 함",
+            "vision": "모델이 이미지를 볼 수 있음"
+        },
+        "profiles": {
+            "title": "모델 프로필",
+            "intro": "모델 계열별 기본 프롬프트와 샘플링 설정. 대화가 시작될 때 모델 ID로 찾습니다.",
+            "newName": "새 프로필",
+            "delete": "프로필 삭제",
+            "pattern": "모델 ID 패턴",
+            "patternHelp": "대소문자를 구분하지 않으며 *는 아무 글자나 매칭합니다. 가장 길게 일치한 패턴이 우선합니다.",
+            "roleplayPrompt": "롤플레이 프롬프트",
+            "roleplayPromptHelp": "새 대화의 시스템 프롬프트 맨 앞에 오는 롤플레이 틀.",
+            "immersionPromptHelp": "모델을 이야기 속에 붙잡아 두며, 각 대화와 캐릭터·시나리오 생성기의 마지막에 전송됩니다.",
+            "temperature": "온도",
+            "temperatureHelp": "비워 두면 제공자 기본값을 사용합니다.",
+            "samplingParams": "샘플링 매개변수",
+            "samplingParamsHelp": "OpenAI 호환 서버로 그대로 전달되는 JSON입니다. 예: {\"top_k\": 64}."
+        },
+        "themes": {
+            "title": "테마",
+            "theme": "테마",
+            "importDialogTitle": "테마 가져오기",
+            "exportDialogTitle": "테마 내보내기",
+            "fileFilter": "테마 파일",
+            "builtinConflict": "\"{{name}}\"은(는) 내장 테마입니다. 파일에 다른 이름을 붙이세요.",
+            "importHint": "JSON 파일에서 테마를 가져오며 같은 이름의 테마를 교체합니다",
+            "exportHint": "테마를 JSON 파일로 저장해 수정한 뒤 다른 이름으로 가져올 수 있습니다",
+            "builtinNoDelete": "내장 테마는 삭제할 수 없습니다",
+            "delete": "테마 삭제",
+            "intro": "테마는 사용할 색과 글꼴을 설명하는 JSON 파일입니다. 앱 옆 themes 폴더에 있는 theme.schema.json으로 편집기에서 구조를 검사할 수 있습니다. 같은 폴더의 sepia.json이 예시입니다."
+        },
+        "language": {
+            "title": "언어",
+            "keys": "번역 키"
+        }
+    },
+    "setup": {
+        "welcome": "{{appName}}에 오신 것을 환영합니다",
+        "connectTitle": "모델 연결",
+        "intro": "{{appName}}에서는 AI 모델이 연기하는 캐릭터와 대화합니다. 앱에 모델이 포함되어 있지는 않습니다. 컴퓨터에서 실행되는 모델이나 API 키가 있는 온라인 서비스를 사용할 수 있습니다.",
+        "pickOne": "아래에서 하나를 골라 시작하세요. 연결은 나중에 설정에서 더 추가할 수 있습니다.",
+        "addAnother": "모델이 실행될 위치를 고르세요. 새 연결은 기존 연결 옆에 추가됩니다.",
+        "groups": {
+            "local": "이 컴퓨터에서 모델 실행",
+            "hosted": "호스팅된 모델 사용",
+            "other": "기타"
+        },
+        "providerNames": {
+            "compatible": "OpenAI 호환",
+            "faux": "고정 답변"
+        },
+        "providers": {
+            "llamacpp": "이미 실행 중인 llama.cpp 서버 (이 컴퓨터 또는 네트워크).",
+            "koboldcpp": "이미 실행 중인 KoboldCpp 서버 (이 컴퓨터 또는 네트워크).",
+            "compatible": "OpenAI 호환 chat completions API를 제공하는 다른 서비스나 서버.",
+            "faux": "모델 없이 앱을 사용해 보기. 캐릭터가 고정된 문장으로 답합니다."
+        },
+        "runningAt": "{{label}} ({{url}})",
+        "runningNow": "실행 중: {{models}}",
+        "guide": {
+            "title": "llama.cpp 설정 도움받기",
+            "subtitle": "그래픽 카드에 맞는 모델을 단계별로 설치하고 실행합니다."
+        },
+        "nameRequired": "연결에 이름을 붙이세요.",
+        "urlRequired": "서버 URL을 입력하세요.",
+        "modelRequired": "모델을 고르세요.",
+        "apiKeyRequired": "API 키를 입력하세요.",
+        "compatibleUrlHint": "서비스가 OpenAI 클라이언트용으로 안내하는 URL이며 보통 /v1로 끝납니다. 예: https://api.example.com/v1, Ollama는 http://localhost:11434/v1.",
+        "modelPlaceholder": "서비스가 요구하는 모델 이름",
+        "pickModel": "모델 고르기",
+        "apiKeyNote": "{{subscription}} 구독에는 API 접근이 포함되지 않아 여기서 사용할 수 없습니다. 키는 <0>{{console}}</0>의 개발자 계정에서 발급하며 사용량은 별도로 청구됩니다.",
+        "apiKeyOptional": "API 키 (서버가 필요로 하는 경우)",
+        "addAnyway": "그래도 추가",
+        "testAndAdd": "테스트 후 추가",
+        "check": "확인",
+        "probing": "찾는 중…",
+        "notReachable": "연결할 수 없음",
+        "contextSize": "{{kiloTokens}}k 토큰의 컨텍스트",
+        "modelList_other": "모델 {{count}}개: {{names}}",
+        "llamacpp": {
+            "title": "llama.cpp 설정",
+            "intro": "llama.cpp는 내 컴퓨터에서 모델을 실행합니다. 무료이고, 작성한 내용이 이 컴퓨터를 벗어나지 않습니다. 최소 6 GB 메모리의 그래픽 카드가 필요하고 모델 다운로드도 몇 GB입니다.",
+            "install": "llama.cpp 설치",
+            "openPowershell": "PowerShell을 열고 이 명령을 붙여 넣으세요.",
+            "openTerminal": "터미널을 열고 이 명령을 붙여 넣으세요.",
+            "installBody": "그래픽 카드에 맞는 버전이 설치됩니다. llama.cpp에 대한 자세한 내용은 <0>llama.app</0>에서 확인하세요.",
+            "serve": "모델을 지정해 시작",
+            "serveBody": "큰 모델일수록 대화를 잘 쓰지만 더 많은 그래픽 메모리가 필요합니다. 그래픽 카드의 메모리 크기를 고르면 맞는 모델을 내려받아 서버를 시작하는 명령이 나옵니다. Mac에서는 통합 메모리 크기를 사용하세요. 그래픽 카드가 없다면 호스팅 모델이 더 나은 선택입니다.",
+            "graphicsMemory": "그래픽 메모리",
+            "pickSize": "크기 고르기",
+            "connect": "연결",
+            "waiting": "서버가 시작되기를 기다리는 중입니다. 터미널을 열어 두세요. 서버가 준비되면 여기에 버튼이 나타납니다.",
+            "running": "{{url}}에서 {{models}} 실행 중.",
+            "copyCommand": "명령 복사"
+        }
+    }
+}

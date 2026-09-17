@@ -1,0 +1,452 @@
+{
+    "app": {
+        "name": "Thousand Faces",
+        "windowTitle": "{{title}} - {{appName}}"
+    },
+    "common": {
+        "add": "添加",
+        "backToStart": "返回起始页",
+        "cancel": "取消",
+        "chooseImage": "选择图片",
+        "chooseImageDialogTitle": "选择一张图片",
+        "clear": "清除",
+        "close": "关闭",
+        "copied": "已复制",
+        "copy": "复制",
+        "create": "创建",
+        "delete": "删除",
+        "edit": "编辑",
+        "empty": "空",
+        "export": "导出",
+        "import": "导入",
+        "name": "名称",
+        "nameRequired": "名称不能为空。",
+        "none": "无",
+        "noUndo": "此操作无法撤销。",
+        "save": "保存",
+        "saveOrCancelFirst": "请先保存或取消更改",
+        "stop": "停止",
+        "suggest": "生成建议"
+    },
+    "nav": {
+        "characters": "角色",
+        "conversations": "对话",
+        "lorebooks": "世界书",
+        "personas": "人设",
+        "settings": "设置"
+    },
+    "message": {
+        "thinking": "思考中",
+        "thought": "思考过程",
+        "remembered_other": "记住了 {{count}} 件事",
+        "rewrite": "按指示重写",
+        "generateReply": "生成回复",
+        "regenerate": "重新生成",
+        "regenerateHint": "{{action}}（右键单击或按住修饰键可停留在这一条）",
+        "continue": "继续"
+    },
+    "suggestion": {
+        "change": "修改",
+        "useThis": "使用这个"
+    },
+    "memories": {
+        "title": "{{name}} 记得的事",
+        "addedByHand": "手动添加",
+        "thisConversation": "本次对话",
+        "deletedConversation": "已删除的对话",
+        "empty": "还没有任何记忆。角色会在对话中保存记忆，也可以在下方添加一条。",
+        "notApplying": "属于已被划走的分支，因此不会生效。",
+        "forget": "忘记",
+        "placeholder": "角色应该记住的事"
+    },
+    "characters": {
+        "title": "角色",
+        "search": "搜索角色",
+        "add": "添加角色",
+        "new": "新建角色",
+        "suggest": "生成角色",
+        "importCards": "导入角色卡",
+        "cardFileFilter": "角色卡",
+        "dropHint": "拖入角色卡以导入",
+        "empty": "还没有角色。",
+        "noMatch": "没有匹配的角色。"
+    },
+    "character": {
+        "asPersona": "以 {{name}} 的身份",
+        "facts": {
+            "conversations": "对话",
+            "memories": "记忆",
+            "lore": "世界设定",
+            "images": "图片"
+        },
+        "fields": {
+            "name": "名称",
+            "subtitle": "副标题",
+            "subtitleHelp": "显示在名称下方的一句标语或场景名。只有你能看到，模型看不到。",
+            "prompt": "提示词",
+            "promptHelp": "描述这个角色。{{char}} 和 {{user}} 代表名字。",
+            "scenario": "场景",
+            "scenarioHelp": "对话开始时的情境。可以在每段对话中单独修改。",
+            "examples": "示例对话",
+            "examplesHelp": "向模型展示这个角色如何说话。",
+            "greetings": "开场白",
+            "greeting_other": "开场白",
+            "greetingsHelp": "每段对话开始时，会从中挑选一条作为开场白。如果没有，则由用户先说话。导入的开场白如果带有图片，会随之一同显示。",
+            "images": "附加图片"
+        },
+        "newTitle": "新建角色",
+        "editTitle": "编辑角色",
+        "removeGreeting": "移除开场白",
+        "addGreeting": "添加开场白",
+        "tokens": "约 {{tokens}} 个 Token。",
+        "tokensLongestGreeting": "仅统计最长的开场白。",
+        "images": {
+            "keyword": "关键词",
+            "keywordHelp": "模型据此挑选图片，例如某种表情或地点。",
+            "remove": "移除图片",
+            "help": "合适时，模型可以随回复展示其中一张，由关键词决定展示哪张。",
+            "add": "添加图片",
+            "addDialogTitle": "添加图片"
+        },
+        "exportCard": "导出角色卡",
+        "exportCardNeedsPng": "导出角色卡（需要 PNG 头像）",
+        "exportDialogTitle": "导出角色卡",
+        "exportFileFilter": "角色卡",
+        "deleteCharacter": "删除角色",
+        "delete": {
+            "title": "删除 {{name}}",
+            "body": "这将永久删除 {{name}} 以及属于该角色的一切：",
+            "conversations_other": "{{count}} 段对话及其全部消息",
+            "memories_other": "{{count}} 条记忆",
+            "images_other": "{{count}} 张图片，包括头像和附件",
+            "lorebooksKept": "世界书会保留，因为其他角色也可以使用。此操作无法撤销；如果你之后可能想找回该角色，请先导出角色卡。",
+            "confirm": "全部删除"
+        },
+        "lore": {
+            "title": "世界设定",
+            "empty": "还没有世界设定。当关键词在对话中出现时，条目会发送给模型。",
+            "newBookName": "{{name}} 的世界设定"
+        }
+    },
+    "creator": {
+        "wishHelp": "可选。每条建议都会遵循它。",
+        "count": "建议数量",
+        "suggestAgain": "重新生成建议",
+        "character": {
+            "title": "生成角色",
+            "wish": "想要什么样的角色？",
+            "suggest": "生成",
+            "progress": "正在编写第 {{current}} 个角色，共 {{total}} 个",
+            "changePlaceholder": "描述要对该角色做的修改"
+        },
+        "scenario": {
+            "title": "创建场景",
+            "wish": "场景应该围绕什么展开？",
+            "includeMemories": "包含 {{name}} 记得的事",
+            "suggest": "生成场景",
+            "progress": "正在编写第 {{current}} 个场景，共 {{total}} 个",
+            "changePlaceholder": "描述要对该场景做的修改",
+            "opening": "开场消息"
+        }
+    },
+    "persona": {
+        "fallbackName": "用户",
+        "add": "添加人设",
+        "intro": "人设是你在对话中扮演的身份，包含会发送给模型的名字和描述。",
+        "noDescription": "无描述",
+        "newTitle": "新建人设",
+        "editTitle": "编辑人设",
+        "deletePersona": "删除人设",
+        "deleteLast": "删除人设（最后一个无法删除）",
+        "nameHelp": "在角色的文本和你的消息中，{{user}} 所代表的名字。",
+        "description": "描述",
+        "descriptionHelp": "在模型眼中你是谁：外貌、背景、与角色的关系。会复制到每段新对话中，并可在那里调整。",
+        "delete": {
+            "title": "删除 {{name}}",
+            "body": "这将永久删除该人设及其图片。",
+            "conversations_other": "以 {{name}} 身份进行的 {{count}} 段对话会继续，其中 {{name}} 显示为 {{fallback}}。"
+        }
+    },
+    "conversations": {
+        "title": "对话",
+        "search": "搜索消息",
+        "empty": "还没有对话。",
+        "noMatch": "没有对话提到这个。",
+        "messageCount_other": "{{count}} 条消息"
+    },
+    "conversation": {
+        "new": "新建对话",
+        "nameEmpty": "名称不能为空。",
+        "prompts": {
+            "system": "系统提示词",
+            "immersion": "沉浸提示词"
+        },
+        "activeModel": {
+            "retry": "重试",
+            "connections": "连接"
+        },
+        "context": {
+            "summarize": "总结",
+            "over": "对话已放不进模型的上下文，约 {{used}}/{{total}} 个 Token。请总结较早的消息以继续。",
+            "near": "对话即将占满模型的上下文，约 {{used}}/{{total}} 个 Token。请在放不下之前总结较早的消息。"
+        },
+        "usage": {
+            "title": "上下文占用",
+            "summary": "约 {{used}}/{{total}} 个 Token · {{percent}}%",
+            "systemPrompt": "系统提示词",
+            "memories": "记忆",
+            "conversation": "对话",
+            "images": "图片",
+            "free": "剩余",
+            "summarize": "总结较早的消息"
+        },
+        "menu": {
+            "memories": "记忆",
+            "inspectPrompt": "查看提示词"
+        },
+        "rename": {
+            "title": "重命名对话"
+        },
+        "delete": {
+            "title": "删除对话",
+            "body": "删除“{{name}}”及其全部消息？角色在其中保存的记忆也会一并删除。"
+        },
+        "composer": {
+            "placeholder": "输入消息",
+            "busyElsewhere": "正在别处生成回复",
+            "removeImage": "移除图片",
+            "stop": "停止生成",
+            "sendHint": "Enter 发送，Shift+Enter 换行",
+            "attach": "附加图片",
+            "dropHint": "拖入图片以附加",
+            "cannotSeeImages": "当前模型无法看到图片"
+        },
+        "rewrite": {
+            "placeholder": "例如“更简短”“他先拒绝”——留空则换一种写法",
+            "banner": "正在重写 {{name}} 的回复。描述修改后发送，或留空发送以换一种写法。按 Esc 取消。"
+        },
+        "snippets": {
+            "asWritten": "保持原样"
+        },
+        "inspector": {
+            "title": "下一条提示词",
+            "ratioDefault": "按每 Token {{ratio}} 个字符估算",
+            "ratioMeasured": "按在此模型上实测的每 Token {{ratio}} 个字符估算",
+            "sizeOfWindow": "约 {{used}}/{{total}} 个 Token，{{ratio}}。",
+            "size": "约 {{used}} 个 Token，{{ratio}}。",
+            "withImage": "加上一张图片后，约 {{tokens}} 个 Token。",
+            "tools_other": "工具（{{count}}）"
+        },
+        "editPrompt": {
+            "title": "编辑提示词",
+            "prompt": "提示词",
+            "promptHelp": "对话开始时组合出的系统提示词。",
+            "immersionHelp": "让模型保持在情境中。最后发送。",
+            "reminder": "提醒",
+            "reminderHelp": "放在每次回复的最新消息之下，是模型最后读到的内容。留空则不发送。",
+            "sampling": "温度：{{temperature}} · 采样参数：{{params}}",
+            "providerDefault": "提供商默认值",
+            "none": "无",
+            "rebuild": "重建",
+            "rebuildHint": "根据当前的角色、人设和{{source}}重新组合提示词与采样设置。对话开始时所做的更改将会丢失。",
+            "profileSource": "{{name}} 配置",
+            "activeModelSource": "当前模型"
+        },
+        "summarize": {
+            "title": "总结较早的消息",
+            "divider": "已总结到这里，以下消息模型会完整读取",
+            "nothingNew": "没有需要总结的新内容：最新消息保持不变，其余部分由当前总结覆盖。",
+            "nothingYet": "暂无可总结的内容：对话还足够短，可以完整发送。",
+            "plan": "将{{older}}{{andCurrent}}合并为新的总结，并保留最新的 {{kept}}不变。消息仍留在这里，只是模型改为读取总结。",
+            "olderMessages_other": "较早的 {{count}} 条消息",
+            "andCurrent": "和当前总结",
+            "current": "当前总结",
+            "removeCurrent": "移除，并重新完整发送这些消息",
+            "draftPlaceholder": "总结会随着生成显示在这里",
+            "reviewHint": "保存前请通读一遍，修正模型写错的地方。",
+            "again": "再来一次"
+        },
+        "start": {
+            "subtitle": "对提示词的更改只对这段对话生效。",
+            "start": "开始",
+            "defaultName": "对话 {{number}}",
+            "noProfile": "无配置",
+            "model": "模型",
+            "fromProfile": "来自 {{name}} 配置。",
+            "noProfileMatched": "没有匹配的模型配置。",
+            "immersionHelp": "让模型保持在情境中。",
+            "writingRules": "写作规则",
+            "language": "语言",
+            "languageEnglish": "英语",
+            "languageHelp": "回复所使用的语言。",
+            "character": "角色",
+            "characterPrompt": "角色提示词",
+            "suggestScenario": "生成场景",
+            "greeting": "开场白",
+            "greetingHelp": "以角色身份开启对话。留空则由你先说话。",
+            "withoutPicture": "不带图片开始",
+            "persona": "人设",
+            "personaDescription": "人设描述"
+        }
+    },
+    "lorebooks": {
+        "add": "添加世界书",
+        "new": "新建世界书",
+        "import": "导入世界书",
+        "importMany": "导入世界书",
+        "importDialogTitle": "导入世界书",
+        "fileFilter": "世界书",
+        "dropHint": "拖入世界书以导入",
+        "intro": "世界书是一组关于世界的事实，每条都有关键词。当关键词在对话中出现时，这条事实会连同消息一起发送给模型。一本世界书可以被多个角色使用。",
+        "empty": "还没有世界书。",
+        "entryCount_other": "{{count}} 个条目",
+        "noCharacters": "无角色",
+        "notUsed": "没有被任何角色使用",
+        "usedBy": "被 {{names}} 使用",
+        "openPage": "打开世界书页面",
+        "removeFromCharacter": "从角色中移除",
+        "deleteLorebook": "删除世界书",
+        "addExisting": "添加 {{name}}",
+        "delete": {
+            "title": "删除 {{name}}",
+            "body_other": "这将永久删除该世界书及其 {{count}} 个条目。",
+            "usedBy": "它正被 {{names}} 使用，这些角色的对话将不再获得其中的事实。"
+        },
+        "entry": {
+            "title": "标题",
+            "always": "始终",
+            "enabled": "启用",
+            "disabled": "禁用",
+            "delete": "删除条目",
+            "keywords": "关键词",
+            "secondaryKeywords": "次要关键词",
+            "noKeywords": "无关键词",
+            "logic": {
+                "and_any": "且包含任一",
+                "and_all": "且包含全部",
+                "not_any": "且不包含任何",
+                "not_all": "且不全部包含"
+            },
+            "content": "内容",
+            "contentHelp": "当关键词出现在最近的消息中时发送；勾选“始终”则总是发送。{{char}} 和 {{user}} 代表名字。",
+            "search": "搜索条目",
+            "noMatch": "没有匹配的条目。",
+            "untitled": "无标题条目",
+            "add": "添加条目"
+        }
+    },
+    "settings": {
+        "categories": {
+            "connections": "连接",
+            "language": "语言",
+            "model-profiles": "模型配置",
+            "themes": "主题"
+        },
+        "connections": {
+            "title": "连接",
+            "add": "添加连接",
+            "intro": "用于为角色生成回复的 LLM 连接，可以是在本地运行的，也可以是由商业服务托管的。",
+            "activate": "将此连接用于对话",
+            "delete": "删除连接",
+            "serverUrl": "服务器 URL",
+            "model": "模型",
+            "modelPickerPlaceholder": "选择模型或输入其 ID",
+            "serverModel": "服务器已加载的模型",
+            "apiKey": "API 密钥",
+            "thinking": "让模型在回复前先思考",
+            "vision": "该模型可以看到图片"
+        },
+        "profiles": {
+            "title": "模型配置",
+            "intro": "某个模型系列的默认提示词和采样设置，在对话开始时按模型 ID 匹配。",
+            "newName": "新建配置",
+            "delete": "删除配置",
+            "pattern": "模型 ID 匹配模式",
+            "patternHelp": "不区分大小写，* 匹配任意内容。匹配最长的模式优先。",
+            "roleplayPrompt": "角色扮演提示词",
+            "roleplayPromptHelp": "每段新对话系统提示词开头的角色扮演框架。",
+            "immersionPromptHelp": "让模型保持在情境中，最后发送给每段对话以及角色和场景生成器。",
+            "temperature": "温度",
+            "temperatureHelp": "留空则使用提供商的默认值。",
+            "samplingParams": "采样参数",
+            "samplingParamsHelp": "透传给兼容 OpenAI 的服务器的 JSON，例如 {\"top_k\": 64}。"
+        },
+        "themes": {
+            "title": "主题",
+            "theme": "主题",
+            "importDialogTitle": "导入主题",
+            "exportDialogTitle": "导出主题",
+            "fileFilter": "主题文件",
+            "builtinConflict": "“{{name}}”是内置主题。请为该文件换一个名称。",
+            "importHint": "从 JSON 文件导入主题，会替换同名的主题",
+            "exportHint": "将主题保存为 JSON 文件，以便修改后以其他名称导入",
+            "builtinNoDelete": "内置主题无法删除",
+            "delete": "删除主题",
+            "intro": "主题是一个描述所用颜色和字体的 JSON 文件。应用旁的 themes 文件夹中有 theme.schema.json，编辑器可以用它检查结构是否正确。同文件夹中的 sepia.json 是一个示例。"
+        },
+        "language": {
+            "title": "语言",
+            "keys": "翻译键"
+        }
+    },
+    "setup": {
+        "welcome": "欢迎使用 {{appName}}",
+        "connectTitle": "连接到模型",
+        "intro": "在 {{appName}} 中，你与由 AI 模型创作的角色交谈。应用本身不自带模型，可以使用在你电脑上运行的模型，也可以使用你有 API 密钥的在线服务。",
+        "pickOne": "从下面选择一个开始使用。之后可以在设置中添加更多连接。",
+        "addAnother": "选择模型的运行位置。新连接会添加到现有连接旁边。",
+        "groups": {
+            "local": "在本机运行模型",
+            "hosted": "使用托管的模型",
+            "other": "其他"
+        },
+        "providerNames": {
+            "compatible": "兼容 OpenAI",
+            "faux": "预设回复"
+        },
+        "providers": {
+            "llamacpp": "一个已在运行中的 llama.cpp 服务器，位于本机或你的网络中。",
+            "koboldcpp": "一个已在运行中的 KoboldCpp 服务器，位于本机或你的网络中。",
+            "compatible": "任何其他提供兼容 OpenAI 的 chat completions API 的服务或服务器。",
+            "faux": "在没有模型的情况下试用应用。角色会用固定文本回复。"
+        },
+        "runningAt": "{{label}}，位于 {{url}}",
+        "runningNow": "正在运行：{{models}}",
+        "guide": {
+            "title": "帮我设置 llama.cpp",
+            "subtitle": "一步一步安装并启动一个适合你显卡的模型。"
+        },
+        "nameRequired": "请为连接取一个名称。",
+        "urlRequired": "请输入服务器 URL。",
+        "modelRequired": "请选择一个模型。",
+        "apiKeyRequired": "请输入 API 密钥。",
+        "compatibleUrlHint": "该服务为 OpenAI 客户端提供的 URL，通常以 /v1 结尾，例如 https://api.example.com/v1，Ollama 则是 http://localhost:11434/v1。",
+        "modelPlaceholder": "该服务期望的模型名称",
+        "pickModel": "选择模型",
+        "apiKeyNote": "{{subscription}} 订阅不包含 API 访问权限，无法在此使用。密钥来自 <0>{{console}}</0> 的开发者账号，此处用量单独计费。",
+        "apiKeyOptional": "API 密钥（如果服务器需要）",
+        "addAnyway": "仍然添加",
+        "testAndAdd": "测试并添加",
+        "check": "检查",
+        "probing": "查找中…",
+        "notReachable": "无法连接",
+        "contextSize": "{{kiloTokens}}k Token 的上下文",
+        "modelList_other": "{{count}} 个模型：{{names}}",
+        "llamacpp": {
+            "title": "设置 llama.cpp",
+            "intro": "llama.cpp 在你自己的电脑上运行模型。它免费，而且你写的内容不会离开这台机器。你需要一块至少 6 GB 显存的显卡，模型下载也有好几个 GB。",
+            "install": "安装 llama.cpp",
+            "openPowershell": "打开 PowerShell 并粘贴以下命令。",
+            "openTerminal": "打开终端并粘贴以下命令。",
+            "installBody": "它会安装与你显卡匹配的版本。在 <0>llama.app</0> 了解更多关于 llama.cpp 的信息。",
+            "serve": "用模型启动",
+            "serveBody": "更大的模型更擅长写对话，但需要更多显存。选择你显卡的显存大小，即可获得一条命令，它会下载合适的模型并启动服务器。在 Mac 上，请使用统一内存的大小。如果没有显卡，托管模型是更好的选择。",
+            "graphicsMemory": "显存",
+            "pickSize": "选择大小",
+            "connect": "连接",
+            "waiting": "正在等待服务器启动。请保持终端窗口打开，服务器就绪后这里会出现一个按钮。",
+            "running": "{{models}} 正在 {{url}} 运行。",
+            "copyCommand": "复制命令"
+        }
+    }
+}

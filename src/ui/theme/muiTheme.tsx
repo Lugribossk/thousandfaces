@@ -200,6 +200,11 @@ export const createMuiTheme = (definition: ThemeDefinition): Theme => {
                     }
                 }
             },
+            MuiMenu: {
+                defaultProps: {
+                    transitionDuration: 0
+                }
+            },
             MuiMenuItem: {
                 // Menu items with an href navigate, see MenuItemRoot.
                 defaultProps: {

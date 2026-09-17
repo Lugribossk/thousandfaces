@@ -356,7 +356,7 @@ const NewConversationForm = ({characterId, personaId, onPickPersona}: NewConvers
                         />
                         <TextField
                             label={t("conversation.start.language")}
-                            placeholder={t("conversation.start.languagePlaceholder")}
+                            placeholder={t("conversation.start.languageEnglish")}
                             helperText={t("conversation.start.languageHelp")}
                             sx={{maxWidth: 320, mt: 2}}
                             testId="conversation-language"

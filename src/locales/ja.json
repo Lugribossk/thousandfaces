@@ -1,0 +1,452 @@
+{
+    "app": {
+        "name": "Thousand Faces",
+        "windowTitle": "{{title}} - {{appName}}"
+    },
+    "common": {
+        "add": "追加",
+        "backToStart": "スタートページに戻る",
+        "cancel": "キャンセル",
+        "chooseImage": "画像を選択",
+        "chooseImageDialogTitle": "画像を選択",
+        "clear": "クリア",
+        "close": "閉じる",
+        "copied": "コピーしました",
+        "copy": "コピー",
+        "create": "作成",
+        "delete": "削除",
+        "edit": "編集",
+        "empty": "未設定",
+        "export": "エクスポート",
+        "import": "インポート",
+        "name": "名前",
+        "nameRequired": "名前を入力してください。",
+        "none": "なし",
+        "noUndo": "この操作は取り消せません。",
+        "save": "保存",
+        "saveOrCancelFirst": "先に変更を保存するか、キャンセルしてください",
+        "stop": "停止",
+        "suggest": "提案を生成"
+    },
+    "nav": {
+        "characters": "キャラクター",
+        "conversations": "会話",
+        "lorebooks": "ロアブック",
+        "personas": "ペルソナ",
+        "settings": "設定"
+    },
+    "message": {
+        "thinking": "思考中",
+        "thought": "思考",
+        "remembered_other": "{{count}} 件を記憶しました",
+        "rewrite": "指示付きで書き直す",
+        "generateReply": "返信を生成",
+        "regenerate": "再生成",
+        "regenerateHint": "{{action}}（右クリックまたは修飾キーを押したままにすると、このメッセージに留まります）",
+        "continue": "続きを生成"
+    },
+    "suggestion": {
+        "change": "変更",
+        "useThis": "これを使う"
+    },
+    "memories": {
+        "title": "{{name}} が覚えていること",
+        "addedByHand": "手動で追加",
+        "thisConversation": "この会話",
+        "deletedConversation": "削除された会話",
+        "empty": "まだありません。キャラクターは会話の中で記憶を保存します。下から追加することもできます。",
+        "notApplying": "スワイプで切り替えた別案の内容のため、適用されません。",
+        "forget": "忘れる",
+        "placeholder": "キャラクターに覚えてほしいこと"
+    },
+    "characters": {
+        "title": "キャラクター",
+        "search": "キャラクターを検索",
+        "add": "キャラクターを追加",
+        "new": "新しいキャラクター",
+        "suggest": "キャラクターを提案",
+        "importCards": "キャラクターカードをインポート",
+        "cardFileFilter": "キャラクターカード",
+        "dropHint": "キャラクターカードをドロップしてインポート",
+        "empty": "まだキャラクターがありません。",
+        "noMatch": "一致するキャラクターがありません。"
+    },
+    "character": {
+        "asPersona": "{{name}} として",
+        "facts": {
+            "conversations": "会話",
+            "memories": "記憶",
+            "lore": "ロア",
+            "images": "画像"
+        },
+        "fields": {
+            "name": "名前",
+            "subtitle": "サブタイトル",
+            "subtitleHelp": "名前の下に表示されるキャッチコピーやシナリオ名。自分にだけ表示され、モデルには見えません。",
+            "prompt": "プロンプト",
+            "promptHelp": "キャラクターの説明。{{char}} と {{user}} は名前を表します。",
+            "scenario": "シナリオ",
+            "scenarioHelp": "会話の最初の状況。会話ごとに変更できます。",
+            "examples": "会話例",
+            "examplesHelp": "キャラクターの話し方をモデルに見せます。",
+            "greetings": "グリーティング",
+            "greeting_other": "グリーティング",
+            "greetingsHelp": "会話の開始時に1つが選ばれます。ない場合はユーザーが最初に話します。インポートしたグリーティングに画像が付いている場合は、一緒に表示されます。",
+            "images": "追加画像"
+        },
+        "newTitle": "新しいキャラクター",
+        "editTitle": "キャラクターを編集",
+        "removeGreeting": "グリーティングを削除",
+        "addGreeting": "グリーティングを追加",
+        "tokens": "約 {{tokens}} トークン。",
+        "tokensLongestGreeting": "最も長いグリーティングのみを数えています。",
+        "images": {
+            "keyword": "キーワード",
+            "keywordHelp": "モデルが画像を選ぶ手がかり。表情や場所など。",
+            "remove": "画像を削除",
+            "help": "合う場面では、モデルが返信と一緒に1枚を表示できます。キーワードで選ばれます。",
+            "add": "画像を追加",
+            "addDialogTitle": "画像を追加"
+        },
+        "exportCard": "キャラクターカードをエクスポート",
+        "exportCardNeedsPng": "キャラクターカードをエクスポート（PNG アバターが必要）",
+        "exportDialogTitle": "キャラクターカードをエクスポート",
+        "exportFileFilter": "キャラクターカード",
+        "deleteCharacter": "キャラクターを削除",
+        "delete": {
+            "title": "{{name}} を削除",
+            "body": "{{name}} と、このキャラクターに属するすべてのものを完全に削除します：",
+            "conversations_other": "{{count}} 件の会話とそのすべてのメッセージ",
+            "memories_other": "{{count}} 件の記憶",
+            "images_other": "{{count}} 枚の画像（アバターと添付を含む）",
+            "lorebooksKept": "ロアブックは他のキャラクターも使えるため残ります。この操作は取り消せません。必要になるかもしれない場合は、先にキャラクターカードをエクスポートしてください。",
+            "confirm": "すべて削除"
+        },
+        "lore": {
+            "title": "ロア",
+            "empty": "まだロアがありません。会話中にキーワードが出ると、そのエントリーがモデルに送信されます。",
+            "newBookName": "{{name}} のロア"
+        }
+    },
+    "creator": {
+        "wishHelp": "任意。すべての提案がこれに従います。",
+        "count": "提案数",
+        "suggestAgain": "もう一度提案",
+        "character": {
+            "title": "キャラクターを提案",
+            "wish": "どんなキャラクターにしますか？",
+            "suggest": "提案",
+            "progress": "{{total}} 人中 {{current}} 人目のキャラクターを作成中",
+            "changePlaceholder": "このキャラクターへの変更を説明"
+        },
+        "scenario": {
+            "title": "シナリオを作成",
+            "wish": "どんなシナリオにしますか？",
+            "includeMemories": "{{name}} が覚えていることを含める",
+            "suggest": "シナリオを提案",
+            "progress": "{{total}} 件中 {{current}} 件目のシナリオを作成中",
+            "changePlaceholder": "このシナリオへの変更を説明",
+            "opening": "冒頭メッセージ"
+        }
+    },
+    "persona": {
+        "fallbackName": "ユーザー",
+        "add": "ペルソナを追加",
+        "intro": "ペルソナは会話であなたが演じる人物です。モデルに送信される名前と説明を持ちます。",
+        "noDescription": "説明なし",
+        "newTitle": "新しいペルソナ",
+        "editTitle": "ペルソナを編集",
+        "deletePersona": "ペルソナを削除",
+        "deleteLast": "ペルソナを削除（最後の1つは削除できません）",
+        "nameHelp": "キャラクターの文章とあなたのメッセージで {{user}} が表す名前。",
+        "description": "説明",
+        "descriptionHelp": "モデルから見たあなた：外見、経歴、キャラクターとの関係。新しい会話ごとにコピーされ、そこで調整できます。",
+        "delete": {
+            "title": "{{name}} を削除",
+            "body": "ペルソナとその画像を完全に削除します。",
+            "conversations_other": "{{name}} として進めていた {{count}} 件の会話は続行され、{{name}} は {{fallback}} と表示されます。"
+        }
+    },
+    "conversations": {
+        "title": "会話",
+        "search": "メッセージを検索",
+        "empty": "まだ会話がありません。",
+        "noMatch": "それを含む会話はありません。",
+        "messageCount_other": "{{count}} 件のメッセージ"
+    },
+    "conversation": {
+        "new": "新しい会話",
+        "nameEmpty": "名前を入力してください。",
+        "prompts": {
+            "system": "システムプロンプト",
+            "immersion": "没入プロンプト"
+        },
+        "activeModel": {
+            "retry": "再試行",
+            "connections": "接続"
+        },
+        "context": {
+            "summarize": "要約",
+            "over": "会話がモデルのコンテキストに収まらなくなりました。約 {{used}} / {{total}} トークンです。古いメッセージを要約して続けてください。",
+            "near": "会話がモデルのコンテキストをほぼ埋めています。約 {{used}} / {{total}} トークンです。収まらなくなる前に古いメッセージを要約してください。"
+        },
+        "usage": {
+            "title": "コンテキスト使用量",
+            "summary": "約 {{used}} / {{total}} トークン · {{percent}}%",
+            "systemPrompt": "システムプロンプト",
+            "memories": "記憶",
+            "conversation": "会話",
+            "images": "画像",
+            "free": "空き",
+            "summarize": "古いメッセージを要約"
+        },
+        "menu": {
+            "memories": "記憶",
+            "inspectPrompt": "プロンプトを表示"
+        },
+        "rename": {
+            "title": "会話の名前を変更"
+        },
+        "delete": {
+            "title": "会話を削除",
+            "body": "「{{name}}」とそのすべてのメッセージを削除しますか？キャラクターが会話中に保存した記憶も削除されます。"
+        },
+        "composer": {
+            "placeholder": "メッセージを入力",
+            "busyElsewhere": "別の場所で返信を生成中です",
+            "removeImage": "画像を削除",
+            "stop": "生成を停止",
+            "sendHint": "Enter で送信、Shift+Enter で改行",
+            "attach": "画像を添付",
+            "dropHint": "画像をドロップして添付",
+            "cannotSeeImages": "現在のモデルは画像を認識できません"
+        },
+        "rewrite": {
+            "placeholder": "例：「もっと簡潔に」「最初は断る」— 空欄なら別の方向で",
+            "banner": "{{name}} の返信を書き直しています。変更内容を書いて送信するか、空欄のまま送信すると別の方向で書き直します。Esc でキャンセル。"
+        },
+        "snippets": {
+            "asWritten": "そのまま"
+        },
+        "inspector": {
+            "title": "次のプロンプト",
+            "ratioDefault": "1トークンあたり約 {{ratio}} 文字として推定",
+            "ratioMeasured": "このモデルで計測した1トークンあたり約 {{ratio}} 文字として推定",
+            "sizeOfWindow": "約 {{used}} / {{total}} トークン、{{ratio}}。",
+            "size": "約 {{used}} トークン、{{ratio}}。",
+            "withImage": "画像1枚を含めて約 {{tokens}} トークン。",
+            "tools_other": "ツール（{{count}}）"
+        },
+        "editPrompt": {
+            "title": "プロンプトを編集",
+            "prompt": "プロンプト",
+            "promptHelp": "会話の開始時に組み立てられたシステムプロンプト。",
+            "immersionHelp": "モデルを物語の中に留めます。最後に送信されます。",
+            "reminder": "リマインダー",
+            "reminderHelp": "毎回の返信で最新メッセージの下に置かれ、モデルが最後に読む内容です。空欄なら送信しません。",
+            "sampling": "温度：{{temperature}} · サンプリングパラメータ：{{params}}",
+            "providerDefault": "プロバイダーの既定値",
+            "none": "なし",
+            "rebuild": "再構築",
+            "rebuildHint": "現在のキャラクター、ペルソナ、{{source}}からプロンプトとサンプリング設定を組み直します。会話の開始時に行った変更は失われます。",
+            "profileSource": "{{name}} プロファイル",
+            "activeModelSource": "現在のモデル"
+        },
+        "summarize": {
+            "title": "古いメッセージを要約",
+            "divider": "ここまで要約済み。以下のメッセージはモデルが全文を読みます",
+            "nothingNew": "要約する新しい内容はありません。最新のメッセージはそのまま残り、それ以前は現在の要約でカバーされています。",
+            "nothingYet": "まだ要約する内容はありません。会話は全文を送れる長さです。",
+            "plan": "{{older}}{{andCurrent}}を新しい要約にまとめ、最新の {{kept}}はそのまま残します。メッセージはここに残り、モデルは要約を読むようになります。",
+            "olderMessages_other": "古いメッセージ {{count}} 件",
+            "andCurrent": "と現在の要約",
+            "current": "現在の要約",
+            "removeCurrent": "削除して、メッセージを再び全文送信する",
+            "draftPlaceholder": "要約は書かれた分からここに表示されます",
+            "reviewHint": "保存する前に読み直し、モデルが間違えた箇所を直してください。",
+            "again": "もう一度"
+        },
+        "start": {
+            "subtitle": "プロンプトの変更はこの会話にのみ適用されます。",
+            "start": "開始",
+            "defaultName": "会話 {{number}}",
+            "noProfile": "プロファイルなし",
+            "model": "モデル",
+            "fromProfile": "{{name}} プロファイルから。",
+            "noProfileMatched": "一致するモデルプロファイルがありません。",
+            "immersionHelp": "モデルを物語の中に留めます。",
+            "writingRules": "執筆ルール",
+            "language": "言語",
+            "languageEnglish": "英語",
+            "languageHelp": "返信を書く言語。",
+            "character": "キャラクター",
+            "characterPrompt": "キャラクターのプロンプト",
+            "suggestScenario": "シナリオを提案",
+            "greeting": "グリーティング",
+            "greetingHelp": "キャラクターとして会話を始めます。空欄ならあなたが先に話します。",
+            "withoutPicture": "画像なしで開始",
+            "persona": "ペルソナ",
+            "personaDescription": "ペルソナの説明"
+        }
+    },
+    "lorebooks": {
+        "add": "ロアブックを追加",
+        "new": "新しいロアブック",
+        "import": "ロアブックをインポート",
+        "importMany": "ロアブックをインポート",
+        "importDialogTitle": "ロアブックをインポート",
+        "fileFilter": "ロアブック",
+        "dropHint": "ロアブックをドロップしてインポート",
+        "intro": "ロアブックは世界についての事実をキーワード付きでまとめたものです。会話中にキーワードが出ると、その事実がメッセージと一緒にモデルへ送信されます。1つのロアブックを複数のキャラクターが使えます。",
+        "empty": "まだロアブックがありません。",
+        "entryCount_other": "{{count}} 件のエントリー",
+        "noCharacters": "キャラクターなし",
+        "notUsed": "どのキャラクターも使用していません",
+        "usedBy": "{{names}} が使用中",
+        "openPage": "ロアブックのページを開く",
+        "removeFromCharacter": "キャラクターから外す",
+        "deleteLorebook": "ロアブックを削除",
+        "addExisting": "{{name}} を追加",
+        "delete": {
+            "title": "{{name}} を削除",
+            "body_other": "ロアブックとその {{count}} 件のエントリーを完全に削除します。",
+            "usedBy": "{{names}} が使用しており、その会話ではこの内容が送信されなくなります。"
+        },
+        "entry": {
+            "title": "タイトル",
+            "always": "常に",
+            "enabled": "有効",
+            "disabled": "無効",
+            "delete": "エントリーを削除",
+            "keywords": "キーワード",
+            "secondaryKeywords": "セカンダリキーワード",
+            "noKeywords": "キーワードなし",
+            "logic": {
+                "and_any": "かつ、いずれかを含む",
+                "and_all": "かつ、すべてを含む",
+                "not_any": "かつ、いずれも含まない",
+                "not_all": "かつ、すべては含まない"
+            },
+            "content": "内容",
+            "contentHelp": "最近のメッセージにキーワードが現れたときに送信されます。「常に」を選ぶと常に送信されます。{{char}} と {{user}} は名前を表します。",
+            "search": "エントリーを検索",
+            "noMatch": "一致するエントリーがありません。",
+            "untitled": "無題のエントリー",
+            "add": "エントリーを追加"
+        }
+    },
+    "settings": {
+        "categories": {
+            "connections": "接続",
+            "language": "言語",
+            "model-profiles": "モデルプロファイル",
+            "themes": "テーマ"
+        },
+        "connections": {
+            "title": "接続",
+            "add": "接続を追加",
+            "intro": "キャラクターの返信を生成する LLM への接続です。ローカルで動作するものと、商用サービスがホストするものがあります。",
+            "activate": "この接続を会話に使う",
+            "delete": "接続を削除",
+            "serverUrl": "サーバー URL",
+            "model": "モデル",
+            "modelPickerPlaceholder": "モデルを選ぶか ID を入力",
+            "serverModel": "サーバーが読み込んでいるモデル",
+            "apiKey": "API キー",
+            "thinking": "返信の前にモデルに考えさせる",
+            "vision": "モデルは画像を認識できる"
+        },
+        "profiles": {
+            "title": "モデルプロファイル",
+            "intro": "モデルファミリーごとの既定のプロンプトとサンプリング設定。会話の開始時にモデル ID で照合されます。",
+            "newName": "新しいプロファイル",
+            "delete": "プロファイルを削除",
+            "pattern": "モデル ID のパターン",
+            "patternHelp": "大文字と小文字を区別せず、* は任意の文字に一致します。最も長く一致したパターンが優先されます。",
+            "roleplayPrompt": "ロールプレイプロンプト",
+            "roleplayPromptHelp": "新しい会話のシステムプロンプトの先頭に置かれるロールプレイの枠組み。",
+            "immersionPromptHelp": "モデルを物語の中に留めます。各会話と、キャラクター・シナリオ作成の最後に送信されます。",
+            "temperature": "温度",
+            "temperatureHelp": "空欄ならプロバイダーの既定値を使います。",
+            "samplingParams": "サンプリングパラメータ",
+            "samplingParamsHelp": "OpenAI 互換サーバーにそのまま渡される JSON。例：{\"top_k\": 64}。"
+        },
+        "themes": {
+            "title": "テーマ",
+            "theme": "テーマ",
+            "importDialogTitle": "テーマをインポート",
+            "exportDialogTitle": "テーマをエクスポート",
+            "fileFilter": "テーマファイル",
+            "builtinConflict": "「{{name}}」は組み込みテーマです。ファイルに別の名前を付けてください。",
+            "importHint": "JSON ファイルからテーマをインポートし、同名のテーマを置き換えます",
+            "exportHint": "テーマを JSON ファイルとして保存し、変更して別の名前でインポートできます",
+            "builtinNoDelete": "組み込みテーマは削除できません",
+            "delete": "テーマを削除",
+            "intro": "テーマは使用する色とフォントを記述した JSON ファイルです。アプリの隣の themes フォルダーに theme.schema.json があり、エディターで構造を検証できます。同じフォルダーの sepia.json が例です。"
+        },
+        "language": {
+            "title": "言語",
+            "keys": "翻訳キー"
+        }
+    },
+    "setup": {
+        "welcome": "{{appName}} へようこそ",
+        "connectTitle": "モデルに接続",
+        "intro": "{{appName}} では、AI モデルが演じるキャラクターと会話します。アプリにモデルは付属していません。パソコンで動くモデルか、API キーを持っているオンラインサービスを利用できます。",
+        "pickOne": "下から1つ選んで始めてください。接続は後で設定から追加できます。",
+        "addAnother": "モデルを動かす場所を選んでください。新しい接続は既存の接続の隣に追加されます。",
+        "groups": {
+            "local": "このマシンでモデルを動かす",
+            "hosted": "ホストされたモデルを使う",
+            "other": "その他"
+        },
+        "providerNames": {
+            "compatible": "OpenAI 互換",
+            "faux": "定型の返信"
+        },
+        "providers": {
+            "llamacpp": "すでに起動している llama.cpp サーバー（このマシンまたはネットワーク上）。",
+            "koboldcpp": "すでに起動している KoboldCpp サーバー（このマシンまたはネットワーク上）。",
+            "compatible": "OpenAI 互換の chat completions API を持つその他のサービスやサーバー。",
+            "faux": "モデルなしでアプリを試す。キャラクターは決まった文章で返信します。"
+        },
+        "runningAt": "{{label}}（{{url}}）",
+        "runningNow": "実行中：{{models}}",
+        "guide": {
+            "title": "llama.cpp のセットアップを手伝う",
+            "subtitle": "グラフィックカードに合ったモデルを、手順に沿ってインストールして起動します。"
+        },
+        "nameRequired": "接続に名前を付けてください。",
+        "urlRequired": "サーバー URL を入力してください。",
+        "modelRequired": "モデルを選んでください。",
+        "apiKeyRequired": "API キーを入力してください。",
+        "compatibleUrlHint": "サービスが OpenAI クライアント向けに案内している URL。通常は /v1 で終わります。例：https://api.example.com/v1、Ollama なら http://localhost:11434/v1。",
+        "modelPlaceholder": "サービスが要求するモデル名",
+        "pickModel": "モデルを選ぶ",
+        "apiKeyNote": "{{subscription}} のサブスクリプションには API アクセスが含まれず、ここでは使えません。キーは <0>{{console}}</0> の開発者アカウントで取得し、利用料は別途請求されます。",
+        "apiKeyOptional": "API キー（サーバーが必要な場合）",
+        "addAnyway": "そのまま追加",
+        "testAndAdd": "テストして追加",
+        "check": "確認",
+        "probing": "検索中…",
+        "notReachable": "接続できません",
+        "contextSize": "{{kiloTokens}}k トークンのコンテキスト",
+        "modelList_other": "{{count}} 個のモデル：{{names}}",
+        "llamacpp": {
+            "title": "llama.cpp をセットアップ",
+            "intro": "llama.cpp は自分のパソコンでモデルを動かします。無料で、書いた内容はマシンの外に出ません。6 GB 以上のメモリを搭載したグラフィックカードが必要で、モデルのダウンロードは数 GB になります。",
+            "install": "llama.cpp をインストール",
+            "openPowershell": "PowerShell を開いてこのコマンドを貼り付けてください。",
+            "openTerminal": "ターミナルを開いてこのコマンドを貼り付けてください。",
+            "installBody": "グラフィックカードに合ったバージョンがインストールされます。詳しくは <0>llama.app</0> をご覧ください。",
+            "serve": "モデルを指定して起動",
+            "serveBody": "大きなモデルほど会話が上手ですが、より多くのビデオメモリが必要です。カードのメモリ容量を選ぶと、それに合ったモデルをダウンロードしてサーバーを起動するコマンドが表示されます。Mac ではユニファイドメモリの容量を使ってください。グラフィックカードがない場合は、ホストされたモデルの方が適しています。",
+            "graphicsMemory": "ビデオメモリ",
+            "pickSize": "サイズを選ぶ",
+            "connect": "接続",
+            "waiting": "サーバーの起動を待っています。ターミナルは開いたままにしてください。サーバーの準備ができると、ここにボタンが表示されます。",
+            "running": "{{models}} が {{url}} で実行中です。",
+            "copyCommand": "コマンドをコピー"
+        }
+    }
+}

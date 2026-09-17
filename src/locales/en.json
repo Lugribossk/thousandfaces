@@ -286,7 +286,7 @@
             "immersionHelp": "Keeps the model in the fiction.",
             "writingRules": "Writing rules",
             "language": "Language",
-            "languagePlaceholder": "English",
+            "languageEnglish": "English",
             "languageHelp": "What language the replies are written in.",
             "character": "Character",
             "characterPrompt": "Character prompt",
