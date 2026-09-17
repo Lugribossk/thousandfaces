@@ -119,5 +119,24 @@ export const defaultSnippets: SeedSnippet[] = [
         why: "Four or more paragraphs, for scene setting more than dialogue.",
         content: "Write four or more paragraphs per turn, with room for description and {{char}}'s inner life.",
         group: "Length"
+    },
+    {
+        name: "No info dumping",
+        why: "Background will come out one detail at a time instead of as a recital.",
+        content:
+            "Let {{char}}'s history out one detail at a time and only when the scene asks for it, in their own " +
+            "voice, never as a summary of who they are."
+    },
+    {
+        name: "Plain prose",
+        why: "Narration will be plainer in emotional scenes, fewer similes and melodramatic lines.",
+        content: "Write in plain, natural prose: concrete physical detail instead of heightened, melodramatic language."
+    },
+    {
+        name: "No fade to black",
+        why: "Will stay with an intimate scene and write it instead of summarizing or cutting away.",
+        content:
+            "When the scene turns intimate, stay with it and write it directly: name what the characters do and feel " +
+            "in plain words rather than summarizing, cutting away or dressing it up."
     }
 ];
