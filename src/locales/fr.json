@@ -49,7 +49,7 @@
     },
     "suggestion": {
         "change": "Changer",
-        "useThis": "Utiliser"
+        "useThis": "Choisir"
     },
     "memories": {
         "title": "Ce dont {{name}} se souvient",
@@ -104,6 +104,7 @@
         "addGreeting": "Ajouter une salutation",
         "tokens": "Environ {{tokens}} tokens.",
         "tokensLongestGreeting": "En comptant seulement la salutation la plus longue.",
+        "dropHint": "Dépose une image à utiliser pour le personnage",
         "images": {
             "keyword": "Mot-clé",
             "keywordHelp": "Ce par quoi le modèle choisit l'image, par ex. une expression ou un lieu.",
@@ -144,6 +145,7 @@
         "suggestAgain": "Suggérer à nouveau",
         "character": {
             "title": "Suggérer un personnage",
+            "intro": "Génère des personnages complets à choisir, avec un nom, un prompt, un scénario, des exemples de dialogue et des salutations. L'image ajoutée sert de base aux personnages et sera enregistrée comme image de celui que tu choisis.",
             "wish": "Quel genre de personnage ?",
             "suggest": "Suggérer",
             "progress": "Rédaction du personnage {{current}} sur {{total}}",
@@ -171,6 +173,7 @@
         "editTitle": "Modifier le persona",
         "deletePersona": "Supprimer le persona",
         "deleteLast": "Supprimer le persona (le dernier ne peut pas être supprimé)",
+        "dropHint": "Dépose une image à utiliser pour le persona",
         "nameHelp": "Ce que {{user}} représente dans le texte du personnage et dans tes messages.",
         "description": "Description",
         "descriptionHelp": "Qui tu es pour le modèle : apparence, passé, relation avec les personnages. Copié dans chaque nouvelle conversation, où il peut être ajusté.",
@@ -412,6 +415,7 @@
         },
         "language": {
             "title": "Langue",
+            "intro": "Définit la langue du texte de l'application et des nouvelles conversations.",
             "keys": "Clés de traduction"
         },
         "data": {

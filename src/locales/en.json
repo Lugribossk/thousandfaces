@@ -48,7 +48,7 @@
     },
     "suggestion": {
         "change": "Change",
-        "useThis": "Use this"
+        "useThis": "Choose this"
     },
     "memories": {
         "title": "What {{name}} remembers",
@@ -102,6 +102,7 @@
         "addGreeting": "Add greeting",
         "tokens": "About {{tokens}} tokens.",
         "tokensLongestGreeting": "Counting only the longest greeting.",
+        "dropHint": "Drop an image to use for the character",
         "images": {
             "keyword": "Keyword",
             "keywordHelp": "What the model picks the image by, e.g. an expression or a place.",
@@ -139,6 +140,7 @@
         "suggestAgain": "Suggest again",
         "character": {
             "title": "Suggest a character",
+            "intro": "Generates complete characters to pick from, with a name, prompt, scenario, example dialogue and greetings. An added image is used to base the characters on, and will be saved as the picture of the one you pick.",
             "wish": "What kind of character?",
             "suggest": "Suggest",
             "progress": "Writing character {{current}} of {{total}}",
@@ -166,6 +168,7 @@
         "editTitle": "Edit persona",
         "deletePersona": "Delete persona",
         "deleteLast": "Delete persona (the last one cannot be deleted)",
+        "dropHint": "Drop an image to use for the persona",
         "nameHelp": "What {{user}} stands for in the character's text and in your messages.",
         "description": "Description",
         "descriptionHelp": "Who you are to the model: looks, background, how you relate to the characters. Copied into each new conversation, where it can be adjusted.",
@@ -401,6 +404,7 @@
         },
         "language": {
             "title": "Language",
+            "intro": "Sets the language of the app's text and of new conversations.",
             "keys": "Translation keys"
         },
         "data": {

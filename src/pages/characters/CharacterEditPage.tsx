@@ -17,10 +17,12 @@ import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
 import {type GreetingFields, plainGreetings, replaceGreetings} from "../../characters/greetings.ts";
+import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/useDb.ts";
 import {StoredImage} from "../../images/StoredImage.tsx";
 import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
 import {estimateTextTokens, formatTokens} from "../../llm/textTokens.ts";
+import {FileDropArea} from "../../ui/FileDropArea.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
@@ -143,6 +145,7 @@ export const CharacterEditPage: React.FunctionComponent = () => {
     const db = useDb("character", "greeting", "image");
     const [, navigate] = useLocation();
     const [pickingImage, setPickingImage] = useState(false);
+    const [imageError, setImageError] = useState<string | undefined>(undefined);
     const formRef = useRef<HTMLDivElement>(null);
     const {active, jumpTo} = useActiveSection(formRef, characterId ? sectionIds : sectionIdsWithoutImages);
     const {t} = useTranslation();
@@ -212,6 +215,24 @@ export const CharacterEditPage: React.FunctionComponent = () => {
     };
     const totalTokens = sum(Object.values(sectionTokens));
 
+    /** Drops an image picked on this visit, which nothing refers to until saved. */
+    const discardPickedImage = () => {
+        if (avatarImageId !== null && avatarImageId !== originalImageId) {
+            db.run(db.query.deleteFrom("image").where("id", "=", avatarImageId));
+        }
+    };
+
+    const takeImage = (name: string, data: Uint8Array) => {
+        setImageError(undefined);
+        try {
+            const imageId = storeImageFile(db, name, data);
+            discardPickedImage();
+            form.setValues({avatarImageId: imageId});
+        } catch (error) {
+            setImageError(errorMessage(error));
+        }
+    };
+
     const pickImage = async () => {
         setPickingImage(true);
         try {
@@ -220,11 +241,7 @@ export const CharacterEditPage: React.FunctionComponent = () => {
                 filters: imageFileFilters
             });
             if (file) {
-                form.setValues({avatarImageId: storeImageFile(db, file.name, file.data)});
-                // Images picked but replaced before saving are never used by anything.
-                if (avatarImageId !== null && avatarImageId !== originalImageId) {
-                    db.run(db.query.deleteFrom("image").where("id", "=", avatarImageId));
-                }
+                takeImage(file.name, file.data);
             }
         } finally {
             setPickingImage(false);
@@ -232,9 +249,7 @@ export const CharacterEditPage: React.FunctionComponent = () => {
     };
 
     const cancel = () => {
-        if (avatarImageId !== null && avatarImageId !== originalImageId) {
-            db.run(db.query.deleteFrom("image").where("id", "=", avatarImageId));
-        }
+        discardPickedImage();
         navigate(backTo, {replace: true});
     };
 
@@ -287,133 +302,149 @@ export const CharacterEditPage: React.FunctionComponent = () => {
                 </ScrollArea>
             }
         >
-            <PageHeader title={character ? t("character.editTitle") : t("character.newTitle")} variant="h3">
-                <Button variant="text" onClick={cancel} disabled={form.submitting}>
-                    {t("common.cancel")}
-                </Button>
-                <Button variant="contained" data-testid="character-save" {...form.submitButton}>
-                    {character ? t("common.save") : t("common.create")}
-                </Button>
-            </PageHeader>
-            <ScrollArea ref={formRef} spacing={2} padding={2} maxWidth="md" data-testid="character-form">
-                <Section id="name">
-                    <Stack direction="row" spacing={2} sx={{alignItems: "flex-end"}}>
-                        <CharacterPortrait
-                            imageId={avatarImageId}
-                            name={form.values.name}
-                            width={120}
-                            testId="character-avatar"
-                        />
-                        <Button
-                            variant="outlined"
-                            startIcon={<ImageIcon />}
-                            onClick={pickImage}
-                            loading={pickingImage}
-                            disabled={form.submitting}
-                            data-testid="character-pick-image"
-                        >
-                            {t("common.chooseImage")}
-                        </Button>
-                    </Stack>
-                    <TextField
-                        label={t("character.fields.name")}
-                        fullWidth
-                        testId="character-name"
-                        {...form.field("name")}
-                    />
-                    <TextField
-                        label={t("character.fields.subtitle")}
-                        helperText={t("character.fields.subtitleHelp")}
-                        fullWidth
-                        testId="character-subtitle"
-                        {...form.field("subtitle")}
-                    />
-                </Section>
-                {/* No maxRows anywhere: a field scrolling inside the page would take the wheel from the page. */}
-                <Section id="prompt">
-                    <TextField
-                        label={t("character.fields.prompt")}
-                        helperText={t("character.fields.promptHelp")}
-                        multiline
-                        minRows={3}
-                        fullWidth
-                        testId="character-prompt"
-                        {...form.field("prompt")}
-                    />
-                </Section>
-                <Section id="scenario">
-                    <TextField
-                        label={t("character.fields.scenario")}
-                        helperText={t("character.fields.scenarioHelp")}
-                        multiline
-                        minRows={2}
-                        fullWidth
-                        testId="character-scenario"
-                        {...form.field("scenario")}
-                    />
-                </Section>
-                <Section id="examples">
-                    <TextField
-                        label={t("character.fields.examples")}
-                        helperText={t("character.fields.examplesHelp")}
-                        multiline
-                        minRows={2}
-                        fullWidth
-                        testId="character-examples"
-                        {...form.field("examples")}
-                    />
-                </Section>
-                <Section id="greetings">
-                    <Typography variant="caption" color="text.secondary">
-                        {t("character.fields.greetings")}
-                    </Typography>
-                    {greetings.map((greeting, index) => (
-                        // Index keys are fine since the list is only edited in place.
-                        <Stack key={index} direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
-                            {greeting.imageId !== null && (
-                                <Tooltip title={greeting.imageAlt}>
-                                    <StoredImage imageId={greeting.imageId} width={64} height={64} />
-                                </Tooltip>
-                            )}
-                            <TextField
-                                value={greeting.content}
-                                onChange={value => setGreeting(index, value)}
-                                multiline
-                                minRows={2}
-                                disabled={form.submitting}
-                                sx={{flexGrow: 1}}
-                                testId={`character-greeting-${index}`}
-                            />
-                            <Tooltip title={t("character.removeGreeting")}>
-                                <span>
-                                    <IconButton
-                                        onClick={() => removeGreeting(index)}
-                                        disabled={form.submitting}
-                                        data-testid={`character-remove-greeting-${index}`}
-                                    >
-                                        <Trash2Icon />
-                                    </IconButton>
-                                </span>
-                            </Tooltip>
-                        </Stack>
-                    ))}
-                    <Typography variant="caption" color="text.secondary">
-                        {t("character.fields.greetingsHelp")}
-                    </Typography>
-                    <Button
-                        variant="text"
-                        startIcon={<PlusIcon />}
-                        onClick={addGreeting}
-                        disabled={form.submitting}
-                        sx={{alignSelf: "flex-start"}}
-                        data-testid="character-add-greeting"
-                    >
-                        {t("character.addGreeting")}
+            <FileDropArea
+                hint={t("character.dropHint")}
+                onFiles={files => {
+                    const [file] = files;
+                    if (file) {
+                        takeImage(file.name, file.data);
+                    }
+                }}
+                disabled={form.submitting}
+            >
+                <PageHeader title={character ? t("character.editTitle") : t("character.newTitle")} variant="h3">
+                    <Button variant="text" onClick={cancel} disabled={form.submitting}>
+                        {t("common.cancel")}
                     </Button>
-                </Section>
-                {character && <CharacterImages characterId={character.id} />}
-                {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
-            </ScrollArea>
+                    <Button variant="contained" data-testid="character-save" {...form.submitButton}>
+                        {character ? t("common.save") : t("common.create")}
+                    </Button>
+                </PageHeader>
+                <ScrollArea ref={formRef} spacing={2} padding={2} maxWidth="md" data-testid="character-form">
+                    <Section id="name">
+                        <Stack direction="row" spacing={2} sx={{alignItems: "flex-end"}}>
+                            <CharacterPortrait
+                                imageId={avatarImageId}
+                                name={form.values.name}
+                                width={120}
+                                testId="character-avatar"
+                            />
+                            <Button
+                                variant="outlined"
+                                startIcon={<ImageIcon />}
+                                onClick={pickImage}
+                                loading={pickingImage}
+                                disabled={form.submitting}
+                                data-testid="character-pick-image"
+                            >
+                                {t("common.chooseImage")}
+                            </Button>
+                        </Stack>
+                        {imageError && (
+                            <Alert severity="error" onClose={() => setImageError(undefined)} data-testid="image-error">
+                                {imageError}
+                            </Alert>
+                        )}
+                        <TextField
+                            label={t("character.fields.name")}
+                            fullWidth
+                            testId="character-name"
+                            {...form.field("name")}
+                        />
+                        <TextField
+                            label={t("character.fields.subtitle")}
+                            helperText={t("character.fields.subtitleHelp")}
+                            fullWidth
+                            testId="character-subtitle"
+                            {...form.field("subtitle")}
+                        />
+                    </Section>
+                    {/* No maxRows anywhere: a field scrolling inside the page would take the wheel from the page. */}
+                    <Section id="prompt">
+                        <TextField
+                            label={t("character.fields.prompt")}
+                            helperText={t("character.fields.promptHelp")}
+                            multiline
+                            minRows={3}
+                            fullWidth
+                            testId="character-prompt"
+                            {...form.field("prompt")}
+                        />
+                    </Section>
+                    <Section id="scenario">
+                        <TextField
+                            label={t("character.fields.scenario")}
+                            helperText={t("character.fields.scenarioHelp")}
+                            multiline
+                            minRows={2}
+                            fullWidth
+                            testId="character-scenario"
+                            {...form.field("scenario")}
+                        />
+                    </Section>
+                    <Section id="examples">
+                        <TextField
+                            label={t("character.fields.examples")}
+                            helperText={t("character.fields.examplesHelp")}
+                            multiline
+                            minRows={2}
+                            fullWidth
+                            testId="character-examples"
+                            {...form.field("examples")}
+                        />
+                    </Section>
+                    <Section id="greetings">
+                        <Typography variant="caption" color="text.secondary">
+                            {t("character.fields.greetings")}
+                        </Typography>
+                        {greetings.map((greeting, index) => (
+                            // Index keys are fine since the list is only edited in place.
+                            <Stack key={index} direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
+                                {greeting.imageId !== null && (
+                                    <Tooltip title={greeting.imageAlt}>
+                                        <StoredImage imageId={greeting.imageId} width={64} height={64} />
+                                    </Tooltip>
+                                )}
+                                <TextField
+                                    value={greeting.content}
+                                    onChange={value => setGreeting(index, value)}
+                                    multiline
+                                    minRows={2}
+                                    disabled={form.submitting}
+                                    sx={{flexGrow: 1}}
+                                    testId={`character-greeting-${index}`}
+                                />
+                                <Tooltip title={t("character.removeGreeting")}>
+                                    <span>
+                                        <IconButton
+                                            onClick={() => removeGreeting(index)}
+                                            disabled={form.submitting}
+                                            data-testid={`character-remove-greeting-${index}`}
+                                        >
+                                            <Trash2Icon />
+                                        </IconButton>
+                                    </span>
+                                </Tooltip>
+                            </Stack>
+                        ))}
+                        <Typography variant="caption" color="text.secondary">
+                            {t("character.fields.greetingsHelp")}
+                        </Typography>
+                        <Button
+                            variant="text"
+                            startIcon={<PlusIcon />}
+                            onClick={addGreeting}
+                            disabled={form.submitting}
+                            sx={{alignSelf: "flex-start"}}
+                            data-testid="character-add-greeting"
+                        >
+                            {t("character.addGreeting")}
+                        </Button>
+                    </Section>
+                    {character && <CharacterImages characterId={character.id} />}
+                    {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
+                </ScrollArea>
+            </FileDropArea>
         </SidebarLayout>
     );
 };

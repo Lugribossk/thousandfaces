@@ -48,7 +48,7 @@
     },
     "suggestion": {
         "change": "Ändern",
-        "useThis": "Verwenden"
+        "useThis": "Auswählen"
     },
     "memories": {
         "title": "Woran sich {{name}} erinnert",
@@ -102,6 +102,7 @@
         "addGreeting": "Begrüßung hinzufügen",
         "tokens": "Etwa {{tokens}} Token.",
         "tokensLongestGreeting": "Nur die längste Begrüßung gezählt.",
+        "dropHint": "Bild ablegen, um es für die Figur zu verwenden",
         "images": {
             "keyword": "Schlüsselwort",
             "keywordHelp": "Wonach das Modell das Bild auswählt, z. B. ein Gesichtsausdruck oder ein Ort.",
@@ -139,6 +140,7 @@
         "suggestAgain": "Erneut vorschlagen",
         "character": {
             "title": "Eine Figur vorschlagen",
+            "intro": "Erzeugt vollständige Figuren zur Auswahl, mit Name, Prompt, Szenario, Beispieldialog und Begrüßungen. Ein hinzugefügtes Bild dient als Grundlage für die Figuren und wird als Bild der ausgewählten Figur gespeichert.",
             "wish": "Was für eine Figur?",
             "suggest": "Vorschlagen",
             "progress": "Figur {{current}} von {{total}} wird geschrieben",
@@ -166,6 +168,7 @@
         "editTitle": "Persona bearbeiten",
         "deletePersona": "Persona löschen",
         "deleteLast": "Persona löschen (die letzte kann nicht gelöscht werden)",
+        "dropHint": "Bild ablegen, um es für die Persona zu verwenden",
         "nameHelp": "Wofür {{user}} im Text der Figur und in deinen Nachrichten steht.",
         "description": "Beschreibung",
         "descriptionHelp": "Wer du für das Modell bist: Aussehen, Hintergrund, Beziehung zu den Figuren. Wird in jedes neue Gespräch kopiert, wo es angepasst werden kann.",
@@ -401,6 +404,7 @@
         },
         "language": {
             "title": "Sprache",
+            "intro": "Legt die Sprache des App-Texts und neuer Gespräche fest.",
             "keys": "Übersetzungsschlüssel"
         },
         "data": {

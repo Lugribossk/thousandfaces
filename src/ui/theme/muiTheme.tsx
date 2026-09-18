@@ -177,9 +177,6 @@ export const createMuiTheme = (definition: ThemeDefinition): Theme => {
                     sizeSmall: {
                         padding: 6,
                         fontSize: 16
-                        // "& .MuiSvgIcon-root": {
-                        //     strokeWidth: 2.2
-                        // }
                     },
                     sizeMedium: {
                         fontSize: 24
@@ -187,9 +184,6 @@ export const createMuiTheme = (definition: ThemeDefinition): Theme => {
                     sizeLarge: {
                         padding: 8,
                         fontSize: 32
-                        // "& .MuiSvgIcon-root": {
-                        //     strokeWidth: 1.6
-                        // }
                     }
                 }
             },

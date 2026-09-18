@@ -37,12 +37,9 @@ export const CharacterPortrait: React.FunctionComponent<{
                     <StoredImage imageId={imageId!} width={width} height={height} align="top" />
                 </ButtonBase>
                 {open && (
-                    <ImageLightbox
-                        imageId={imageId!}
-                        width={image.width}
-                        height={image.height}
-                        onClose={() => setOpen(false)}
-                    />
+                    <ImageLightbox width={image.width} height={image.height} onClose={() => setOpen(false)}>
+                        <StoredImage imageId={imageId!} width="100%" height="100%" fit="contain" />
+                    </ImageLightbox>
                 )}
             </>
         );

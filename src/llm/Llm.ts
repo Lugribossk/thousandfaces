@@ -29,7 +29,7 @@ const log = getLogger("llm");
 const promptLog = getLogger("llm", "prompt");
 
 /** Every write re-renders the conversation, so streamed deltas are batched up rather than written one by one. */
-const flushIntervalMs = 50;
+const flushIntervalMs = 16.7;
 
 /**
  * How many times the model gets to continue after a reply that only called tools and wrote no prose. Gemma 4 12b often

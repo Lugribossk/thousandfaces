@@ -1,6 +1,7 @@
 # Project overview
 
 An opinionated LLM chat app with Electron, React and Mui. Similar to SillyTavern: the user roleplays with an LLM-driven character. The main target is a local LLM served by llama.cpp, other providers work through the same @earendil-works/pi-ai library.
+Deliberately simple and straightforward to get started with and use, with pre-set features that work well rather than customizability.
 
 The renderer does almost everything, including database access. The preload opens the Sqlite file and exposes it through the context bridge (`src/electron/sqliteWrapper.ts`), main only handles things like file dialogs and the CSP.
 

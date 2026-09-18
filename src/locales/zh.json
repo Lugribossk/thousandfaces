@@ -47,7 +47,7 @@
     },
     "suggestion": {
         "change": "修改",
-        "useThis": "使用这个"
+        "useThis": "选择这个"
     },
     "memories": {
         "title": "{{name}} 记得的事",
@@ -100,6 +100,7 @@
         "addGreeting": "添加开场白",
         "tokens": "约 {{tokens}} 个 Token。",
         "tokensLongestGreeting": "仅统计最长的开场白。",
+        "dropHint": "拖入图片以用于该角色",
         "images": {
             "keyword": "关键词",
             "keywordHelp": "模型据此挑选图片，例如某种表情或地点。",
@@ -134,6 +135,7 @@
         "suggestAgain": "重新生成建议",
         "character": {
             "title": "生成角色",
+            "intro": "生成完整的角色供你挑选，包含名称、提示词、场景、示例对话和开场白。添加的图片会作为角色的基础，并保存为你所选角色的图片。",
             "wish": "想要什么样的角色？",
             "suggest": "生成",
             "progress": "正在编写第 {{current}} 个角色，共 {{total}} 个",
@@ -161,6 +163,7 @@
         "editTitle": "编辑人设",
         "deletePersona": "删除人设",
         "deleteLast": "删除人设（最后一个无法删除）",
+        "dropHint": "拖入图片以用于该人设",
         "nameHelp": "在角色的文本和你的消息中，{{user}} 所代表的名字。",
         "description": "描述",
         "descriptionHelp": "在模型眼中你是谁：外貌、背景、与角色的关系。会复制到每段新对话中，并可在那里调整。",
@@ -390,6 +393,7 @@
         },
         "language": {
             "title": "语言",
+            "intro": "设置应用文本和新对话的语言。",
             "keys": "翻译键"
         },
         "data": {

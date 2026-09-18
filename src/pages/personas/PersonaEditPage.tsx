@@ -3,16 +3,18 @@ import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
 
+import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/useDb.ts";
 import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
+import {FileDropArea} from "../../ui/FileDropArea.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {useForm} from "../../ui/form/useForm.ts";
 import {EllipsisVerticalIcon, ImageIcon} from "../../ui/icons/Icons.tsx";
-import {PortraitAvatar} from "../PortraitAvatar.tsx";
+import {CharacterPortrait} from "../CharacterPortrait.tsx";
 
 /** Creates or edits a persona, laid out like the character page. Nothing is written until saved, except images. */
 export const PersonaEditPage: React.FunctionComponent = () => {
@@ -21,6 +23,7 @@ export const PersonaEditPage: React.FunctionComponent = () => {
     const db = useDb("conversation", "image", "persona");
     const [, navigate] = useLocation();
     const [pickingImage, setPickingImage] = useState(false);
+    const [imageError, setImageError] = useState<string | undefined>(undefined);
     const {t} = useTranslation();
 
     const persona = personaId
@@ -62,6 +65,25 @@ export const PersonaEditPage: React.FunctionComponent = () => {
     });
     const {avatarImageId} = form.values;
 
+    /** Drops an image picked on this visit, which nothing refers to until saved. */
+    const discardPickedImage = () => {
+        if (avatarImageId !== null && avatarImageId !== originalImageId) {
+            db.run(db.query.deleteFrom("image").where("id", "=", avatarImageId));
+        }
+    };
+
+    const takeImage = (name: string, data: Uint8Array) => {
+        setImageError(undefined);
+        try {
+            const imageId = storeImageFile(db, name, data);
+            // Images picked but replaced before saving are never used by anything.
+            discardPickedImage();
+            form.setValues({avatarImageId: imageId});
+        } catch (error) {
+            setImageError(errorMessage(error));
+        }
+    };
+
     const pickImage = async () => {
         setPickingImage(true);
         try {
@@ -70,21 +92,10 @@ export const PersonaEditPage: React.FunctionComponent = () => {
                 filters: imageFileFilters
             });
             if (file) {
-                form.setValues({avatarImageId: storeImageFile(db, file.name, file.data)});
-                // Images picked but replaced before saving are never used by anything.
-                if (avatarImageId !== null && avatarImageId !== originalImageId) {
-                    db.run(db.query.deleteFrom("image").where("id", "=", avatarImageId));
-                }
+                takeImage(file.name, file.data);
             }
         } finally {
             setPickingImage(false);
-        }
-    };
-
-    /** Drops an image picked on this visit, which nothing refers to until saved. */
-    const discardPickedImage = () => {
-        if (avatarImageId !== null && avatarImageId !== originalImageId) {
-            db.run(db.query.deleteFrom("image").where("id", "=", avatarImageId));
         }
     };
 
@@ -109,7 +120,17 @@ export const PersonaEditPage: React.FunctionComponent = () => {
     };
 
     return (
-        <Stack sx={{flexGrow: 1, minHeight: 0}} data-testid="persona-page">
+        <FileDropArea
+            hint={t("persona.dropHint")}
+            onFiles={files => {
+                const [file] = files;
+                if (file) {
+                    takeImage(file.name, file.data);
+                }
+            }}
+            disabled={form.submitting}
+            data-testid="persona-page"
+        >
             <PageHeader
                 backTo={backTo}
                 backDisabledReason={form.dirty ? t("common.saveOrCancelFirst") : undefined}
@@ -165,8 +186,13 @@ export const PersonaEditPage: React.FunctionComponent = () => {
                 </DialogWithClose>
             )}
             <ScrollArea spacing={2} padding={2} maxWidth="md" data-testid="persona-form">
-                <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
-                    <PortraitAvatar imageId={avatarImageId} name={form.values.name} size={64} testId="persona-avatar" />
+                <Stack direction="row" spacing={2} sx={{alignItems: "flex-end"}}>
+                    <CharacterPortrait
+                        imageId={avatarImageId}
+                        name={form.values.name}
+                        width={120}
+                        testId="persona-avatar"
+                    />
                     <Button
                         variant="outlined"
                         startIcon={<ImageIcon />}
@@ -178,6 +204,11 @@ export const PersonaEditPage: React.FunctionComponent = () => {
                         {t("common.chooseImage")}
                     </Button>
                 </Stack>
+                {imageError && (
+                    <Alert severity="error" onClose={() => setImageError(undefined)} data-testid="image-error">
+                        {imageError}
+                    </Alert>
+                )}
                 <TextField
                     label={t("common.name")}
                     helperText={t("persona.nameHelp")}
@@ -196,6 +227,6 @@ export const PersonaEditPage: React.FunctionComponent = () => {
                 />
                 {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
             </ScrollArea>
-        </Stack>
+        </FileDropArea>
     );
 };

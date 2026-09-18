@@ -49,7 +49,7 @@
     },
     "suggestion": {
         "change": "Cambiar",
-        "useThis": "Usar esta"
+        "useThis": "Elegir esta"
     },
     "memories": {
         "title": "Lo que {{name}} recuerda",
@@ -104,6 +104,7 @@
         "addGreeting": "Añadir saludo",
         "tokens": "Unos {{tokens}} tokens.",
         "tokensLongestGreeting": "Contando solo el saludo más largo.",
+        "dropHint": "Suelta una imagen para usarla en el personaje",
         "images": {
             "keyword": "Palabra clave",
             "keywordHelp": "Según lo que el modelo elige la imagen, p. ej. una expresión o un lugar.",
@@ -144,6 +145,7 @@
         "suggestAgain": "Sugerir de nuevo",
         "character": {
             "title": "Sugerir un personaje",
+            "intro": "Genera personajes completos para elegir, con nombre, prompt, escenario, diálogo de ejemplo y saludos. La imagen añadida sirve de base para los personajes y se guardará como la imagen del que elijas.",
             "wish": "¿Qué tipo de personaje?",
             "suggest": "Sugerir",
             "progress": "Escribiendo el personaje {{current}} de {{total}}",
@@ -171,6 +173,7 @@
         "editTitle": "Editar persona",
         "deletePersona": "Eliminar persona",
         "deleteLast": "Eliminar persona (la última no se puede eliminar)",
+        "dropHint": "Suelta una imagen para usarla en la persona",
         "nameHelp": "Lo que {{user}} representa en el texto del personaje y en tus mensajes.",
         "description": "Descripción",
         "descriptionHelp": "Quién eres para el modelo: aspecto, historia, relación con los personajes. Se copia en cada nueva conversación, donde se puede ajustar.",
@@ -412,6 +415,7 @@
         },
         "language": {
             "title": "Idioma",
+            "intro": "Establece el idioma del texto de la aplicación y de las conversaciones nuevas.",
             "keys": "Claves de traducción"
         },
         "data": {

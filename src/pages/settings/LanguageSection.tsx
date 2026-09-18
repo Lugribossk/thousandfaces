@@ -1,4 +1,4 @@
-import {MenuItem} from "@mui/material";
+import {MenuItem, Typography} from "@mui/material";
 import React from "react";
 import {useTranslation} from "react-i18next";
 
@@ -17,6 +17,7 @@ export const LanguageSection: React.FunctionComponent = () => {
         <>
             <PageHeader title={t("settings.language.title")} variant="h3" />
             <ScrollArea spacing={2} padding={3}>
+                <Typography color="text.secondary">{t("settings.language.intro")}</Typography>
                 <Select
                     label={t("settings.language.title")}
                     value={i18n.language}

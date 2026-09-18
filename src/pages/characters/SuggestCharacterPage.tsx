@@ -2,6 +2,7 @@ import {
     Alert,
     Box,
     Button,
+    ButtonBase,
     Card,
     CardContent,
     CircularProgress,
@@ -14,13 +15,14 @@ import {
     Tooltip,
     Typography
 } from "@mui/material";
-import React, {Suspense, useEffect, useMemo, useRef, useState} from "react";
+import React, {Suspense, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
 
 import {plainGreetings, replaceGreetings} from "../../characters/greetings.ts";
 import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/useDb.ts";
+import {MemoryImage} from "../../images/MemoryImage.tsx";
 import {readImageInfo} from "../../images/imageInfo.ts";
 import {shrinkImage} from "../../images/shrinkImage.ts";
 import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
@@ -50,11 +52,19 @@ import {sectionAttribute, useActiveSection} from "../../ui/useActiveSection.ts";
 import {useDocumentTitle} from "../../ui/useDocumentTitle.ts";
 import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 import {CharacterPortrait} from "../CharacterPortrait.tsx";
+import {ImageLightbox} from "../ImageLightbox.tsx";
 
 const counts = Array.from({length: maxCharacterSuggestionCount}, (_, i) => String(i + 1));
 
 const plateWidth = 120;
 const plateAspect = 3 / 2;
+
+type PickedImage = {
+    /** The file as it was picked, which the character is given and the lightbox opens. */
+    file: {name: string; data: Uint8Array; mimeType: string; width: number; height: number};
+    /** The same picture scaled down for the model, whose bytes go along with every request. */
+    forModel: SuggestionImage;
+};
 
 /**
  * Lets the model suggest whole characters, optionally built from a picture. Each suggestion can be changed with a line
@@ -69,7 +79,7 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
     const {language} = db.findUnique(db.query.selectFrom("setting").select("language"));
     const [wish, setWish] = useState("");
     const [count, setCount] = useState("2");
-    const [image, setImage] = useState<SuggestionImage | undefined>(undefined);
+    const [image, setImage] = useState<PickedImage | undefined>(undefined);
     const [suggesting, setSuggesting] = useState(false);
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
     const [imageError, setImageError] = useState<string | undefined>(undefined);
@@ -90,7 +100,12 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
         setSuggestions([]);
         try {
             setSuggestions(
-                await suggestCharacters(llm, {wish, count: Number(count), language, image}, setSuggestions, signal)
+                await suggestCharacters(
+                    llm,
+                    {wish, count: Number(count), language, image: image?.forModel},
+                    setSuggestions,
+                    signal
+                )
             );
         } catch (error) {
             if (!signal.aborted) {
@@ -115,15 +130,19 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
             setImageError(t("conversation.composer.cannotSeeImages"));
             return;
         }
+        const info = readImageInfo(data);
         const shrunk = await shrinkImage(name, data);
-        const info = readImageInfo(shrunk.data);
-        if (!info) {
+        const shrunkInfo = readImageInfo(shrunk.data);
+        if (!info || !shrunkInfo) {
             setImageError(t("creator.character.unsupportedImage"));
             return;
         }
         setImageError(undefined);
         setSuggestions([]);
-        setImage({name: shrunk.name, data: shrunk.data, mimeType: info.mimeType});
+        setImage({
+            file: {name, data, mimeType: info.mimeType, width: info.width, height: info.height},
+            forModel: {name: shrunk.name, data: shrunk.data, mimeType: shrunkInfo.mimeType}
+        });
     };
 
     const pickImage = async () => {
@@ -146,7 +165,7 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
 
     const handleUse = ({greetings, ...values}: CharacterSuggestion) => {
         using tx = db.transaction();
-        const avatarImageId = image ? storeImageFile(db, image.name, image.data) : null;
+        const avatarImageId = image ? storeImageFile(db, image.file.name, image.file.data) : null;
         const {id} = db.run(
             db.query
                 .insertInto("character")
@@ -210,6 +229,7 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
                     </Button>
                 </PageHeader>
                 <ScrollArea ref={cardsRef} padding={2} spacing={2} maxWidth="md" data-testid="character-suggestions">
+                    <Typography color="text.secondary">{t("creator.character.intro")}</Typography>
                     <Suspense
                         fallback={
                             <ImagePicker image={image} enabled={false} onPick={pickImage} onRemove={removeImage} />
@@ -352,42 +372,48 @@ const CharacterSuggestionCard: React.FunctionComponent<{
  * The plate is empty rather than an initial, since there is no name yet.
  */
 const ImagePicker: React.FunctionComponent<{
-    image: SuggestionImage | undefined;
+    image: PickedImage | undefined;
     /** Off while the active model is unknown or cannot see pictures. */
     enabled: boolean;
     busy?: boolean;
     onPick: () => void;
     onRemove: () => void;
 }> = ({image, enabled, busy = false, onPick, onRemove}) => {
+    const [open, setOpen] = useState(false);
     const {t} = useTranslation();
-    // The preview is an object URL of the bytes, released when the picture changes or goes.
-    const previewUrl = useMemo(
-        () => image && URL.createObjectURL(new Blob([image.data as Uint8Array<ArrayBuffer>], {type: image.mimeType})),
-        [image]
-    );
-    useEffect(() => {
-        return () => {
-            if (previewUrl) {
-                URL.revokeObjectURL(previewUrl);
-            }
-        };
-    }, [previewUrl]);
 
     return (
         <Stack direction="row" spacing={2} sx={{alignItems: "flex-end"}}>
-            {previewUrl && image && (
-                <Box
-                    component="img"
-                    src={previewUrl}
-                    alt={image.name}
-                    sx={{
-                        width: plateWidth,
-                        height: plateWidth * plateAspect,
-                        objectFit: "cover",
-                        objectPosition: "top"
-                    }}
-                    data-testid="character-image-preview"
-                />
+            {image && (
+                <>
+                    <ButtonBase onClick={() => setOpen(true)} sx={{display: "block"}}>
+                        <MemoryImage
+                            data={image.file.data}
+                            mimeType={image.file.mimeType}
+                            alt={image.file.name}
+                            width={plateWidth}
+                            height={plateWidth * plateAspect}
+                            align="top"
+                            testId="character-image-preview"
+                        />
+                    </ButtonBase>
+                    {open && (
+                        <ImageLightbox
+                            width={image.file.width}
+                            height={image.file.height}
+                            onClose={() => setOpen(false)}
+                        >
+                            <MemoryImage
+                                data={image.file.data}
+                                mimeType={image.file.mimeType}
+                                alt={image.file.name}
+                                width="100%"
+                                height="100%"
+                                fit="contain"
+                            />
+                        </ImageLightbox>
+                    )}
+                </>
             )}
             {!image && <CharacterPortrait imageId={null} name="" width={plateWidth} testId="character-image-plate" />}
             <Tooltip title={enabled ? "" : t("conversation.composer.cannotSeeImages")}>
@@ -414,7 +440,7 @@ const ImagePicker: React.FunctionComponent<{
 
 /** The picker once the active model is known, which decides whether it takes pictures. Suspends until then. */
 const SeeingImagePicker: React.FunctionComponent<{
-    image: SuggestionImage | undefined;
+    image: PickedImage | undefined;
     busy: boolean;
     onPick: () => void;
     onRemove: () => void;

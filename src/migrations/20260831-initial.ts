@@ -376,8 +376,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
 
         // Profiles for common model families with the sampling settings their vendors recommend, plus a min_p floor for
         // Gemma that cuts the improbable tail top_p and top_k let through at temperature 1. The prompts are the same
-        // for all of them to begin with; they are profile settings since what keeps a model in the story differs. Kimi's
-        // newer models fix their sampling parameters and reject a temperature, so that profile only carries the prompts.
+        // for all of them to begin with; they are profile settings since what keeps a model in the story differs.
         // The Default profile matches anything with its single-character pattern, so it only applies when no longer,
         // more specific pattern does, and it gives unmatched models the standard prompts instead of empty fields.
         await sql`insert into model_profile (name, pattern, roleplay_prompt, immersion_prompt, temperature, sampling_params) values

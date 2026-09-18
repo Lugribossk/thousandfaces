@@ -1,4 +1,4 @@
-import {Stack, type StackProps, Typography} from "@mui/material";
+import {Stack, type StackProps, Typography, useTheme} from "@mui/material";
 import React, {type DragEvent, useState} from "react";
 
 type FileDropAreaProps = Omit<StackProps, "onDrop"> & {
@@ -19,6 +19,7 @@ export const FileDropArea: React.FunctionComponent<FileDropAreaProps> = ({
     children,
     ...props
 }) => {
+    const theme = useTheme();
     const [dropping, setDropping] = useState(false);
 
     const hasFiles = (event: DragEvent<HTMLElement>) => !disabled && event.dataTransfer.types.includes("Files");
@@ -58,7 +59,7 @@ export const FileDropArea: React.FunctionComponent<FileDropAreaProps> = ({
                     sx={{
                         position: "absolute",
                         inset: 0,
-                        zIndex: 1,
+                        zIndex: theme.zIndex.modal,
                         alignItems: "center",
                         justifyContent: "center",
                         bgcolor: "background.default",
