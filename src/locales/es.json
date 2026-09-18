@@ -145,14 +145,16 @@
         "suggestAgain": "Sugerir de nuevo",
         "character": {
             "title": "Sugerir un personaje",
-            "intro": "Genera personajes completos para elegir, con nombre, prompt, escenario, diálogo de ejemplo y saludos. La imagen añadida sirve de base para los personajes y se guardará como la imagen del que elijas.",
+            "intro": "Genera personajes completos para elegir, con nombre, prompt, escenario, diálogo de ejemplo y saludos. La imagen añadida sirve de base para los personajes y se guardará como la imagen del que elijas. Los personajes se crean a la medida de la persona elegida.",
             "wish": "¿Qué tipo de personaje?",
             "suggest": "Sugerir",
             "progress": "Escribiendo el personaje {{current}} de {{total}}",
             "changePlaceholder": "Describe un cambio en este personaje",
             "dropHint": "Suelta una imagen para crear el personaje a partir de ella",
             "useOrCancelFirst": "Usa una sugerencia o cancela primero",
-            "unsupportedImage": "Solo se admiten imágenes PNG, JPEG y WebP."
+            "unsupportedImage": "Solo se admiten imágenes PNG, JPEG y WebP.",
+            "randomize": "Puntos de partida aleatorios",
+            "randomizeHelp": "Da a cada personaje un género y una relación contigo aleatorios, para que las sugerencias repetidas sean distintas. Desactívalo para guiarte solo por la imagen o tu descripción."
         },
         "scenario": {
             "title": "Crear un escenario",

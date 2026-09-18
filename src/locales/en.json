@@ -140,14 +140,16 @@
         "suggestAgain": "Suggest again",
         "character": {
             "title": "Suggest a character",
-            "intro": "Generates complete characters to pick from, with a name, prompt, scenario, example dialogue and greetings. An added image is used to base the characters on, and will be saved as the picture of the one you pick.",
+            "intro": "Generates complete characters to pick from, with a name, prompt, scenario, example dialogue and greetings. If you add an image it will be used to base the characters on, and will be saved with them. The characters are made to fit the chosen persona.",
             "wish": "What kind of character?",
             "suggest": "Suggest",
             "progress": "Writing character {{current}} of {{total}}",
             "changePlaceholder": "Describe a change to this character",
             "dropHint": "Drop an image to build the character from",
             "useOrCancelFirst": "Use a suggestion or cancel first",
-            "unsupportedImage": "Only PNG, JPEG and WebP images are supported."
+            "unsupportedImage": "Only PNG, JPEG and WebP images are supported.",
+            "randomize": "Random starting points",
+            "randomizeHelp": "Gives each character a random genre and relationship to you, so repeated suggestions differ. Turn off to go by the image or your description alone."
         },
         "scenario": {
             "title": "Create a scenario",

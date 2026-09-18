@@ -42,6 +42,7 @@ import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
 import {SuggestionCard} from "../../ui/SuggestionCard.tsx";
+import {Checkbox} from "../../ui/form/Checkbox.tsx";
 import {FieldRow} from "../../ui/form/FieldRow.tsx";
 import {Select} from "../../ui/form/Select.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
@@ -55,6 +56,8 @@ import {CharacterPortrait} from "../CharacterPortrait.tsx";
 import {ImageLightbox} from "../ImageLightbox.tsx";
 
 const counts = Array.from({length: maxCharacterSuggestionCount}, (_, i) => String(i + 1));
+
+const maxEarlierNames = 40;
 
 const plateWidth = 120;
 const plateAspect = 3 / 2;
@@ -72,18 +75,25 @@ type PickedImage = {
  * one click away.
  */
 export const SuggestCharacterPage: React.FunctionComponent = () => {
-    const db = useDb("setting", "character", "greeting", "image");
+    const db = useDb("setting", "character", "greeting", "image", "persona");
     const llm = useLlm();
     const activeModel = useActiveModelStore();
     const [, navigate] = useLocation();
     const {language} = db.findUnique(db.query.selectFrom("setting").select("language"));
+    const personas = db.findAll(db.query.selectFrom("persona").selectAll().orderBy("createdAt"));
+    const [pickedPersonaId, setPickedPersonaId] = useState<string | undefined>(undefined);
+    // The oldest persona is the one every database starts with; the picked one may have been deleted meanwhile.
+    const persona = personas.find(entry => entry.id === pickedPersonaId) ?? personas[0];
     const [wish, setWish] = useState("");
     const [count, setCount] = useState("2");
+    const [seeds, setSeeds] = useState(true);
     const [image, setImage] = useState<PickedImage | undefined>(undefined);
     const [suggesting, setSuggesting] = useState(false);
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
     const [imageError, setImageError] = useState<string | undefined>(undefined);
     const [suggestions, setSuggestions] = useState<CharacterSuggestion[]>([]);
+    // Names from earlier batches this visit, which the next request rules out. Never shown.
+    const [earlierNames, setEarlierNames] = useState<string[]>([]);
     const {t} = useTranslation();
     const request = useRequestSignal();
     const cardsRef = useRef<HTMLDivElement>(null);
@@ -97,12 +107,22 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
         const signal = request.start();
         setSuggesting(true);
         setSuggestError(undefined);
+        const ruledOut = [...earlierNames, ...suggestions.map(s => s.name)].slice(-maxEarlierNames);
+        setEarlierNames(ruledOut);
         setSuggestions([]);
         try {
             setSuggestions(
                 await suggestCharacters(
                     llm,
-                    {wish, count: Number(count), language, image: image?.forModel},
+                    {
+                        wish,
+                        count: Number(count),
+                        language,
+                        image: image?.forModel,
+                        persona: persona?.description ?? "",
+                        seeds,
+                        earlierNames: ruledOut
+                    },
                     setSuggestions,
                     signal
                 )
@@ -242,32 +262,60 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
                             {imageError}
                         </Alert>
                     )}
-                    <FieldRow>
-                        <TextField
-                            label={t("creator.character.wish")}
-                            helperText={t("creator.wishHelp")}
-                            value={wish}
-                            onChange={setWish}
-                            onSubmit={() => void suggest()}
-                            disabled={suggesting}
-                            fullWidth
-                            autoFocus
-                            testId="character-wish"
-                        />
-                        <Select
-                            label={t("creator.count")}
-                            value={count}
-                            onChange={setCount}
-                            disabled={suggesting}
-                            sx={{minWidth: 110}}
-                        >
-                            {counts.map(n => (
-                                <MenuItem key={n} value={n}>
-                                    {n}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FieldRow>
+                    <Box>
+                        <FieldRow>
+                            <TextField
+                                label={t("creator.character.wish")}
+                                helperText={t("creator.wishHelp")}
+                                value={wish}
+                                onChange={setWish}
+                                onSubmit={() => void suggest()}
+                                disabled={suggesting}
+                                fullWidth
+                                autoFocus
+                                testId="character-wish"
+                            />
+                            <Select
+                                label={t("conversation.start.persona")}
+                                value={persona?.id ?? ""}
+                                onChange={setPickedPersonaId}
+                                disabled={suggesting}
+                                sx={{minWidth: 160}}
+                                testId="character-persona"
+                            >
+                                {personas.map(entry => (
+                                    <MenuItem key={entry.id} value={entry.id}>
+                                        {entry.name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                            <Select
+                                label={t("creator.count")}
+                                value={count}
+                                onChange={setCount}
+                                disabled={suggesting}
+                                sx={{minWidth: 110}}
+                            >
+                                {counts.map(n => (
+                                    <MenuItem key={n} value={n}>
+                                        {n}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FieldRow>
+                        <Tooltip title={t("creator.character.randomizeHelp")} placement="bottom-start">
+                            <Box sx={{alignSelf: "flex-start"}}>
+                                <Checkbox
+                                    label={t("creator.character.randomize")}
+                                    value={seeds}
+                                    onChange={setSeeds}
+                                    disabled={suggesting}
+                                    testId="character-seeds"
+                                />
+                            </Box>
+                        </Tooltip>
+                    </Box>
+
                     {suggestError && (
                         <Alert severity="error" onClose={() => setSuggestError(undefined)} data-testid="suggest-error">
                             {suggestError}
@@ -282,6 +330,7 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
                         >
                             <CharacterSuggestionCard
                                 suggestion={suggestion}
+                                userName={persona?.name ?? fallbackUserName}
                                 language={language}
                                 onRevised={revised => replaceSuggestion(index, revised)}
                                 onUse={() => handleUse(suggestion)}
@@ -311,14 +360,15 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
 
 const CharacterSuggestionCard: React.FunctionComponent<{
     suggestion: CharacterSuggestion;
+    /** The picked persona's name, which the preview shows for {{user}}. */
+    userName: string;
     language: string;
     onRevised: (suggestion: CharacterSuggestion) => void;
     onUse: () => void;
-}> = ({suggestion, language, onRevised, onUse}) => {
+}> = ({suggestion, userName, language, onRevised, onUse}) => {
     const llm = useLlm();
     const {t} = useTranslation();
-    // Characters are not made for one persona, so the preview uses the plain name.
-    const names = {char: suggestion.name, user: fallbackUserName};
+    const names = {char: suggestion.name, user: userName};
 
     return (
         <SuggestionCard

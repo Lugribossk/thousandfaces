@@ -2,6 +2,7 @@ import {describe, expect, it} from "vitest";
 
 import type {Completer, Completion} from "../../src/prompt/Completer.ts";
 import {
+    drawCharacterSeeds,
     parseSuggestions,
     refusalReason,
     suggestCharacters,
@@ -39,6 +40,22 @@ describe("parseSuggestions", () => {
         const cutOff = full.slice(0, full.lastIndexOf('"greetings"') + 15);
 
         expect(parseSuggestions(cutOff).map(s => s.name)).toEqual(["One", "Two"]);
+    });
+});
+
+describe("drawCharacterSeeds", () => {
+    it("draws a genre and a relationship without repeats in the batch", () => {
+        const seeds = drawCharacterSeeds(5, false);
+
+        expect(seeds).toHaveLength(5);
+        expect(new Set(seeds.map(seed => seed.genre)).size).toBe(5);
+        expect(new Set(seeds.map(seed => seed.relationship)).size).toBe(5);
+    });
+
+    it("leaves out the genre for a picture", () => {
+        const [seed] = drawCharacterSeeds(1, true);
+
+        expect(seed).toEqual({relationship: expect.any(String), nameInitial: expect.any(String)});
     });
 });
 
@@ -88,6 +105,36 @@ describe("suggestCharacters", () => {
         expect(found).toEqual([suggestion("Ada")]);
         expect(llm.completions[0]!.images).toEqual([{data: image.data, mimeType: "image/png"}]);
         expect(llm.completions[0]!.systemPrompt).toContain("picture");
+    });
+
+    it("asks with one starting point per character and rules out the earlier names", async () => {
+        const llm = fakeCompleter(JSON.stringify({characters: [suggestion("Ada")]}));
+
+        await suggestCharacters(llm, {wish: "", count: 3, language: "en", earlierNames: ["Silas Vane", "Elara"]});
+
+        const prompt = llm.completions[0]!.prompt;
+        expect(prompt).toContain("1. ");
+        expect(prompt).toContain("3. ");
+        expect(prompt).not.toContain("4. ");
+        expect(prompt).toContain("Silas Vane, Elara");
+    });
+
+    it("tells the model about the persona only when it has a description", async () => {
+        const llm = fakeCompleter(JSON.stringify({characters: [suggestion("Ada")]}));
+
+        await suggestCharacters(llm, {wish: "", count: 1, language: "en", persona: "A night-shift nurse."});
+        await suggestCharacters(llm, {wish: "", count: 1, language: "en", persona: " "});
+
+        expect(llm.completions[0]!.prompt).toContain("A night-shift nurse.");
+        expect(llm.completions[1]!.prompt).not.toContain("About the user");
+    });
+
+    it("asks without starting points when the seeds are off", async () => {
+        const llm = fakeCompleter(JSON.stringify({characters: [suggestion("Ada")]}));
+
+        await suggestCharacters(llm, {wish: "", count: 3, language: "en", seeds: false});
+
+        expect(llm.completions[0]!.prompt).not.toContain("Starting points");
     });
 
     it("throws the model's own refusal when it will not build characters from the picture", async () => {

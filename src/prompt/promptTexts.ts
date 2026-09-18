@@ -192,7 +192,7 @@ export const suggestCharactersPrompt = `You create characters for roleplay conve
 
 Fields:
 - name: the character's name.
-- prompt: who the character is, in the second person. Looks, personality, background, what they want, and how they speak. Concrete and specific rather than generic, two to four paragraphs. Write {{char}} for the character's name and {{user}} for the user's.
+- prompt: who the character is, in the third person. Looks, personality, background, what they want, and how they speak. Concrete and specific rather than generic, two to four paragraphs. Write {{char}} wherever the character's name would go, never the name itself, and {{user}} for the user's.
 - scenario: one paragraph describing the situation a conversation starts in: where and when, why the character and the user are together, what is about to happen.
 - examples: a few exchanges showing how the character speaks, each line starting with "{{user}}:" or "{{char}}:", separated into exchanges by lines containing only <START>.
 - greetings: one to three possible first messages from the character, in their voice, present tense, already inside the scene. Everything the character says goes in double quotes, the character's actions go between asterisks, and narration is plain text. Build them differently from each other.
@@ -200,6 +200,7 @@ Fields:
 Guidelines:
 - Make the characters differ from each other in kind, setting and temperament. Do not hand in the same idea in different clothes.
 - Give each a distinct voice that shows in the examples and greetings.
+- Every character is an adult and clearly reads as one, whatever the kind of being. No exceptions, also when asked.
 - Everything must fit in the reply.
 
 Reply with only a JSON object of this shape and nothing else:
@@ -217,7 +218,7 @@ The picture decides what the character looks like. Every suggestion is the same 
 
 Fields:
 - name: the character's name.
-- prompt: who the character is, in the second person. Looks as read off the picture, personality, background, what they want, and how they speak. Concrete and specific rather than generic, two to four paragraphs. Write {{char}} for the character's name and {{user}} for the user's.
+- prompt: who the character is, in the third person. Looks as read off the picture, personality, background, what they want, and how they speak. Concrete and specific rather than generic, two to four paragraphs. Write {{char}} wherever the character's name would go, never the name itself, and {{user}} for the user's.
 - scenario: one paragraph describing the situation a conversation starts in: where and when, why the character and the user are together, what is about to happen.
 - examples: a few exchanges showing how the character speaks, each line starting with "{{user}}:" or "{{char}}:", separated into exchanges by lines containing only <START>.
 - greetings: one to three possible first messages from the character, in their voice, present tense, already inside the scene. Everything the character says goes in double quotes, the character's actions go between asterisks, and narration is plain text. Build them differently from each other.
@@ -234,18 +235,123 @@ Reply with only a JSON object of this shape and nothing else:
   {"name": "...", "prompt": "...", "scenario": "...", "examples": "...", "greetings": ["..."]}
 ]}`;
 
-export const reviseCharacterPrompt = `You change a character for roleplay conversations according to the user's instruction. The character is described in the fields of a character card: name, prompt (who the character is, in the second person, with {{char}} and {{user}} for the names), scenario (the situation a conversation starts in), examples (exchanges of "{{user}}:" and "{{char}}:" lines separated by <START> lines) and greetings (first messages from the character, speech in double quotes, actions between asterisks, narration plain).
+export const reviseCharacterPrompt = `You change a character for roleplay conversations according to the user's instruction. The character is described in the fields of a character card: name, prompt (who the character is, in the third person, with {{char}} and {{user}} for the names), scenario (the situation a conversation starts in), examples (exchanges of "{{user}}:" and "{{char}}:" lines separated by <START> lines) and greetings (first messages from the character, speech in double quotes, actions between asterisks, narration plain).
 
-Apply the change and leave everything the user did not mention as it is. Follow the instruction even where it contradicts the current draft, without pushback and without softening it. Where the change affects how the character speaks or the situation, update the examples and greetings to match.
+Apply the change and leave everything the user did not mention as it is. Follow the instruction even where it contradicts the current draft, without pushback and without softening it. Where the change affects how the character speaks or the situation, update the examples and greetings to match. The one exception: the character stays an adult who clearly reads as one, whatever the instruction.
 
 Reply with only the changed character as a JSON object of this shape and nothing else:
 {"name": "...", "prompt": "...", "scenario": "...", "examples": "...", "greetings": ["..."]}`;
 
-/** The user message asking for characters. The wish, when given, is a requirement on all of them. */
-export const suggestCharactersRequest = (wanted: number, wish: string): string =>
+/**
+ * Starting points drawn at random for each suggested character. An identical request gets the model's most likely
+ * characters every time, and asking it to be random does not help; a concrete constraint that differs per request
+ * does. Left to itself the model also writes fantasy and cyberpunk only, while most character cards are set in the
+ * present day and built on a relationship to the user, so the genre draw is weighted that way.
+ */
+export type CharacterSeed = {
+    /** Left out for characters built from a picture, which fixes where they are. */
+    genre?: string;
+    relationship: string;
+    /** The model's favorite names come back even when ruled out by name, a required first letter moves them. */
+    nameInitial: string;
+};
+
+/** Genres with their draw weights, and relationships to the user and name initials, drawn evenly. */
+export const characterSeedOptions = {
+    nameInitials: "ABCDEFGHIJKLMNOPRSTVWYZ".split(""),
+    genres: [
+        ["ordinary present-day life", 8],
+        ["present-day life with something supernatural in it", 3],
+        ["a fantasy world", 3],
+        ["science fiction", 2],
+        ["a historical period", 1],
+        ["after the end of the world", 1],
+        ["horror", 1],
+        ["crime", 1],
+        ["a fairy tale", 1],
+        ["a world of superpowers", 1]
+    ] as [string, number][],
+    relationships: [
+        "the user's new roommate",
+        "a coworker",
+        "the user's boss",
+        "a childhood friend back in town",
+        "the neighbor",
+        "a stranger on a long journey",
+        "the user's ex",
+        "a rival",
+        "a new hire the user has to train",
+        "a regular where the user works",
+        "the user's landlord",
+        "a tutor",
+        "a client",
+        "a bodyguard hired for the user",
+        "the user's best friend's sibling",
+        "someone who owes the user money",
+        "the doctor treating the user",
+        "the bartender at the user's usual place",
+        "a traveling companion",
+        "a mentor",
+        "the user's captor",
+        "someone the user rescued",
+        "a teammate",
+        "an online friend meeting the user for the first time",
+        "the shopkeeper the user visits every day",
+        "the user's assigned partner",
+        "a hitchhiker the user picked up",
+        "the user's arranged fiancé or fiancée",
+        "a servant in the user's household",
+        "the user's employee",
+        "the user's old teacher",
+        "a fellow patient",
+        "a famous person the user runs into",
+        "a guest who has overstayed",
+        "the user's guard or jailer",
+        "a fan of the user's work",
+        "the person the user is house-sitting for",
+        "the user's driver",
+        "a fellow new recruit",
+        "someone who mistakes the user for somebody else"
+    ]
+};
+
+const characterSeedText = (seed: CharacterSeed): string =>
+    `${seed.genre ? `${capitalize(seed.genre)}. ` : ""}The character is ${seed.relationship}, ` +
+    `with a name starting with ${seed.nameInitial}.`;
+
+const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/**
+ * The user message asking for characters. The wish, when given, is a requirement on all of them. The persona
+ * description, when given, is who the characters are made for. The seeds, one per character, keep the batch apart from
+ * the last one; the earlier names come from the same sitting.
+ */
+export const suggestCharactersRequest = (
+    wanted: number,
+    {
+        wish = "",
+        persona = "",
+        seeds = [],
+        earlierNames = []
+    }: {wish?: string; persona?: string; seeds?: CharacterSeed[]; earlierNames?: string[]} = {}
+): string =>
     [
         `Propose ${wanted} character${wanted === 1 ? "" : "s"}.`,
         wish.trim() === "" ? "" : `The user asks for this, and every character must deliver it: ${wish.trim()}`,
+        persona.trim() === ""
+            ? ""
+            : `About the user the characters will talk to:\n${persona.trim()}\n\nBuild each character to fit this ` +
+              "user: a reason the two are near each other and something between them that comes from who the user " +
+              "is. Do not restate the user's description in the character's fields.",
+        seeds.length === 0
+            ? ""
+            : "Starting points, one per character, so they come out different. Build on them freely. Where one " +
+              "clashes with what the user asks for, the user's request wins and that part of the starting point " +
+              "falls away:\n" +
+              seeds.map((seed, index) => `${index + 1}. ${characterSeedText(seed)}`).join("\n"),
+        earlierNames.length === 0
+            ? ""
+            : `These were suggested earlier. Do not reuse their names or resemble them: ${earlierNames.join(", ")}.`,
         "Reply with the JSON object only."
     ]
         .filter(part => part !== "")

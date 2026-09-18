@@ -140,14 +140,16 @@
         "suggestAgain": "Erneut vorschlagen",
         "character": {
             "title": "Eine Figur vorschlagen",
-            "intro": "Erzeugt vollständige Figuren zur Auswahl, mit Name, Prompt, Szenario, Beispieldialog und Begrüßungen. Ein hinzugefügtes Bild dient als Grundlage für die Figuren und wird als Bild der ausgewählten Figur gespeichert.",
+            "intro": "Erzeugt vollständige Figuren zur Auswahl, mit Name, Prompt, Szenario, Beispieldialog und Begrüßungen. Ein hinzugefügtes Bild dient als Grundlage für die Figuren und wird als Bild der ausgewählten Figur gespeichert. Die Figuren werden auf die gewählte Persona zugeschnitten.",
             "wish": "Was für eine Figur?",
             "suggest": "Vorschlagen",
             "progress": "Figur {{current}} von {{total}} wird geschrieben",
             "changePlaceholder": "Beschreibe eine Änderung an dieser Figur",
             "dropHint": "Bild ablegen, um die Figur daraus zu erstellen",
             "useOrCancelFirst": "Verwende zuerst einen Vorschlag oder brich ab",
-            "unsupportedImage": "Nur PNG-, JPEG- und WebP-Bilder werden unterstützt."
+            "unsupportedImage": "Nur PNG-, JPEG- und WebP-Bilder werden unterstützt.",
+            "randomize": "Zufällige Ausgangspunkte",
+            "randomizeHelp": "Gibt jedem Charakter ein zufälliges Genre und eine zufällige Beziehung zu dir, damit wiederholte Vorschläge sich unterscheiden. Ausschalten, um nur nach dem Bild oder deiner Beschreibung zu gehen."
         },
         "scenario": {
             "title": "Ein Szenario erstellen",

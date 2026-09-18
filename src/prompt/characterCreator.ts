@@ -1,9 +1,11 @@
-import {clamp} from "es-toolkit";
+import {clamp, sampleSize} from "es-toolkit";
 
 import {parseObjects, textField, textListField} from "../llm/jsonAnswer.ts";
 
 import type {Completer, CompletionImage} from "./Completer.ts";
 import {
+    type CharacterSeed,
+    characterSeedOptions,
     reviseCharacterPrompt,
     reviseCharacterRequest,
     suggestCharactersFromImagePrompt,
@@ -29,11 +31,31 @@ export const maxCharacterSuggestionCount = 5;
 
 /**
  * Asks for several distinct characters at once. The wish, when given, is a requirement on all of them. With a picture,
- * they all get its look and differ inside; the picture is sent to the model, not stored.
+ * they all get its look and differ inside; the picture is sent to the model, not stored. Each character gets random
+ * starting points and the names suggested earlier in the sitting are ruled out, since the same request otherwise gets
+ * much the same characters again.
  */
 export const suggestCharacters = async (
     llm: Completer,
-    {wish, count, language, image}: {wish: string; count: number; language: string; image?: SuggestionImage},
+    {
+        wish,
+        count,
+        language,
+        image,
+        persona = "",
+        seeds = true,
+        earlierNames = []
+    }: {
+        wish: string;
+        count: number;
+        language: string;
+        image?: SuggestionImage;
+        /** The picked persona's description, empty when it has none. */
+        persona?: string;
+        /** Off when the user wants the picture or the wish alone to decide. */
+        seeds?: boolean;
+        earlierNames?: string[];
+    },
     /** Gets the characters finished so far while the answer streams in. */
     onPartial?: (suggestions: CharacterSuggestion[]) => void,
     signal?: AbortSignal
@@ -42,7 +64,12 @@ export const suggestCharacters = async (
     const instructions = image ? suggestCharactersFromImagePrompt : suggestCharactersPrompt;
     const answer = await llm.complete({
         systemPrompt: withImmersion(withFieldsLanguage(instructions, language), await llm.immersionPrompt()),
-        prompt: suggestCharactersRequest(wanted, wish),
+        prompt: suggestCharactersRequest(wanted, {
+            wish,
+            persona,
+            seeds: seeds ? drawCharacterSeeds(wanted, Boolean(image)) : [],
+            earlierNames
+        }),
         images: image && [{data: image.data, mimeType: image.mimeType}],
         temperature: 1,
         // Characters are long, and a cut-off answer still yields the complete ones.
@@ -55,6 +82,31 @@ export const suggestCharacters = async (
         throw new Error(refusalReason(answer) ?? "The model did not answer with any characters.");
     }
     return suggestions;
+};
+
+/** One starting point per character, none repeated within the batch. A picture fixes where the character is. */
+export const drawCharacterSeeds = (count: number, fromImage: boolean): CharacterSeed[] => {
+    const genres = drawWeighted(characterSeedOptions.genres, count);
+    const relationships = sampleSize(characterSeedOptions.relationships, count);
+    const nameInitials = sampleSize(characterSeedOptions.nameInitials, count);
+    return Array.from({length: count}, (_, i) => ({
+        ...(fromImage ? {} : {genre: genres[i]}),
+        relationship: relationships[i]!,
+        nameInitial: nameInitials[i]!
+    }));
+};
+
+/** Draws without replacement, each pick with probability proportional to its weight among the remaining options. */
+const drawWeighted = (options: [string, number][], count: number): string[] => {
+    const remaining = [...options];
+    const drawn: string[] = [];
+    while (drawn.length < count && remaining.length > 0) {
+        let roll = Math.random() * remaining.reduce((sum, [, weight]) => sum + weight, 0);
+        const index = remaining.findIndex(([, weight]) => (roll -= weight) < 0);
+        const [picked] = remaining.splice(index === -1 ? remaining.length - 1 : index, 1);
+        drawn.push(picked![0]);
+    }
+    return drawn;
 };
 
 /** Applies a change to one suggestion. Stateless: the current suggestion goes along, so earlier changes are kept. */

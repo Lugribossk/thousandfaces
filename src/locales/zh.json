@@ -135,14 +135,16 @@
         "suggestAgain": "重新生成建议",
         "character": {
             "title": "生成角色",
-            "intro": "生成完整的角色供你挑选，包含名称、提示词、场景、示例对话和开场白。添加的图片会作为角色的基础，并保存为你所选角色的图片。",
+            "intro": "生成完整的角色供你挑选，包含名称、提示词、场景、示例对话和开场白。添加的图片会作为角色的基础，并保存为你所选角色的图片。角色会根据所选人设量身打造。",
             "wish": "想要什么样的角色？",
             "suggest": "生成",
             "progress": "正在编写第 {{current}} 个角色，共 {{total}} 个",
             "changePlaceholder": "描述要对该角色做的修改",
             "dropHint": "拖入图片以据此创建角色",
             "useOrCancelFirst": "请先使用一条建议或取消",
-            "unsupportedImage": "仅支持 PNG、JPEG 和 WebP 图片。"
+            "unsupportedImage": "仅支持 PNG、JPEG 和 WebP 图片。",
+            "randomize": "随机起点",
+            "randomizeHelp": "为每个角色随机指定类型和与你的关系，使多次建议各不相同。关闭后仅依据图片或你的描述。"
         },
         "scenario": {
             "title": "创建场景",
