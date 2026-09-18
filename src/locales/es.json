@@ -139,7 +139,7 @@
         }
     },
     "creator": {
-        "wishHelp": "Opcional. Cada sugerencia lo seguirá.",
+        "wishHelp": "Opcional.",
         "count": "Sugerencias",
         "suggestAgain": "Sugerir de nuevo",
         "character": {
@@ -147,7 +147,10 @@
             "wish": "¿Qué tipo de personaje?",
             "suggest": "Sugerir",
             "progress": "Escribiendo el personaje {{current}} de {{total}}",
-            "changePlaceholder": "Describe un cambio en este personaje"
+            "changePlaceholder": "Describe un cambio en este personaje",
+            "dropHint": "Suelta una imagen para crear el personaje a partir de ella",
+            "useOrCancelFirst": "Usa una sugerencia o cancela primero",
+            "unsupportedImage": "Solo se admiten imágenes PNG, JPEG y WebP."
         },
         "scenario": {
             "title": "Crear un escenario",

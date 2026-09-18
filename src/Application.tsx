@@ -8,6 +8,7 @@ import {CharacterEditPage} from "./pages/characters/CharacterEditPage.tsx";
 import {CharacterLorePage} from "./pages/characters/CharacterLorePage.tsx";
 import {CharacterPage} from "./pages/characters/CharacterPage.tsx";
 import {CharactersPage} from "./pages/characters/CharactersPage.tsx";
+import {SuggestCharacterPage} from "./pages/characters/SuggestCharacterPage.tsx";
 import {ConversationPage} from "./pages/conversation/ConversationPage.tsx";
 import {NewConversationPage} from "./pages/conversation/NewConversationPage.tsx";
 import {ConversationsPage} from "./pages/conversations/ConversationsPage.tsx";
@@ -40,6 +41,7 @@ export const Application: React.FunctionComponent = () => (
                         <Route path="/" component={HomePage} />
                         <Route path="/setup" component={SetupPage} />
                         <Route path="/characters/new" component={CharacterEditPage} />
+                        <Route path="/characters/suggest" component={SuggestCharacterPage} />
                         <Route path="/characters/:characterId" component={CharacterPage} />
                         <Route path="/characters/:characterId/edit" component={CharacterEditPage} />
                         <Route path="/characters/:characterId/lore" component={CharacterLorePage} />

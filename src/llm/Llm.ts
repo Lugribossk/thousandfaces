@@ -2,6 +2,7 @@ import {type AssistantMessage, type Context, createModels} from "@earendil-works
 import type {Selectable} from "kysely";
 
 import {getLogger} from "../app/logging.ts";
+import {toBase64} from "../data/bytes.ts";
 import {errorMessage} from "../data/errors.ts";
 import {dbNow} from "../data/timestamps.ts";
 import type {Database} from "../db/Database.ts";
@@ -253,14 +254,29 @@ export class Llm {
     async complete({
         systemPrompt,
         prompt,
+        images,
         temperature,
         maxTokens,
         onPartial,
         signal = new AbortController().signal
     }: Completion): Promise<string> {
         const {connection, resolved} = await this.activeModel.resolveActive(signal);
+        if (images && images.length > 0 && !resolved.model.input.includes("image")) {
+            throw new Error("The model cannot see images.");
+        }
         this.models.setProvider(resolved.provider);
-        const context: Context = {systemPrompt, messages: [{role: "user", content: prompt, timestamp: Date.now()}]};
+        const content =
+            images && images.length > 0
+                ? [
+                      {type: "text" as const, text: prompt},
+                      ...images.map(image => ({
+                          type: "image" as const,
+                          data: toBase64(image.data),
+                          mimeType: image.mimeType
+                      }))
+                  ]
+                : prompt;
+        const context: Context = {systemPrompt, messages: [{role: "user", content, timestamp: Date.now()}]};
         resolved.prepare?.(context);
         const startedAt = Date.now();
         if (promptLog.isEnabledFor("trace")) {

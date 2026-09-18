@@ -80,7 +80,7 @@ export const modelTiers: ModelTier[] = [
     },
     {
         id: "32",
-        label: "32 GB or more",
+        label: "32 GB",
         model: "unsloth/gemma-4-31B-it-GGUF:UD-Q6_K_XL",
         alias: "gemma-4-31b",
         contextTokens: 32768,

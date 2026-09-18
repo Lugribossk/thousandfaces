@@ -808,6 +808,41 @@ describe("Llm", () => {
             expect(answer).toBe("word ".repeat(60).trim());
         });
 
+        it("sends an attached image as a content part", async () => {
+            let sent: Context | undefined;
+            faux.setResponses([
+                context => {
+                    sent = context;
+                    return fauxAssistantMessage("Seen.");
+                }
+            ]);
+
+            const answer = await createLlm().complete({
+                prompt: "Who is this?",
+                images: [{data: new Uint8Array([1, 2, 3]), mimeType: "image/png"}]
+            });
+
+            expect(answer).toBe("Seen.");
+            expect(sent?.messages[0]?.content).toEqual([
+                {type: "text", text: "Who is this?"},
+                {type: "image", data: "AQID", mimeType: "image/png"}
+            ]);
+        });
+
+        it("refuses an image when the model cannot see", async () => {
+            const blind: ResolveModel = async () => ({
+                provider: faux.provider,
+                model: {...faux.getModel(), input: ["text"]}
+            });
+
+            await expect(
+                createLlm(blind).complete({
+                    prompt: "Who is this?",
+                    images: [{data: new Uint8Array([1]), mimeType: "image/png"}]
+                })
+            ).rejects.toThrow("The model cannot see images.");
+        });
+
         it("runs alongside a reply being generated", async () => {
             const userId = insertMessage("user", "Hello");
             faux.setResponses([fauxAssistantMessage("Hi there"), fauxAssistantMessage("A title")]);

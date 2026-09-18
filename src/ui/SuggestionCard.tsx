@@ -52,7 +52,14 @@ export const SuggestionCard: React.FunctionComponent<{
 
     return (
         <Card data-testid={testId}>
-            <CardHeader title={title} />
+            <CardHeader
+                title={title}
+                action={
+                    <Button variant="contained" onClick={onUse} disabled={revising} data-testid="use-suggestion">
+                        {t("suggestion.useThis")}
+                    </Button>
+                }
+            />
             {children}
             {reviseError && (
                 <CardContent>
@@ -80,9 +87,6 @@ export const SuggestionCard: React.FunctionComponent<{
                     data-testid="change-suggestion"
                 >
                     {t("suggestion.change")}
-                </Button>
-                <Button variant="contained" onClick={onUse} disabled={revising} data-testid="use-suggestion">
-                    {t("suggestion.useThis")}
                 </Button>
             </CardActions>
         </Card>

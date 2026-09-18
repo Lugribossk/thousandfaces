@@ -2,10 +2,11 @@ import {clamp} from "es-toolkit";
 
 import {parseObjects, textField, textListField} from "../llm/jsonAnswer.ts";
 
-import type {Completer} from "./Completer.ts";
+import type {Completer, CompletionImage} from "./Completer.ts";
 import {
     reviseCharacterPrompt,
     reviseCharacterRequest,
+    suggestCharactersFromImagePrompt,
     suggestCharactersPrompt,
     suggestCharactersRequest,
     withFieldsLanguage,
@@ -21,20 +22,28 @@ export type CharacterSuggestion = {
     greetings: string[];
 };
 
+/** A picture picked for a suggestion, in memory until a suggestion is taken and it can be stored. */
+export type SuggestionImage = CompletionImage & {name: string};
+
 export const maxCharacterSuggestionCount = 5;
 
-/** Asks for several distinct characters at once. The wish, when given, is a requirement on all of them. */
+/**
+ * Asks for several distinct characters at once. The wish, when given, is a requirement on all of them. With a picture,
+ * they all get its look and differ inside; the picture is sent to the model, not stored.
+ */
 export const suggestCharacters = async (
     llm: Completer,
-    {wish, count, language}: {wish: string; count: number; language: string},
+    {wish, count, language, image}: {wish: string; count: number; language: string; image?: SuggestionImage},
     /** Gets the characters finished so far while the answer streams in. */
     onPartial?: (suggestions: CharacterSuggestion[]) => void,
     signal?: AbortSignal
 ): Promise<CharacterSuggestion[]> => {
     const wanted = clamp(count, 1, maxCharacterSuggestionCount);
+    const instructions = image ? suggestCharactersFromImagePrompt : suggestCharactersPrompt;
     const answer = await llm.complete({
-        systemPrompt: withImmersion(withFieldsLanguage(suggestCharactersPrompt, language), await llm.immersionPrompt()),
+        systemPrompt: withImmersion(withFieldsLanguage(instructions, language), await llm.immersionPrompt()),
         prompt: suggestCharactersRequest(wanted, wish),
+        images: image && [{data: image.data, mimeType: image.mimeType}],
         temperature: 1,
         // Characters are long, and a cut-off answer still yields the complete ones.
         maxTokens: 8000,
@@ -43,7 +52,7 @@ export const suggestCharacters = async (
     });
     const suggestions = parseSuggestions(answer);
     if (suggestions.length === 0) {
-        throw new Error("The model did not answer with any characters.");
+        throw new Error(refusalReason(answer) ?? "The model did not answer with any characters.");
     }
     return suggestions;
 };
@@ -82,3 +91,12 @@ export const parseSuggestions = (answer: string): CharacterSuggestion[] =>
         };
         return suggestion.name === "" || suggestion.prompt === "" ? [] : [suggestion];
     });
+
+/**
+ * The model's own refusal, when it declines to build characters from the picture. Only checked after parsing found no
+ * suggestions, so an answer that happens to carry the key is not mistaken for a refusal.
+ */
+export const refusalReason = (answer: string): string | undefined => {
+    const [record] = parseObjects(answer, candidate => typeof candidate.refuse === "string");
+    return record ? textField(record, "refuse") || undefined : undefined;
+};

@@ -1,0 +1,432 @@
+import {
+    Alert,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    CircularProgress,
+    Divider,
+    List,
+    ListItemButton,
+    ListItemText,
+    MenuItem,
+    Stack,
+    Tooltip,
+    Typography
+} from "@mui/material";
+import React, {Suspense, useEffect, useMemo, useRef, useState} from "react";
+import {useTranslation} from "react-i18next";
+import {useLocation} from "wouter";
+
+import {plainGreetings, replaceGreetings} from "../../characters/greetings.ts";
+import {errorMessage} from "../../data/errors.ts";
+import {useDb} from "../../db/useDb.ts";
+import {readImageInfo} from "../../images/imageInfo.ts";
+import {shrinkImage} from "../../images/shrinkImage.ts";
+import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
+import {useActiveModel, useActiveModelStore} from "../../llm/useActiveModel.ts";
+import {useLlm} from "../../llm/useLlm.ts";
+import {
+    type CharacterSuggestion,
+    maxCharacterSuggestionCount,
+    reviseCharacter,
+    suggestCharacters,
+    type SuggestionImage
+} from "../../prompt/characterCreator.ts";
+import {fallbackUserName, resolveMacros} from "../../prompt/macros.ts";
+import {CardSection} from "../../ui/CardSection.tsx";
+import {FileDropArea} from "../../ui/FileDropArea.tsx";
+import {PageHeader} from "../../ui/PageHeader.tsx";
+import {ScrollArea} from "../../ui/ScrollArea.tsx";
+import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
+import {SuggestionCard} from "../../ui/SuggestionCard.tsx";
+import {FieldRow} from "../../ui/form/FieldRow.tsx";
+import {Select} from "../../ui/form/Select.tsx";
+import {TextField} from "../../ui/form/TextField.tsx";
+import {ImageIcon, SparklesIcon} from "../../ui/icons/Icons.tsx";
+import {ExampleDialogue} from "../../ui/message/ExampleDialogue.tsx";
+import {MessageText} from "../../ui/message/MessageText.tsx";
+import {sectionAttribute, useActiveSection} from "../../ui/useActiveSection.ts";
+import {useDocumentTitle} from "../../ui/useDocumentTitle.ts";
+import {useRequestSignal} from "../../ui/useRequestSignal.ts";
+import {CharacterPortrait} from "../CharacterPortrait.tsx";
+
+const counts = Array.from({length: maxCharacterSuggestionCount}, (_, i) => String(i + 1));
+
+const plateWidth = 120;
+const plateAspect = 3 / 2;
+
+/**
+ * Lets the model suggest whole characters, optionally built from a picture. Each suggestion can be changed with a line
+ * of instruction before one is taken, which creates the character right away, like an imported card, with the edit page
+ * one click away.
+ */
+export const SuggestCharacterPage: React.FunctionComponent = () => {
+    const db = useDb("setting", "character", "greeting", "image");
+    const llm = useLlm();
+    const activeModel = useActiveModelStore();
+    const [, navigate] = useLocation();
+    const {language} = db.findUnique(db.query.selectFrom("setting").select("language"));
+    const [wish, setWish] = useState("");
+    const [count, setCount] = useState("2");
+    const [image, setImage] = useState<SuggestionImage | undefined>(undefined);
+    const [suggesting, setSuggesting] = useState(false);
+    const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
+    const [imageError, setImageError] = useState<string | undefined>(undefined);
+    const [suggestions, setSuggestions] = useState<CharacterSuggestion[]>([]);
+    const {t} = useTranslation();
+    const request = useRequestSignal();
+    const cardsRef = useRef<HTMLDivElement>(null);
+    const {active, jumpTo} = useActiveSection(
+        cardsRef,
+        suggestions.map((_, index) => String(index))
+    );
+    useDocumentTitle(t("creator.character.title"));
+
+    const suggest = async () => {
+        const signal = request.start();
+        setSuggesting(true);
+        setSuggestError(undefined);
+        setSuggestions([]);
+        try {
+            setSuggestions(
+                await suggestCharacters(llm, {wish, count: Number(count), language, image}, setSuggestions, signal)
+            );
+        } catch (error) {
+            if (!signal.aborted) {
+                setSuggestError(errorMessage(error));
+            }
+        } finally {
+            setSuggesting(false);
+        }
+    };
+
+    /**
+     * Takes a picked or dropped file as the picture. Only sent to the model until a suggestion is taken, so a changed
+     * mind needs no cleanup. Waits for the model to be known rather than suspending the page, since a drop can come
+     * before that.
+     */
+    const addImage = async (name: string, data: Uint8Array) => {
+        if (suggesting) {
+            return;
+        }
+        const {acceptsImages} = await activeModel.promise();
+        if (!acceptsImages) {
+            setImageError(t("conversation.composer.cannotSeeImages"));
+            return;
+        }
+        const shrunk = await shrinkImage(name, data);
+        const info = readImageInfo(shrunk.data);
+        if (!info) {
+            setImageError(t("creator.character.unsupportedImage"));
+            return;
+        }
+        setImageError(undefined);
+        setSuggestions([]);
+        setImage({name: shrunk.name, data: shrunk.data, mimeType: info.mimeType});
+    };
+
+    const pickImage = async () => {
+        const file = await window.files.openFile({
+            title: t("common.chooseImageDialogTitle"),
+            filters: imageFileFilters
+        });
+        if (file) {
+            await addImage(file.name, file.data);
+        }
+    };
+
+    const removeImage = () => {
+        setSuggestions([]);
+        setImage(undefined);
+    };
+
+    const replaceSuggestion = (index: number, revised: CharacterSuggestion) =>
+        setSuggestions(current => current.map((s, i) => (i === index ? revised : s)));
+
+    const handleUse = ({greetings, ...values}: CharacterSuggestion) => {
+        using tx = db.transaction();
+        const avatarImageId = image ? storeImageFile(db, image.name, image.data) : null;
+        const {id} = db.run(
+            db.query
+                .insertInto("character")
+                .values({...values, avatarImageId})
+                .returning("id")
+        );
+        replaceGreetings(db, id, plainGreetings(greetings));
+        tx.commit();
+        navigate(`/characters/${id}`, {replace: true});
+    };
+
+    const hasSuggestions = suggesting || suggestions.length > 0;
+
+    return (
+        <SidebarLayout
+            title=""
+            backTo="/"
+            backDisabledReason={hasSuggestions ? t("creator.character.useOrCancelFirst") : undefined}
+            sidebarTestId="suggest-character-sidebar"
+            sidebar={
+                <ScrollArea padding={1}>
+                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
+                        {suggestions.map((suggestion, index) => (
+                            <ListItemButton
+                                key={index}
+                                onClick={() => jumpTo(String(index))}
+                                selected={String(index) === active}
+                                sx={{borderRadius: 1}}
+                                data-testid={`suggestion-${index}`}
+                            >
+                                <ListItemText primary={suggestion.name} slotProps={{primary: {noWrap: true}}} />
+                            </ListItemButton>
+                        ))}
+                    </List>
+                </ScrollArea>
+            }
+        >
+            <FileDropArea
+                hint={t("creator.character.dropHint")}
+                onFiles={files => {
+                    const [file] = files;
+                    if (file) {
+                        void addImage(file.name, file.data);
+                    }
+                }}
+                disabled={suggesting}
+                data-testid="suggest-character-page"
+            >
+                <PageHeader title={t("creator.character.title")} variant="h3">
+                    <Button variant="text" href="/" data-testid="cancel-suggesting">
+                        {t("common.cancel")}
+                    </Button>
+                    <Button
+                        variant="contained"
+                        startIcon={<SparklesIcon />}
+                        onClick={() => void suggest()}
+                        loading={suggesting}
+                        data-testid="suggest-characters"
+                    >
+                        {suggestions.length === 0 ? t("creator.character.suggest") : t("creator.suggestAgain")}
+                    </Button>
+                </PageHeader>
+                <ScrollArea ref={cardsRef} padding={2} spacing={2} maxWidth="md" data-testid="character-suggestions">
+                    <Suspense
+                        fallback={
+                            <ImagePicker image={image} enabled={false} onPick={pickImage} onRemove={removeImage} />
+                        }
+                    >
+                        <SeeingImagePicker image={image} busy={suggesting} onPick={pickImage} onRemove={removeImage} />
+                    </Suspense>
+                    {imageError && (
+                        <Alert severity="error" onClose={() => setImageError(undefined)} data-testid="image-error">
+                            {imageError}
+                        </Alert>
+                    )}
+                    <FieldRow>
+                        <TextField
+                            label={t("creator.character.wish")}
+                            helperText={t("creator.wishHelp")}
+                            value={wish}
+                            onChange={setWish}
+                            onSubmit={() => void suggest()}
+                            disabled={suggesting}
+                            fullWidth
+                            autoFocus
+                            testId="character-wish"
+                        />
+                        <Select
+                            label={t("creator.count")}
+                            value={count}
+                            onChange={setCount}
+                            disabled={suggesting}
+                            sx={{minWidth: 110}}
+                        >
+                            {counts.map(n => (
+                                <MenuItem key={n} value={n}>
+                                    {n}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FieldRow>
+                    {suggestError && (
+                        <Alert severity="error" onClose={() => setSuggestError(undefined)} data-testid="suggest-error">
+                            {suggestError}
+                        </Alert>
+                    )}
+                    {suggestions.map((suggestion, index) => (
+                        // The scroll margin keeps the page padding when jumped to from the sidebar.
+                        <Box
+                            key={index}
+                            {...{[sectionAttribute]: String(index)}}
+                            sx={{scrollMarginTop: 16, "& > *": {flexShrink: 0}}}
+                        >
+                            <CharacterSuggestionCard
+                                suggestion={suggestion}
+                                language={language}
+                                onRevised={revised => replaceSuggestion(index, revised)}
+                                onUse={() => handleUse(suggestion)}
+                            />
+                        </Box>
+                    ))}
+                    {suggesting && (
+                        <Card data-testid="suggesting">
+                            <CardContent>
+                                <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
+                                    <CircularProgress size={24} />
+                                    <Typography color="text.secondary">
+                                        {t("creator.character.progress", {
+                                            current: Math.min(suggestions.length + 1, Number(count)),
+                                            total: count
+                                        })}
+                                    </Typography>
+                                </Stack>
+                            </CardContent>
+                        </Card>
+                    )}
+                </ScrollArea>
+            </FileDropArea>
+        </SidebarLayout>
+    );
+};
+
+const CharacterSuggestionCard: React.FunctionComponent<{
+    suggestion: CharacterSuggestion;
+    language: string;
+    onRevised: (suggestion: CharacterSuggestion) => void;
+    onUse: () => void;
+}> = ({suggestion, language, onRevised, onUse}) => {
+    const llm = useLlm();
+    const {t} = useTranslation();
+    // Characters are not made for one persona, so the preview uses the plain name.
+    const names = {char: suggestion.name, user: fallbackUserName};
+
+    return (
+        <SuggestionCard
+            title={suggestion.name}
+            changePlaceholder={t("creator.character.changePlaceholder")}
+            onRevise={async (instruction, signal) =>
+                onRevised(await reviseCharacter(llm, suggestion, instruction, language, signal))
+            }
+            onUse={onUse}
+            testId="character-suggestion"
+        >
+            <CardSection label={t("character.fields.prompt")}>
+                <Typography sx={{whiteSpace: "pre-wrap", userSelect: "text"}}>
+                    {resolveMacros(suggestion.prompt, names)}
+                </Typography>
+            </CardSection>
+            {suggestion.scenario !== "" && (
+                <>
+                    <Divider />
+                    <CardSection label={t("character.fields.scenario")}>
+                        <Typography sx={{whiteSpace: "pre-wrap", userSelect: "text"}}>
+                            {resolveMacros(suggestion.scenario, names)}
+                        </Typography>
+                    </CardSection>
+                </>
+            )}
+            {suggestion.examples !== "" && (
+                <>
+                    <Divider />
+                    <CardSection label={t("character.fields.examples")}>
+                        <ExampleDialogue text={resolveMacros(suggestion.examples, names)} />
+                    </CardSection>
+                </>
+            )}
+            {suggestion.greetings.length > 0 && (
+                <>
+                    <Divider />
+                    <CardSection label={t("character.fields.greeting", {count: suggestion.greetings.length})}>
+                        {suggestion.greetings.map((greeting, index) => (
+                            <MessageText key={index} text={resolveMacros(greeting, names)} />
+                        ))}
+                    </CardSection>
+                </>
+            )}
+        </SuggestionCard>
+    );
+};
+
+/**
+ * The picture the suggestions are built from, as the avatar it becomes: the same plate and button as on the edit page.
+ * The plate is empty rather than an initial, since there is no name yet.
+ */
+const ImagePicker: React.FunctionComponent<{
+    image: SuggestionImage | undefined;
+    /** Off while the active model is unknown or cannot see pictures. */
+    enabled: boolean;
+    busy?: boolean;
+    onPick: () => void;
+    onRemove: () => void;
+}> = ({image, enabled, busy = false, onPick, onRemove}) => {
+    const {t} = useTranslation();
+    // The preview is an object URL of the bytes, released when the picture changes or goes.
+    const previewUrl = useMemo(
+        () => image && URL.createObjectURL(new Blob([image.data as Uint8Array<ArrayBuffer>], {type: image.mimeType})),
+        [image]
+    );
+    useEffect(() => {
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, [previewUrl]);
+
+    return (
+        <Stack direction="row" spacing={2} sx={{alignItems: "flex-end"}}>
+            {previewUrl && image && (
+                <Box
+                    component="img"
+                    src={previewUrl}
+                    alt={image.name}
+                    sx={{
+                        width: plateWidth,
+                        height: plateWidth * plateAspect,
+                        objectFit: "cover",
+                        objectPosition: "top"
+                    }}
+                    data-testid="character-image-preview"
+                />
+            )}
+            {!image && <CharacterPortrait imageId={null} name="" width={plateWidth} testId="character-image-plate" />}
+            <Tooltip title={enabled ? "" : t("conversation.composer.cannotSeeImages")}>
+                <span>
+                    <Button
+                        variant="outlined"
+                        startIcon={<ImageIcon />}
+                        onClick={onPick}
+                        disabled={!enabled || busy}
+                        data-testid="character-pick-image"
+                    >
+                        {t("common.chooseImage")}
+                    </Button>
+                </span>
+            </Tooltip>
+            {image && (
+                <Button variant="text" onClick={onRemove} disabled={busy} data-testid="remove-character-image">
+                    {t("conversation.composer.removeImage")}
+                </Button>
+            )}
+        </Stack>
+    );
+};
+
+/** The picker once the active model is known, which decides whether it takes pictures. Suspends until then. */
+const SeeingImagePicker: React.FunctionComponent<{
+    image: SuggestionImage | undefined;
+    busy: boolean;
+    onPick: () => void;
+    onRemove: () => void;
+}> = ({image, busy, onPick, onRemove}) => {
+    const active = useActiveModel();
+    return (
+        <ImagePicker
+            image={image}
+            enabled={Boolean(active.acceptsImages)}
+            busy={busy}
+            onPick={onPick}
+            onRemove={onRemove}
+        />
+    );
+};

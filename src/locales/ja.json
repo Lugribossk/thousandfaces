@@ -129,7 +129,7 @@
         }
     },
     "creator": {
-        "wishHelp": "任意。すべての提案がこれに従います。",
+        "wishHelp": "任意。",
         "count": "提案数",
         "suggestAgain": "もう一度提案",
         "character": {
@@ -137,7 +137,10 @@
             "wish": "どんなキャラクターにしますか？",
             "suggest": "提案",
             "progress": "{{total}} 人中 {{current}} 人目のキャラクターを作成中",
-            "changePlaceholder": "このキャラクターへの変更を説明"
+            "changePlaceholder": "このキャラクターへの変更を説明",
+            "dropHint": "画像をドロップしてキャラクターを作成",
+            "useOrCancelFirst": "先に提案を使うか、キャンセルしてください",
+            "unsupportedImage": "対応しているのは PNG、JPEG、WebP 画像のみです。"
         },
         "scenario": {
             "title": "シナリオを作成",

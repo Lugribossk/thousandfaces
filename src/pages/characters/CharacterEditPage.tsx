@@ -245,7 +245,7 @@ export const CharacterEditPage: React.FunctionComponent = () => {
 
     return (
         <SidebarLayout
-            title={character ? character.name : t("character.newTitle")}
+            title={character ? character.name : ""}
             backTo={backTo}
             backDisabledReason={form.dirty ? t("common.saveOrCancelFirst") : undefined}
             sidebarTestId="character-edit-sidebar"

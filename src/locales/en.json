@@ -134,7 +134,7 @@
         }
     },
     "creator": {
-        "wishHelp": "Optional. Every suggestion will follow it.",
+        "wishHelp": "Optional.",
         "count": "Suggestions",
         "suggestAgain": "Suggest again",
         "character": {
@@ -142,7 +142,10 @@
             "wish": "What kind of character?",
             "suggest": "Suggest",
             "progress": "Writing character {{current}} of {{total}}",
-            "changePlaceholder": "Describe a change to this character"
+            "changePlaceholder": "Describe a change to this character",
+            "dropHint": "Drop an image to build the character from",
+            "useOrCancelFirst": "Use a suggestion or cancel first",
+            "unsupportedImage": "Only PNG, JPEG and WebP images are supported."
         },
         "scenario": {
             "title": "Create a scenario",

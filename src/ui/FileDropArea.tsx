@@ -6,13 +6,22 @@ type FileDropAreaProps = Omit<StackProps, "onDrop"> & {
     hint: string;
     /** Gets the dropped files, read into memory. */
     onFiles: (files: {name: string; data: Uint8Array}[]) => void;
+    /** Ignores drops, for when nothing could be done with the files right now. */
+    disabled?: boolean;
 };
 
 /** A column that fills its space and takes files dropped anywhere on it, highlighting while they hover. */
-export const FileDropArea: React.FunctionComponent<FileDropAreaProps> = ({hint, onFiles, sx, children, ...props}) => {
+export const FileDropArea: React.FunctionComponent<FileDropAreaProps> = ({
+    hint,
+    onFiles,
+    disabled = false,
+    sx,
+    children,
+    ...props
+}) => {
     const [dropping, setDropping] = useState(false);
 
-    const hasFiles = (event: DragEvent<HTMLElement>) => event.dataTransfer.types.includes("Files");
+    const hasFiles = (event: DragEvent<HTMLElement>) => !disabled && event.dataTransfer.types.includes("Files");
     const onDrop = async (event: DragEvent<HTMLElement>) => {
         event.preventDefault();
         setDropping(false);

@@ -4,7 +4,7 @@ import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
 
 import {importCharacterCard} from "../../characters/characterCard.ts";
-import {fetchGreetingImages, plainGreetings, replaceGreetings} from "../../characters/greetings.ts";
+import {fetchGreetingImages} from "../../characters/greetings.ts";
 import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/useDb.ts";
 import {StoredImage} from "../../images/StoredImage.tsx";
@@ -15,8 +15,6 @@ import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {SearchField} from "../../ui/form/SearchField.tsx";
 import {PlusIcon} from "../../ui/icons/Icons.tsx";
-
-import {CharacterCreatorDialog} from "./CharacterCreatorDialog.tsx";
 
 /** The narrowest a card gets; the grid fits as many as the width allows and stretches them evenly. */
 const cardWidth = 180;
@@ -61,7 +59,6 @@ export const CharacterList: React.FunctionComponent = () => {
     const db = useDb("character", "characterLorebook", "greeting", "image", "loreEntry", "lorebook");
     const [, navigate] = useLocation();
     const [importError, setImportError] = useState<string | undefined>(undefined);
-    const [suggesting, setSuggesting] = useState(false);
     const [input, setInput] = useState("");
     const searchText = useDeferredValue(input.trim().toLowerCase());
     const {t} = useTranslation();
@@ -130,7 +127,7 @@ export const CharacterList: React.FunctionComponent = () => {
                     <MenuItem href="/characters/new" data-testid="new-character">
                         {t("characters.new")}
                     </MenuItem>
-                    <MenuItem onClick={() => setSuggesting(true)} data-testid="suggest-character">
+                    <MenuItem href="/characters/suggest" data-testid="suggest-character">
                         {t("characters.suggest")}
                     </MenuItem>
                     <MenuItem onClick={() => void importCard()} data-testid="import-character">
@@ -138,20 +135,6 @@ export const CharacterList: React.FunctionComponent = () => {
                     </MenuItem>
                 </DropdownButton>
             </PageHeader>
-            {suggesting && (
-                <CharacterCreatorDialog
-                    onUse={({greetings, ...values}) => {
-                        // Created right away like an imported card, with the edit page one click away.
-                        using tx = db.transaction();
-                        const {id} = db.run(db.query.insertInto("character").values(values).returning("id"));
-                        replaceGreetings(db, id, plainGreetings(greetings));
-                        tx.commit();
-                        setSuggesting(false);
-                        navigate(`/characters/${id}`);
-                    }}
-                    onClose={() => setSuggesting(false)}
-                />
-            )}
             {importError && (
                 <Alert severity="error" onClose={() => setImportError(undefined)} data-testid="import-error">
                     {importError}

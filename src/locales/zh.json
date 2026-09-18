@@ -129,7 +129,7 @@
         }
     },
     "creator": {
-        "wishHelp": "可选。每条建议都会遵循它。",
+        "wishHelp": "可选。",
         "count": "建议数量",
         "suggestAgain": "重新生成建议",
         "character": {
@@ -137,7 +137,10 @@
             "wish": "想要什么样的角色？",
             "suggest": "生成",
             "progress": "正在编写第 {{current}} 个角色，共 {{total}} 个",
-            "changePlaceholder": "描述要对该角色做的修改"
+            "changePlaceholder": "描述要对该角色做的修改",
+            "dropHint": "拖入图片以据此创建角色",
+            "useOrCancelFirst": "请先使用一条建议或取消",
+            "unsupportedImage": "仅支持 PNG、JPEG 和 WebP 图片。"
         },
         "scenario": {
             "title": "创建场景",

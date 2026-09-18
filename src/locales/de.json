@@ -134,7 +134,7 @@
         }
     },
     "creator": {
-        "wishHelp": "Optional. Jeder Vorschlag folgt dem.",
+        "wishHelp": "Optional.",
         "count": "Vorschläge",
         "suggestAgain": "Erneut vorschlagen",
         "character": {
@@ -142,7 +142,10 @@
             "wish": "Was für eine Figur?",
             "suggest": "Vorschlagen",
             "progress": "Figur {{current}} von {{total}} wird geschrieben",
-            "changePlaceholder": "Beschreibe eine Änderung an dieser Figur"
+            "changePlaceholder": "Beschreibe eine Änderung an dieser Figur",
+            "dropHint": "Bild ablegen, um die Figur daraus zu erstellen",
+            "useOrCancelFirst": "Verwende zuerst einen Vorschlag oder brich ab",
+            "unsupportedImage": "Nur PNG-, JPEG- und WebP-Bilder werden unterstützt."
         },
         "scenario": {
             "title": "Ein Szenario erstellen",

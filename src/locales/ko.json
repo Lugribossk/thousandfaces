@@ -129,7 +129,7 @@
         }
     },
     "creator": {
-        "wishHelp": "선택 사항. 모든 제안이 이를 따릅니다.",
+        "wishHelp": "선택 사항.",
         "count": "제안 수",
         "suggestAgain": "다시 제안",
         "character": {
@@ -137,7 +137,10 @@
             "wish": "어떤 캐릭터를 원하시나요?",
             "suggest": "제안",
             "progress": "{{total}}개 중 {{current}}번째 캐릭터 작성 중",
-            "changePlaceholder": "이 캐릭터에 바꿀 점을 설명하세요"
+            "changePlaceholder": "이 캐릭터에 바꿀 점을 설명하세요",
+            "dropHint": "이미지를 끌어다 놓아 캐릭터 만들기",
+            "useOrCancelFirst": "먼저 제안을 사용하거나 취소하세요",
+            "unsupportedImage": "PNG, JPEG, WebP 이미지만 지원됩니다."
         },
         "scenario": {
             "title": "시나리오 만들기",

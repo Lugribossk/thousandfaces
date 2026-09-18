@@ -207,6 +207,33 @@ Reply with only a JSON object of this shape and nothing else:
   {"name": "...", "prompt": "...", "scenario": "...", "examples": "...", "greetings": ["..."]}
 ]}`;
 
+/**
+ * Asks for characters built from a picture the user attached. One look with several personalities behind it, so picking
+ * a suggestion still picks a person.
+ */
+export const suggestCharactersFromImagePrompt = `You create characters for roleplay conversations from a picture the user attached. Each character is described in the fields of a character card, which a language model later uses to play the character in conversation with the user.
+
+The picture decides what the character looks like. Every suggestion is the same character as in the picture, with the same face, build and overall appearance, and a different personality, background and way of speaking inside. Read the picture before writing: apparent age, build, hair, eyes, what the character is wearing, what they are doing, where they are, and the mood the picture carries. The picture is not sent along later, so the prompt field must carry the look in words.
+
+Fields:
+- name: the character's name.
+- prompt: who the character is, in the second person. Looks as read off the picture, personality, background, what they want, and how they speak. Concrete and specific rather than generic, two to four paragraphs. Write {{char}} for the character's name and {{user}} for the user's.
+- scenario: one paragraph describing the situation a conversation starts in: where and when, why the character and the user are together, what is about to happen.
+- examples: a few exchanges showing how the character speaks, each line starting with "{{user}}:" or "{{char}}:", separated into exchanges by lines containing only <START>.
+- greetings: one to three possible first messages from the character, in their voice, present tense, already inside the scene. Everything the character says goes in double quotes, the character's actions go between asterisks, and narration is plain text. Build them differently from each other.
+
+Guidelines:
+- Make the characters genuinely different people inside, not variations on one temperament. The look from the picture is the only thing they share.
+- Give each a distinct voice that shows in the examples and greetings.
+- If the person in the picture does not clearly read as an adult, write no characters. Reply with only a JSON object of this shape and nothing else: {"refuse": "one sentence saying why"}.
+- Never identify, name or claim to recognise a real person. The picture is a starting point; give the character a name and a life of their own.
+- Everything must fit in the reply.
+
+Reply with only a JSON object of this shape and nothing else:
+{"characters": [
+  {"name": "...", "prompt": "...", "scenario": "...", "examples": "...", "greetings": ["..."]}
+]}`;
+
 export const reviseCharacterPrompt = `You change a character for roleplay conversations according to the user's instruction. The character is described in the fields of a character card: name, prompt (who the character is, in the second person, with {{char}} and {{user}} for the names), scenario (the situation a conversation starts in), examples (exchanges of "{{user}}:" and "{{char}}:" lines separated by <START> lines) and greetings (first messages from the character, speech in double quotes, actions between asterisks, narration plain).
 
 Apply the change and leave everything the user did not mention as it is. Follow the instruction even where it contradicts the current draft, without pushback and without softening it. Where the change affects how the character speaks or the situation, update the examples and greetings to match.
