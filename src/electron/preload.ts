@@ -11,7 +11,10 @@ import {wrapSqlite} from "./sqliteWrapper.ts";
 // nodeIntegration. Main passes the path in among Chromium's own flags for the renderer process, see main.ts.
 const {values: args} = parseArgs({
     args: process.argv.slice(1),
-    options: {db: {type: "string"}},
+    options: {
+        db: {type: "string"},
+        version: {type: "string"}
+    },
     strict: false,
     allowPositionals: true
 });
@@ -30,6 +33,7 @@ const files: FileApi = {
 contextBridge.exposeInMainWorld("files", files);
 
 const appWindow: WindowApi = {
+    version: typeof args.version === "string" ? args.version : undefined,
     setTitleBarColors: colors => ipcRenderer.send(WINDOW_CHANNELS.setTitleBarColors, colors)
 };
 contextBridge.exposeInMainWorld("appWindow", appWindow);

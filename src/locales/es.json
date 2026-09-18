@@ -371,7 +371,8 @@
             "language": "Idioma",
             "model-profiles": "Perfiles de modelo",
             "themes": "Temas",
-            "data": "Datos"
+            "data": "Datos",
+            "about": "Acerca de"
         },
         "connections": {
             "title": "Conexiones",
@@ -428,6 +429,11 @@
             "backupDialogTitle": "Guardar copia de seguridad",
             "fileFilter": "Copia de seguridad de la base de datos",
             "backedUp": "La copia de seguridad se ha guardado."
+        },
+        "about": {
+            "title": "Acerca de",
+            "sourceHint": "El código fuente, las versiones y el registro de incidencias están en GitHub.",
+            "github": "Abrir la página de GitHub"
         }
     },
     "setup": {

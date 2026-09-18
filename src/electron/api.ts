@@ -70,6 +70,7 @@ export type TitleBarColors = {
 };
 
 export type WindowApi = {
+    version?: string;
     setTitleBarColors: (colors: TitleBarColors) => void;
 };
 

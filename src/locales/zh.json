@@ -349,7 +349,8 @@
             "language": "语言",
             "model-profiles": "模型配置",
             "themes": "主题",
-            "data": "数据"
+            "data": "数据",
+            "about": "关于"
         },
         "connections": {
             "title": "连接",
@@ -406,6 +407,11 @@
             "backupDialogTitle": "保存备份",
             "fileFilter": "数据库备份",
             "backedUp": "备份已保存。"
+        },
+        "about": {
+            "title": "关于",
+            "sourceHint": "源代码、发行版本和问题追踪都在 GitHub 上。",
+            "github": "打开 GitHub 页面"
         }
     },
     "setup": {

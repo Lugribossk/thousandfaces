@@ -360,7 +360,8 @@
             "language": "Language",
             "model-profiles": "Model profiles",
             "themes": "Themes",
-            "data": "Data"
+            "data": "Data",
+            "about": "About"
         },
         "connections": {
             "title": "Connections",
@@ -417,6 +418,11 @@
             "backupDialogTitle": "Save backup",
             "fileFilter": "Database backup",
             "backedUp": "The backup was saved."
+        },
+        "about": {
+            "title": "About",
+            "sourceHint": "The source code, the releases and the issue tracker are on GitHub.",
+            "github": "Open the GitHub page"
         }
     },
     "setup": {

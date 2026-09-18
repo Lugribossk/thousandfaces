@@ -12,6 +12,8 @@ import {titleBarHeight} from "../electron/api.ts";
 export const TitleBar: React.FunctionComponent = () => {
     const {palette} = useTheme();
     const {t} = useTranslation();
+    const version = window.appWindow.version;
+    const appName = t("app.name");
     useEffect(() => {
         window.appWindow.setTitleBarColors({color: palette.background.default, symbolColor: palette.text.primary});
     }, [palette.background.default, palette.text.primary]);
@@ -45,7 +47,7 @@ export const TitleBar: React.FunctionComponent = () => {
                 }}
             >
                 <Typography variant="caption" color="text.secondary" noWrap>
-                    {t("app.name")}
+                    {version ? `${appName} v${version}` : appName}
                 </Typography>
             </Stack>
         </Box>

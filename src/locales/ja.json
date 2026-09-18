@@ -349,7 +349,8 @@
             "language": "言語",
             "model-profiles": "モデルプロファイル",
             "themes": "テーマ",
-            "data": "データ"
+            "data": "データ",
+            "about": "このアプリについて"
         },
         "connections": {
             "title": "接続",
@@ -406,6 +407,11 @@
             "backupDialogTitle": "バックアップを保存",
             "fileFilter": "データベースのバックアップ",
             "backedUp": "バックアップを保存しました。"
+        },
+        "about": {
+            "title": "このアプリについて",
+            "sourceHint": "ソースコード、リリース、課題トラッカーは GitHub にあります。",
+            "github": "GitHub のページを開く"
         }
     },
     "setup": {
