@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+    <title>Thousand Faces</title>
+    <defs>
+        <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3b342d"/>
+            <stop offset="1" stop-color="#241f1b"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="0.5" cy="0.5" r="0.62">
+            <stop offset="0" stop-color="#d9a45b" stop-opacity="0.16"/>
+            <stop offset="1" stop-color="#d9a45b" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="card" x1="0" y1="0" x2="0.6" y2="1">
+            <stop offset="0" stop-color="#fbf6ea"/>
+            <stop offset="1" stop-color="#eadbbf"/>
+        </linearGradient>
+        <linearGradient id="maskGold" x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0" stop-color="#ad7531"/>
+            <stop offset="1" stop-color="#6f4517"/>
+        </linearGradient>
+        <filter id="cardShadow" x="-40%" y="-40%" width="180%" height="190%">
+            <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.45"/>
+        </filter>
+        <clipPath id="plateClip">
+            <rect x="64" y="64" width="896" height="896" rx="208"/>
+        </clipPath>
+        <mask id="eyes" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+            <rect x="0" y="0" width="1024" height="1024" fill="#ffffff"/>
+            <path d="M 323 486 Q 398 442 473 486 Q 398 530 323 486 Z" fill="#000000" transform="rotate(8 398 486)"/>
+            <path d="M 551 486 Q 626 442 701 486 Q 626 530 551 486 Z" fill="#000000" transform="rotate(-8 626 486)"/>
+        </mask>
+    </defs>
+
+    <g clip-path="url(#plateClip)">
+        <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#plate)"/>
+        <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#glow)"/>
+        <rect x="92" y="92" width="840" height="840" rx="186" fill="none" stroke="#d9a45b" stroke-opacity="0.22" stroke-width="3"/>
+
+        <g filter="url(#cardShadow)">
+            <rect x="216" y="98" width="592" height="829" rx="48" fill="url(#card)" stroke="#b98a4a" stroke-width="6"/>
+            <rect x="248" y="130" width="528" height="765" rx="32" fill="none" stroke="#c9a670" stroke-opacity="0.4" stroke-width="3"/>
+            <path d="M 288 166 L 310 188 L 288 210 L 266 188 Z" fill="#b98a4a"/>
+            <path d="M 736 816 L 758 838 L 736 860 L 714 838 Z" fill="#b98a4a"/>
+            <g transform="translate(512 512) scale(0.88) translate(-512 -488)">
+                <g mask="url(#eyes)">
+                    <path d="M 512 348 C 656 352 752 388 802 428 L 822 444 C 776 522 664 584 560 606 Q 512 618 464 606 C 360 584 248 522 202 444 L 222 428 C 272 388 368 352 512 348 Z"
+                          fill="url(#maskGold)" stroke="#d9a45b" stroke-width="10" stroke-opacity="0.9" stroke-linejoin="round"/>
+                    <path d="M 512 460 C 502 508 502 566 512 618 C 522 566 522 508 512 460 Z" fill="#ffffff" opacity="0.13"/>
+                    <path d="M 512 372 L 544 402 L 512 432 L 480 402 Z" fill="#f6edd9"/>
+                    <path d="M 512 389 L 526 402 L 512 415 L 498 402 Z" fill="#6f4517"/>
+                </g>
+                <path d="M 323 486 Q 398 442 473 486 Q 398 530 323 486 Z" fill="none" stroke="#d9a45b" stroke-width="8" stroke-opacity="0.7" transform="rotate(8 398 486)"/>
+                <path d="M 551 486 Q 626 442 701 486 Q 626 530 551 486 Z" fill="none" stroke="#d9a45b" stroke-width="8" stroke-opacity="0.7" transform="rotate(-8 626 486)"/>
+            </g>
+        </g>
+    </g>
+</svg>
