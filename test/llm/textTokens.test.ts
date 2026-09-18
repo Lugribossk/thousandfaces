@@ -16,6 +16,12 @@ describe("formatTokens", () => {
         expect(formatTokens(1234)).toBe("1.2k");
         expect(formatTokens(12345)).toBe("12k");
     });
+
+    it("divides multiples of 1024 by that, as context windows are quoted", () => {
+        expect(formatTokens(32768)).toBe("32k");
+        expect(formatTokens(131072)).toBe("128k");
+        expect(formatTokens(200000)).toBe("200k");
+    });
 });
 
 describe("calibrateCharsPerToken", () => {

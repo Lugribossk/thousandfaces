@@ -31,10 +31,19 @@ describe("parseSpans", () => {
         ]);
     });
 
+    it("keeps quotes inside an action as part of the action", () => {
+        expect(parseSpans('*He whispers "wait" and turns.* "Go."')).toEqual([
+            {kind: "action", text: 'He whispers "wait" and turns.'},
+            {kind: "narration", text: " "},
+            {kind: "dialog", text: '"Go."'}
+        ]);
+    });
+
     it("runs an unclosed marker to the end, as in a reply still streaming", () => {
-        expect(parseSpans('*looks up "Who')).toEqual([
-            {kind: "action", text: "looks up "},
-            {kind: "emphasis", text: '"Who'}
+        expect(parseSpans('*looks up "Who')).toEqual([{kind: "action", text: 'looks up "Who'}]);
+        expect(parseSpans('"I *told')).toEqual([
+            {kind: "dialog", text: '"I '},
+            {kind: "emphasis", text: "told"}
         ]);
     });
 

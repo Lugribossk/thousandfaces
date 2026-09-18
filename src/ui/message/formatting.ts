@@ -1,7 +1,7 @@
 /**
  * The roleplay conventions in message text: speech is quoted and actions are wrapped in asterisks, which mean emphasis
- * when they appear inside speech instead. Whole sentences in parentheses are asides out of character, like "(OOC: let's
- * skip ahead.)". Everything else is narration.
+ * when they appear inside speech instead. Quotes inside an action are part of the action. Whole sentences in
+ * parentheses are asides out of character, like "(OOC: let's skip ahead.)". Everything else is narration.
  */
 export type SpanKind = "narration" | "dialog" | "action" | "emphasis" | "aside";
 
@@ -73,7 +73,7 @@ export const parseSpans = (text: string): Span[] => {
             flush(i);
             inAsterisks = !inAsterisks;
             start = i + 1;
-        } else if (char === '"' || char === "“" || char === "”") {
+        } else if ((char === '"' || char === "“" || char === "”") && (inDialog || !inAsterisks)) {
             // Opening quotes belong to the speech, closing quotes too, so the boundary moves around them.
             if (inDialog) {
                 flush(i + 1);

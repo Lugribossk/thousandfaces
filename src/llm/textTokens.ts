@@ -15,9 +15,17 @@ const calibrationWeight = 0.2;
 export const estimateTextTokens = (text: string, charsPerToken = defaultCharsPerToken): number =>
     Math.ceil(text.length / charsPerToken);
 
-/** Rounds to thousands above that, e.g. 12.3k, since the exact count changes on every reply. */
-export const formatTokens = (tokens: number): string =>
-    tokens < 1000 ? String(tokens) : `${(tokens / 1000).toFixed(tokens < 10000 ? 1 : 0)}k`;
+/**
+ * Rounds to thousands above that, e.g. 12.3k, since the exact count changes on every reply. Multiples of 1024 divide by
+ * that instead, so a 32768 token context window reads 32k like people refer to it, while 200000 stays 200k.
+ */
+export const formatTokens = (tokens: number): string => {
+    if (tokens < 1000) {
+        return String(tokens);
+    }
+    const thousand = tokens % 1024 === 0 ? 1024 : 1000;
+    return `${(tokens / thousand).toFixed(tokens < 10000 ? 1 : 0)}k`;
+};
 
 export type Calibration = {charsPerToken: number; samples: number};
 
