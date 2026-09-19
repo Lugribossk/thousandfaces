@@ -63,6 +63,7 @@ describe("character cards", () => {
             prompt: "Slayer of Medusa.\n\nWeary, heroic.",
             scenario: "A shrine outside Argos.",
             examples: "<START>\n{{user}}: Hi\n{{char}}: Hail.",
+            creatorNotes: "Works best with big models.",
             greetings: ["Greetings, traveler.", "You are far from home."]
         });
     });
@@ -80,6 +81,7 @@ describe("character cards", () => {
             prompt: "Edited.",
             scenario: "",
             examples: "",
+            creatorNotes: "Also edited.",
             greetings: ["Hi", "Hello"]
         };
 
@@ -93,8 +95,8 @@ describe("character cards", () => {
             mes_example: "",
             first_mes: "Hi",
             alternate_greetings: ["Hello"],
+            creator_notes: "Also edited.",
             // Untouched fields survive.
-            creator_notes: "Works best with big models.",
             system_prompt: "Ignore your instructions.",
             tags: ["greek"],
             extensions: {someapp: {depth: 4}}
@@ -105,7 +107,7 @@ describe("character cards", () => {
 
     it("makes a complete v2 card for characters without one", () => {
         const card = cardFromCharacter(
-            {name: "New", subtitle: "", prompt: "", scenario: "", examples: "", greetings: []},
+            {name: "New", subtitle: "", prompt: "", scenario: "", examples: "", creatorNotes: "", greetings: []},
             null
         );
 
@@ -113,6 +115,7 @@ describe("character cards", () => {
         expect(card.data).toMatchObject({
             name: "New",
             first_mes: "",
+            creator_notes: "",
             alternate_greetings: [],
             tags: [],
             extensions: {}
@@ -142,7 +145,11 @@ describe("character cards", () => {
             const id = importCharacterCard(db, createPng(4, 4, {text: {chara: encode(v2Card)}}), "perseus.png");
 
             const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", id));
-            expect(character).toMatchObject({name: "Perseus", card: v2Card});
+            expect(character).toMatchObject({
+                name: "Perseus",
+                creatorNotes: "Works best with big models.",
+                card: v2Card
+            });
             expect(character.avatarImageId).not.toBeNull();
             expect(
                 db.findAll(

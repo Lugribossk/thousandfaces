@@ -82,7 +82,7 @@
         "fields": {
             "name": "이름",
             "subtitle": "부제",
-            "subtitleHelp": "이름 아래에 표시되는 한 줄 소개나 시나리오 이름. 나만 볼 수 있고 모델은 보지 못합니다.",
+            "subtitleHelp": "이름 아래에 표시되는 한 줄 소개나 시나리오 이름. 모델에는 전달되지 않습니다.",
             "prompt": "프롬프트",
             "promptHelp": "캐릭터를 설명합니다. {{char}}와 {{user}}는 이름을 나타냅니다.",
             "scenario": "시나리오",
@@ -92,7 +92,9 @@
             "greetings": "인사말",
             "greeting_other": "인사말",
             "greetingsHelp": "대화를 시작할 때 하나가 선택됩니다. 없으면 사용자가 먼저 말합니다. 가져온 인사말에 그림이 있으면 함께 표시됩니다.",
-            "images": "추가 이미지"
+            "images": "추가 이미지",
+            "creatorNotes": "제작자 메모",
+            "creatorNotesHelp": "모델에는 전달되지 않습니다."
         },
         "newTitle": "새 캐릭터",
         "editTitle": "캐릭터 편집",

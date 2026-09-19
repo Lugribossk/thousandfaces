@@ -33,6 +33,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("prompt", "text", col => col.notNull())
             .addColumn("scenario", "text", col => col.notNull().defaultTo(""))
             .addColumn("examples", "text", col => col.notNull().defaultTo(""))
+            .addColumn("creator_notes", "text", col => col.notNull().defaultTo(""))
             .addColumn("card", "text")
             .addColumn("avatar_image_id", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
@@ -376,13 +377,15 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
 
         // Profiles for common model families with the sampling settings their vendors recommend, plus a min_p floor for
         // Gemma that cuts the improbable tail top_p and top_k let through at temperature 1. The prompts are the same
-        // for all of them to begin with; they are profile settings since what keeps a model in the story differs.
+        // for all of them to begin with; they are profile settings since what keeps a model in the story differs. Kimi's
+        // newer models fix their sampling parameters and reject a temperature, so that profile only carries the prompts.
         // The Default profile matches anything with its single-character pattern, so it only applies when no longer,
         // more specific pattern does, and it gives unmatched models the standard prompts instead of empty fields.
         await sql`insert into model_profile (name, pattern, roleplay_prompt, immersion_prompt, temperature, sampling_params) values
             ('Gemma 4', 'gemma-4*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.0, '{"top_k": 64, "top_p": 0.95, "min_p": 0.03}'),
             ('Qwen 3', '*qwen3*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 0.6, '{"top_k": 20, "top_p": 0.95, "min_p": 0}'),
             ('DeepSeek', 'deepseek*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.3, null),
+            ('Kimi', '*kimi*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, null, null),
             ('GLM', '*glm*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.0, '{"top_p": 0.95}'),
             ('Default', '*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, null, null)`.execute(tx);
 

@@ -82,7 +82,7 @@
         "fields": {
             "name": "名称",
             "subtitle": "副标题",
-            "subtitleHelp": "显示在名称下方的一句标语或场景名。只有你能看到，模型看不到。",
+            "subtitleHelp": "显示在名称下方的一句标语或场景名。不会发送给模型。",
             "prompt": "提示词",
             "promptHelp": "描述这个角色。{{char}} 和 {{user}} 代表名字。",
             "scenario": "场景",
@@ -92,7 +92,9 @@
             "greetings": "开场白",
             "greeting_other": "开场白",
             "greetingsHelp": "每段对话开始时，会从中挑选一条作为开场白。如果没有，则由用户先说话。导入的开场白如果带有图片，会随之一同显示。",
-            "images": "附加图片"
+            "images": "附加图片",
+            "creatorNotes": "创作者备注",
+            "creatorNotesHelp": "不会发送给模型。"
         },
         "newTitle": "新建角色",
         "editTitle": "编辑角色",

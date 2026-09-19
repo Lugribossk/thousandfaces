@@ -20,6 +20,7 @@ type CharacterFields = {
     prompt: string;
     scenario: string;
     examples: string;
+    creatorNotes: string;
     greetings: string[];
 };
 
@@ -89,6 +90,7 @@ export const characterFromCard = ({data}: CharacterCard): CharacterFields => {
             .join("\n\n"),
         scenario: text("scenario"),
         examples: text("mes_example"),
+        creatorNotes: text("creator_notes"),
         greetings: [text("first_mes"), ...alternates.filter(item => typeof item === "string")].filter(
             greeting => greeting.trim() !== ""
         )
@@ -107,7 +109,6 @@ export const cardFromCharacter = (fields: CharacterFields, card: Record<string, 
         ...base,
         data: {
             // Required by the v2 spec, filled in when the card did not have them.
-            creator_notes: "",
             system_prompt: "",
             post_history_instructions: "",
             tags: [],
@@ -120,6 +121,7 @@ export const cardFromCharacter = (fields: CharacterFields, card: Record<string, 
             personality: "",
             scenario: fields.scenario,
             mes_example: fields.examples,
+            creator_notes: fields.creatorNotes,
             first_mes: fields.greetings[0] ?? "",
             alternate_greetings: fields.greetings.slice(1)
         }

@@ -22,6 +22,11 @@ export type Character = {
      */
     card: ColumnType<Record<string, unknown> | null, string | null, string | null>;
     createdAt: Generated<string>;
+    /**
+     * What the creator of a character card wrote about it, from the card's creator_notes, e.g. which model it suits.
+     * Only for the user, never sent to the model.
+     */
+    creatorNotes: Generated<string>;
     /** Example dialogue showing how the character speaks, in the character card's <START> delimited format. */
     examples: Generated<string>;
     id: Generated<string>;

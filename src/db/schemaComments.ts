@@ -12,6 +12,8 @@ const comments: Record<string, string> = {
         "The situation the conversation starts in. Kept apart from the prompt since it is the part to vary per conversation.",
     "character.examples":
         "Example dialogue showing how the character speaks, in the character card's <START> delimited format.",
+    "character.creatorNotes":
+        "What the creator of a character card wrote about it, from the card's creator_notes, e.g. which model it suits. Only for the user, never sent to the model.",
     "character.card":
         "The character card this was imported from, verbatim, so fields the app does not use survive a later export. Null for characters made in the app.",
     characterImage:

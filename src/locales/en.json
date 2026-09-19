@@ -83,7 +83,7 @@
         "fields": {
             "name": "Name",
             "subtitle": "Subtitle",
-            "subtitleHelp": "A tagline or scenario name shown under the name. Only for you, the model never sees it.",
+            "subtitleHelp": "A tagline or scenario name shown under the name. Not sent to the model.",
             "prompt": "Prompt",
             "promptHelp": "Describes the character. {{char}} and {{user}} stand for the names.",
             "scenario": "Scenario",
@@ -94,7 +94,9 @@
             "greeting_one": "Greeting",
             "greeting_other": "Greetings",
             "greetingsHelp": "One is picked to open each conversation. Without any, the user speaks first. A picture that came with an imported greeting is shown along with it.",
-            "images": "Additional images"
+            "images": "Additional images",
+            "creatorNotes": "Creator's notes",
+            "creatorNotesHelp": "Not sent to the model."
         },
         "newTitle": "New character",
         "editTitle": "Edit character",

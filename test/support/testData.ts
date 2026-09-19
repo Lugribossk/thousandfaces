@@ -83,6 +83,7 @@ export const testData = (db: Database): void => {
                 prompt: "{{char}} is the slayer of Medusa, speaking in a heroic but weary tone.",
                 scenario: "{{user}} meets {{char}} at a roadside shrine outside Argos.",
                 examples: "<START>\n{{user}}: Who are you?\n{{char}}: A man who has looked at death through a mirror.",
+                creatorNotes: "Works best with a model that keeps a solemn tone.",
                 avatarImageId: perseusImageId
             },
             // Kysely inserts null for columns a row leaves out in a multi-row insert, so every column is spelled out.
@@ -93,6 +94,7 @@ export const testData = (db: Database): void => {
                 prompt: "You are Theseus.",
                 scenario: "",
                 examples: "",
+                creatorNotes: "",
                 avatarImageId: null
             },
             {
@@ -102,6 +104,7 @@ export const testData = (db: Database): void => {
                 prompt: "You are Ariadne.",
                 scenario: "",
                 examples: "",
+                creatorNotes: "",
                 avatarImageId: null
             }
         ])

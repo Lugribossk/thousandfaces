@@ -84,7 +84,7 @@
         "fields": {
             "name": "Nom",
             "subtitle": "Sous-titre",
-            "subtitleHelp": "Un slogan ou un nom de scénario affiché sous le nom. Visible seulement par toi, le modèle ne le voit jamais.",
+            "subtitleHelp": "Un slogan ou un nom de scénario affiché sous le nom. N'est pas envoyé au modèle.",
             "prompt": "Prompt",
             "promptHelp": "Décrit le personnage. {{char}} et {{user}} représentent les noms.",
             "scenario": "Scénario",
@@ -96,7 +96,9 @@
             "greeting_many": "Salutations",
             "greeting_other": "Salutations",
             "greetingsHelp": "Une est choisie pour ouvrir chaque conversation. Sans aucune, c'est toi qui parles en premier. Une image fournie avec une salutation importée est affichée avec elle.",
-            "images": "Images supplémentaires"
+            "images": "Images supplémentaires",
+            "creatorNotes": "Notes du créateur",
+            "creatorNotesHelp": "N'est pas envoyé au modèle."
         },
         "newTitle": "Nouveau personnage",
         "editTitle": "Modifier le personnage",

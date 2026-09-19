@@ -36,7 +36,7 @@ import {CharacterPortrait} from "../CharacterPortrait.tsx";
  * The parts of the form in page order, listed in the sidebar to jump between and named by the matching field label.
  * Images only exist for saved characters.
  */
-const sectionIds = ["name", "prompt", "scenario", "examples", "greetings", "images"] as const;
+const sectionIds = ["name", "prompt", "scenario", "examples", "greetings", "images", "creatorNotes"] as const;
 const sectionIdsWithoutImages = sectionIds.filter(id => id !== "images");
 type SectionId = (typeof sectionIds)[number];
 
@@ -172,12 +172,21 @@ export const CharacterEditPage: React.FunctionComponent = () => {
             prompt: character?.prompt ?? "",
             scenario: character?.scenario ?? "",
             examples: character?.examples ?? "",
+            creatorNotes: character?.creatorNotes ?? "",
             greetings: originalGreetings.length > 0 ? originalGreetings : plainGreetings([""]),
             avatarImageId: originalImageId
         },
         validate: {name: value => !value.trim() && t("common.nameRequired")},
-        onSubmit: ({name, subtitle, prompt, scenario, examples, greetings, avatarImageId}) => {
-            const values = {name: name.trim(), subtitle: subtitle.trim(), prompt, scenario, examples, avatarImageId};
+        onSubmit: ({name, subtitle, prompt, scenario, examples, creatorNotes, greetings, avatarImageId}) => {
+            const values = {
+                name: name.trim(),
+                subtitle: subtitle.trim(),
+                prompt,
+                scenario,
+                examples,
+                creatorNotes,
+                avatarImageId
+            };
             const kept = greetings
                 .map(greeting => ({...greeting, content: greeting.content.trim()}))
                 .filter(greeting => greeting.content !== "");
@@ -442,6 +451,17 @@ export const CharacterEditPage: React.FunctionComponent = () => {
                         </Button>
                     </Section>
                     {character && <CharacterImages characterId={character.id} />}
+                    <Section id="creatorNotes">
+                        <TextField
+                            label={t("character.fields.creatorNotes")}
+                            helperText={t("character.fields.creatorNotesHelp")}
+                            multiline
+                            minRows={2}
+                            fullWidth
+                            testId="character-creator-notes"
+                            {...form.field("creatorNotes")}
+                        />
+                    </Section>
                     {form.submitError && <Alert severity="error">{form.submitError.message}</Alert>}
                 </ScrollArea>
             </FileDropArea>

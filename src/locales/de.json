@@ -83,7 +83,7 @@
         "fields": {
             "name": "Name",
             "subtitle": "Untertitel",
-            "subtitleHelp": "Ein Slogan oder Szenarioname unter dem Namen. Nur für dich, das Modell sieht ihn nie.",
+            "subtitleHelp": "Ein Slogan oder Szenarioname unter dem Namen. Wird nicht an das Modell gesendet.",
             "prompt": "Prompt",
             "promptHelp": "Beschreibt die Figur. {{char}} und {{user}} stehen für die Namen.",
             "scenario": "Szenario",
@@ -94,7 +94,9 @@
             "greeting_one": "Begrüßung",
             "greeting_other": "Begrüßungen",
             "greetingsHelp": "Eine wird zum Beginn jedes Gesprächs ausgewählt. Ohne eine sprichst du zuerst. Ein Bild, das mit einer importierten Begrüßung kam, wird mit ihr angezeigt.",
-            "images": "Zusätzliche Bilder"
+            "images": "Zusätzliche Bilder",
+            "creatorNotes": "Notizen des Erstellers",
+            "creatorNotesHelp": "Wird nicht an das Modell gesendet."
         },
         "newTitle": "Neue Figur",
         "editTitle": "Figur bearbeiten",

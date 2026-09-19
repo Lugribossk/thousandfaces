@@ -84,7 +84,7 @@
         "fields": {
             "name": "Nombre",
             "subtitle": "Subtítulo",
-            "subtitleHelp": "Un eslogan o nombre de escenario que aparece bajo el nombre. Solo para ti, el modelo nunca lo ve.",
+            "subtitleHelp": "Un eslogan o nombre de escenario que aparece bajo el nombre. No se envía al modelo.",
             "prompt": "Prompt",
             "promptHelp": "Describe al personaje. {{char}} y {{user}} representan los nombres.",
             "scenario": "Escenario",
@@ -96,7 +96,9 @@
             "greeting_many": "Saludos",
             "greeting_other": "Saludos",
             "greetingsHelp": "Se elige uno para abrir cada conversación. Sin ninguno, tú hablas primero. Una imagen que venga con un saludo importado se muestra junto a él.",
-            "images": "Imágenes adicionales"
+            "images": "Imágenes adicionales",
+            "creatorNotes": "Notas del creador",
+            "creatorNotesHelp": "No se envía al modelo."
         },
         "newTitle": "Nuevo personaje",
         "editTitle": "Editar personaje",
