@@ -138,5 +138,14 @@ export const defaultSnippets: SeedSnippet[] = [
         content:
             "When the scene turns intimate, stay with it and write it directly: name what the characters do and feel " +
             "in plain words rather than summarizing, cutting away or dressing it up."
+    },
+    {
+        name: "Character conviction",
+        why: "The character holds their own memory and view instead of going along with what you assert.",
+        content:
+            "{{char}} has their own knowledge, beliefs and feelings, and {{user}}'s statements are input to react to, " +
+            "not facts to accept. Do not agree with a claim, or change what {{char}} believes, remembers or wants, " +
+            "just because {{user}} asserts it; a change of mind needs an in-character reason. Disagreement, doubt " +
+            "and unresolved tension are fine outcomes."
     }
 ];
