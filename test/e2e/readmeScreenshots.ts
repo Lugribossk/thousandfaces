@@ -21,6 +21,8 @@ type Shot = {
     prepare?: (page: Page) => Promise<void>;
     /** The test id to wait for before the screenshot. */
     waitFor: string;
+    /** The test id of the scroll area to scroll all the way down, for what is worth showing below the fold. */
+    scrollToBottom?: string;
 };
 
 const shots: Shot[] = [
@@ -44,7 +46,8 @@ const shots: Shot[] = [
             // Mui returns the focus to the select, whose highlight would otherwise stay in the picture.
             await page.getByTestId("serve-command").click();
         },
-        waitFor: "serve-command"
+        waitFor: "serve-command",
+        scrollToBottom: "setup-content"
     }
 ];
 
@@ -58,6 +61,10 @@ for (const shot of shots) {
     await page.getByTestId(shot.waitFor).waitFor();
     // The serif themes' fonts are bundled but still load asynchronously.
     await page.evaluate(() => document.fonts.ready);
+    if (shot.scrollToBottom) {
+        // After the fonts, since their metrics decide how tall the content ends up.
+        await page.getByTestId(shot.scrollToBottom).evaluate(area => area.scrollTo({top: area.scrollHeight}));
+    }
     const file = path.join(outputDir, shot.file);
     // JPEG keeps the portraits from making the files several times larger, at a quality where the text stays crisp.
     await page.screenshot({path: file, type: "jpeg", quality: 90, animations: "disabled"});

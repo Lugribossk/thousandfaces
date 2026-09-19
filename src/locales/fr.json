@@ -459,6 +459,7 @@
         "connectTitle": "Connecter un modèle",
         "intro": "Dans {{appName}}, tu discutes avec des personnages écrits par un modèle d'IA. L'application n'est pas livrée avec son propre modèle. Elle peut en utiliser un qui tourne sur ton ordinateur, ou un service en ligne pour lequel tu as une clé d'API.",
         "pickOne": "Choisis-en un ci-dessous pour commencer. Tu pourras ajouter d'autres connexions plus tard dans les réglages.",
+        "skip": "Passer pour l'instant",
         "addAnother": "Choisis où le modèle s'exécute. La nouvelle connexion est ajoutée à côté des existantes.",
         "groups": {
             "local": "Exécuter un modèle sur cette machine",

@@ -448,6 +448,7 @@
         "connectTitle": "Connect to a model",
         "intro": "In {{appName}} you chat with characters that are written by an AI model. The app does not come with a model of its own. It can use one that runs on your computer, or an online service you have an API key for.",
         "pickOne": "Pick one below to get started. You can add more connections later in the settings.",
+        "skip": "Skip for now",
         "addAnother": "Pick where the model runs. The new connection is added next to the existing ones.",
         "groups": {
             "local": "Run a model on this machine",

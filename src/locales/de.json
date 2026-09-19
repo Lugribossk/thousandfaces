@@ -448,6 +448,7 @@
         "connectTitle": "Ein Modell verbinden",
         "intro": "In {{appName}} unterhältst du dich mit Figuren, die von einem KI-Modell geschrieben werden. Die App bringt kein eigenes Modell mit. Sie kann eines verwenden, das auf deinem Computer läuft, oder einen Onlinedienst, für den du einen API-Schlüssel hast.",
         "pickOne": "Wähle unten eines aus, um zu beginnen. Weitere Verbindungen kannst du später in den Einstellungen hinzufügen.",
+        "skip": "Erst mal überspringen",
         "addAnother": "Wähle, wo das Modell läuft. Die neue Verbindung wird neben den vorhandenen hinzugefügt.",
         "groups": {
             "local": "Ein Modell auf diesem Rechner ausführen",
