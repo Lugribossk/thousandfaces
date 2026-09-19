@@ -341,6 +341,11 @@ export type Setting = {
      */
     language: Generated<string>;
     /**
+     * How much of what the app logs goes into the log file: 'off', 'error', 'warning', 'info', 'debug' or 'trace'.
+     * Applied when the app starts and when the setting changes.
+     */
+    logLevel: Generated<"off" | "error" | "warning" | "info" | "debug" | "trace">;
+    /**
      * The UI theme in use. Null on a fresh database until the first start picks one for the system's light or dark
      * preference; null otherwise falls back to the oldest theme.
      */

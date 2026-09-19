@@ -403,12 +403,24 @@
         },
         "data": {
             "title": "데이터",
-            "backupTitle": "백업",
-            "backupHint": "캐릭터, 대화, 이미지 등 앱의 모든 내용을 하나의 파일로 저장합니다. 복원하려면 앱을 종료하고 데이터 폴더의 db.sqlite를 이 복사본으로 바꾸세요.",
-            "backup": "백업",
+            "databaseTitle": "데이터베이스",
+            "databaseHint": "앱은 캐릭터, 대화, 이미지를 포함한 모든 데이터를 하나의 SQLite 데이터베이스 파일로 저장합니다.",
+            "openFolder": "데이터 폴더 열기",
+            "backupHint": "이 파일의 복사본을 저장하면 모든 데이터를 백업할 수 있습니다. 복원하려면 앱을 종료하고 데이터 폴더의 db.sqlite를 이 복사본으로 바꾸세요.",
+            "backup": "데이터 백업",
             "backupDialogTitle": "백업 저장",
             "fileFilter": "데이터베이스 백업",
-            "backedUp": "백업을 저장했습니다."
+            "backedUp": "백업을 저장했습니다.",
+            "logLevelTitle": "진단",
+            "logLevelHint": "앱은 진단 정보를 수집하고 일부를 로그 파일에 저장할 수 있습니다. 어디에도 전송되지 않습니다. 기록되는 내용을 늘리고 로그 파일을 확인하면 오류 진단에 도움이 됩니다.",
+            "logLevel": "로그 수준",
+            "logLevelOff": "끔",
+            "logLevelWarning": "경고 및 오류 (개인 데이터 없음)",
+            "logLevelInfo": "정보",
+            "logLevelDebug": "디버그 (데이터베이스 쿼리)",
+            "logLevelTrace": "추적 (전체 프롬프트 내용 및 데이터베이스 쿼리)",
+            "privacyTitle": "개인정보",
+            "privacyHint": "앱은 어떤 제품 분석 데이터도 수집하지 않습니다. 로컬 모델을 사용하면 어떤 데이터도 컴퓨터를 떠나지 않습니다. 호스팅 모델을 사용하면 앱은 해당 제공자와만 통신합니다."
         },
         "about": {
             "title": "정보",

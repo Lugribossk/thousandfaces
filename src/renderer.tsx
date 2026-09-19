@@ -25,7 +25,7 @@ import {builtinThemes} from "./ui/theme/themeDefinition.ts";
 import "@fontsource-variable/literata/wght-italic.css";
 import "@fontsource-variable/lora/wght-italic.css";
 
-configureLogging();
+configureLogging("warning");
 const log = getLogger("ui");
 
 const root = createRoot(document.getElementById("root")!);
@@ -33,6 +33,7 @@ const root = createRoot(document.getElementById("root")!);
 try {
     const db = createDatabase(unwrapSqlite(window.sqlite)).withProfiling();
     await migrateDatabase(db);
+    configureLogging(db.findUnique(db.query.selectFrom("setting").select("logLevel")).logLevel);
 
     const activeModel = new ActiveModelStore(db);
     const llm = new Llm(db, activeModel);

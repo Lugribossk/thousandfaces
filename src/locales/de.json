@@ -414,12 +414,24 @@
         },
         "data": {
             "title": "Daten",
-            "backupTitle": "Sicherung",
-            "backupHint": "Speichert eine Kopie von allem in der App, einschließlich Figuren, Gesprächen und Bildern, als eine Datei. Um eine Sicherung wiederherzustellen, schließe die App und ersetze db.sqlite in ihrem Datenordner durch die Kopie.",
-            "backup": "Sichern",
+            "databaseTitle": "Datenbank",
+            "databaseHint": "Die App speichert alle Daten, einschließlich Figuren, Gesprächen und Bildern, als eine SQLite-Datenbankdatei.",
+            "openFolder": "Datenordner öffnen",
+            "backupHint": "Du kannst eine Kopie dieser Datei speichern, um alle deine Daten zu sichern. Um eine Sicherung wiederherzustellen, schließe die App und ersetze db.sqlite in ihrem Datenordner durch die Kopie.",
+            "backup": "Daten sichern",
             "backupDialogTitle": "Sicherung speichern",
             "fileFilter": "Datenbanksicherung",
-            "backedUp": "Die Sicherung wurde gespeichert."
+            "backedUp": "Die Sicherung wurde gespeichert.",
+            "logLevelTitle": "Diagnose",
+            "logLevelHint": "Die App sammelt Diagnoseinformationen und kann einen Teil davon in einer Protokolldatei speichern. Sie werden nirgendwohin übertragen. Mehr Protokollierung und ein Blick in die Protokolldatei können helfen, Fehler zu finden.",
+            "logLevel": "Protokollierungsstufe",
+            "logLevelOff": "Aus",
+            "logLevelWarning": "Warnungen und Fehler (keine persönlichen Daten)",
+            "logLevelInfo": "Info",
+            "logLevelDebug": "Debug (Datenbankabfragen)",
+            "logLevelTrace": "Trace (vollständige Prompt-Inhalte und Datenbankabfragen)",
+            "privacyTitle": "Datenschutz",
+            "privacyHint": "Die App erhebt keinerlei Produktanalysen. Bei einem lokalen Modell verlassen keine Daten deinen Computer. Bei einem gehosteten Modell kommuniziert die App nur mit diesem Anbieter."
         },
         "about": {
             "title": "Über",

@@ -3,6 +3,8 @@ import {CompiledQuery, type Kysely, sql} from "kysely";
 import {defaultImmersionPrompt, defaultRoleplayPrompt, defaultSnippets} from "../prompt/promptTextDefaults.ts";
 import {builtinThemes} from "../ui/theme/themeDefinition.ts";
 
+const isProduction = process.env.NODE_ENV === "production";
+
 export const up = async (db: Kysely<unknown>): Promise<void> => {
     await db.executeQuery(CompiledQuery.raw("PRAGMA page_size = 8192"));
     await db.executeQuery(CompiledQuery.raw("PRAGMA journal_mode = WAL"));
@@ -247,6 +249,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("active_connection_id", "text")
             .addColumn("theme_id", "text")
             .addColumn("language", "text", col => col.notNull().defaultTo("en"))
+            .addColumn("log_level", "text", col => col.notNull().defaultTo("warning"))
             .addForeignKeyConstraint("setting_connection_fk", ["active_connection_id"], "connection", ["id"], fk =>
                 fk.onDelete("set null")
             )
@@ -371,7 +374,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         }
         // No connection yet, the app asks the user to set one up first, and no theme until the first start picks one to
         // match the system's light or dark preference, see renderer.tsx.
-        await sql`insert into setting (id) values (1)`.execute(tx);
+        await sql`insert into setting (id, log_level) values (1, ${isProduction ? "warning" : "info"})`.execute(tx);
         // The one persona every database starts with. Renaming it is how most people give the user their own name.
         await sql`insert into persona (name) values ('User')`.execute(tx);
 

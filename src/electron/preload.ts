@@ -28,7 +28,8 @@ const files: FileApi = {
     openFile: options => ipcRenderer.invoke(FILE_CHANNELS.open, options),
     openFiles: options => ipcRenderer.invoke(FILE_CHANNELS.openMany, options),
     saveFile: options => ipcRenderer.invoke(FILE_CHANNELS.save, options),
-    pickSavePath: options => ipcRenderer.invoke(FILE_CHANNELS.pickSavePath, options)
+    pickSavePath: options => ipcRenderer.invoke(FILE_CHANNELS.pickSavePath, options),
+    openDataFolder: () => ipcRenderer.invoke(FILE_CHANNELS.openDataFolder)
 };
 contextBridge.exposeInMainWorld("files", files);
 

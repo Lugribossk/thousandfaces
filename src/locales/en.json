@@ -414,12 +414,24 @@
         },
         "data": {
             "title": "Data",
-            "backupTitle": "Backup",
-            "backupHint": "Saves a copy of everything in the app, including characters, conversations and images, as one file. To restore a backup, close the app and replace db.sqlite in its data folder with the copy.",
-            "backup": "Back up",
+            "databaseTitle": "Database",
+            "databaseHint": "The app saves all data, including characters, conversations and images, as one SQLite database file. ",
+            "openFolder": "Open data folder",
+            "backupHint": "You can save a copy of this file to back up all your data. To restore a backup, close the app and replace db.sqlite in its data folder with the copy.",
+            "backup": "Back up data",
             "backupDialogTitle": "Save backup",
             "fileFilter": "Database backup",
-            "backedUp": "The backup was saved."
+            "backedUp": "The backup was saved.",
+            "logLevelTitle": "Diagnostics",
+            "logLevelHint": "The app collects diagnostic information and can save some of it to a log file. It is never transmitted anywhere. Increasing what gets logged and inspecting the log file can help with diagnosing errors.",
+            "logLevel": "Log level",
+            "logLevelOff": "Off",
+            "logLevelWarning": "Warnings and errors (no personal data)",
+            "logLevelInfo": "Info",
+            "logLevelDebug": "Debug (database queries)",
+            "logLevelTrace": "Trace (full prompt contents and database queries)",
+            "privacyTitle": "Privacy",
+            "privacyHint": "The app does not collect any product analytics of any kind. When using a local model no data leaves your computer. When using a hosted model, the app only communicates with that provider."
         },
         "about": {
             "title": "About",

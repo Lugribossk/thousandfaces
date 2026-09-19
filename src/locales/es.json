@@ -425,12 +425,24 @@
         },
         "data": {
             "title": "Datos",
-            "backupTitle": "Copia de seguridad",
-            "backupHint": "Guarda una copia de todo lo que hay en la aplicación, incluidos personajes, conversaciones e imágenes, en un solo archivo. Para restaurar una copia, cierra la aplicación y reemplaza db.sqlite en su carpeta de datos por la copia.",
-            "backup": "Hacer copia de seguridad",
+            "databaseTitle": "Base de datos",
+            "databaseHint": "La aplicación guarda todos los datos, incluidos personajes, conversaciones e imágenes, en un único archivo de base de datos SQLite.",
+            "openFolder": "Abrir carpeta de datos",
+            "backupHint": "Puedes guardar una copia de este archivo para hacer una copia de seguridad de todos tus datos. Para restaurar una copia, cierra la aplicación y reemplaza db.sqlite en su carpeta de datos por la copia.",
+            "backup": "Hacer copia de seguridad de los datos",
             "backupDialogTitle": "Guardar copia de seguridad",
             "fileFilter": "Copia de seguridad de la base de datos",
-            "backedUp": "La copia de seguridad se ha guardado."
+            "backedUp": "La copia de seguridad se ha guardado.",
+            "logLevelTitle": "Diagnóstico",
+            "logLevelHint": "La aplicación recopila información de diagnóstico y puede guardar parte de ella en un archivo de registro. Nunca se envía a ningún lugar. Aumentar lo que se registra y revisar el archivo de registro puede ayudar a diagnosticar errores.",
+            "logLevel": "Nivel de registro",
+            "logLevelOff": "Desactivado",
+            "logLevelWarning": "Advertencias y errores (sin datos personales)",
+            "logLevelInfo": "Info",
+            "logLevelDebug": "Debug (consultas a la base de datos)",
+            "logLevelTrace": "Traza (contenido completo de los prompts y consultas a la base de datos)",
+            "privacyTitle": "Privacidad",
+            "privacyHint": "La aplicación no recopila ningún tipo de analítica de producto. Al usar un modelo local, ningún dato sale de tu ordenador. Al usar un modelo alojado, la aplicación solo se comunica con ese proveedor."
         },
         "about": {
             "title": "Acerca de",

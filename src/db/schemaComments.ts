@@ -96,6 +96,8 @@ const comments: Record<string, string> = {
         "The UI theme in use. Null on a fresh database until the first start picks one for the system's light or dark preference; null otherwise falls back to the oldest theme.",
     "setting.language":
         "The UI language as the code of a file in src/locales, e.g. 'en'. The first start replaces the default with the system language if it is supported.",
+    "setting.logLevel":
+        "How much of what the app logs goes into the log file: 'off', 'error', 'warning', 'info', 'debug' or 'trace'. Applied when the app starts and when the setting changes.",
     theme: "A UI theme: the colors and font as a JSON definition, see themeDefinition.ts. JSON rather than columns since the shape follows Mui's palette and is only ever read whole; the app ships four and more are imported from JSON files.",
     "theme.builtin": "Whether the theme came with the app, which cannot be deleted or replaced by an import.",
     "message.parentId":

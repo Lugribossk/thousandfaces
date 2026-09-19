@@ -47,13 +47,16 @@ export type FileApi = {
     saveFile: (options: SaveFileOptions) => Promise<boolean>;
     /** Asks where to save and resolves with the path, or undefined when cancelled. A file already there is removed, as the dialog has asked about overwriting it. */
     pickSavePath: (options: PickSavePathOptions) => Promise<string | undefined>;
+    /** Opens the app's data folder in the system's file manager. */
+    openDataFolder: () => Promise<void>;
 };
 
 export const FILE_CHANNELS = {
     open: "files:open",
     openMany: "files:openMany",
     save: "files:save",
-    pickSavePath: "files:pickSavePath"
+    pickSavePath: "files:pickSavePath",
+    openDataFolder: "files:openDataFolder"
 };
 
 // The window's own title bar is hidden and the renderer draws one, see TitleBar.tsx. Windows still paints the minimize,

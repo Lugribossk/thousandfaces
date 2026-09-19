@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import {BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent} from "electron";
+import {BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent, shell} from "electron";
 
 import {
     FILE_CHANNELS,
@@ -34,7 +34,7 @@ const pickSavePath = async (event: IpcMainInvokeEvent, options: PickSavePathOpti
     return result.canceled || !result.filePath ? undefined : result.filePath;
 };
 
-export const registerFileHandlers = () => {
+export const registerFileHandlers = (dataDir: string) => {
     ipcMain.handle(FILE_CHANNELS.open, async (event, options: OpenFileOptions): Promise<PickedFile | undefined> => {
         const [file] = await pickFiles(event, options, false);
         return file;
@@ -60,4 +60,11 @@ export const registerFileHandlers = () => {
             return filePath;
         }
     );
+    ipcMain.handle(FILE_CHANNELS.openDataFolder, async (): Promise<void> => {
+        // openPath resolves with a message when the file manager cannot be opened, and with "" on success.
+        const failure = await shell.openPath(dataDir);
+        if (failure) {
+            throw new Error(failure);
+        }
+    });
 };

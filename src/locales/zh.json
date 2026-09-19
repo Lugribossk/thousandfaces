@@ -403,12 +403,24 @@
         },
         "data": {
             "title": "数据",
-            "backupTitle": "备份",
-            "backupHint": "将应用中的所有内容（包括角色、对话和图片）保存为一个文件。要恢复备份，请关闭应用，然后用该副本替换数据文件夹中的 db.sqlite。",
-            "backup": "备份",
+            "databaseTitle": "数据库",
+            "databaseHint": "应用将所有数据（包括角色、对话和图片）保存为一个 SQLite 数据库文件。",
+            "openFolder": "打开数据文件夹",
+            "backupHint": "你可以保存此文件的副本以备份所有数据。要恢复备份，请关闭应用，然后用该副本替换数据文件夹中的 db.sqlite。",
+            "backup": "备份数据",
             "backupDialogTitle": "保存备份",
             "fileFilter": "数据库备份",
-            "backedUp": "备份已保存。"
+            "backedUp": "备份已保存。",
+            "logLevelTitle": "诊断",
+            "logLevelHint": "应用会收集诊断信息，并可将其中一部分保存到日志文件。这些信息绝不会发送到任何地方。增加记录的内容并查看日志文件有助于诊断错误。",
+            "logLevel": "日志级别",
+            "logLevelOff": "关闭",
+            "logLevelWarning": "警告和错误（无个人数据）",
+            "logLevelInfo": "信息",
+            "logLevelDebug": "调试（数据库查询）",
+            "logLevelTrace": "追踪（完整提示内容和数据库查询）",
+            "privacyTitle": "隐私",
+            "privacyHint": "应用不收集任何产品分析数据。使用本地模型时，任何数据都不会离开你的电脑。使用托管模型时，应用只与该提供商通信。"
         },
         "about": {
             "title": "关于",

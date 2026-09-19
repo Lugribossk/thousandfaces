@@ -113,7 +113,7 @@ const startDevServer = async (): Promise<DevServer> => {
     return {url, inlineScriptHashes};
 };
 
-registerFileHandlers();
+registerFileHandlers(dataDir);
 registerWindowHandlers();
 
 void app.whenReady().then(async () => {

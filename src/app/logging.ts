@@ -5,15 +5,20 @@ import {
     getTextFormatter,
     type Logger
 } from "@logtape/logtape";
+import type {Selectable} from "kysely";
+
+import type {DB} from "../db/schema.ts";
 
 const isProduction = process.env.NODE_ENV === "production";
 
 const ROOT_CATEGORY = "app";
 
+type LogLevel = Selectable<DB["setting"]>["logLevel"];
+
 /** Logger under the app's root category, e.g. `getLogger("db")`. Logs go nowhere until {@link configureLogging} is called. */
 export const getLogger = (...category: string[]): Logger => getLogTapeLogger([ROOT_CATEGORY, ...category]);
 
-export const configureLogging = () => {
+export const configureLogging = (level: LogLevel = isProduction ? "info" : "debug") => {
     configureSync({
         // A hot reload of the entry runs this again, which errors unless reset: true.
         reset: true,
@@ -40,9 +45,8 @@ export const configureLogging = () => {
             })
         },
         loggers: [
-            // Debug and below is for user data like message text, which production must not log. To see trace or debug
-            // logging, either override the root level or add an entry with e.g. {category: [ROOT_CATEGORY, "sql"], lowestLevel: "trace"}
-            {category: ROOT_CATEGORY, sinks: ["console"], lowestLevel: isProduction ? "info" : "debug"},
+            {category: ROOT_CATEGORY, sinks: ["console"], lowestLevel: level === "off" ? null : level},
+            // Logtape's own warnings stay on even at "off": they report problems of the logging itself, not the app.
             {category: ["logtape", "meta"], sinks: ["console"], lowestLevel: "warning"}
         ]
     });
