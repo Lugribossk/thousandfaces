@@ -2,6 +2,7 @@ import {Alert, Avatar, Box, Card, CardActionArea, CardContent, MenuItem, Typogra
 import React, {useDeferredValue, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
+import {useHistoryState} from "wouter/use-browser-location";
 
 import {importCharacterCard} from "../../characters/characterCard.ts";
 import {fetchGreetingImages} from "../../characters/greetings.ts";
@@ -16,6 +17,14 @@ import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {SearchField} from "../../ui/form/SearchField.tsx";
 import {PlusIcon} from "../../ui/icons/Icons.tsx";
 
+import type {CharacterPageState} from "./CharacterPage.tsx";
+
+/** What a back link to this page may leave in the history state. */
+type CharacterListState = {
+    /** The search to start with. */
+    search: string;
+};
+
 /** The narrowest a card gets; the grid fits as many as the width allows and stretches them evenly. */
 const cardWidth = 180;
 
@@ -25,9 +34,10 @@ const cardWidth = 180;
  */
 const CharacterCard: React.FunctionComponent<{
     character: {id: string; name: string; subtitle: string; avatarImageId: string | null};
-}> = ({character}) => (
+    hrefState?: unknown;
+}> = ({character, hrefState}) => (
     <Card>
-        <CardActionArea href={`/characters/${character.id}`} data-testid="character-card">
+        <CardActionArea href={`/characters/${character.id}`} hrefState={hrefState} data-testid="character-card">
             <Box sx={{aspectRatio: "2 / 3", display: "flex"}}>
                 {character.avatarImageId !== null && (
                     <StoredImage imageId={character.avatarImageId} width="100%" height="100%" align="top" />
@@ -59,7 +69,8 @@ export const CharacterList: React.FunctionComponent = () => {
     const db = useDb("character", "characterLorebook", "greeting", "image", "loreEntry", "lorebook");
     const [, navigate] = useLocation();
     const [importError, setImportError] = useState<string | undefined>(undefined);
-    const [input, setInput] = useState("");
+    // Coming back from a character opened here, the search is as it was left.
+    const [input, setInput] = useState(useHistoryState<CharacterListState | null>()?.search ?? "");
     const searchText = useDeferredValue(input.trim().toLowerCase());
     const {t} = useTranslation();
 
@@ -152,7 +163,16 @@ export const CharacterList: React.FunctionComponent = () => {
                         }}
                     >
                         {characters.map(character => (
-                            <CharacterCard key={character.id} character={character} />
+                            <CharacterCard
+                                key={character.id}
+                                character={character}
+                                hrefState={
+                                    {
+                                        backTo: "/",
+                                        backState: {search: input} satisfies CharacterListState
+                                    } satisfies CharacterPageState
+                                }
+                            />
                         ))}
                     </Box>
                 </ScrollArea>

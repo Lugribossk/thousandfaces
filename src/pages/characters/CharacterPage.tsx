@@ -2,6 +2,7 @@ import {Alert, Button, DialogActions, DialogContent, MenuItem, Typography} from 
 import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useLocation, useParams} from "wouter";
+import {useHistoryState} from "wouter/use-browser-location";
 
 import {exportCharacterCard} from "../../characters/characterCard.ts";
 import {errorMessage} from "../../data/errors.ts";
@@ -14,6 +15,14 @@ import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
 import {EllipsisVerticalIcon, PencilIcon, PlusIcon} from "../../ui/icons/Icons.tsx";
 import {CharacterLayout} from "../CharacterLayout.tsx";
 import {ConversationList, findConversations} from "../ConversationList.tsx";
+
+/** What a link to a character may leave in the history state, when opened from somewhere other than the character list. */
+export type CharacterPageState = {
+    /** Where the back button goes instead of the character list. */
+    backTo: string;
+    /** Handed back to that page, so it can restore how it was left; opaque here. */
+    backState?: unknown;
+};
 
 /** One character: its conversations beside its portrait, with the card export in the menu. */
 export const CharacterPage: React.FunctionComponent = () => {
@@ -37,6 +46,10 @@ export const CharacterPage: React.FunctionComponent = () => {
     const [exportError, setExportError] = useState<string | undefined>(undefined);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const {t} = useTranslation();
+
+    // Opened from the character list, back returns there as it was left, with its search.
+    const opened = useHistoryState<CharacterPageState | null>();
+    const backTo = opened?.backTo ?? "/";
 
     const character = db.findUnique(
         db.query
@@ -102,7 +115,7 @@ export const CharacterPage: React.FunctionComponent = () => {
         }
         const imageIds = ownImageIds();
         // Leave first, so the page is not rendered against a row that is gone.
-        navigate("/");
+        navigate(backTo, {state: opened?.backState});
         using tx = db.transaction();
         if (imageIds.length > 0) {
             db.run(db.query.deleteFrom("image").where("id", "in", imageIds));
@@ -130,7 +143,7 @@ export const CharacterPage: React.FunctionComponent = () => {
     };
 
     return (
-        <CharacterLayout character={character} backTo="/" linkFacts>
+        <CharacterLayout character={character} backTo={backTo} backState={opened?.backState} linkFacts>
             <PageHeader title={t("conversations.title")} variant="h3">
                 <DropdownButton
                     icon={<EllipsisVerticalIcon />}
