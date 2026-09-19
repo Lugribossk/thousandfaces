@@ -7,6 +7,7 @@ import type {Database} from "../db/Database.ts";
 import type {Connection} from "../db/schema.ts";
 
 import type {LoadedModel, ResolvedModel, ResolveModel} from "./ResolvedModel.ts";
+import {readApiKey} from "./apiKeys.ts";
 import {resolveModel as resolveConfiguredModel, testsWithRequest} from "./connections.ts";
 
 const log = getLogger("llm");
@@ -130,7 +131,7 @@ export class ActiveModelStore {
             };
             const events = this.models.streamSimple(resolved.model, context, {
                 signal,
-                apiKey: connection.apiKey ?? undefined,
+                apiKey: await readApiKey(connection.apiKey),
                 maxTokens: 8
             });
             // The stream has to be read to the end for the result to be there; what it says does not matter.

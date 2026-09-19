@@ -264,10 +264,12 @@
             "properties": {
                 "fontFamily": {
                     "type": "string",
+                    "pattern": "^[^;{}<>\\\\]+$",
                     "description": "A CSS font-family list."
                 },
                 "headingFontFamily": {
                     "type": "string",
+                    "pattern": "^[^;{}<>\\\\]+$",
                     "description": "A CSS font-family list for headings and titles, the body font unless given."
                 },
                 "fontSize": {

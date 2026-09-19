@@ -376,6 +376,10 @@
             "modelPickerPlaceholder": "Modell auswählen oder seine ID eingeben",
             "serverModel": "Was der Server geladen hat",
             "apiKey": "API-Schlüssel",
+            "apiKeyNone": "Kein Schlüssel gespeichert.",
+            "apiKeySaved": "Ein Schlüssel ist gespeichert. Tippe einen neuen ein, um ihn zu ersetzen.",
+            "apiKeyUnreadable": "Der gespeicherte Schlüssel wurde für einen anderen Benutzer oder Rechner verschlüsselt und kann hier nicht gelesen werden. Tippe ihn erneut ein.",
+            "apiKeyRemove": "Gespeicherten Schlüssel entfernen",
             "thinking": "Das Modell vor der Antwort nachdenken lassen",
             "vision": "Das Modell kann Bilder sehen"
         },
@@ -415,7 +419,7 @@
         "data": {
             "title": "Daten",
             "databaseTitle": "Datenbank",
-            "databaseHint": "Die App speichert alle Daten, einschließlich Figuren, Gesprächen und Bildern, als eine SQLite-Datenbankdatei.",
+            "databaseHint": "Die App speichert alle Daten, einschließlich Figuren, Gesprächen und Bildern, als eine SQLite-Datenbankdatei. API-Schlüssel für gehostete Modelle sind für das Benutzerkonto dieses Computers verschlüsselt und werden nicht mit der Datei übertragen.",
             "openFolder": "Datenordner öffnen",
             "backupHint": "Du kannst eine Kopie dieser Datei speichern, um alle deine Daten zu sichern. Um eine Sicherung wiederherzustellen, schließe die App und ersetze db.sqlite in ihrem Datenordner durch die Kopie.",
             "backup": "Daten sichern",

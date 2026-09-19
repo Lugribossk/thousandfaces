@@ -387,6 +387,10 @@
             "modelPickerPlaceholder": "Choisis un modèle ou saisis son id",
             "serverModel": "Ce que le serveur a chargé",
             "apiKey": "Clé d'API",
+            "apiKeyNone": "Aucune clé enregistrée.",
+            "apiKeySaved": "Une clé est enregistrée. Saisis-en une nouvelle pour la remplacer.",
+            "apiKeyUnreadable": "La clé enregistrée a été chiffrée pour un autre utilisateur ou une autre machine et ne peut pas être lue ici. Saisis-la à nouveau.",
+            "apiKeyRemove": "Supprimer la clé enregistrée",
             "thinking": "Laisser le modèle réfléchir avant de répondre",
             "vision": "Le modèle peut voir les images"
         },
@@ -426,7 +430,7 @@
         "data": {
             "title": "Données",
             "databaseTitle": "Base de données",
-            "databaseHint": "L'application enregistre toutes les données, y compris les personnages, les conversations et les images, dans un seul fichier de base de données SQLite.",
+            "databaseHint": "L'application enregistre toutes les données, y compris les personnages, les conversations et les images, dans un seul fichier de base de données SQLite. Les clés d'API des modèles hébergés sont chiffrées pour le compte utilisateur de cet ordinateur et ne suivent pas le fichier.",
             "openFolder": "Ouvrir le dossier de données",
             "backupHint": "Tu peux enregistrer une copie de ce fichier pour sauvegarder toutes tes données. Pour restaurer une sauvegarde, ferme l'application et remplace db.sqlite dans son dossier de données par la copie.",
             "backup": "Sauvegarder les données",

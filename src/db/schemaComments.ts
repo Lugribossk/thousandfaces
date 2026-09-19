@@ -69,6 +69,8 @@ const comments: Record<string, string> = {
         "The message at the end of the branch being shown. Its chain of parents is the visible conversation, and its siblings along the way are the alternatives that were swiped away.",
     connection:
         "An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider.",
+    "connection.apiKey":
+        "The API key, marked with how it is stored: 'enc:' and base64 when the OS key store encrypted it, 'raw:' and the key itself when the machine has no key store to use. See apiKeys.ts.",
     "connection.baseUrl": "The server URL without the /v1 API path.",
     "connection.model": "Null means whatever the server has loaded, for providers that can tell us.",
     "connection.thinking":

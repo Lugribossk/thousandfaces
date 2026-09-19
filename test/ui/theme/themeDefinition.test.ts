@@ -34,6 +34,21 @@ describe("parseThemeFile", () => {
         expect("tertiary" in parsed.palette).toBe(false);
     });
 
+    it("accepts a font list and refuses one that could carry another declaration", () => {
+        const withFont = (font: string) => () => parseThemeFile({...dark, typography: {fontFamily: font}});
+
+        expect(withFont('"Times New Roman", Georgia, serif')()).toMatchObject({
+            typography: {fontFamily: '"Times New Roman", Georgia, serif'}
+        });
+        expect(withFont("serif; background-image: url(https://example.com/pixel.png)")).toThrow(
+            "typography.fontFamily"
+        );
+        expect(withFont("serif} body {display: none")).toThrow("typography.fontFamily");
+        expect(() => parseThemeFile({...dark, typography: {headingFontFamily: "serif</style><script>"}})).toThrow(
+            "typography.headingFontFamily"
+        );
+    });
+
     it("says what is wrong where", () => {
         expect(() => parseThemeFile("nope")).toThrow("The theme file");
         expect(() => parseThemeFile({...dark, name: ""})).toThrow("name");

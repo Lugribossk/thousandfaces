@@ -67,6 +67,10 @@ export type CharacterLorebook = {
 
 /** An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider. */
 export type Connection = {
+    /**
+     * The API key, marked with how it is stored: 'enc:' and base64 when the OS key store encrypted it, 'raw:' and the
+     * key itself when the machine has no key store to use. See apiKeys.ts.
+     */
     apiKey: string | null;
     /** The server URL without the /v1 API path. */
     baseUrl: string | null;

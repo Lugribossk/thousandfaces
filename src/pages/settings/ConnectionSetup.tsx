@@ -18,6 +18,7 @@ import {Trans, useTranslation} from "react-i18next";
 import {errorMessage} from "../../data/errors.ts";
 import type {Connection} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
+import {storeApiKey} from "../../llm/apiKeys.ts";
 import {
     compatibleProvider,
     hostedModels,
@@ -233,8 +234,10 @@ const ConnectionForm: React.FunctionComponent<{
             if (!values.skipTest) {
                 await activeModel.testConnection({...row, createdAt}, new AbortController().signal);
             }
+            // Encrypted only once the test has passed, since the test runs against the key as it was typed.
+            const apiKey = row.apiKey === null ? null : await storeApiKey(row.apiKey);
             using tx = db.transaction();
-            db.run(db.query.insertInto("connection").values(row));
+            db.run(db.query.insertInto("connection").values({...row, apiKey}));
             const {activeConnectionId} = db.findUnique(db.query.selectFrom("setting").selectAll());
             if (activeConnectionId === null) {
                 db.run(db.query.updateTable("setting").set({activeConnectionId: id}).where("id", "=", 1));

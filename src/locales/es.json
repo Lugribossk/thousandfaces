@@ -387,6 +387,10 @@
             "modelPickerPlaceholder": "Elige un modelo o escribe su id",
             "serverModel": "Lo que el servidor tenga cargado",
             "apiKey": "Clave de API",
+            "apiKeyNone": "No hay ninguna clave guardada.",
+            "apiKeySaved": "Hay una clave guardada. Escribe una nueva para reemplazarla.",
+            "apiKeyUnreadable": "La clave guardada se cifró para otro usuario u otra máquina y no se puede leer aquí. Escríbela de nuevo.",
+            "apiKeyRemove": "Quitar la clave guardada",
             "thinking": "Dejar que el modelo piense antes de responder",
             "vision": "El modelo puede ver imágenes"
         },
@@ -426,7 +430,7 @@
         "data": {
             "title": "Datos",
             "databaseTitle": "Base de datos",
-            "databaseHint": "La aplicación guarda todos los datos, incluidos personajes, conversaciones e imágenes, en un único archivo de base de datos SQLite.",
+            "databaseHint": "La aplicación guarda todos los datos, incluidos personajes, conversaciones e imágenes, en un único archivo de base de datos SQLite. Las claves de API de los modelos alojados se cifran para la cuenta de usuario de este equipo y no se transfieren con el archivo.",
             "openFolder": "Abrir carpeta de datos",
             "backupHint": "Puedes guardar una copia de este archivo para hacer una copia de seguridad de todos tus datos. Para restaurar una copia, cierra la aplicación y reemplaza db.sqlite en su carpeta de datos por la copia.",
             "backup": "Hacer copia de seguridad de los datos",

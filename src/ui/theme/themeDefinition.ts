@@ -13,6 +13,10 @@ const color = (description = "A CSS hex color like #1a2b3c, with an optional alp
 
 const themeColor = Type.Object({main: color(), light: color(), dark: color(), contrastText: color()});
 
+// A theme file comes from elsewhere and the font names go into the stylesheet as they are, so the characters that would
+// end the declaration and start another are not allowed.
+const fontFamily = (description: string) => Type.String({pattern: "^[^;{}<>\\\\]+$", description});
+
 const themeDefinitionSchema = Type.Object({
     mode: Type.Union([Type.Literal("light"), Type.Literal("dark")], {
         description: "Whether the theme is light or dark, which Mui uses for the shades it derives."
@@ -38,11 +42,9 @@ const themeDefinitionSchema = Type.Object({
     }),
     typography: Type.Optional(
         Type.Object({
-            fontFamily: Type.Optional(Type.String({description: "A CSS font-family list."})),
+            fontFamily: Type.Optional(fontFamily("A CSS font-family list.")),
             headingFontFamily: Type.Optional(
-                Type.String({
-                    description: "A CSS font-family list for headings and titles, the body font unless given."
-                })
+                fontFamily("A CSS font-family list for headings and titles, the body font unless given.")
             ),
             fontSize: Type.Optional(
                 Type.Number({

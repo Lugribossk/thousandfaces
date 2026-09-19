@@ -376,6 +376,10 @@
             "modelPickerPlaceholder": "Pick a model or type its id",
             "serverModel": "Whatever the server has loaded",
             "apiKey": "API key",
+            "apiKeyNone": "No key is saved.",
+            "apiKeySaved": "A key is saved. Type a new one to replace it.",
+            "apiKeyUnreadable": "The saved key was encrypted for another user or machine and cannot be read here. Type it again.",
+            "apiKeyRemove": "Remove the saved key",
             "thinking": "Let the model think before replying",
             "vision": "The model can see images"
         },
@@ -415,7 +419,7 @@
         "data": {
             "title": "Data",
             "databaseTitle": "Database",
-            "databaseHint": "The app saves all data, including characters, conversations and images, as one SQLite database file. ",
+            "databaseHint": "The app saves all data, including characters, conversations and images, as one SQLite database file. API keys for hosted models are encrypted for this computer's user account and do not travel with the file.",
             "openFolder": "Open data folder",
             "backupHint": "You can save a copy of this file to back up all your data. To restore a backup, close the app and replace db.sqlite in its data folder with the copy.",
             "backup": "Back up data",

@@ -123,8 +123,8 @@ export const resolveLocal = async (
         id: connection.id,
         name: connection.name,
         baseUrl,
-        // pi-ai's OpenAI client refuses to run without some key, so keyless local servers get a placeholder they ignore.
-        auth: {apiKey: {name: connection.name, resolve: async () => ({auth: {apiKey: connection.apiKey ?? "none"}})}},
+        // pi-ai's OpenAI client refuses to run without some key, so local servers get a placeholder they'll ignore.
+        auth: {apiKey: {name: connection.name, resolve: async () => ({auth: {apiKey: "none"}})}},
         models: [model],
         api: openAICompletionsApi()
     });

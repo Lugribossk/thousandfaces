@@ -189,9 +189,14 @@ export const testData = (db: Database): void => {
         db.query.insertInto("connection").values({name: "Canned replies", provider: "faux"}).returning("id")
     );
     db.run(
-        db.query
-            .insertInto("connection")
-            .values({name: "Anthropic", provider: "anthropic", model: "claude-sonnet-4-5", thinking: 1})
+        db.query.insertInto("connection").values({
+            name: "Anthropic",
+            provider: "anthropic",
+            model: "claude-sonnet-4-5",
+            thinking: 1,
+            // Marked as stored without the OS key store, which is the format a seed can write, see apiKeys.ts.
+            apiKey: "raw:sk-ant-not-a-real-key"
+        })
     );
     db.run(
         db.query

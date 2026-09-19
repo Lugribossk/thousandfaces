@@ -13,6 +13,7 @@ import {Select} from "../../ui/form/Select.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
 import {Trash2Icon} from "../../ui/icons/Icons.tsx";
 
+import {ApiKeyField} from "./ApiKeyField.tsx";
 import {ModelPicker} from "./ModelPicker.tsx";
 import {providerName} from "./providerName.ts";
 
@@ -152,13 +153,7 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
                         />
                     )}
                     {fields.includes("apiKey") && (
-                        <TextField
-                            label={t("settings.connections.apiKey")}
-                            value={connection.apiKey ?? ""}
-                            onChange={apiKey => update({apiKey: apiKey || null})}
-                            type="password"
-                            fullWidth
-                        />
+                        <ApiKeyField stored={connection.apiKey} onChange={apiKey => update({apiKey})} />
                     )}
                     {fields.includes("thinking") && (
                         <Checkbox

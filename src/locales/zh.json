@@ -365,6 +365,10 @@
             "modelPickerPlaceholder": "选择模型或输入其 ID",
             "serverModel": "服务器已加载的模型",
             "apiKey": "API 密钥",
+            "apiKeyNone": "未保存密钥。",
+            "apiKeySaved": "已保存密钥。输入新密钥即可替换。",
+            "apiKeyUnreadable": "保存的密钥是为其他用户或其他设备加密的，在这里无法读取。请重新输入。",
+            "apiKeyRemove": "删除保存的密钥",
             "thinking": "让模型在回复前先思考",
             "vision": "该模型可以看到图片"
         },
@@ -404,7 +408,7 @@
         "data": {
             "title": "数据",
             "databaseTitle": "数据库",
-            "databaseHint": "应用将所有数据（包括角色、对话和图片）保存为一个 SQLite 数据库文件。",
+            "databaseHint": "应用将所有数据（包括角色、对话和图片）保存为一个 SQLite 数据库文件。托管模型的 API 密钥会针对本机的用户账户加密，不会随文件一起转移。",
             "openFolder": "打开数据文件夹",
             "backupHint": "你可以保存此文件的副本以备份所有数据。要恢复备份，请关闭应用，然后用该副本替换数据文件夹中的 db.sqlite。",
             "backup": "备份数据",

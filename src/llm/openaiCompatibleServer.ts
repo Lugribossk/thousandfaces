@@ -5,6 +5,7 @@ import type {Selectable} from "kysely";
 import type {Connection} from "../db/schema.ts";
 
 import type {ResolvedModel} from "./ResolvedModel.ts";
+import {readApiKey} from "./apiKeys.ts";
 import {trimUrl} from "./localServer.ts";
 
 /**
@@ -40,7 +41,12 @@ export const resolveOpenaiCompatible = (connection: Selectable<Connection>): Res
         name: connection.name,
         baseUrl,
         // pi-ai's OpenAI client refuses to run without some key, so keyless servers get a placeholder they ignore.
-        auth: {apiKey: {name: connection.name, resolve: async () => ({auth: {apiKey: connection.apiKey ?? "none"}})}},
+        auth: {
+            apiKey: {
+                name: connection.name,
+                resolve: async () => ({auth: {apiKey: (await readApiKey(connection.apiKey)) ?? "none"}})
+            }
+        },
         models: [model],
         api: openAICompletionsApi()
     });

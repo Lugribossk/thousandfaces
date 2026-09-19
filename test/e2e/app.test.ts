@@ -126,6 +126,60 @@ describe("app", () => {
         expect(page.url()).toBe("app://renderer/#/");
     });
 
+    it("encrypts a secret through the OS key store", async () => {
+        launched = await launchApp({packaged: true});
+        const {page} = launched;
+
+        const result = await page.evaluate(async () => {
+            const ciphertext = await window.secrets.encrypt("sk-abcdef");
+            return {
+                ciphertext,
+                looksLikeThePlaintext: ciphertext?.includes("sk-abcdef") ?? false,
+                roundTrip: ciphertext === undefined ? undefined : await window.secrets.decrypt(ciphertext),
+                fromElsewhere: await window.secrets.decrypt("bm90IG1pbmU=")
+            };
+        });
+
+        // Every machine the tests run on has a key store; the renderer falls back to storing the key as it is without.
+        expect(result.ciphertext).toBeDefined();
+        expect(result.looksLikeThePlaintext).toBe(false);
+        expect(result.roundTrip).toBe("sk-abcdef");
+        // What a database copied from another user or machine gives, which must be a value rather than a crash.
+        expect(result.fromElsewhere).toBeUndefined();
+    });
+
+    it("refuses to turn a string into HTML in the page", async () => {
+        launched = await launchApp({packaged: true});
+        const {page} = launched;
+
+        const attempts = await page.evaluate(() => {
+            const attempt = (action: () => void): string => {
+                try {
+                    action();
+                    return "allowed";
+                } catch (error) {
+                    return `${(error as Error).constructor.name}: ${(error as Error).message}`;
+                }
+            };
+            return {
+                innerHtml: attempt(() => {
+                    document.createElement("div").innerHTML = "<img src=x onerror=alert(1)>";
+                }),
+                // A policy would hand raw strings back to the sink, so creating one has to be refused as well.
+                policy: attempt(() => {
+                    // Not in the DOM types yet.
+                    const {trustedTypes} = window as unknown as {
+                        trustedTypes: {createPolicy: (name: string, rules: object) => unknown};
+                    };
+                    trustedTypes.createPolicy("default", {createHTML: (html: string) => html});
+                })
+            };
+        });
+
+        expect(attempts.innerHtml).toContain("TrustedHTML");
+        expect(attempts.policy).toContain("disallowed");
+    });
+
     it("lets the renderer reach a provider that sends no CORS headers", async () => {
         launched = await launchApp({packaged: true});
         const {page} = launched;

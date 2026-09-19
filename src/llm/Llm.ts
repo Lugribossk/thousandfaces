@@ -19,6 +19,7 @@ import {runTools} from "../prompt/tools.ts";
 import type {ActiveModelStore} from "./ActiveModelStore.ts";
 import {GenerationProfile} from "./GenerationProfile.ts";
 import type {ResolvedModel} from "./ResolvedModel.ts";
+import {readApiKey} from "./apiKeys.ts";
 import {describeContext} from "./describeContext.ts";
 import {estimateImageTokens} from "./imageTokens.ts";
 import {formatTokens} from "./textTokens.ts";
@@ -287,7 +288,7 @@ export class Llm {
         }
         const events = this.models.streamSimple(resolved.model, context, {
             signal,
-            apiKey: connection.apiKey ?? undefined,
+            apiKey: await readApiKey(connection.apiKey),
             temperature,
             maxTokens
         });
@@ -411,7 +412,7 @@ export class Llm {
 
         const options = {
             signal,
-            apiKey: connection.apiKey ?? undefined,
+            apiKey: await readApiKey(connection.apiKey),
             // Only on/off is configurable, the level is left at the provider's middle setting.
             reasoning: connection.thinking === 1 ? ("medium" as const) : undefined,
             temperature: conversation.temperature ?? undefined,

@@ -10,6 +10,7 @@ declare global {
         sqlite: SqliteApi;
         files: FileApi;
         appWindow: WindowApi;
+        secrets: SecretApi;
     }
 }
 
@@ -57,6 +58,22 @@ export const FILE_CHANNELS = {
     save: "files:save",
     pickSavePath: "files:pickSavePath",
     openDataFolder: "files:openDataFolder"
+};
+
+/**
+ * The OS key store, which only main can reach. Used for the API keys in the connection table, see apiKeys.ts for the
+ * column's format.
+ */
+export type SecretApi = {
+    /** The ciphertext as base64, or undefined when the OS has no key store worth using. */
+    encrypt: (plaintext: string) => Promise<string | undefined>;
+    /** The plaintext, or undefined when this user on this machine cannot decrypt what another one wrote. */
+    decrypt: (base64: string) => Promise<string | undefined>;
+};
+
+export const SECRET_CHANNELS = {
+    encrypt: "secrets:encrypt",
+    decrypt: "secrets:decrypt"
 };
 
 // The window's own title bar is hidden and the renderer draws one, see TitleBar.tsx. Windows still paints the minimize,

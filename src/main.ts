@@ -9,6 +9,7 @@ import {app, BrowserWindow, dialog, Menu, net, protocol, session, shell} from "e
 import {titleBarHeight} from "./electron/api.ts";
 import {registerFileHandlers} from "./electron/fileHandlers.ts";
 import {type Logging, openLogging} from "./electron/mainLogging.ts";
+import {registerSecretHandlers} from "./electron/secretHandlers.ts";
 import {registerWindowHandlers} from "./electron/windowHandlers.ts";
 
 const built = process.env.NODE_ENV === "production";
@@ -75,7 +76,9 @@ const contentSecurityPolicy = (inlineScriptHashes: string[]): string =>
         "frame-src 'none'",
         "object-src 'none'",
         "base-uri 'none'",
-        "form-action 'none'"
+        "form-action 'none'",
+        "require-trusted-types-for 'script'",
+        "trusted-types 'none'"
     ].join("; ");
 
 /**
@@ -115,6 +118,7 @@ const startDevServer = async (): Promise<DevServer> => {
 
 registerFileHandlers(dataDir);
 registerWindowHandlers();
+registerSecretHandlers();
 
 void app.whenReady().then(async () => {
     if (!singleInstance) {

@@ -365,6 +365,10 @@
             "modelPickerPlaceholder": "모델을 고르거나 ID를 입력하세요",
             "serverModel": "서버가 로드한 모델",
             "apiKey": "API 키",
+            "apiKeyNone": "저장된 키가 없습니다.",
+            "apiKeySaved": "키가 저장되어 있습니다. 바꾸려면 새 키를 입력하세요.",
+            "apiKeyUnreadable": "저장된 키는 다른 사용자나 다른 컴퓨터용으로 암호화되어 여기서는 읽을 수 없습니다. 다시 입력하세요.",
+            "apiKeyRemove": "저장된 키 삭제",
             "thinking": "답변 전에 모델이 생각하도록 함",
             "vision": "모델이 이미지를 볼 수 있음"
         },
@@ -404,7 +408,7 @@
         "data": {
             "title": "데이터",
             "databaseTitle": "데이터베이스",
-            "databaseHint": "앱은 캐릭터, 대화, 이미지를 포함한 모든 데이터를 하나의 SQLite 데이터베이스 파일로 저장합니다.",
+            "databaseHint": "앱은 캐릭터, 대화, 이미지를 포함한 모든 데이터를 하나의 SQLite 데이터베이스 파일로 저장합니다. 호스팅된 모델의 API 키는 이 컴퓨터의 사용자 계정용으로 암호화되므로 파일과 함께 이동하지 않습니다.",
             "openFolder": "데이터 폴더 열기",
             "backupHint": "이 파일의 복사본을 저장하면 모든 데이터를 백업할 수 있습니다. 복원하려면 앱을 종료하고 데이터 폴더의 db.sqlite를 이 복사본으로 바꾸세요.",
             "backup": "데이터 백업",

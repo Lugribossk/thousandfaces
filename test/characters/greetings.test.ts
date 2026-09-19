@@ -101,6 +101,45 @@ describe("with a database", () => {
         expect(db.findAll(db.query.selectFrom("image").selectAll())).toEqual([]);
     });
 
+    it("does not fetch an address on the user's own machine or network", async () => {
+        const local = [
+            "http://localhost:8080/scene.png",
+            "http://127.0.0.1/scene.png",
+            // The octal form of 127.0.0.1, which URL normalizes before the address is looked at.
+            "http://0177.0.0.1/scene.png",
+            "http://192.168.1.10/scene.png",
+            "http://169.254.169.254/scene.png",
+            "http://[::1]/scene.png",
+            "http://printer.local/scene.png"
+        ];
+        replaceGreetings(db, characterId, plainGreetings(local.map(address => `![Scene.](${address})`)));
+        const fetchMock = stubFetch(() => imageResponse(createPng(4, 4)));
+
+        await fetchGreetingImages(db, characterId);
+
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(greetings().map(greeting => greeting.imageId)).toEqual(local.map(() => null));
+    });
+
+    it("refuses a response larger than images are allowed to be, by header and by what arrives", async () => {
+        const tooLarge = "https://example.com/huge.png";
+        const lying = "https://example.com/lying.png";
+        replaceGreetings(db, characterId, plainGreetings([`![Huge.](${tooLarge})`, `![Lying.](${lying})`]));
+        // Both are images a greeting would take if they were not oversized: one that is, and one that claims to be.
+        stubFetch(requested =>
+            requested === tooLarge
+                ? imageResponse(Buffer.concat([createPng(4, 4), Buffer.alloc(32 * 1024 * 1024)]))
+                : new Response(new Uint8Array(createPng(4, 4)), {
+                      headers: {"content-length": String(32 * 1024 * 1024)}
+                  })
+        );
+
+        await fetchGreetingImages(db, characterId);
+
+        expect(greetings().map(greeting => greeting.imageId)).toEqual([null, null]);
+        expect(db.findAll(db.query.selectFrom("image").selectAll())).toEqual([]);
+    });
+
     it("drops the image when the greeting was rewritten while downloading", async () => {
         replaceGreetings(db, characterId, plainGreetings([`![Interview.](${url})`]));
         stubFetch(() => {
