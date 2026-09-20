@@ -52,5 +52,8 @@ export const koboldcppServer: LocalServer = {
     hint:
         "Start koboldcpp with a model and it shows up here. It serves one model at a time, and only keeps thinking out " +
         "of the reply when it templates with jinja.",
-    probe
+    probe,
+    // A trailing reasoning_content is rendered as a closed thought block, so the model starts a new one instead of
+    // continuing it, see pi-ai-notes.md.
+    features: {systemInHistory: true, thinkingPrefill: false}
 };

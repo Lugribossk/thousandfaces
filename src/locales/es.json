@@ -203,7 +203,8 @@
         "nameEmpty": "El nombre no puede estar vacío.",
         "prompts": {
             "system": "Prompt del sistema",
-            "immersion": "Prompt de inmersión"
+            "immersion": "Prompt de inmersión",
+            "thinkingPrefill": "Inicio del razonamiento"
         },
         "activeModel": {
             "retry": "Reintentar",
@@ -259,6 +260,8 @@
             "sizeOfWindow": "Unos {{used}} de {{total}} tokens, {{ratio}}.",
             "size": "Unos {{used}} tokens, {{ratio}}.",
             "withImage": "Con una imagen, unos {{tokens}} tokens.",
+            "reminder": "Recordatorio",
+            "thinkingPrefill": "Inicio del razonamiento",
             "tools_one": "Herramienta",
             "tools_many": "Herramientas ({{count}})",
             "tools_other": "Herramientas ({{count}})"
@@ -269,7 +272,8 @@
             "promptHelp": "El prompt del sistema tal como se compuso al empezar la conversación.",
             "immersionHelp": "Mantiene al modelo dentro de la ficción. Se envía al final.",
             "reminder": "Recordatorio",
-            "reminderHelp": "Va bajo el mensaje más reciente de cada respuesta, lo último que lee el modelo. Vacío para ninguno.",
+            "reminderHelp": "Se envía tras el mensaje más reciente de cada respuesta, lo último que lee el modelo. Vacío para ninguno.",
+            "thinkingPrefillHelp": "Cómo empieza el razonamiento del modelo, que luego continúa. Solo con llama.cpp y el razonamiento activado. Vacío para ninguno.",
             "sampling": "Temperatura: {{temperature}} · Parámetros de muestreo: {{params}}",
             "providerDefault": "valor predeterminado del proveedor",
             "none": "ninguno",
@@ -303,6 +307,7 @@
             "fromProfile": "Del perfil {{name}}.",
             "noProfileMatched": "Ningún perfil de modelo coincide.",
             "immersionHelp": "Mantiene al modelo dentro de la ficción.",
+            "thinkingPrefillHelp": "Cómo empieza el razonamiento del modelo, que luego continúa. Solo con llama.cpp y el razonamiento activado.",
             "writingRules": "Reglas de escritura",
             "language": "Idioma",
             "languageEnglish": "Inglés",
@@ -404,6 +409,7 @@
             "roleplayPrompt": "Prompt de rol",
             "roleplayPromptHelp": "El marco de rol con el que empieza el prompt del sistema de cada nueva conversación.",
             "immersionPromptHelp": "Mantiene al modelo dentro de la ficción; se envía al final en cada conversación y a los creadores de personajes y escenarios.",
+            "thinkingPrefillHelp": "Cómo empieza el razonamiento del modelo en cada conversación nueva, que luego continúa, p. ej. para mantenerlo breve o en el personaje. Solo con llama.cpp y el razonamiento activado.",
             "temperature": "Temperatura",
             "temperatureHelp": "Déjalo vacío para el valor predeterminado del proveedor.",
             "samplingParams": "Parámetros de muestreo",

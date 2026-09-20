@@ -196,7 +196,8 @@
         "nameEmpty": "Der Name darf nicht leer sein.",
         "prompts": {
             "system": "System-Prompt",
-            "immersion": "Immersions-Prompt"
+            "immersion": "Immersions-Prompt",
+            "thinkingPrefill": "Denkanfang"
         },
         "activeModel": {
             "retry": "Erneut versuchen",
@@ -252,6 +253,8 @@
             "sizeOfWindow": "Etwa {{used}} von {{total}} Token, {{ratio}}.",
             "size": "Etwa {{used}} Token, {{ratio}}.",
             "withImage": "Mit einem Bild etwa {{tokens}} Token.",
+            "reminder": "Erinnerung",
+            "thinkingPrefill": "Denkanfang",
             "tools_one": "Werkzeug",
             "tools_other": "Werkzeuge ({{count}})"
         },
@@ -261,7 +264,8 @@
             "promptHelp": "Der System-Prompt, wie er beim Start des Gesprächs zusammengestellt wurde.",
             "immersionHelp": "Hält das Modell in der Fiktion. Wird zuletzt gesendet.",
             "reminder": "Erinnerung",
-            "reminderHelp": "Steht unter der neuesten Nachricht jeder Antwort, das Letzte, was das Modell liest. Leer für keine.",
+            "reminderHelp": "Wird nach der neuesten Nachricht jeder Antwort gesendet, das Letzte, was das Modell liest. Leer für keine.",
+            "thinkingPrefillHelp": "Wie das Denken des Modells beginnt, das es dann fortsetzt. Nur mit llama.cpp und eingeschaltetem Denken. Leer für keinen.",
             "sampling": "Temperatur: {{temperature}} · Sampling-Parameter: {{params}}",
             "providerDefault": "Standard des Anbieters",
             "none": "keine",
@@ -294,6 +298,7 @@
             "fromProfile": "Aus dem Profil {{name}}.",
             "noProfileMatched": "Kein Modellprofil passt.",
             "immersionHelp": "Hält das Modell in der Fiktion.",
+            "thinkingPrefillHelp": "Wie das Denken des Modells beginnt, das es dann fortsetzt. Nur mit llama.cpp und eingeschaltetem Denken.",
             "writingRules": "Schreibregeln",
             "language": "Sprache",
             "languageEnglish": "Englisch",
@@ -393,6 +398,7 @@
             "roleplayPrompt": "Rollenspiel-Prompt",
             "roleplayPromptHelp": "Der Rollenspiel-Rahmen, mit dem der System-Prompt jedes neuen Gesprächs beginnt.",
             "immersionPromptHelp": "Hält das Modell in der Fiktion, wird zuletzt an jedes Gespräch und an die Figuren- und Szenario-Ersteller gesendet.",
+            "thinkingPrefillHelp": "Wie das Denken des Modells in jedem neuen Gespräch beginnt, das es dann fortsetzt, z. B. um es kurz oder in der Rolle zu halten. Nur mit llama.cpp und eingeschaltetem Denken.",
             "temperature": "Temperatur",
             "temperatureHelp": "Leer lassen für den Standard des Anbieters.",
             "samplingParams": "Sampling-Parameter",

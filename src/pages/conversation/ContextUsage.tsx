@@ -40,7 +40,9 @@ export const ContextUsage: React.FunctionComponent<{prompt: NextPromptSource; on
     const partTokens = (label: string) => size.parts.find(part => part.label === label)?.tokens ?? 0;
     const summaryTokens = partTokens(summaryPartLabel);
     const memoryTokens = partTokens(memoriesPartLabel);
-    const systemTokens = sumBy(size.parts, part => part.tokens) - summaryTokens - memoryTokens + size.toolTokens;
+    // The tools and the thinking prefill are fixed instruction text too, so they count with the system prompt.
+    const systemTokens =
+        sumBy(size.parts, part => part.tokens) - summaryTokens - memoryTokens + size.toolTokens + size.prefillTokens;
     const segments: {label: string; tokens: number; color: string}[] = [
         {label: t("conversation.usage.systemPrompt"), tokens: systemTokens, color: theme.palette.primary.dark}
     ];

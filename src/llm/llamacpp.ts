@@ -44,5 +44,7 @@ export const llamacppServer: LocalServer = {
     /** Its long-standing default port and the one it is moving to. */
     defaultUrls: ["http://localhost:8080", "http://localhost:9931"],
     hint: "Start llama.cpp with llama serve or llama-server and it shows up here. A model with a vision projector can see images.",
-    probe
+    probe,
+    // A trailing assistant message is rendered as an open turn and continued, thinking included, see pi-ai-notes.md.
+    features: {systemInHistory: true, thinkingPrefill: true}
 };

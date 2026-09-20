@@ -26,6 +26,8 @@ export type PromptSize = {
     messageTokens: number;
     imageTokens: number;
     toolTokens: number;
+    /** The thinking prefill's, 0 when there is none. */
+    prefillTokens: number;
     total: number;
 };
 
@@ -53,8 +55,9 @@ export const estimatePromptSize = (
     const messageTokens = sumBy(assembled.messages, message => estimateTextTokens(message.text, charsPerToken));
     const toolTokens =
         assembled.tools.length === 0 ? 0 : estimateTextTokens(JSON.stringify(assembled.tools), charsPerToken);
-    const total = sumBy(parts, part => part.tokens) + messageTokens + images + toolTokens;
-    return {parts, messageTokens, imageTokens: images, toolTokens, total};
+    const prefillTokens = assembled.thinkingPrefill ? estimateTextTokens(assembled.thinkingPrefill, charsPerToken) : 0;
+    const total = sumBy(parts, part => part.tokens) + messageTokens + images + toolTokens + prefillTokens;
+    return {parts, messageTokens, imageTokens: images, toolTokens, prefillTokens, total};
 };
 
 export type ContextFit = {

@@ -17,6 +17,7 @@ type Steering = {
     prompt: string;
     immersionPrompt: string;
     reminderPrompt: string;
+    thinkingPrefill: string;
     temperature: number | null;
     /** JSON object of extra sampling parameters, as stored. */
     samplingParams: string | null;
@@ -39,6 +40,7 @@ export const EditPromptDialog: React.FunctionComponent<{
             prompt: conversation.prompt,
             immersionPrompt: conversation.immersionPrompt,
             reminderPrompt: conversation.reminderPrompt,
+            thinkingPrefill: conversation.thinkingPrefill,
             temperature: conversation.temperature,
             samplingParams: conversation.samplingParams
         },
@@ -50,6 +52,7 @@ export const EditPromptDialog: React.FunctionComponent<{
                         prompt: values.prompt.trim(),
                         immersionPrompt: values.immersionPrompt.trim(),
                         reminderPrompt: values.reminderPrompt.trim(),
+                        thinkingPrefill: values.thinkingPrefill.trim(),
                         temperature: values.temperature,
                         samplingParams: values.samplingParams
                     })
@@ -100,6 +103,16 @@ export const EditPromptDialog: React.FunctionComponent<{
                         maxRows={6}
                         fullWidth
                         testId="conversation-reminder-prompt"
+                    />
+                    <TextField
+                        {...form.field("thinkingPrefill")}
+                        label={t("conversation.prompts.thinkingPrefill")}
+                        helperText={t("conversation.editPrompt.thinkingPrefillHelp")}
+                        multiline
+                        minRows={1}
+                        maxRows={4}
+                        fullWidth
+                        testId="conversation-thinking-prefill"
                     />
                     <Typography variant="caption" data-testid="conversation-sampling">
                         {t("conversation.editPrompt.sampling", {
@@ -172,6 +185,7 @@ const RebuildButton: React.FunctionComponent<{
             }),
             immersionPrompt: profile?.immersionPrompt ?? "",
             reminderPrompt: composeReminder(texts.end),
+            thinkingPrefill: profile?.thinkingPrefill ?? "",
             temperature: profile?.temperature ?? null,
             samplingParams: profile?.samplingParams ?? null
         });

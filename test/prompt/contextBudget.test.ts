@@ -14,7 +14,8 @@ describe("estimatePromptSize", () => {
                 {role: "user", text: "c".repeat(100), imageId: "img", model: null, timestamp: 0},
                 {role: "assistant", text: "d".repeat(100), imageId: undefined, model: "m", timestamp: 0}
             ],
-            tools: []
+            tools: [],
+            thinkingPrefill: undefined
         };
 
         const size = estimatePromptSize(assembled, 4, () => 256);
@@ -26,8 +27,13 @@ describe("estimatePromptSize", () => {
         expect(size.messageTokens).toBe(50);
         expect(size.imageTokens).toBe(256);
         expect(size.toolTokens).toBe(0);
+        expect(size.prefillTokens).toBe(0);
         expect(size.total).toBe(456);
         expect(estimatePromptSize(assembled, 2, () => 0).total).toBe(400);
+
+        const prefilled = estimatePromptSize({...assembled, thinkingPrefill: "e".repeat(40)}, 4, () => 256);
+        expect(prefilled.prefillTokens).toBe(10);
+        expect(prefilled.total).toBe(466);
     });
 });
 

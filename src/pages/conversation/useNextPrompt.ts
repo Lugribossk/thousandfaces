@@ -41,13 +41,16 @@ export const useNextPrompt = ({conversation, names, path, inputs}: NextPromptSou
     const db = useDb("image", "tokenCalibration");
     const active = useActiveModel();
 
+    // The same shaping as the generator's, see Llm.generate, so the inspector shows what would actually be sent.
     const assembled = assembleContext({
         conversation,
         characterName: names.char,
         userName: names.user,
         chain: path,
         ...inputs,
-        canSeeImages: active.acceptsImages ?? false
+        canSeeImages: active.acceptsImages ?? false,
+        reminderAsSystem: active.features?.systemInHistory ?? false,
+        withThinkingPrefill: (active.features?.thinkingPrefill ?? false) && active.connection?.thinking === 1
     });
 
     const calibration = active.modelId

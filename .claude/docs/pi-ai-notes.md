@@ -10,7 +10,28 @@ Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, la
 - Every `Model` has a `contextWindow`. pi-ai's built-in provider registries fill it in for hosted models; for llama.cpp it has to come from the server's `/v1/models` response, whose `meta.n_ctx` is the context size the server was started with.
 - Tools work through `streamSimple` by putting them on `Context.tools`; no `compat` flag is needed for llama.cpp, and the thinking chat-template kwargs keep working alongside them. Tool calls arrive as `toolCall` blocks on the final message with parsed `arguments`. When a response has several calls, their `toolcall_delta` events interleave, so never concatenate deltas across calls; key them by `contentIndex` or just use the final message.
 - `thinking_end` can arrive after `text_start` and `toolcall_start`, so it is not a phase boundary.
-- No prefill of any kind (checked 2026-09-07). A trailing assistant message in the context is sent as a normal chat message, with its thinking as `reasoning_content` for llama.cpp, but the chat endpoint starts a fresh turn after it rather than continuing it. Thinking prefill would need a raw `/completion` transport, which could be registered as a custom API provider to reuse the stream events, at the cost of tool calls.
+- Prefill through llama.cpp's chat endpoint (checked 2026-09-20 against gemma-4-31B): a trailing assistant message
+  is rendered as an open turn by default, so the model continues it, and `prefill_assistant: false` changed nothing.
+  `/apply-template` shows the rendered prompt. The response echoes the prefilled text, so it must not be appended
+  again. Three shapes: `content` alone continues the text with an empty thinking channel; `reasoning_content` with
+  `content: ""` continues the thinking; both together fix the thinking and continue the text.
+- KoboldCpp (1.120, gemma-4-31B, checked 2026-09-20) prefills a trailing assistant message's `content` like llama.cpp
+  does, and honors a `system` message in the middle of the history. A trailing `reasoning_content` is rendered into
+  the prompt, the token count grows with it, but as a closed thought block: with `content: ""` the model opens a fresh
+  thinking channel, and with content as well it continues the content. So no thinking prefill there. That run also
+  returned the thinking inline in `content` as `<|channel>thought` rather than as `reasoning_content`, despite
+  `jinja: true` and the chat template kwarg, unlike the 2026-09-10 run; the server setting behind that is not known.
+- pi-ai passes a trailing assistant message with text through as is, so text prefill works from the `Context`. Thinking
+  only reaches the payload when the message's `provider`, `api` and `model` equal the target model's and the block's
+  `thinkingSignature` is `reasoning_content`; otherwise `transformMessages` turns it into content text. And an
+  assistant message with thinking but no text is dropped as empty, so a thinking-only prefill needs the `onPayload`
+  stream option, which gets the finished request body and can append `{role: "assistant", content: "",
+  reasoning_content}` or a `system` message anywhere in `messages`. Gemma 4's template renders a system message in the
+  middle of the history as its own turn. This is what `src/llm/payloadHook.ts` does. Verified through `streamSimple`:
+  the echoed prefill arrives inside the first `thinking_delta` together with the first generated token, so the stored
+  thinking starts with it without the app adding anything. The same works after a tool result: with a tool call,
+  its response and then the open assistant message, Gemma 4's template renders the thinking channel open right after
+  the response and the model continues the prefix, so the hook applies to tool continuations too.
 - KoboldCpp (1.120, checked 2026-09-10 against gemma-4-31B-it) works through `openAICompletionsApi()` with exactly the llama.cpp
   model shape: `chat_template_kwargs: {enable_thinking: {$var: "thinking.enabled"}}` is honored, thinking comes back as
   `reasoning_content` and reaches pi-ai as `thinking_delta`, and `stream_options.include_usage` is answered. It ignores

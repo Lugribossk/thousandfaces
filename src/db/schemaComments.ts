@@ -59,7 +59,9 @@ const comments: Record<string, string> = {
     "conversation.immersionPrompt":
         "Keeps the model inside the story and cooperative. Kept apart from the prompt so it can go last in the system prompt, after memories and images.",
     "conversation.reminderPrompt":
-        "Appended under the newest user message of every reply, as the last thing the model reads, for rules that fade at the top of a long prompt. Composed from the prompt snippets placed at the end; empty for none.",
+        "Sent after the newest user message of every reply, as the last thing the model reads, for rules that fade at the top of a long prompt: as a system message of its own on servers whose chat template takes one there, appended to the user message elsewhere. Composed from the prompt snippets placed at the end; empty for none.",
+    "conversation.thinkingPrefill":
+        "How the model's thinking is made to begin, on servers that continue a partial thinking block, i.e. llama.cpp with thinking on. Ignored elsewhere. Copied from the model profile; empty for none.",
     "conversation.language":
         "The language the replies are written in, as typed by the user: a BCP 47 code like 'fr' or written out. Also steers the summary and title of the conversation. Empty for English, which adds nothing to the prompt since models fall into it on their own.",
     "conversation.temperature": "Sampling temperature, null for the provider's default.",
@@ -84,6 +86,8 @@ const comments: Record<string, string> = {
     "modelProfile.roleplayPrompt": "The roleplay framing copied into the system prompt of each new conversation.",
     "modelProfile.immersionPrompt":
         "Keeps the model inside the story and willing. Appended last to the system prompt of each new conversation and reused by the character and scenario creators, since those ask for content models tend to hedge on.",
+    "modelProfile.thinkingPrefill":
+        "How the model's thinking is made to begin in each new conversation, for steering what it reasons about. Only takes effect on servers that continue a partial thinking block, i.e. llama.cpp with thinking on. Empty for none.",
     promptSnippet:
         "An optional addition to the system prompt that patches one failure of the model, offered as a switch when a conversation starts. The text of those switched on is frozen into the conversation, so the rows are only read at that point.",
     "promptSnippet.why": "What switching the snippet on does to the replies, shown beside the switch.",

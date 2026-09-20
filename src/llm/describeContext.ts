@@ -1,14 +1,25 @@
 import type {Context, ImageContent, Message, TextContent, ThinkingContent, ToolCall} from "@earendil-works/pi-ai";
 
+import type {PromptExtras} from "../prompt/conversationPrompt.ts";
+
 type Block = TextContent | ThinkingContent | ToolCall | ImageContent;
 
-/** The complete prompt as readable text for the prompt log, with image data replaced by its size. */
-export const describeContext = (context: Context): string => {
+/**
+ * The complete prompt as readable text for the prompt log, with image data replaced by its size. The extras the payload
+ * hook adds are listed after the messages, since they are placed only once the request body exists.
+ */
+export const describeContext = (context: Context, extras: PromptExtras = {}): string => {
     const parts: string[] = [];
     if (context.systemPrompt) {
         parts.push(`--- system\n${context.systemPrompt}`);
     }
     parts.push(...context.messages.map(describeMessage));
+    if (extras.reminder) {
+        parts.push(`--- system, after the newest user message\n${extras.reminder}`);
+    }
+    if (extras.thinkingPrefill) {
+        parts.push(`--- thinking prefill\n${extras.thinkingPrefill}`);
+    }
     if (context.tools && context.tools.length > 0) {
         parts.push(`--- tools\n${context.tools.map(tool => tool.name).join(", ")}`);
     }

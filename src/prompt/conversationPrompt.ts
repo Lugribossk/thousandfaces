@@ -5,7 +5,7 @@ import {toBase64} from "../data/bytes.ts";
 import type {Database} from "../db/Database.ts";
 import type {Conversation, DB, Summary} from "../db/schema.ts";
 
-import {type AssembledContext, assembleContext} from "./assembleContext.ts";
+import {type AssembledContext, assembleContext, type PromptMessage} from "./assembleContext.ts";
 import {type LoreCandidate, characterLore} from "./lore.ts";
 import {activeMemories} from "./memories.ts";
 import {MessageTree} from "./messageTree.ts";
@@ -65,6 +65,27 @@ export type ConversationPromptRequest = {
     continuing?: boolean;
 };
 
+/** What the model and its server take, which decides how the prompt is shaped for them. */
+export type PromptFeatures = {
+    /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
+    canSeeImages: boolean;
+    /** Whether the server's chat template takes a system message inside the history, where the reminder then goes. */
+    systemInHistory: boolean;
+    /** Whether the server continues a partial thinking block, with thinking on. */
+    thinkingPrefill: boolean;
+};
+
+/**
+ * What goes to the model beyond what pi-ai's Context can hold, for the request payload hook to put in place, see
+ * payloadHook.ts in the llm folder.
+ */
+export type PromptExtras = {
+    /** The reminder as a system message after the newest user message. */
+    reminder?: string;
+    /** How the model's thinking is made to begin. */
+    thinkingPrefill?: string;
+};
+
 /**
  * The prompt for a generation, assembled by the shared assembleContext with the attachments that go as pixels embedded
  * in. A rewrite or continuation sends the chain up to and including the reply, the scene it was written against so a
@@ -75,9 +96,8 @@ export const conversationPrompt = (
     db: Database,
     conversation: Selectable<Conversation>,
     {leafId, rewriteDirection, continuing}: ConversationPromptRequest,
-    /** Whether the model takes images, which decides if attachments are sent or only mentioned. */
-    canSeeImages: boolean
-): {context: Context; assembled: AssembledContext} => {
+    features: PromptFeatures
+): {context: Context; assembled: AssembledContext; extras: PromptExtras} => {
     const rewriting = rewriteDirection !== undefined;
     const instructed = rewriting || continuing === true;
     const {name: characterName} = db.findUnique(
@@ -97,11 +117,17 @@ export const conversationPrompt = (
         ...inputs,
         // An instructed generation offers no tools, so the image tool's keywords stay out of the system prompt too.
         imageKeywords: instructed ? [] : inputs.imageKeywords,
-        canSeeImages,
-        withReminder: !instructed
+        canSeeImages: features.canSeeImages,
+        withReminder: !instructed,
+        reminderAsSystem: features.systemInHistory,
+        withThinkingPrefill: features.thinkingPrefill
     });
     const systemPrompt = assembled.systemParts.map(part => part.text).join("\n\n");
     const messages = toMessages(db, assembled);
+    const extras: PromptExtras = {
+        reminder: assembled.messages.find(message => message.role === "system")?.text,
+        thinkingPrefill: assembled.thinkingPrefill
+    };
     if (rewriting) {
         messages.push({
             role: "user",
@@ -117,45 +143,56 @@ export const conversationPrompt = (
             messages,
             tools: instructed ? undefined : assembled.tools
         },
-        assembled
+        assembled,
+        extras
     };
 };
 
-/** The assembled messages as pi-ai messages, with the attachments that go as pixels embedded in. */
+/**
+ * The assembled messages as pi-ai messages, with the attachments that go as pixels embedded in. A system message has no
+ * place in a Context and goes through the extras instead.
+ */
 const toMessages = (db: Database, assembled: AssembledContext): LlmMessage[] =>
-    assembled.messages.map((message): LlmMessage => {
-        if (message.role !== "user") {
-            return {
-                role: "assistant",
-                content: [{type: "text", text: message.text}],
-                api: "",
-                provider: "",
-                model: message.model ?? "",
-                usage: {
-                    input: 0,
-                    output: 0,
-                    cacheRead: 0,
-                    cacheWrite: 0,
-                    totalTokens: 0,
-                    cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0}
-                },
-                stopReason: "stop",
-                timestamp: message.timestamp
-            };
+    assembled.messages.flatMap((message): LlmMessage[] => {
+        if (message.role === "system") {
+            return [];
         }
-        if (message.imageId === undefined) {
-            return {role: "user", content: message.text, timestamp: message.timestamp};
-        }
-        // The row is there as long as the id is: deleting an image nulls the reference.
-        const image = db.findUnique(
-            db.query.selectFrom("image").select(["mimeType", "data"]).where("id", "=", message.imageId)
-        );
+        return [toMessage(db, message)];
+    });
+
+const toMessage = (db: Database, message: PromptMessage): LlmMessage => {
+    if (message.role === "assistant") {
         return {
-            role: "user",
-            content: [
-                {type: "text", text: message.text},
-                {type: "image", data: toBase64(image.data), mimeType: image.mimeType}
-            ],
+            role: "assistant",
+            content: [{type: "text", text: message.text}],
+            api: "",
+            provider: "",
+            model: message.model ?? "",
+            usage: {
+                input: 0,
+                output: 0,
+                cacheRead: 0,
+                cacheWrite: 0,
+                totalTokens: 0,
+                cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0}
+            },
+            stopReason: "stop",
             timestamp: message.timestamp
         };
-    });
+    }
+    if (message.imageId === undefined) {
+        return {role: "user", content: message.text, timestamp: message.timestamp};
+    }
+    // The row is there as long as the id is: deleting an image nulls the reference.
+    const image = db.findUnique(
+        db.query.selectFrom("image").select(["mimeType", "data"]).where("id", "=", message.imageId)
+    );
+    return {
+        role: "user",
+        content: [
+            {type: "text", text: message.text},
+            {type: "image", data: toBase64(image.data), mimeType: image.mimeType}
+        ],
+        timestamp: message.timestamp
+    };
+};

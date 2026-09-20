@@ -196,7 +196,8 @@
         "nameEmpty": "The name cannot be empty.",
         "prompts": {
             "system": "System prompt",
-            "immersion": "Immersion prompt"
+            "immersion": "Immersion prompt",
+            "thinkingPrefill": "Thinking prefill"
         },
         "activeModel": {
             "retry": "Retry",
@@ -252,6 +253,8 @@
             "sizeOfWindow": "About {{used}} of {{total}} tokens, {{ratio}}.",
             "size": "About {{used}} tokens, {{ratio}}.",
             "withImage": "With an image, about {{tokens}} tokens.",
+            "reminder": "Reminder",
+            "thinkingPrefill": "Thinking prefill",
             "tools_one": "Tool",
             "tools_other": "Tools ({{count}})"
         },
@@ -261,7 +264,8 @@
             "promptHelp": "The system prompt as it was put together when the conversation started.",
             "immersionHelp": "Keeps the model in the fiction. Sent last.",
             "reminder": "Reminder",
-            "reminderHelp": "Goes under the newest message of every reply, the last thing the model reads. Leave empty for none.",
+            "reminderHelp": "Sent after the newest message of every reply, the last thing the model reads. Leave empty for none.",
+            "thinkingPrefillHelp": "How the model's thinking begins, which it then continues. Only with llama.cpp and thinking on. Leave empty for none.",
             "sampling": "Temperature: {{temperature}} · Sampling parameters: {{params}}",
             "providerDefault": "provider default",
             "none": "none",
@@ -294,6 +298,7 @@
             "fromProfile": "From the {{name}} profile.",
             "noProfileMatched": "No model profile matched.",
             "immersionHelp": "Keeps the model in the fiction.",
+            "thinkingPrefillHelp": "How the model's thinking begins, which it then continues. Only with llama.cpp and thinking on.",
             "writingRules": "Writing rules",
             "language": "Language",
             "languageEnglish": "English",
@@ -393,6 +398,7 @@
             "roleplayPrompt": "Roleplay prompt",
             "roleplayPromptHelp": "The roleplay framing that starts the system prompt of each new conversation.",
             "immersionPromptHelp": "Keeps the model in the fiction, sent last to each conversation and to the character and scenario creators.",
+            "thinkingPrefillHelp": "How the model's thinking begins in each new conversation, which it then continues. Only supported with llama.cpp and thinking on.",
             "temperature": "Temperature",
             "temperatureHelp": "Leave empty for the provider's default.",
             "samplingParams": "Sampling parameters",

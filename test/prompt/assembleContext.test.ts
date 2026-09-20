@@ -2,7 +2,12 @@ import {describe, expect, it} from "vitest";
 
 import {assembleContext} from "../../src/prompt/assembleContext.ts";
 
-const conversation = {prompt: "You are Perseus.", immersionPrompt: "Never break character.", reminderPrompt: ""};
+const conversation = {
+    prompt: "You are Perseus.",
+    immersionPrompt: "Never break character.",
+    reminderPrompt: "",
+    thinkingPrefill: ""
+};
 let nextId = 0;
 const message = (role: "user" | "assistant", content: string | null, extra: Record<string, unknown> = {}) => ({
     id: `m${++nextId}`,
@@ -36,7 +41,12 @@ describe("assembleContext", () => {
 
     it("resolves the name macros in the parts and the messages", () => {
         const assembled = assembleContext({
-            conversation: {prompt: "You are {{char}} talking to {{user}}.", immersionPrompt: "", reminderPrompt: ""},
+            conversation: {
+                prompt: "You are {{char}} talking to {{user}}.",
+                immersionPrompt: "",
+                reminderPrompt: "",
+                thinkingPrefill: ""
+            },
             characterName: "Perseus",
             userName: "Danaë",
             chain: [message("user", "Hello {{char}}")],
@@ -147,6 +157,54 @@ describe("assembleContext", () => {
 
         const afterReply = assembleContext({...base, chain: [message("user", "Hello"), message("assistant", "Hail.")]});
         expect(afterReply.messages.map(m => m.text)).toEqual(["Hello", "Hail."]);
+    });
+
+    it("makes the reminder a system message of its own when the server takes one in the history", () => {
+        const base = {
+            conversation: {...conversation, reminderPrompt: "[Write only {{char}}'s turn.]"},
+            characterName: "Perseus",
+            userName: "Danaë",
+            lore: [],
+            memories: [],
+            imageKeywords: [],
+            canSeeImages: false,
+            reminderAsSystem: true
+        };
+
+        const reply = assembleContext({...base, chain: [message("assistant", "Hail."), message("user", "Hello")]});
+        expect(reply.messages.map(m => [m.role, m.text])).toEqual([
+            ["assistant", "Hail."],
+            ["user", "Hello"],
+            ["system", "[Write only Perseus's turn.]"]
+        ]);
+
+        const afterReply = assembleContext({...base, chain: [message("user", "Hello"), message("assistant", "Hail.")]});
+        expect(afterReply.messages.map(m => m.role)).toEqual(["user", "assistant"]);
+    });
+
+    it("resolves the thinking prefill only when the server continues thinking", () => {
+        const base = {
+            conversation: {...conversation, thinkingPrefill: "I am {{char}}, and {{user}} just said:"},
+            characterName: "Perseus",
+            userName: "Danaë",
+            chain: [message("user", "Hello")],
+            lore: [],
+            memories: [],
+            imageKeywords: [],
+            canSeeImages: false
+        };
+
+        expect(assembleContext({...base, withThinkingPrefill: true}).thinkingPrefill).toBe(
+            "I am Perseus, and Danaë just said:"
+        );
+        expect(assembleContext(base).thinkingPrefill).toBeUndefined();
+        expect(
+            assembleContext({
+                ...base,
+                conversation: {...conversation, thinkingPrefill: "  "},
+                withThinkingPrefill: true
+            }).thinkingPrefill
+        ).toBeUndefined();
     });
 
     it("replaces the chain up to the summary's anchor with the summary, and ignores an anchor off the chain", () => {

@@ -50,6 +50,24 @@ describe("describeContext", () => {
         );
     });
 
+    it("lists the extras the payload hook adds after the messages", () => {
+        const text = describeContext(
+            {
+                messages: [{role: "user", content: "Hello", timestamp: 0}],
+                tools: [{name: "remember", description: "", parameters: {type: "object"}}]
+            },
+            {reminder: "[Write only Perseus's turn.]", thinkingPrefill: "I am Perseus."}
+        );
+        expect(text).toBe(
+            [
+                "--- user\nHello",
+                "--- system, after the newest user message\n[Write only Perseus's turn.]",
+                "--- thinking prefill\nI am Perseus.",
+                "--- tools\nremember"
+            ].join("\n\n")
+        );
+    });
+
     it("replaces image data with its size", () => {
         const text = describeContext({
             messages: [

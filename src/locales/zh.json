@@ -189,7 +189,8 @@
         "nameEmpty": "名称不能为空。",
         "prompts": {
             "system": "系统提示词",
-            "immersion": "沉浸提示词"
+            "immersion": "沉浸提示词",
+            "thinkingPrefill": "思考开头"
         },
         "activeModel": {
             "retry": "重试",
@@ -245,6 +246,8 @@
             "sizeOfWindow": "约 {{used}}/{{total}} 个 Token，{{ratio}}。",
             "size": "约 {{used}} 个 Token，{{ratio}}。",
             "withImage": "加上一张图片后，约 {{tokens}} 个 Token。",
+            "reminder": "提醒",
+            "thinkingPrefill": "思考开头",
             "tools_other": "工具（{{count}}）"
         },
         "editPrompt": {
@@ -253,7 +256,8 @@
             "promptHelp": "对话开始时组合出的系统提示词。",
             "immersionHelp": "让模型保持在情境中。最后发送。",
             "reminder": "提醒",
-            "reminderHelp": "放在每次回复的最新消息之下，是模型最后读到的内容。留空则不发送。",
+            "reminderHelp": "在每次回复的最新消息之后发送，是模型最后读到的内容。留空则不发送。",
+            "thinkingPrefillHelp": "模型思考的开头，模型会接着写下去。仅在使用 llama.cpp 且开启思考时生效。留空则不发送。",
             "sampling": "温度：{{temperature}} · 采样参数：{{params}}",
             "providerDefault": "提供商默认值",
             "none": "无",
@@ -285,6 +289,7 @@
             "fromProfile": "来自 {{name}} 配置。",
             "noProfileMatched": "没有匹配的模型配置。",
             "immersionHelp": "让模型保持在情境中。",
+            "thinkingPrefillHelp": "模型思考的开头，模型会接着写下去。仅在使用 llama.cpp 且开启思考时生效。",
             "writingRules": "写作规则",
             "language": "语言",
             "languageEnglish": "英语",
@@ -382,6 +387,7 @@
             "roleplayPrompt": "角色扮演提示词",
             "roleplayPromptHelp": "每段新对话系统提示词开头的角色扮演框架。",
             "immersionPromptHelp": "让模型保持在情境中，最后发送给每段对话以及角色和场景生成器。",
+            "thinkingPrefillHelp": "每段新对话中模型思考的开头，模型会接着写下去，例如用来让思考保持简短或不出戏。仅在使用 llama.cpp 且开启思考时生效。",
             "temperature": "温度",
             "temperatureHelp": "留空则使用提供商的默认值。",
             "samplingParams": "采样参数",

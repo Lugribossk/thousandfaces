@@ -5,7 +5,6 @@ import {useTranslation} from "react-i18next";
 import {formatTokens} from "../../llm/textTokens.ts";
 import type {PromptMessage} from "../../prompt/assembleContext.ts";
 import {estimateMessageTokens} from "../../prompt/contextBudget.ts";
-import type {MacroNames} from "../../prompt/macros.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 
@@ -28,13 +27,21 @@ const PartText: React.FunctionComponent<{text: string}> = ({text}) => (
     </Typography>
 );
 
-const messageLabel = (message: PromptMessage, names: MacroNames): string =>
-    message.role === "user" ? names.user : names.char;
-
 const InspectorContent: React.FunctionComponent<{prompt: NextPromptSource}> = ({prompt}) => {
     const {names} = prompt;
     const {assembled, size, contextWindow, charsPerToken, calibrationSamples, imageTokens} = useNextPrompt(prompt);
     const {t} = useTranslation();
+
+    const messageLabel = (message: PromptMessage): string => {
+        switch (message.role) {
+            case "user":
+                return names.user;
+            case "assistant":
+                return names.char;
+            case "system":
+                return t("conversation.inspector.reminder");
+        }
+    };
 
     const ratio =
         calibrationSamples === 0
@@ -62,7 +69,7 @@ const InspectorContent: React.FunctionComponent<{prompt: NextPromptSource}> = ({
                 {assembled.messages.map((message, index) => (
                     <Stack key={index} spacing={0.5}>
                         <PartCaption
-                            label={messageLabel(message, names)}
+                            label={messageLabel(message)}
                             tokens={estimateMessageTokens(message, charsPerToken, imageTokens)}
                         />
                         <PartText text={message.text} />
@@ -75,6 +82,12 @@ const InspectorContent: React.FunctionComponent<{prompt: NextPromptSource}> = ({
                         )}
                     </Stack>
                 ))}
+                {assembled.thinkingPrefill && (
+                    <Stack spacing={0.5}>
+                        <PartCaption label={t("conversation.inspector.thinkingPrefill")} tokens={size.prefillTokens} />
+                        <PartText text={assembled.thinkingPrefill} />
+                    </Stack>
+                )}
                 <Stack spacing={0.5}>
                     <PartCaption
                         label={t("conversation.inspector.tools", {count: assembled.tools.length})}

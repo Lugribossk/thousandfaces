@@ -122,6 +122,16 @@ export const ModelProfileCard: React.FunctionComponent<{profile: Selectable<Mode
                         fullWidth
                     />
                     <TextField
+                        label={t("conversation.prompts.thinkingPrefill")}
+                        helperText={t("settings.profiles.thinkingPrefillHelp")}
+                        value={profile.thinkingPrefill}
+                        onChange={thinkingPrefill => update({thinkingPrefill})}
+                        multiline
+                        minRows={1}
+                        maxRows={4}
+                        fullWidth
+                    />
+                    <TextField
                         label={t("settings.profiles.temperature")}
                         helperText={t("settings.profiles.temperatureHelp")}
                         {...temperature}

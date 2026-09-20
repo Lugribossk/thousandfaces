@@ -189,7 +189,8 @@
         "nameEmpty": "名前を入力してください。",
         "prompts": {
             "system": "システムプロンプト",
-            "immersion": "没入プロンプト"
+            "immersion": "没入プロンプト",
+            "thinkingPrefill": "思考の書き出し"
         },
         "activeModel": {
             "retry": "再試行",
@@ -245,6 +246,8 @@
             "sizeOfWindow": "約 {{used}} / {{total}} トークン、{{ratio}}。",
             "size": "約 {{used}} トークン、{{ratio}}。",
             "withImage": "画像1枚を含めて約 {{tokens}} トークン。",
+            "reminder": "リマインダー",
+            "thinkingPrefill": "思考の書き出し",
             "tools_other": "ツール（{{count}}）"
         },
         "editPrompt": {
@@ -253,7 +256,8 @@
             "promptHelp": "会話の開始時に組み立てられたシステムプロンプト。",
             "immersionHelp": "モデルを物語の中に留めます。最後に送信されます。",
             "reminder": "リマインダー",
-            "reminderHelp": "毎回の返信で最新メッセージの下に置かれ、モデルが最後に読む内容です。空欄なら送信しません。",
+            "reminderHelp": "毎回の返信で最新メッセージの後に送られ、モデルが最後に読む内容です。空欄なら送信しません。",
+            "thinkingPrefillHelp": "モデルの思考の書き出しで、モデルはその続きを書きます。llama.cpp で思考をオンにした場合のみ。空欄なら送信しません。",
             "sampling": "温度：{{temperature}} · サンプリングパラメータ：{{params}}",
             "providerDefault": "プロバイダーの既定値",
             "none": "なし",
@@ -285,6 +289,7 @@
             "fromProfile": "{{name}} プロファイルから。",
             "noProfileMatched": "一致するモデルプロファイルがありません。",
             "immersionHelp": "モデルを物語の中に留めます。",
+            "thinkingPrefillHelp": "モデルの思考の書き出しで、モデルはその続きを書きます。llama.cpp で思考をオンにした場合のみ。",
             "writingRules": "執筆ルール",
             "language": "言語",
             "languageEnglish": "英語",
@@ -382,6 +387,7 @@
             "roleplayPrompt": "ロールプレイプロンプト",
             "roleplayPromptHelp": "新しい会話のシステムプロンプトの先頭に置かれるロールプレイの枠組み。",
             "immersionPromptHelp": "モデルを物語の中に留めます。各会話と、キャラクター・シナリオ作成の最後に送信されます。",
+            "thinkingPrefillHelp": "新しい会話ごとのモデルの思考の書き出しで、モデルはその続きを書きます。短く保つ、役に留めるなどに使えます。llama.cpp で思考をオンにした場合のみ。",
             "temperature": "温度",
             "temperatureHelp": "空欄ならプロバイダーの既定値を使います。",
             "samplingParams": "サンプリングパラメータ",

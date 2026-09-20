@@ -4,7 +4,7 @@ import type {Selectable} from "kysely";
 
 import type {Connection} from "../db/schema.ts";
 
-import type {ResolvedModel} from "./ResolvedModel.ts";
+import type {PayloadFeatures, ResolvedModel} from "./ResolvedModel.ts";
 
 /** A model a local server offers. */
 export type LocalModel = {
@@ -28,6 +28,7 @@ export type LocalServer = {
     hint: string;
     /** What the server offers, rejecting when it is not there or has nothing. */
     probe: (baseUrl: string, signal?: AbortSignal) => Promise<LocalModel[]>;
+    features: PayloadFeatures;
 };
 
 /** How long a local server gets to answer whether it is there. Local servers answer at once or not at all. */
@@ -128,5 +129,5 @@ export const resolveLocal = async (
         models: [model],
         api: openAICompletionsApi()
     });
-    return {provider, model};
+    return {provider, model, features: server.features};
 };

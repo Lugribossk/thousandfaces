@@ -86,6 +86,7 @@ type StartValues = {
     name: string;
     systemPrompt: string;
     immersionPrompt: string;
+    thinkingPrefill: string;
     /** The prompt snippets switched on. */
     snippetIds: string[];
     characterPrompt: string;
@@ -156,6 +157,7 @@ const NewConversationForm: React.FunctionComponent<{
             name: t("conversation.start.defaultName", {number: existing + 1}),
             systemPrompt: profile?.roleplayPrompt ?? "",
             immersionPrompt: profile?.immersionPrompt ?? "",
+            thinkingPrefill: profile?.thinkingPrefill ?? "",
             snippetIds: defaultSnippetIds(snippets),
             characterPrompt: character.prompt,
             persona: personas.find(persona => persona.id === personaId)?.description ?? "",
@@ -193,6 +195,7 @@ const NewConversationForm: React.FunctionComponent<{
         name,
         systemPrompt,
         immersionPrompt,
+        thinkingPrefill,
         snippetIds,
         characterPrompt,
         persona,
@@ -224,6 +227,7 @@ const NewConversationForm: React.FunctionComponent<{
                     language: language.trim(),
                     immersionPrompt: immersionPrompt.trim(),
                     reminderPrompt: composeReminder(texts.end),
+                    thinkingPrefill: thinkingPrefill.trim(),
                     temperature: profile?.temperature ?? null,
                     samplingParams: profile?.samplingParams ?? null
                 })
@@ -332,6 +336,12 @@ const NewConversationForm: React.FunctionComponent<{
                         helperText={t("conversation.start.immersionHelp")}
                         testId="immersion-prompt"
                         {...form.field("immersionPrompt")}
+                    />
+                    <CollapsibleField
+                        label={t("conversation.prompts.thinkingPrefill")}
+                        helperText={t("conversation.start.thinkingPrefillHelp")}
+                        testId="thinking-prefill"
+                        {...form.field("thinkingPrefill")}
                     />
 
                     <CollapsibleSection

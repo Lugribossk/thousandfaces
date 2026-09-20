@@ -11,17 +11,18 @@ import type {Completion} from "../prompt/Completer.ts";
 import type {AssembledContext} from "../prompt/assembleContext.ts";
 import {estimatePromptSize, fitInContext, replyReserveTokens} from "../prompt/contextBudget.ts";
 import {joinContinuation} from "../prompt/continuation.ts";
-import {conversationPrompt} from "../prompt/conversationPrompt.ts";
+import {conversationPrompt, type PromptExtras} from "../prompt/conversationPrompt.ts";
 import {matchModelProfile} from "../prompt/modelProfiles.ts";
 import {parseSamplingParams} from "../prompt/samplingParams.ts";
 import {runTools} from "../prompt/tools.ts";
 
 import type {ActiveModelStore} from "./ActiveModelStore.ts";
 import {GenerationProfile} from "./GenerationProfile.ts";
-import type {ResolvedModel} from "./ResolvedModel.ts";
+import {noPayloadFeatures, type ResolvedModel} from "./ResolvedModel.ts";
 import {readApiKey} from "./apiKeys.ts";
 import {describeContext} from "./describeContext.ts";
 import {estimateImageTokens} from "./imageTokens.ts";
+import {hasExtras, openaiPayloadHook} from "./payloadHook.ts";
 import {formatTokens} from "./textTokens.ts";
 import {charsPerTokenOf, recordCalibration} from "./tokenCalibration.ts";
 
@@ -184,27 +185,41 @@ export class Llm {
             modelResolved = true;
             profile.phase("resolve model");
             this.models.setProvider(resolved.provider);
-            const {context, assembled} = conversationPrompt(
-                this.db,
-                conversation,
-                request,
-                resolved.model.input.includes("image")
-            );
+            const features = resolved.features ?? noPayloadFeatures;
+            const {context, assembled, extras} = conversationPrompt(this.db, conversation, request, {
+                canSeeImages: resolved.model.input.includes("image"),
+                systemInHistory: features.systemInHistory,
+                // Without thinking the chat template renders no thinking block, so there would be nothing to continue.
+                thinkingPrefill: features.thinkingPrefill && active.thinking === 1
+            });
             this.checkFit(assembled, resolved.model);
             profile.phase("build prompt");
             resolved.prepare?.(context);
             log.debug(
-                "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages, rewrite: {rewrite}, continue: {continue}",
+                "Generating reply {messageId} in conversation {conversationId} with {model} from {messages} messages, rewrite: {rewrite}, continue: {continue}, extras: {extras}",
                 {
                     messageId,
                     conversationId,
                     model: resolved.model.id,
                     messages: context.messages.length,
                     rewrite: request.rewriteDirection !== undefined,
-                    continue: request.continuing === true
+                    continue: request.continuing === true,
+                    extras: Object.entries(extras)
+                        .filter(([, value]) => value)
+                        .map(([key]) => key)
                 }
             );
-            await this.stream(messageId, progress, resolved, context, active, conversation, abort.signal, profile);
+            await this.stream(
+                messageId,
+                progress,
+                resolved,
+                context,
+                extras,
+                active,
+                conversation,
+                abort.signal,
+                profile
+            );
         } catch (error) {
             const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
             log.warn("Generating reply {messageId} failed: {message}", {messageId, message, error});
@@ -384,6 +399,7 @@ export class Llm {
         progress: {text: () => ExistingText},
         {model}: ResolvedModel,
         context: Context,
+        extras: PromptExtras,
         connection: Selectable<Connection>,
         conversation: Selectable<Conversation>,
         signal: AbortSignal,
@@ -421,7 +437,10 @@ export class Llm {
             // Only on/off is configurable, the level is left at the provider's middle setting.
             reasoning: connection.thinking === 1 ? ("medium" as const) : undefined,
             temperature: conversation.temperature ?? undefined,
-            samplingParams: parseSamplingParams(conversation.samplingParams)
+            samplingParams: parseSamplingParams(conversation.samplingParams),
+            // Also on tool continuations: the reminder keeps its place after the newest user message, and the model
+            // thinks again after a tool result, with the prefill continued there just like in a fresh turn.
+            onPayload: hasExtras(extras) ? openaiPayloadHook(extras) : undefined
         };
         const request = () => {
             if (promptLog.isEnabledFor("trace")) {
@@ -433,7 +452,7 @@ export class Llm {
                         temperature: options.temperature,
                         samplingParams: options.samplingParams
                     },
-                    prompt: describeContext(context)
+                    prompt: describeContext(context, extras)
                 });
             }
             return this.models.streamSimple(model, context, options);

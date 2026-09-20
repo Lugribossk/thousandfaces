@@ -6,7 +6,13 @@ import {errorMessage} from "../data/errors.ts";
 import type {Database} from "../db/Database.ts";
 import type {Connection} from "../db/schema.ts";
 
-import type {LoadedModel, ResolvedModel, ResolveModel} from "./ResolvedModel.ts";
+import {
+    type LoadedModel,
+    noPayloadFeatures,
+    type PayloadFeatures,
+    type ResolvedModel,
+    type ResolveModel
+} from "./ResolvedModel.ts";
 import {readApiKey} from "./apiKeys.ts";
 import {resolveModel as resolveConfiguredModel, testsWithRequest} from "./connections.ts";
 
@@ -24,6 +30,7 @@ export type ActiveModel =
           contextWindow: number | undefined;
           /** Whether images attached to messages reach the model. */
           acceptsImages: boolean;
+          features: PayloadFeatures;
           error?: undefined;
       }
     | {
@@ -32,6 +39,7 @@ export type ActiveModel =
           modelNames?: undefined;
           contextWindow?: undefined;
           acceptsImages?: undefined;
+          features?: undefined;
           error: string;
       };
 
@@ -95,7 +103,8 @@ export class ActiveModelStore {
                           modelId: resolved.model.id,
                           modelNames: [...new Set([resolved.model.id, resolved.model.name])],
                           contextWindow: resolved.model.contextWindow || undefined,
-                          acceptsImages: resolved.model.input.includes("image")
+                          acceptsImages: resolved.model.input.includes("image"),
+                          features: resolved.features ?? noPayloadFeatures
                       }),
                       (error: unknown): ActiveModel => ({connection, error: errorMessage(error)})
                   )

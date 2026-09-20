@@ -23,9 +23,12 @@ export const sentAttachmentImageIds = (messages: Pick<Selectable<Message>, "atta
 /** One layer of the system prompt, so the inspector can name where each bit came from. */
 type PromptPart = {label: string; text: string};
 
-/** A message as it goes to the model, macros resolved and its attachment either sent or only mentioned. */
+/**
+ * A message as it goes to the model, macros resolved and its attachment either sent or only mentioned. A system message
+ * is the reminder standing on its own, for servers whose chat template takes one inside the history.
+ */
 export type PromptMessage = {
-    role: "user" | "assistant";
+    role: "user" | "assistant" | "system";
     text: string;
     /** The attachment sent as pixels along with the text, undefined when there is none or the model cannot see it. */
     imageId: string | undefined;
@@ -39,12 +42,14 @@ export type AssembledContext = {
     systemParts: PromptPart[];
     messages: PromptMessage[];
     tools: Tool[];
+    /** How the model's thinking is made to begin, macros resolved; undefined when off or empty. */
+    thinkingPrefill: string | undefined;
 };
 
 /**
  * Assembles the prompt for a reply from plain data: the conversation's frozen prompt and immersion prompt, the lore
  * the recent messages call for, the memories that apply, the summary of the older messages, the character images the
- * model can show and the chain of messages, with the name macros resolved. The conversation's reminder goes under the
+ * model can show and the chain of messages, with the name macros resolved. The conversation's reminder goes after the
  * newest user message as the last thing the model reads. Read by the reply generator to build the request and by the
  * inspector to show what a reply would send.
  */
@@ -58,9 +63,11 @@ export const assembleContext = ({
     summary,
     imageKeywords,
     canSeeImages,
-    withReminder = true
+    withReminder = true,
+    reminderAsSystem = false,
+    withThinkingPrefill = false
 }: {
-    conversation: Pick<Selectable<Conversation>, "prompt" | "immersionPrompt" | "reminderPrompt">;
+    conversation: Pick<Selectable<Conversation>, "prompt" | "immersionPrompt" | "reminderPrompt" | "thinkingPrefill">;
     characterName: string;
     /** The persona's name, which the {{user}} macro resolves to. */
     userName: string;
@@ -77,6 +84,10 @@ export const assembleContext = ({
     canSeeImages: boolean;
     /** Off when another instruction ends the chain instead, as for a rewrite or continuation. */
     withReminder?: boolean;
+    /** Whether the reminder is a system message of its own after the newest user message rather than part of it. */
+    reminderAsSystem?: boolean;
+    /** Whether the server continues a partial thinking block, which is what the prefill needs. */
+    withThinkingPrefill?: boolean;
 }): AssembledContext => {
     const names: MacroNames = {char: characterName, user: userName};
     const anchorIndex = summary ? fullChain.findIndex(message => message.id === summary.anchorMessageId) : -1;
@@ -119,12 +130,24 @@ export const assembleContext = ({
     const last = messages.at(-1);
     const reminder = conversation.reminderPrompt.trim();
     if (withReminder && reminder !== "" && last?.role === "user") {
-        last.text += `\n\n${resolveMacros(reminder, names)}`;
+        const text = resolveMacros(reminder, names);
+        if (reminderAsSystem) {
+            messages.push({role: "system", text, imageId: undefined, model: null, timestamp: last.timestamp});
+        } else {
+            last.text += `\n\n${text}`;
+        }
     }
+    const thinkingPrefill = conversation.thinkingPrefill.trim();
 
     const tools: Tool[] = [rememberTool];
     if (imageKeywords.length > 0) {
         tools.push(showImageTool(imageKeywords));
     }
-    return {systemParts, messages, tools};
+    return {
+        systemParts,
+        messages,
+        tools,
+        thinkingPrefill:
+            withThinkingPrefill && thinkingPrefill !== "" ? resolveMacros(thinkingPrefill, names) : undefined
+    };
 };

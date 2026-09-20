@@ -128,14 +128,20 @@ export type Conversation = {
      */
     prompt: string;
     /**
-     * Appended under the newest user message of every reply, as the last thing the model reads, for rules that fade at
-     * the top of a long prompt. Composed from the prompt snippets placed at the end; empty for none.
+     * Sent after the newest user message of every reply, as the last thing the model reads, for rules that fade at the
+     * top of a long prompt: as a system message of its own on servers whose chat template takes one there, appended to
+     * the user message elsewhere. Composed from the prompt snippets placed at the end; empty for none.
      */
     reminderPrompt: Generated<string>;
     /** JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k. */
     samplingParams: string | null;
     /** Sampling temperature, null for the provider's default. */
     temperature: number | null;
+    /**
+     * How the model's thinking is made to begin, on servers that continue a partial thinking block, i.e. llama.cpp with
+     * thinking on. Ignored elsewhere. Copied from the model profile; empty for none.
+     */
+    thinkingPrefill: Generated<string>;
 };
 
 /**
@@ -290,6 +296,11 @@ export type ModelProfile = {
     roleplayPrompt: string;
     samplingParams: string | null;
     temperature: number | null;
+    /**
+     * How the model's thinking is made to begin in each new conversation, for steering what it reasons about. Only
+     * takes effect on servers that continue a partial thinking block, i.e. llama.cpp with thinking on. Empty for none.
+     */
+    thinkingPrefill: Generated<string>;
 };
 
 /**

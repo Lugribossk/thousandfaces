@@ -203,7 +203,8 @@
         "nameEmpty": "Le nom ne peut pas être vide.",
         "prompts": {
             "system": "Prompt système",
-            "immersion": "Prompt d'immersion"
+            "immersion": "Prompt d'immersion",
+            "thinkingPrefill": "Début de la réflexion"
         },
         "activeModel": {
             "retry": "Réessayer",
@@ -259,6 +260,8 @@
             "sizeOfWindow": "Environ {{used}} sur {{total}} tokens, {{ratio}}.",
             "size": "Environ {{used}} tokens, {{ratio}}.",
             "withImage": "Avec une image, environ {{tokens}} tokens.",
+            "reminder": "Rappel",
+            "thinkingPrefill": "Début de la réflexion",
             "tools_one": "Outil",
             "tools_many": "Outils ({{count}})",
             "tools_other": "Outils ({{count}})"
@@ -269,7 +272,8 @@
             "promptHelp": "Le prompt système tel qu'il a été assemblé au début de la conversation.",
             "immersionHelp": "Garde le modèle dans la fiction. Envoyé en dernier.",
             "reminder": "Rappel",
-            "reminderHelp": "Va sous le message le plus récent de chaque réponse, la dernière chose que le modèle lit. Vide pour aucun.",
+            "reminderHelp": "Envoyé après le message le plus récent de chaque réponse, la dernière chose que le modèle lit. Vide pour aucun.",
+            "thinkingPrefillHelp": "Comment commence la réflexion du modèle, qu'il poursuit ensuite. Seulement avec llama.cpp et la réflexion activée. Vide pour aucun.",
             "sampling": "Température : {{temperature}} · Paramètres d'échantillonnage : {{params}}",
             "providerDefault": "valeur par défaut du fournisseur",
             "none": "aucun",
@@ -303,6 +307,7 @@
             "fromProfile": "D'après le profil {{name}}.",
             "noProfileMatched": "Aucun profil de modèle ne correspond.",
             "immersionHelp": "Garde le modèle dans la fiction.",
+            "thinkingPrefillHelp": "Comment commence la réflexion du modèle, qu'il poursuit ensuite. Seulement avec llama.cpp et la réflexion activée.",
             "writingRules": "Règles d'écriture",
             "language": "Langue",
             "languageEnglish": "Anglais",
@@ -404,6 +409,7 @@
             "roleplayPrompt": "Prompt de jeu de rôle",
             "roleplayPromptHelp": "Le cadre de jeu de rôle qui commence le prompt système de chaque nouvelle conversation.",
             "immersionPromptHelp": "Garde le modèle dans la fiction, envoyé en dernier à chaque conversation et aux créateurs de personnage et de scénario.",
+            "thinkingPrefillHelp": "Comment commence la réflexion du modèle dans chaque nouvelle conversation, qu'il poursuit ensuite, p. ex. pour la garder courte ou dans le personnage. Seulement avec llama.cpp et la réflexion activée.",
             "temperature": "Température",
             "temperatureHelp": "Laisse vide pour la valeur par défaut du fournisseur.",
             "samplingParams": "Paramètres d'échantillonnage",
