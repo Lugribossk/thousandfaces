@@ -30,6 +30,16 @@ A desktop app for roleplaying and storytelling with characters played by an AI l
 - Multiple color themes. Additional themes can be created and imported.
 
 
+## Installation
+
+[Download](https://github.com/Lugribossk/thousandfaces/releases) the zip for your system, unzip it and run the executable.
+
+The builds are not code signed, so the first start needs an extra step:
+
+- Windows: SmartScreen warns about an unrecognized app. Choose "More info" and then "Run anyway".
+- Mac: Gatekeeper reports the app as damaged and refuses to open it. Run `xattr -cr thousandfaces.app` in a terminal in the unzipped folder once, then open it normally.
+
+
 ## FAQ
 
 #### Why not SillyTavern?
