@@ -23,7 +23,7 @@ The renderer does almost everything, including database access. The preload open
 ## LLM interaction
 - LLM interaction via the @earendil-works/pi-ai library. The main target is a local LLM with e.g. Llama.cpp, but pi-ai makes other providers easy so we might as well have support for that too.
 - @earendil-works/pi-ai documentation: https://raw.githubusercontent.com/earendil-works/pi/refs/heads/main/packages/ai/README.md
-- Non-obvious pi-ai behaviors found so far are collected in [pi-ai-notes.md](docs/pi-ai-notes.md). How local models behave with tool calls is measured in [tool-call-findings.md](docs/tool-call-findings.md), and in non-English conversations in [language-findings.md](docs/language-findings.md).
+- Non-obvious pi-ai behaviors found so far are collected in [pi-ai-notes.md](./docs/pi-ai-notes.md). How local models behave with tool calls is measured in [tool-call-findings.md](./docs/tool-call-findings.md), and in non-English conversations in [language-findings.md](./docs/language-findings.md).
 - Files are in `src/prompt` for what gets said to the model (system prompt parts, tools, suggestion utilities). And `src/llm` for sending prompts and streaming answers, connections to providers.
 - Components get the shared `Llm` with `useLlm()`. It streams replies into the `message` table so the UI just reads rows. `useActiveModel()` and `useActiveModelStore()` give the model of the active connection without re-rendering on generation.
 - `src/prompt` must not import `src/llm` beyond token estimators and JSON parsing; utilities take a `Completer` instead.

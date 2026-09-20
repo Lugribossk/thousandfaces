@@ -1,6 +1,6 @@
 # Thousand Faces
 
-A desktop app for roleplaying and storytelling with characters played by an AI language model. Works with a local model through llama.cpp, KoboldCpp or hosted models. Easy to get started with, including instructions for setting up a local model with llama.cpp on first run.
+A desktop app for roleplaying and storytelling with characters played by an AI language model. Works with a local model through llama.cpp, KoboldCpp or hosted models. Easy to get started with and use, including instructions for setting up a local model with llama.cpp on first run.
 
 <table>
   <tr>
@@ -63,7 +63,7 @@ Please open an issue before creating a large pull request.
 1. Clone the repo.
 2. Install Node.js v24.
 3. `npm install`
-4. `playwright-cli install --skills`
+4. `npx playwright-cli install --skills`
 5. `npm run dev`
 
 See [CLAUDE.md](.claude/CLAUDE.md) for details.

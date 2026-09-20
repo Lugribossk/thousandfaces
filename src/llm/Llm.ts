@@ -177,9 +177,11 @@ export class Llm {
         this.current = {generation: {conversationId, messageId}, abort};
         this.notify();
         const profile = new GenerationProfile();
+        let modelResolved = false;
 
         try {
-            const {resolved} = await this.activeModel.resolveActive(abort.signal);
+            const {connection: active, resolved} = await this.activeModel.resolveActive(abort.signal);
+            modelResolved = true;
             profile.phase("resolve model");
             this.models.setProvider(resolved.provider);
             const {context, assembled} = conversationPrompt(
@@ -202,11 +204,14 @@ export class Llm {
                     continue: request.continuing === true
                 }
             );
-            await this.stream(messageId, progress, resolved, context, connection!, conversation, abort.signal, profile);
+            await this.stream(messageId, progress, resolved, context, active, conversation, abort.signal, profile);
         } catch (error) {
             const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
             log.warn("Generating reply {messageId} failed: {message}", {messageId, message, error});
-            this.activeModel.forget();
+            // Later failures are the prompt's or the request's own; the stream forgets the model itself when it fails.
+            if (!modelResolved) {
+                this.activeModel.forget();
+            }
             this.finish(messageId, {...progress.text(), error: message});
             profile.phase("failed", {color: "error"});
         } finally {
