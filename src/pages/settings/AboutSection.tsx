@@ -17,6 +17,7 @@ export const AboutSection: React.FunctionComponent = () => {
             <PageHeader title={t("settings.about.title")} />
             <ScrollArea spacing={2} padding={3}>
                 <Typography variant="h6">{version ? `${appName} v${version}` : appName}</Typography>
+                <Typography color="text.secondary">{t("settings.about.license")}</Typography>
                 <Typography color="text.secondary">{t("settings.about.sourceHint")}</Typography>
                 <Button
                     variant="outlined"

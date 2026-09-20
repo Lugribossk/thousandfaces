@@ -428,7 +428,8 @@
         },
         "about": {
             "title": "关于",
-            "sourceHint": "源代码、发行版本和问题追踪都在 GitHub 上。",
+            "license": "基于 MIT 许可证的免费开源软件。",
+            "sourceHint": "更新、提问和反馈都在 GitHub 上。",
             "github": "打开 GitHub 页面"
         }
     },

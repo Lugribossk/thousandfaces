@@ -34,9 +34,9 @@ A desktop app for roleplaying and storytelling with characters played by an AI l
 
 [Download](https://github.com/Lugribossk/thousandfaces/releases) the zip for your system, unzip it and run the executable.
 
-The builds are not code signed, so the first start needs an extra step:
+The builds are not code signed, so the first start may need an extra step:
 
-- Windows: SmartScreen warns about an unrecognized app. Choose "More info" and then "Run anyway".
+- Windows: SmartScreen may warn about an unrecognized app. Choose "More info" and then "Run anyway".
 - Mac: Gatekeeper reports the app as damaged and refuses to open it. Run `xattr -cr thousandfaces.app` in a terminal in the unzipped folder once, then open it normally.
 
 
@@ -50,6 +50,12 @@ The proof of the pudding is in the eating, not in whether the chef was Claude.
 
 #### Will there be scripting, plugins or extensions?
 No. Clone the project and ask a coding agent to modify it to do what you want.
+
+
+## Contributing
+
+Issues with feedback are very welcome. Especially regarding prompts and settings for different models.
+Please open an issue before creating a large pull request.
 
 
 ## Development

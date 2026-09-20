@@ -450,7 +450,8 @@
         },
         "about": {
             "title": "À propos",
-            "sourceHint": "Le code source, les versions et le suivi des problèmes sont sur GitHub.",
+            "license": "Logiciel libre et open source sous licence MIT.",
+            "sourceHint": "Mises à jour, questions et retours : tout se passe sur GitHub.",
             "github": "Ouvrir la page GitHub"
         }
     },

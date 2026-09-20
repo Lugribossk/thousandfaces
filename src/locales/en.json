@@ -439,7 +439,8 @@
         },
         "about": {
             "title": "About",
-            "sourceHint": "The source code, the releases and the issue tracker are on GitHub.",
+            "license": "Free and open source software under the MIT license.",
+            "sourceHint": "Updates, questions and feedback are all on GitHub.",
             "github": "Open the GitHub page"
         }
     },

@@ -439,7 +439,8 @@
         },
         "about": {
             "title": "Über",
-            "sourceHint": "Der Quellcode, die Releases und der Issue-Tracker sind auf GitHub.",
+            "license": "Freie und quelloffene Software unter der MIT-Lizenz.",
+            "sourceHint": "Updates, Fragen und Feedback gibt es auf GitHub.",
             "github": "GitHub-Seite öffnen"
         }
     },

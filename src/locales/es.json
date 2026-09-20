@@ -450,7 +450,8 @@
         },
         "about": {
             "title": "Acerca de",
-            "sourceHint": "El código fuente, las versiones y el registro de incidencias están en GitHub.",
+            "license": "Software libre y de código abierto bajo la licencia MIT.",
+            "sourceHint": "Las novedades, preguntas y comentarios están en GitHub.",
             "github": "Abrir la página de GitHub"
         }
     },

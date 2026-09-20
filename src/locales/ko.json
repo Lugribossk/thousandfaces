@@ -428,7 +428,8 @@
         },
         "about": {
             "title": "정보",
-            "sourceHint": "소스 코드와 릴리스, 이슈 트래커는 GitHub에 있습니다.",
+            "license": "MIT 라이선스로 공개된 무료 오픈 소스 소프트웨어입니다.",
+            "sourceHint": "업데이트, 질문, 피드백은 GitHub에서 확인할 수 있습니다.",
             "github": "GitHub 페이지 열기"
         }
     },
