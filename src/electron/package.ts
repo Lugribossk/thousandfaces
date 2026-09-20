@@ -82,8 +82,9 @@ for (const file of fs.readdirSync(path.join(root, "assets/themes"))) {
     fs.copyFileSync(path.join(root, "assets/themes", file), path.join(themesDir, file));
 }
 
-// Packager names the folder after the name, platform and arch it defaulted to, which are the current ones.
-const zipName = `${rootPackage.name}-${rootPackage.version}-${process.platform}-${process.arch}.zip`;
+const platformNames: Partial<Record<NodeJS.Platform, string>> = {win32: "windows", darwin: "macos"};
+const platformName = platformNames[process.platform] ?? process.platform;
+const zipName = `${rootPackage.name}-${rootPackage.version}-${platformName}-${process.arch}.zip`;
 fs.mkdirSync(distDir, {recursive: true});
 const zipFile = path.join(distDir, zipName);
 const output = fs.createWriteStream(zipFile);
