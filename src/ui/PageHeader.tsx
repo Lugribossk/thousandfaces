@@ -17,9 +17,9 @@ export const PageHeader: React.FunctionComponent<{
     avatar?: ReactNode;
     /** Shown at the trailing edge. */
     children?: ReactNode;
-    /** Heading variant for a string title. */
+    /** Heading variant for a string title. The pages that fill the window take "h2". */
     variant?: "h2" | "h3";
-}> = ({title, backTo, backState, backDisabledReason, avatar, children, variant = "h2"}) => (
+}> = ({title, backTo, backState, backDisabledReason, avatar, children, variant = "h3"}) => (
     <>
         {/* 64px is a 40px icon button plus the padding, so headers are the same height whether or not they have one
             and a sidebar's lines up with the one of the pane beside it. */}

@@ -102,9 +102,7 @@ export const MemoriesDialog: React.FunctionComponent<{
                     {memories.length === 0 && <Typography color="text.secondary">{t("memories.empty")}</Typography>}
                     {ordered.map(([key, group]) => (
                         <Stack key={key} spacing={1} data-testid="memory-group">
-                            <Typography variant="caption" color="text.secondary">
-                                {group.title}
-                            </Typography>
+                            <Typography variant="caption">{group.title}</Typography>
                             {group.memories.map(memory => (
                                 <Stack key={memory.id} direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
                                     <TextField

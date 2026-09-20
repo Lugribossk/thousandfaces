@@ -77,7 +77,7 @@ export const LorebooksPage: React.FunctionComponent = () => {
     return (
         <LibraryLayout active="lorebooks">
             <FileDropArea hint={t("lorebooks.dropHint")} onFiles={importFiles} data-testid="lorebooks-page">
-                <PageHeader title={t("nav.lorebooks")} variant="h3">
+                <PageHeader title={t("nav.lorebooks")}>
                     <DropdownButton
                         label={t("lorebooks.add")}
                         startIcon={<PlusIcon />}
@@ -104,7 +104,7 @@ export const LorebooksPage: React.FunctionComponent = () => {
                         <Card key={lorebook.id}>
                             <CardActionArea href={`/lorebooks/${lorebook.id}`} data-testid="lorebook-card">
                                 <CardContent sx={{py: 1.5}}>
-                                    <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3}}>
+                                    <Typography variant="subtitle1" noWrap>
                                         {lorebook.name}
                                     </Typography>
                                     <Typography variant="body2" color="text.secondary" noWrap>

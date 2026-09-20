@@ -121,11 +121,7 @@ export const MessageBubble = memo(
                     "&:hover .message-controls, &:focus-within .message-controls": {opacity: 1}
                 }}
             >
-                <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{fontWeight: theme.typography.fontWeightMedium}}
-                >
+                <Typography variant="caption" sx={{fontWeight: "medium"}}>
                     {fromUser ? names.user : names.char}
                 </Typography>
                 {editing && (

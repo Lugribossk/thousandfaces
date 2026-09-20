@@ -1,16 +1,4 @@
-import {
-    Alert,
-    Button,
-    Divider,
-    IconButton,
-    List,
-    ListItemButton,
-    ListItemText,
-    Stack,
-    type StackProps,
-    Tooltip,
-    Typography
-} from "@mui/material";
+import {Alert, Button, Divider, IconButton, Stack, type StackProps, Tooltip, Typography} from "@mui/material";
 import {sum} from "es-toolkit";
 import React, {useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
@@ -23,6 +11,7 @@ import {StoredImage} from "../../images/StoredImage.tsx";
 import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
 import {estimateTextTokens, formatTokens} from "../../llm/textTokens.ts";
 import {FileDropArea} from "../../ui/FileDropArea.tsx";
+import {NavItem, NavList} from "../../ui/NavList.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
@@ -104,9 +93,7 @@ const CharacterImages: React.FunctionComponent<{characterId: string}> = ({charac
 
     return (
         <Section id="images" spacing={1} data-testid="character-images">
-            <Typography variant="caption" color="text.secondary">
-                {t("character.fields.images")}
-            </Typography>
+            <Typography variant="caption">{t("character.fields.images")}</Typography>
             {images.map(image => (
                 <Stack key={image.id} direction="row" spacing={1} sx={{alignItems: "center"}}>
                     <StoredImage imageId={image.imageId} width={64} height={64} />
@@ -118,9 +105,7 @@ const CharacterImages: React.FunctionComponent<{characterId: string}> = ({charac
                     </Tooltip>
                 </Stack>
             ))}
-            <Typography variant="caption" color="text.secondary">
-                {t("character.images.help")}
-            </Typography>
+            <Typography variant="caption">{t("character.images.help")}</Typography>
             <Button
                 variant="text"
                 startIcon={<ImagePlusIcon />}
@@ -275,36 +260,28 @@ export const CharacterEditPage: React.FunctionComponent = () => {
             sidebarTestId="character-edit-sidebar"
             sidebar={
                 <ScrollArea padding={1} spacing={1}>
-                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
+                    <NavList>
                         {(character ? sectionIds : sectionIdsWithoutImages).map(id => {
                             const tokens = sectionTokens[id];
                             return (
-                                <ListItemButton
+                                <NavItem
                                     key={id}
+                                    label={t(`character.fields.${id}`)}
                                     onClick={() => jumpTo(id)}
                                     selected={id === active}
-                                    sx={{borderRadius: 1}}
-                                    data-testid={`section-${id}`}
+                                    testId={`section-${id}`}
                                 >
-                                    <ListItemText
-                                        primary={t(`character.fields.${id}`)}
-                                        slotProps={{primary: {noWrap: true}}}
-                                    />
                                     {tokens !== undefined && tokens > 0 && (
-                                        <Typography
-                                            variant="caption"
-                                            color="text.secondary"
-                                            sx={{fontVariantNumeric: "tabular-nums"}}
-                                        >
+                                        <Typography variant="caption" sx={{fontVariantNumeric: "tabular-nums"}}>
                                             {`~${formatTokens(tokens)}`}
                                         </Typography>
                                     )}
-                                </ListItemButton>
+                                </NavItem>
                             );
                         })}
-                    </List>
+                    </NavList>
                     <Divider />
-                    <Typography variant="caption" color="text.secondary" sx={{px: 1}} data-testid="character-tokens">
+                    <Typography variant="caption" sx={{px: 1}} data-testid="character-tokens">
                         {t("character.tokens", {tokens: formatTokens(totalTokens)})}
                         {greetings.length > 1 && ` ${t("character.tokensLongestGreeting")}`}
                     </Typography>
@@ -321,7 +298,7 @@ export const CharacterEditPage: React.FunctionComponent = () => {
                 }}
                 disabled={form.submitting}
             >
-                <PageHeader title={character ? t("character.editTitle") : t("character.newTitle")} variant="h3">
+                <PageHeader title={character ? t("character.editTitle") : t("character.newTitle")}>
                     <Button variant="text" onClick={cancel} disabled={form.submitting}>
                         {t("common.cancel")}
                     </Button>
@@ -403,9 +380,7 @@ export const CharacterEditPage: React.FunctionComponent = () => {
                         />
                     </Section>
                     <Section id="greetings">
-                        <Typography variant="caption" color="text.secondary">
-                            {t("character.fields.greetings")}
-                        </Typography>
+                        <Typography variant="caption">{t("character.fields.greetings")}</Typography>
                         {greetings.map((greeting, index) => (
                             // Index keys are fine since the list is only edited in place.
                             <Stack key={index} direction="row" spacing={1} sx={{alignItems: "flex-start"}}>
@@ -436,9 +411,7 @@ export const CharacterEditPage: React.FunctionComponent = () => {
                                 </Tooltip>
                             </Stack>
                         ))}
-                        <Typography variant="caption" color="text.secondary">
-                            {t("character.fields.greetingsHelp")}
-                        </Typography>
+                        <Typography variant="caption">{t("character.fields.greetingsHelp")}</Typography>
                         <Button
                             variant="text"
                             startIcon={<PlusIcon />}

@@ -144,7 +144,7 @@ export const CharacterPage: React.FunctionComponent = () => {
 
     return (
         <CharacterLayout character={character} backTo={backTo} backState={opened?.backState} linkFacts>
-            <PageHeader title={t("conversations.title")} variant="h3">
+            <PageHeader title={t("conversations.title")}>
                 <DropdownButton
                     icon={<EllipsisVerticalIcon />}
                     align="end"

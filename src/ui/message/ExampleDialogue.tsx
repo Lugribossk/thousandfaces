@@ -32,7 +32,7 @@ export const ExampleDialogue: React.FunctionComponent<{text: string}> = ({text})
                 }
                 return (
                     <Fragment key={index}>
-                        <Typography variant="caption" color="text.secondary" sx={{fontWeight: "medium", pt: 0.25}}>
+                        <Typography variant="caption" sx={{fontWeight: "medium", pt: 0.25}}>
                             {match[1]}
                         </Typography>
                         <MessageText text={match[2]!} />

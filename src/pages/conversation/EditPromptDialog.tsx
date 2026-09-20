@@ -101,7 +101,7 @@ export const EditPromptDialog: React.FunctionComponent<{
                         fullWidth
                         testId="conversation-reminder-prompt"
                     />
-                    <Typography variant="caption" color="text.secondary" data-testid="conversation-sampling">
+                    <Typography variant="caption" data-testid="conversation-sampling">
                         {t("conversation.editPrompt.sampling", {
                             temperature: temperature ?? t("conversation.editPrompt.providerDefault"),
                             params: samplingParams ?? t("conversation.editPrompt.none")

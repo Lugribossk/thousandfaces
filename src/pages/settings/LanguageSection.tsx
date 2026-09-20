@@ -15,7 +15,7 @@ export const LanguageSection: React.FunctionComponent = () => {
 
     return (
         <>
-            <PageHeader title={t("settings.language.title")} variant="h3" />
+            <PageHeader title={t("settings.language.title")} />
             <ScrollArea spacing={2} padding={3}>
                 <Typography color="text.secondary">{t("settings.language.intro")}</Typography>
                 <Select

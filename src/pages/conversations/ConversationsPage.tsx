@@ -30,7 +30,7 @@ export const ConversationsPage: React.FunctionComponent = () => {
 
     return (
         <LibraryLayout active="conversations">
-            <PageHeader title={t("conversations.title")} variant="h3">
+            <PageHeader title={t("conversations.title")}>
                 <SearchField
                     value={input}
                     onChange={setInput}

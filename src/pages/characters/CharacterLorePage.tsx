@@ -86,7 +86,7 @@ export const CharacterLorePage: React.FunctionComponent = () => {
 
     return (
         <CharacterLayout character={character} backTo={`/characters/${characterId}`} linkFacts>
-            <PageHeader title={t("character.lore.title")} variant="h3">
+            <PageHeader title={t("character.lore.title")}>
                 <DropdownButton icon={<PlusIcon />} align="end" data-testid="add-lorebook">
                     <MenuItem onClick={addLorebook} data-testid="new-lorebook">
                         {t("lorebooks.new")}

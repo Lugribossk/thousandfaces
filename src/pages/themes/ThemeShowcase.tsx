@@ -136,7 +136,7 @@ const ThemeMessage: React.FunctionComponent<{speaker: string; text: string; from
     fromUser
 }) => (
     <Stack spacing={0.25} sx={{width: "100%"}}>
-        <Typography variant="caption" color="text.secondary" sx={{fontWeight: "medium"}}>
+        <Typography variant="caption" sx={{fontWeight: "medium"}}>
             {speaker}
         </Typography>
         <Paper sx={{py: 1, px: 1.5, ...(fromUser ? {bgcolor: "background.user"} : {})}}>
@@ -230,9 +230,7 @@ export const ThemeShowcase: React.FunctionComponent = () => (
                 <Typography variant="h2">h2 lorem ipsum</Typography>
                 <Typography variant="h3">h3 lorem ipsum</Typography>
                 <Typography>body {lorem}</Typography>
-                <Typography variant="caption" color="text.secondary">
-                    caption {lorem}
-                </Typography>
+                <Typography variant="caption">caption {lorem}</Typography>
             </Stack>
         </Section>
 

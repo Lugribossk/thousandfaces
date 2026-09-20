@@ -483,9 +483,7 @@ const LocalServers: React.FunctionComponent<{
                     {t("setup.check")}
                 </Button>
             </FieldRow>
-            <Typography variant="caption" color="text.secondary">
-                {server.hint}
-            </Typography>
+            <Typography variant="caption">{server.hint}</Typography>
         </Stack>
     );
 };

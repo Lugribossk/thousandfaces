@@ -153,7 +153,7 @@ export const ScenarioCreatorDialog: React.FunctionComponent<{
                     {suggesting && (
                         <Stack direction="row" spacing={1} sx={{alignItems: "center"}} data-testid="suggesting">
                             <CircularProgress size={16} />
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption">
                                 {t("creator.scenario.progress", {
                                     current: Math.min(suggestions.length + 1, Number(count)),
                                     total: count

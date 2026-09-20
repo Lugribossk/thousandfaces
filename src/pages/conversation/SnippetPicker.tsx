@@ -56,9 +56,7 @@ export const SnippetPicker: React.FunctionComponent<{
                         label={
                             <Stack direction="row" spacing={1} sx={{alignItems: "baseline", flexWrap: "wrap"}}>
                                 <Typography variant="body2">{snippet.name}</Typography>
-                                <Typography variant="caption" color="text.secondary">
-                                    {snippet.why}
-                                </Typography>
+                                <Typography variant="caption">{snippet.why}</Typography>
                             </Stack>
                         }
                         testId={`snippet-${snippet.name}`}

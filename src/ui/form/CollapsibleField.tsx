@@ -1,10 +1,10 @@
-import {Box, ButtonBase, Collapse, Divider, Stack, Switch, Typography} from "@mui/material";
+import {Box, Collapse, Divider, Stack, Switch, Typography} from "@mui/material";
 import React, {type ReactNode, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {estimateTextTokens, formatTokens} from "../../llm/textTokens.ts";
-import {ChevronDownIcon, ChevronRightIcon} from "../icons/Icons.tsx";
 
+import {CollapsibleHeader} from "./CollapsibleHeader.tsx";
 import {TextField} from "./TextField.tsx";
 
 /** The text's first line, for the header of a collapsed field. */
@@ -40,64 +40,39 @@ export const CollapsibleField: React.FunctionComponent<{
 
     return (
         <Box sx={{border: 1, borderColor: "divider", borderRadius: 1}} data-testid={testId && `${testId}-field`}>
-            <Stack direction="row" sx={{alignItems: "center"}}>
-                {/* The switch sits beside the button rather than inside it, since nested buttons are invalid. */}
-                <ButtonBase
-                    onClick={() => setExpanded(!expanded)}
-                    disableRipple
-                    sx={{
-                        flexGrow: 1,
-                        minWidth: 0,
-                        justifyContent: "flex-start",
-                        textAlign: "left",
-                        gap: 1,
-                        px: 1.5,
-                        py: 1.25,
-                        borderRadius: 1,
-                        color: off ? "text.disabled" : "text.primary",
-                        "&:hover": {bgcolor: "action.hover"}
-                    }}
-                    aria-expanded={expanded}
-                    data-testid={testId && `${testId}-toggle`}
-                >
-                    {expanded && <ChevronDownIcon fontSize="small" sx={{flexShrink: 0}} />}
-                    {!expanded && <ChevronRightIcon fontSize="small" sx={{flexShrink: 0}} />}
-                    <Typography variant="body2" sx={{flexShrink: 0, fontWeight: "medium"}}>
-                        {label}
+            <CollapsibleHeader
+                label={label}
+                summary={empty ? t("common.empty") : preview(value)}
+                expanded={expanded}
+                onToggle={() => setExpanded(!expanded)}
+                dimmed={off}
+                testId={testId && `${testId}-toggle`}
+                summaryTestId={testId && `${testId}-preview`}
+                action={
+                    <>
+                        {action}
+                        {enabled !== undefined && (
+                            <Switch
+                                checked={enabled}
+                                onChange={event => onToggle?.(event.target.checked)}
+                                disabled={disabled}
+                                size="small"
+                                slotProps={{input: {"data-testid": testId && `${testId}-switch`} as object}}
+                            />
+                        )}
+                    </>
+                }
+            >
+                {!empty && (
+                    <Typography
+                        variant="caption"
+                        color={off ? "text.disabled" : undefined}
+                        sx={{flexShrink: 0, fontVariantNumeric: "tabular-nums"}}
+                    >
+                        {`~${formatTokens(estimateTextTokens(value))}`}
                     </Typography>
-                    {!expanded && (
-                        <Typography
-                            variant="body2"
-                            color={off ? "text.disabled" : "text.secondary"}
-                            noWrap
-                            sx={{flexGrow: 1, minWidth: 0, fontStyle: "italic"}}
-                            data-testid={testId && `${testId}-preview`}
-                        >
-                            {empty ? t("common.empty") : preview(value)}
-                        </Typography>
-                    )}
-                    {expanded && <Box sx={{flexGrow: 1}} />}
-                    {!empty && (
-                        <Typography
-                            variant="caption"
-                            color={off ? "text.disabled" : "text.secondary"}
-                            sx={{flexShrink: 0, fontVariantNumeric: "tabular-nums"}}
-                        >
-                            {`~${formatTokens(estimateTextTokens(value))}`}
-                        </Typography>
-                    )}
-                </ButtonBase>
-                {action}
-                {enabled !== undefined && (
-                    <Switch
-                        checked={enabled}
-                        onChange={event => onToggle?.(event.target.checked)}
-                        disabled={disabled}
-                        size="small"
-                        slotProps={{input: {"data-testid": testId && `${testId}-switch`} as object}}
-                    />
                 )}
-            </Stack>
+            </CollapsibleHeader>
             <Divider />
             <Collapse in={expanded}>
                 <Stack spacing={1} sx={{p: 1.5}}>

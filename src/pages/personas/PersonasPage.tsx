@@ -17,7 +17,7 @@ export const PersonasPage: React.FunctionComponent = () => {
 
     return (
         <LibraryLayout active="personas">
-            <PageHeader title={t("nav.personas")} variant="h3">
+            <PageHeader title={t("nav.personas")}>
                 <Button variant="contained" startIcon={<PlusIcon />} href="/personas/new" data-testid="add-persona">
                     {t("persona.add")}
                 </Button>
@@ -30,7 +30,7 @@ export const PersonasPage: React.FunctionComponent = () => {
                             <CardContent sx={{py: 1.5, display: "flex", alignItems: "center", gap: 1.5}}>
                                 <PortraitAvatar imageId={persona.avatarImageId} name={persona.name} size={40} />
                                 <Box sx={{minWidth: 0}}>
-                                    <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3}}>
+                                    <Typography variant="subtitle1" noWrap>
                                         {persona.name}
                                     </Typography>
                                     <Typography variant="body2" color="text.secondary" noWrap>

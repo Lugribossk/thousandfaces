@@ -242,7 +242,7 @@ export const ConversationPage: React.FunctionComponent = () => {
             backTo={backTo}
             backState={opened?.backState}
         >
-            <PageHeader title={conversation.name} variant="h3">
+            <PageHeader title={conversation.name}>
                 <Suspense>
                     <ContextUsage prompt={nextPrompt} onSummarize={() => setSummarizing(true)} />
                 </Suspense>

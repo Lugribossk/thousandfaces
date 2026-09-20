@@ -126,9 +126,7 @@ const SummarizeContent: React.FunctionComponent<Props & {onDirty: () => void}> =
                 <Stack spacing={3}>
                     {summary && draft === undefined && (
                         <Stack spacing={1}>
-                            <Typography variant="caption" color="text.secondary">
-                                {t("conversation.summarize.current")}
-                            </Typography>
+                            <Typography variant="caption">{t("conversation.summarize.current")}</Typography>
                             <TextField
                                 value={summary.content}
                                 onChange={updateCurrent}
@@ -166,9 +164,7 @@ const SummarizeContent: React.FunctionComponent<Props & {onDirty: () => void}> =
                             />
                         )}
                         {draft !== undefined && !running && (
-                            <Typography variant="caption" color="text.secondary">
-                                {t("conversation.summarize.reviewHint")}
-                            </Typography>
+                            <Typography variant="caption">{t("conversation.summarize.reviewHint")}</Typography>
                         )}
                         {error && (
                             <Alert severity="error" onClose={() => setError(undefined)} data-testid="summarize-error">

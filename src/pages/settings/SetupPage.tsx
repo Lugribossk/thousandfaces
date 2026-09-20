@@ -48,6 +48,7 @@ export const SetupPage: React.FunctionComponent = () => {
             <PageHeader
                 title={firstRun ? t("setup.welcome", {appName: t("app.name")}) : t("setup.connectTitle")}
                 backTo={firstRun ? undefined : "/"}
+                variant="h2"
             >
                 {firstRun && (
                     <DropdownButton

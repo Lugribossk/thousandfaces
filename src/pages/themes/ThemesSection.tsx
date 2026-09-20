@@ -109,7 +109,7 @@ export const ThemesSection: React.FunctionComponent = () => {
 
     return (
         <>
-            <PageHeader title={t("settings.themes.title")} variant="h3" />
+            <PageHeader title={t("settings.themes.title")} />
             {fileError && (
                 <Alert severity="error" square onClose={() => setFileError(undefined)} data-testid="theme-file-error">
                     {fileError}

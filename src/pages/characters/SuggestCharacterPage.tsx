@@ -7,9 +7,6 @@ import {
     CardContent,
     CircularProgress,
     Divider,
-    List,
-    ListItemButton,
-    ListItemText,
     MenuItem,
     Stack,
     Tooltip,
@@ -38,6 +35,7 @@ import {
 import {fallbackUserName, resolveMacros} from "../../prompt/macros.ts";
 import {CardSection} from "../../ui/CardSection.tsx";
 import {FileDropArea} from "../../ui/FileDropArea.tsx";
+import {NavItem, NavList} from "../../ui/NavList.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
@@ -207,19 +205,17 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
             sidebarTestId="suggest-character-sidebar"
             sidebar={
                 <ScrollArea padding={1}>
-                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
+                    <NavList>
                         {suggestions.map((suggestion, index) => (
-                            <ListItemButton
+                            <NavItem
                                 key={index}
+                                label={suggestion.name}
                                 onClick={() => jumpTo(String(index))}
                                 selected={String(index) === active}
-                                sx={{borderRadius: 1}}
-                                data-testid={`suggestion-${index}`}
-                            >
-                                <ListItemText primary={suggestion.name} slotProps={{primary: {noWrap: true}}} />
-                            </ListItemButton>
+                                testId={`suggestion-${index}`}
+                            />
                         ))}
-                    </List>
+                    </NavList>
                 </ScrollArea>
             }
         >
@@ -234,7 +230,7 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
                 disabled={suggesting}
                 data-testid="suggest-character-page"
             >
-                <PageHeader title={t("creator.character.title")} variant="h3">
+                <PageHeader title={t("creator.character.title")}>
                     <Button variant="text" href="/" data-testid="cancel-suggesting">
                         {t("common.cancel")}
                     </Button>

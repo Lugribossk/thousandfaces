@@ -44,7 +44,7 @@ export const ModelPicker: React.FunctionComponent<{
                 <li key={key} {...props}>
                     <div>
                         {model.name}
-                        <Typography variant="caption" color="text.secondary" component="div">
+                        <Typography variant="caption" component="div">
                             {model.id}
                         </Typography>
                     </div>

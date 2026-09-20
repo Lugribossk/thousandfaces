@@ -115,10 +115,12 @@ export const ContextUsage: React.FunctionComponent<{prompt: NextPromptSource; on
                         {segments.map(segment => (
                             <Stack key={segment.label} direction="row" spacing={1} sx={{alignItems: "center"}}>
                                 <Box sx={{width: 8, height: 8, borderRadius: "50%", bgcolor: segment.color}} />
-                                <Typography variant="caption" color="text.secondary" sx={{flexGrow: 1}}>
+                                <Typography variant="caption" sx={{flexGrow: 1}}>
                                     {segment.label}
                                 </Typography>
-                                <Typography variant="caption">{`~${formatTokens(segment.tokens)}`}</Typography>
+                                <Typography variant="caption" color="text.primary">
+                                    {`~${formatTokens(segment.tokens)}`}
+                                </Typography>
                             </Stack>
                         ))}
                     </Stack>

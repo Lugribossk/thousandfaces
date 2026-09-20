@@ -1,9 +1,10 @@
-import {Box, List, ListItemButton, ListItemText, MenuItem, Typography} from "@mui/material";
+import {Box, MenuItem, Typography} from "@mui/material";
 import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Redirect, useLocation, useParams} from "wouter";
 
 import {useDb} from "../../db/useDb.ts";
+import {NavItem, NavList} from "../../ui/NavList.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
@@ -41,19 +42,17 @@ export const LorebookPage: React.FunctionComponent = () => {
             sidebarTestId="lorebooks-sidebar"
             sidebar={
                 <ScrollArea padding={1}>
-                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
+                    <NavList>
                         {lorebooks.map(entry => (
-                            <ListItemButton
+                            <NavItem
                                 key={entry.id}
+                                label={entry.name}
                                 href={`/lorebooks/${entry.id}`}
                                 selected={entry.id === lorebookId}
-                                sx={{borderRadius: 1}}
-                                data-testid="lorebook-link"
-                            >
-                                <ListItemText primary={entry.name} slotProps={{primary: {noWrap: true}}} />
-                            </ListItemButton>
+                                testId="lorebook-link"
+                            />
                         ))}
-                    </List>
+                    </NavList>
                 </ScrollArea>
             }
         >
@@ -63,7 +62,7 @@ export const LorebookPage: React.FunctionComponent = () => {
                         <Typography variant="h3" noWrap>
                             {lorebook.name}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" noWrap sx={{display: "block"}}>
+                        <Typography variant="caption" noWrap sx={{display: "block"}}>
                             {characters.length === 0
                                 ? t("lorebooks.notUsed")
                                 : t("lorebooks.usedBy", {

@@ -70,6 +70,7 @@ export const createMuiTheme = (definition: ThemeDefinition): Theme => {
             body1: text(fontSize, 6),
             body2: text(fontSize - 1, 5),
             caption: text(fontSize - 2, 4),
+            subtitle1: {lineHeight: 1.3},
             button: {
                 ...text(fontSize, 6),
                 fontWeight: fontWeight + 100,
@@ -266,7 +267,10 @@ export const createMuiTheme = (definition: ThemeDefinition): Theme => {
                 styleOverrides: {
                     root: {
                         userSelect: "none"
-                    }
+                    },
+                    caption: ({theme}) => ({
+                        color: theme.palette.text.secondary
+                    })
                 }
             }
         }

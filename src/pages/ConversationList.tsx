@@ -166,10 +166,10 @@ export const ConversationList: React.FunctionComponent<{
                                 )}
                                 <Stack spacing={0.25} sx={{minWidth: 0, flexGrow: 1}}>
                                     {/* The name leads, the facts step back, and the preview is what the story reads like. */}
-                                    <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3, fontWeight: "medium"}}>
+                                    <Typography variant="subtitle1" noWrap sx={{fontWeight: "medium"}}>
                                         {conversation.name}
                                     </Typography>
-                                    <Typography variant="caption" color="text.secondary" noWrap>
+                                    <Typography variant="caption" noWrap>
                                         {facts}
                                     </Typography>
                                     {conversation.previewContent !== null && (

@@ -27,7 +27,6 @@ export const Pager: React.FunctionComponent<{
             </IconButton>
             <Typography
                 variant="caption"
-                color="text.secondary"
                 sx={{fontVariantNumeric: "tabular-nums"}}
                 data-testid={testId && `${testId}-position`}
             >

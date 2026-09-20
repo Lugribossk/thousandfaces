@@ -1,7 +1,8 @@
-import {Box, List, ListItemButton, ListItemIcon, ListItemText} from "@mui/material";
+import {Box} from "@mui/material";
 import React, {type ReactNode} from "react";
 import {useTranslation} from "react-i18next";
 
+import {NavItem, NavList} from "../ui/NavList.tsx";
 import {ScrollArea} from "../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../ui/SidebarLayout.tsx";
 import {BookOpenIcon, MessagesSquareIcon, SettingsIcon, UsersIcon, VenetianMaskIcon} from "../ui/icons/Icons.tsx";
@@ -30,30 +31,23 @@ export const LibraryLayout: React.FunctionComponent<{
             sidebarTestId="library-sidebar"
             sidebar={
                 <ScrollArea padding={1}>
-                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
+                    <NavList>
                         {sections.map(section => (
-                            <ListItemButton
+                            <NavItem
                                 key={section.id}
+                                label={t(`nav.${section.id}`)}
+                                icon={section.icon}
                                 href={section.href}
                                 selected={section.id === active}
-                                sx={{borderRadius: 1}}
-                                data-testid={`library-${section.id}`}
-                            >
-                                <ListItemIcon sx={{minWidth: 36}}>{section.icon}</ListItemIcon>
-                                <ListItemText primary={t(`nav.${section.id}`)} slotProps={{primary: {noWrap: true}}} />
-                            </ListItemButton>
+                                testId={`library-${section.id}`}
+                            />
                         ))}
-                    </List>
+                    </NavList>
                     <Box sx={{flexGrow: 1}} />
                     {/* The list keeps the button from growing into the free space, which it would as a flex child. */}
-                    <List disablePadding>
-                        <ListItemButton href="/settings" sx={{borderRadius: 1}} data-testid="settings">
-                            <ListItemIcon sx={{minWidth: 36}}>
-                                <SettingsIcon />
-                            </ListItemIcon>
-                            <ListItemText primary={t("nav.settings")} slotProps={{primary: {noWrap: true}}} />
-                        </ListItemButton>
-                    </List>
+                    <NavList>
+                        <NavItem label={t("nav.settings")} icon={<SettingsIcon />} href="/settings" testId="settings" />
+                    </NavList>
                 </ScrollArea>
             }
         >

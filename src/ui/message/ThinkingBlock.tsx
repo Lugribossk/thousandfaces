@@ -37,7 +37,6 @@ export const ThinkingBlock: React.FunctionComponent<{thinking: string; streaming
             <Collapse in={expanded}>
                 <Typography
                     variant="caption"
-                    color="text.secondary"
                     sx={{
                         display: "block",
                         whiteSpace: "pre-wrap",

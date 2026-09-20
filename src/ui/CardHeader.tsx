@@ -19,7 +19,7 @@ export const CardHeader: React.FunctionComponent<{
                     {title}
                 </Typography>
                 {subheader && (
-                    <Typography variant="caption" color="text.secondary" noWrap sx={{display: "block"}}>
+                    <Typography variant="caption" noWrap sx={{display: "block"}}>
                         {subheader}
                     </Typography>
                 )}

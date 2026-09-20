@@ -38,13 +38,7 @@ export const SidebarLayout: React.FunctionComponent<{
                 sx={{width: sidebarWidth, flexShrink: 0, borderRight: sidebarBorderWidth, borderColor: "divider"}}
                 data-testid={sidebarTestId}
             >
-                <PageHeader
-                    title={title}
-                    backTo={backTo}
-                    backState={backState}
-                    backDisabledReason={backDisabledReason}
-                    variant="h3"
-                >
+                <PageHeader title={title} backTo={backTo} backState={backState} backDisabledReason={backDisabledReason}>
                     {headerActions}
                 </PageHeader>
                 {sidebar}

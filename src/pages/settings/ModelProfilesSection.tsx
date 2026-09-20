@@ -25,7 +25,7 @@ export const ModelProfilesSection: React.FunctionComponent = () => {
 
     return (
         <>
-            <PageHeader title={t("settings.profiles.title")} variant="h3">
+            <PageHeader title={t("settings.profiles.title")}>
                 <Button
                     variant="outlined"
                     startIcon={<PlusIcon />}

@@ -22,7 +22,7 @@ export const ConnectionsSection: React.FunctionComponent = () => {
 
     return (
         <>
-            <PageHeader title={t("settings.connections.title")} variant="h3">
+            <PageHeader title={t("settings.connections.title")}>
                 <Button
                     variant="outlined"
                     startIcon={<PlusIcon />}

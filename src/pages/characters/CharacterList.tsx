@@ -52,7 +52,7 @@ const CharacterCard: React.FunctionComponent<{
                 )}
             </Box>
             <CardContent sx={{py: 1.5}}>
-                <Typography variant="subtitle1" noWrap sx={{lineHeight: 1.3}}>
+                <Typography variant="subtitle1" noWrap>
                     {character.name}
                 </Typography>
                 {/* Kept as a line even when empty, so the cards stay the same height. */}
@@ -119,7 +119,7 @@ export const CharacterList: React.FunctionComponent = () => {
 
     return (
         <FileDropArea hint={t("characters.dropHint")} onFiles={importCards} data-testid="characters-page">
-            <PageHeader title={t("characters.title")} variant="h3">
+            <PageHeader title={t("characters.title")}>
                 {allCharacters.length > 0 && (
                     <SearchField
                         value={input}

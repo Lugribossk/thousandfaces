@@ -61,7 +61,7 @@ export const DataSection: React.FunctionComponent = () => {
 
     return (
         <>
-            <PageHeader title={t("settings.data.title")} variant="h3" />
+            <PageHeader title={t("settings.data.title")} />
             {error && (
                 <Alert severity="error" square onClose={() => setError(undefined)} data-testid="data-error">
                     {error}

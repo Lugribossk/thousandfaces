@@ -46,7 +46,7 @@ export const TitleBar: React.FunctionComponent = () => {
                     px: 2
                 }}
             >
-                <Typography variant="caption" color="text.secondary" noWrap>
+                <Typography variant="caption" noWrap>
                     {version ? `${appName} v${version}` : appName}
                 </Typography>
             </Stack>

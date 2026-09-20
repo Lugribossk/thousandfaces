@@ -14,12 +14,10 @@ import {type NextPromptSource, useNextPrompt} from "./useNextPrompt.ts";
 /** A section caption with what the part costs, left and right. */
 const PartCaption: React.FunctionComponent<{label: string; tokens: number}> = ({label, tokens}) => (
     <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
-        <Typography variant="caption" color="text.secondary" sx={{flexGrow: 1}}>
+        <Typography variant="caption" sx={{flexGrow: 1}}>
             {label}
         </Typography>
-        <Typography variant="caption" color="text.secondary">
-            {`~${formatTokens(tokens)}`}
-        </Typography>
+        <Typography variant="caption">{`~${formatTokens(tokens)}`}</Typography>
     </Stack>
 );
 
@@ -44,7 +42,7 @@ const InspectorContent: React.FunctionComponent<{prompt: NextPromptSource}> = ({
             : t("conversation.inspector.ratioMeasured", {ratio: charsPerToken.toFixed(1)});
     return (
         <Stack spacing={1} sx={{flexGrow: 1, minHeight: 0}}>
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption">
                 {contextWindow
                     ? t("conversation.inspector.sizeOfWindow", {
                           used: formatTokens(size.total),
@@ -69,7 +67,7 @@ const InspectorContent: React.FunctionComponent<{prompt: NextPromptSource}> = ({
                         />
                         <PartText text={message.text} />
                         {message.imageId && (
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption">
                                 {t("conversation.inspector.withImage", {
                                     tokens: formatTokens(imageTokens(message.imageId))
                                 })}

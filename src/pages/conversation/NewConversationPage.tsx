@@ -76,7 +76,7 @@ const ActiveModelCaption: React.FunctionComponent = () => {
     const profile = matchModelProfile(db.findAll(db.query.selectFrom("modelProfile").selectAll()), active.modelNames);
 
     return (
-        <Typography variant="caption" color="text.secondary" data-testid="active-model">
+        <Typography variant="caption" data-testid="active-model">
             {`${active.connection.name} · ${active.modelId} · ${profile?.name ?? t("conversation.start.noProfile")}`}
         </Typography>
     );
@@ -268,7 +268,7 @@ const NewConversationForm: React.FunctionComponent<{
                         <Typography variant="h3" sx={{lineHeight: 1.2}}>
                             {t("conversation.new")}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary" sx={{display: "block", lineHeight: 1.2}}>
+                        <Typography variant="caption" sx={{display: "block", lineHeight: 1.2}}>
                             {t("conversation.start.subtitle")}
                         </Typography>
                     </Box>
@@ -314,7 +314,7 @@ const NewConversationForm: React.FunctionComponent<{
                         />
                     )}
 
-                    <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
+                    <Typography variant="caption" sx={{pt: 1}}>
                         {t("conversation.start.model")}
                     </Typography>
                     <CollapsibleField
@@ -362,7 +362,7 @@ const NewConversationForm: React.FunctionComponent<{
                         />
                     </CollapsibleSection>
 
-                    <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
+                    <Typography variant="caption" sx={{pt: 1}}>
                         {t("conversation.start.character")}
                     </Typography>
                     <CollapsibleField
@@ -439,7 +439,7 @@ const NewConversationForm: React.FunctionComponent<{
                         }
                     />
 
-                    <Typography variant="caption" color="text.secondary" sx={{pt: 1}}>
+                    <Typography variant="caption" sx={{pt: 1}}>
                         {t("conversation.start.persona")}
                     </Typography>
 

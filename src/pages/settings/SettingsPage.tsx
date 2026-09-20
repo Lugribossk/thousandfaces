@@ -1,8 +1,8 @@
-import {List, ListItemButton, ListItemIcon, ListItemText} from "@mui/material";
 import React from "react";
 import {useTranslation} from "react-i18next";
 import {Redirect, useParams} from "wouter";
 
+import {NavItem, NavList} from "../../ui/NavList.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {SidebarLayout} from "../../ui/SidebarLayout.tsx";
 import {
@@ -51,23 +51,18 @@ export const SettingsPage: React.FunctionComponent = () => {
             sidebarTestId="settings-sidebar"
             sidebar={
                 <ScrollArea padding={1}>
-                    <List disablePadding sx={{display: "flex", flexDirection: "column", gap: 0.5}}>
+                    <NavList>
                         {categories.map(entry => (
-                            <ListItemButton
+                            <NavItem
                                 key={entry.id}
+                                label={t(`settings.categories.${entry.id}`)}
+                                icon={entry.icon}
                                 href={`/settings/${entry.id}`}
                                 selected={entry.id === active.id}
-                                sx={{borderRadius: 1}}
-                                data-testid={`settings-${entry.id}`}
-                            >
-                                <ListItemIcon sx={{minWidth: 36}}>{entry.icon}</ListItemIcon>
-                                <ListItemText
-                                    primary={t(`settings.categories.${entry.id}`)}
-                                    slotProps={{primary: {noWrap: true}}}
-                                />
-                            </ListItemButton>
+                                testId={`settings-${entry.id}`}
+                            />
                         ))}
-                    </List>
+                    </NavList>
                 </ScrollArea>
             }
         >
