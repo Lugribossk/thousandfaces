@@ -71,6 +71,9 @@ await flipFuses(exe, {
     [FuseV1Options.WasmTrapHandlers]: true
 });
 
+// Packager puts Electron's own license at LICENSE, so it moves aside to make room for the app's.
+fs.renameSync(path.join(appDir, "LICENSE"), path.join(appDir, "LICENSE.electron.txt"));
+fs.copyFileSync(path.join(root, "LICENSE"), path.join(appDir, "LICENSE"));
 fs.copyFileSync(path.join(root, "target/THIRD-PARTY-NOTICES.txt"), path.join(appDir, "THIRD-PARTY-NOTICES.txt"));
 
 const themesDir = path.join(appDir, "themes");
