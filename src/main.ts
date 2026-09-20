@@ -193,7 +193,7 @@ void app.whenReady().then(async () => {
         minHeight: 600,
         show: false,
         // The packaged app uses the icon from the exe.
-        icon: built ? undefined : path.join(import.meta.dirname, "../docs/icon/icon.png"),
+        icon: built ? undefined : path.join(import.meta.dirname, "../assets/icon/icon.png"),
         backgroundColor: "#1a1a1a",
         // No native title bar; the renderer draws its own drag strip and the system paints just the window buttons over
         // it, see TitleBar.tsx. The colors here only show until the renderer sends the theme's.

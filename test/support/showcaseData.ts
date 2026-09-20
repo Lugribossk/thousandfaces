@@ -25,7 +25,7 @@ export const showcaseIds = {
  * The characters' portraits as <key>.jpg, where the key is the character's key in the list below. A character without
  * one gets a generated gradient.
  */
-const portraitDir = path.resolve("docs", "screenshots", "portraits");
+const portraitDir = path.resolve("assets", "screenshots", "portraits");
 
 const characters: {
     key: string;

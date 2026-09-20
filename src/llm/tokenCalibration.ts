@@ -93,7 +93,7 @@ const messageText = ({content}: Message): string | undefined => {
             case "image":
                 return undefined;
             case "thinking":
-                // Past thinking is dropped from the prompt by the servers measured so far, see .claude/pi-ai-notes.md.
+                // Past thinking is dropped from the prompt by the servers measured so far, see .claude/docs/pi-ai-notes.md.
                 break;
             case "toolCall":
                 texts.push(JSON.stringify(block.arguments));

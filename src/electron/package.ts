@@ -36,7 +36,7 @@ const iconByPlatform: Partial<Record<NodeJS.Platform, string>> = {
     darwin: "icon.icns",
     linux: "icon.png"
 };
-const icon = path.join(root, "docs", "icon", iconByPlatform[process.platform] ?? "icon.png");
+const icon = path.join(root, "assets", "icon", iconByPlatform[process.platform] ?? "icon.png");
 
 const [appDir] = await packager({
     dir: buildDir,
@@ -75,8 +75,8 @@ fs.copyFileSync(path.join(root, "target/THIRD-PARTY-NOTICES.txt"), path.join(app
 
 const themesDir = path.join(appDir, "themes");
 fs.mkdirSync(themesDir);
-for (const file of fs.readdirSync(path.join(root, "docs/themes"))) {
-    fs.copyFileSync(path.join(root, "docs/themes", file), path.join(themesDir, file));
+for (const file of fs.readdirSync(path.join(root, "assets/themes"))) {
+    fs.copyFileSync(path.join(root, "assets/themes", file), path.join(themesDir, file));
 }
 
 // Packager names the folder after the name, platform and arch it defaulted to, which are the current ones.

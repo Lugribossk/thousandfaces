@@ -7,7 +7,7 @@ import {app, BrowserWindow} from "electron";
 // so this file runs as an Electron main process via npm run generate:app-icon.
 
 const root = path.join(import.meta.dirname, "../..");
-const assetsDir = path.join(root, "docs", "icon");
+const assetsDir = path.join(root, "assets", "icon");
 const renderDir = path.join(root, "target/app-icon");
 const svg = fs.readFileSync(path.join(assetsDir, "icon.svg"), "utf8");
 const sizes = [16, 24, 32, 48, 64, 128, 256, 512, 1024];

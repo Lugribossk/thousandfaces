@@ -1,4 +1,4 @@
-// Takes the screenshots the readme shows, against the showcase data, and writes them to docs/screenshots/:
+// Takes the screenshots the readme shows, against the showcase data, and writes them to assets/screenshots/:
 //   npm run generate:screenshots
 // Each one starts the app afresh in the theme it is meant to show.
 import fs from "node:fs";
@@ -10,7 +10,7 @@ import {showcaseData, showcaseIds} from "../support/showcaseData.ts";
 
 import {launchApp} from "./launchApp.ts";
 
-const outputDir = path.resolve("docs", "screenshots");
+const outputDir = path.resolve("assets", "screenshots");
 
 type Shot = {
     file: string;

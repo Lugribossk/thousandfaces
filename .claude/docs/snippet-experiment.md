@@ -1,6 +1,6 @@
 # Experiment: do the prompt snippets do what they claim?
 
-A brief for running the experiment. Results go into `.claude/snippet-findings.md` in the style of
+A brief for running the experiment. Results go into `.claude/docs/snippet-findings.md` in the style of
 `tool-call-findings.md`, and the script stays in the repo so it can be rerun after a wording change.
 
 ## Goal

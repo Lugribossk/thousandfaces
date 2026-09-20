@@ -5,7 +5,7 @@ import {Check, Clean, Errors} from "typebox/value";
  * The part of a UI theme that is data, in the shape of Mui's theme options but limited to what JSON can hold and what a
  * theme may change: colors, font and corner radius. Stored as JSON in the theme table and turned into a Mui theme by
  * theme.tsx. Kept free of React so the migrations and tests can use it too. The schema doubles as the JSON Schema for
- * theme files, written to docs/themes by generateThemeSchema.ts.
+ * theme files, written to assets/themes by generateThemeSchema.ts.
  */
 
 const color = (description = "A CSS hex color like #1a2b3c, with an optional alpha byte.") =>

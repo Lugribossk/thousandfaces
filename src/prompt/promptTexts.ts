@@ -125,7 +125,7 @@ export const summarizeRequest = ({
 
 /**
  * Kept plain on purpose: stronger wording made Gemma 4 drift out of its persona without improving recall, see
- * .claude/tool-call-findings.md.
+ * .claude/docs/tool-call-findings.md.
  */
 export const rememberToolDescription =
     "Save a fact worth remembering in later conversations, such as something the user reveals about themselves or an event that changed the relationship. Still reply in character in the same turn.";
@@ -367,7 +367,7 @@ export const reviseCharacterRequest = (current: string, instruction: string): st
 
 /**
  * Asking for all scenarios in one request is what keeps them distinct: the model sees what it already wrote. Separate
- * requests collapse onto the same most obvious scene, see .claude/scenario-creator-findings.md.
+ * requests collapse onto the same most obvious scene, see .claude/docs/scenario-creator-findings.md.
  */
 export const suggestScenariosPrompt = `You write opening scenarios for roleplay conversations with an established character. You are not playing the character here, you are proposing scenes for a conversation to start in.
 

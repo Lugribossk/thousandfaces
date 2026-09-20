@@ -25,7 +25,7 @@ export type ModelTier = {
 
 /**
  * All Gemma 4 in Unsloth's dynamic quants, sized from the GGUF file sizes plus the measured cache and buffer overhead
- * of the 31B at 32k tokens, see .claude/llamacpp-setup-notes.md. The KV cache is quantized to 8 bits throughout.
+ * of the 31B at 32k tokens, see .claude/docs/llamacpp-setup-notes.md. The KV cache is quantized to 8 bits throughout.
  */
 export const modelTiers: ModelTier[] = [
     {

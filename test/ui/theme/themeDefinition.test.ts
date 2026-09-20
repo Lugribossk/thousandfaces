@@ -16,7 +16,7 @@ describe("parseThemeFile", () => {
 
     it("accepts the example theme file with its $schema line", () => {
         const example = JSON.parse(
-            fs.readFileSync(path.join(import.meta.dirname, "../../../docs/themes/sepia.json"), "utf8")
+            fs.readFileSync(path.join(import.meta.dirname, "../../../assets/themes/sepia.json"), "utf8")
         );
 
         const parsed = parseThemeFile(example);
