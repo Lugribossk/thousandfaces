@@ -8,7 +8,7 @@ import {estimateMessageTokens} from "../../prompt/contextBudget.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 
-import {type NextPromptSource, useNextPrompt} from "./useNextPrompt.ts";
+import {useNextPrompt, useNextPromptSource} from "./useNextPrompt.ts";
 
 /** A section caption with what the part costs, left and right. */
 const PartCaption: React.FunctionComponent<{label: string; tokens: number}> = ({label, tokens}) => (
@@ -27,7 +27,8 @@ const PartText: React.FunctionComponent<{text: string}> = ({text}) => (
     </Typography>
 );
 
-const InspectorContent: React.FunctionComponent<{prompt: NextPromptSource}> = ({prompt}) => {
+const InspectorContent: React.FunctionComponent<{conversationId: string}> = ({conversationId}) => {
+    const prompt = useNextPromptSource(conversationId);
     const {names} = prompt;
     const {assembled, size, contextWindow, charsPerToken, calibrationSamples, imageTokens} = useNextPrompt(prompt);
     const {t} = useTranslation();
@@ -105,8 +106,8 @@ const InspectorContent: React.FunctionComponent<{prompt: NextPromptSource}> = ({
 };
 
 /** What the next reply would send the model: the system prompt's parts, the active branch and the tools. */
-export const PromptInspectorDialog: React.FunctionComponent<{prompt: NextPromptSource; onClose: () => void}> = ({
-    prompt,
+export const PromptInspectorDialog: React.FunctionComponent<{conversationId: string; onClose: () => void}> = ({
+    conversationId,
     onClose
 }) => {
     const {t} = useTranslation();
@@ -121,7 +122,7 @@ export const PromptInspectorDialog: React.FunctionComponent<{prompt: NextPromptS
             <DialogContent sx={{display: "flex"}}>
                 {/* The model is only needed for the image decision and the context size; errors leave both out. */}
                 <Suspense fallback={<CircularProgress sx={{m: "auto"}} />}>
-                    <InspectorContent prompt={prompt} />
+                    <InspectorContent conversationId={conversationId} />
                 </Suspense>
             </DialogContent>
         </DialogWithClose>

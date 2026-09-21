@@ -22,7 +22,9 @@ export const ConversationComposer: React.FunctionComponent<{
     rewrite: Selectable<Message> | null;
     onCancelRewrite: () => void;
 }> = ({conversationId, parentId, characterName, rewrite, onCancelRewrite}) => {
-    const db = useDb("conversation", "image", "message");
+    // Only writes, so no table subscription: following the message table would re-render the field on every streamed
+    // chunk.
+    const db = useDb();
     const llm = useLlm();
     const {t} = useTranslation();
 

@@ -4,17 +4,17 @@ import {useTranslation} from "react-i18next";
 
 import {formatTokens} from "../../llm/textTokens.ts";
 
-import {type NextPromptSource, useNextPrompt} from "./useNextPrompt.ts";
+import {useNextPrompt, useNextPromptSource} from "./useNextPrompt.ts";
 
 /**
  * Says so above the composer when the next prompt is about to outgrow the model's context, and when it has: sending
  * then fails until older messages are summarized. Nothing shows while there is room.
  */
-export const ContextFitBanner: React.FunctionComponent<{prompt: NextPromptSource; onSummarize: () => void}> = ({
-    prompt,
+export const ContextFitBanner: React.FunctionComponent<{conversationId: string; onSummarize: () => void}> = ({
+    conversationId,
     onSummarize
 }) => {
-    const {size, fit, contextWindow} = useNextPrompt(prompt);
+    const {size, fit, contextWindow} = useNextPrompt(useNextPromptSource(conversationId));
     const {t} = useTranslation();
     if (!fit || contextWindow === undefined || fit.state === "fits") {
         return null;

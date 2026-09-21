@@ -12,11 +12,11 @@ import {TextField} from "../../ui/form/TextField.tsx";
 import {SparklesIcon, Trash2Icon} from "../../ui/icons/Icons.tsx";
 import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 
-import {type NextPromptSource, useNextPrompt} from "./useNextPrompt.ts";
+import {useNextPrompt, useNextPromptSource} from "./useNextPrompt.ts";
 
 type Props = {
-    /** The next prompt, of whose branch the older part is summarized. */
-    prompt: NextPromptSource;
+    /** The conversation whose branch's older part is summarized. */
+    conversationId: string;
     onClose: () => void;
 };
 
@@ -45,7 +45,12 @@ export const SummarizeDialog: React.FunctionComponent<Props> = props => {
     );
 };
 
-const SummarizeContent: React.FunctionComponent<Props & {onDirty: () => void}> = ({prompt, onClose, onDirty}) => {
+const SummarizeContent: React.FunctionComponent<Props & {onDirty: () => void}> = ({
+    conversationId,
+    onClose,
+    onDirty
+}) => {
+    const prompt = useNextPromptSource(conversationId);
     const {
         conversation,
         names,

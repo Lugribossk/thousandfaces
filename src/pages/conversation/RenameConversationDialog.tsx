@@ -1,13 +1,10 @@
 import {Alert, Button, DialogActions, DialogContent, Stack} from "@mui/material";
-import type {Selectable} from "kysely";
 import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../../data/errors.ts";
-import type {Message} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
 import {useLlm} from "../../llm/useLlm.ts";
-import type {MacroNames} from "../../prompt/macros.ts";
 import {suggestConversationName} from "../../prompt/suggestions.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
@@ -15,18 +12,18 @@ import {useForm} from "../../ui/form/useForm.ts";
 import {SparklesIcon} from "../../ui/icons/Icons.tsx";
 import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 
+import {useNextPromptSource} from "./useNextPrompt.ts";
+
 export const RenameConversationDialog: React.FunctionComponent<{
     conversationId: string;
     name: string;
     language: string;
-    /** Who speaks in the transcript the suggested name is based on. */
-    names: MacroNames;
-    /** The active branch, which the suggested name is based on. */
-    messages: Selectable<Message>[];
     onClose: () => void;
-}> = ({conversationId, name, language, names, messages, onClose}) => {
+}> = ({conversationId, name, language, onClose}) => {
     const db = useDb();
     const llm = useLlm();
+    // The suggested name is based on the active branch and who speaks in it.
+    const {path: messages, names} = useNextPromptSource(conversationId);
     const [suggesting, setSuggesting] = useState(false);
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
     const {t} = useTranslation();

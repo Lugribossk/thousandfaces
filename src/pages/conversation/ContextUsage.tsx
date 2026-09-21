@@ -18,18 +18,18 @@ import {memoriesPartLabel, summaryPartLabel} from "../../prompt/contextBudget.ts
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {ScrollTextIcon} from "../../ui/icons/Icons.tsx";
 
-import {type NextPromptSource, useNextPrompt} from "./useNextPrompt.ts";
+import {useNextPrompt, useNextPromptSource} from "./useNextPrompt.ts";
 
 /**
  * How full the model's context is, as a ring that opens a breakdown. Estimated from what the next reply would send at
  * the model's measured characters per token, so it moves as soon as a message is added or the branch changes.
  */
-export const ContextUsage: React.FunctionComponent<{prompt: NextPromptSource; onSummarize: () => void}> = ({
-    prompt,
+export const ContextUsage: React.FunctionComponent<{conversationId: string; onSummarize: () => void}> = ({
+    conversationId,
     onSummarize
 }) => {
     const theme = useTheme();
-    const {size, fit, contextWindow} = useNextPrompt(prompt);
+    const {size, fit, contextWindow} = useNextPrompt(useNextPromptSource(conversationId));
     const [anchor, setAnchor] = useState<HTMLElement | null>(null);
     const {t} = useTranslation();
     if (contextWindow === undefined || fit === undefined) {

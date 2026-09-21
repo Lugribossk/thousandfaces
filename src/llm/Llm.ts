@@ -30,8 +30,11 @@ const log = getLogger("llm");
 /** The complete prompts as they go out, at trace level so nothing shows them by default, see logging.ts. */
 const promptLog = getLogger("llm", "prompt");
 
-/** Every write re-renders the conversation, so streamed deltas are batched up rather than written one by one. */
-const flushIntervalMs = 16.7;
+/**
+ * Every write re-renders the streaming message, so deltas are batched up rather than written one by one. A timer cannot
+ * line up with the display's frames anyway, and 20 updates a second reads as smooth at the token rate of a local model.
+ */
+const flushIntervalMs = 50;
 
 /**
  * How many times the model gets to continue after a reply that only called tools and wrote no prose. Gemma 4 12b often

@@ -12,6 +12,8 @@ export const DatabaseProvider = DatabaseContext.Provider;
  *
  * The component re-renders whenever a mutation is run (through any Database.run())
  * against one of the given tables, so its queries re-execute against fresh data.
+ *
+ * Without tables, the whole database is typed and nothing is subscribed to, for components that only write.
  */
 export const useDb = <T extends keyof DB>(...tables: T[]): Database<Pick<DB, T>> => {
     const db = useContext(DatabaseContext);
