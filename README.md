@@ -25,6 +25,7 @@ A desktop app for roleplaying and storytelling with characters played by an AI l
 - Hosted models. Anthropic, OpenAI, DeepSeek, Google Gemini, xAI, Moonshot AI, Mistral, OpenRouter or OpenCode Go.
 - Lorebooks, personas and memories.
 - Additional character or scene images the model can show in its replies.
+- Read messages out loud. Text-to-speech with audio cloning via audio.cpp and OmniVoice.
 - Context size tracking. Usage indicator and option to summarize conversations.
 - Multiple languages. Switch language for the UI and conversations.
 - Multiple color themes. Additional themes can be created and imported.

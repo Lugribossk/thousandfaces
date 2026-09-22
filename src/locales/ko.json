@@ -43,7 +43,9 @@
         "generateReply": "답변 생성",
         "regenerate": "다시 생성",
         "regenerateHint": "{{action}} (오른쪽 클릭 또는 수정 키를 누른 채로 있으면 이 메시지를 유지합니다)",
-        "continue": "이어서 생성"
+        "continue": "답장 이어서 생성",
+        "speak": "읽어 주기",
+        "stopSpeaking": "읽기 중지"
     },
     "suggestion": {
         "change": "변경",
@@ -94,7 +96,8 @@
             "greetingsHelp": "대화를 시작할 때 하나가 선택됩니다. 없으면 사용자가 먼저 말합니다. 가져온 인사말에 그림이 있으면 함께 표시됩니다.",
             "images": "추가 이미지",
             "creatorNotes": "제작자 메모",
-            "creatorNotesHelp": "모델에는 전달되지 않습니다."
+            "creatorNotesHelp": "모델에는 전달되지 않습니다.",
+            "voice": "목소리"
         },
         "newTitle": "새 캐릭터",
         "editTitle": "캐릭터 편집",
@@ -109,7 +112,8 @@
             "remove": "이미지 삭제",
             "help": "어울릴 때 모델이 답변과 함께 한 장을 보여줄 수 있습니다. 키워드로 고릅니다.",
             "add": "이미지 추가",
-            "addDialogTitle": "이미지 추가"
+            "addDialogTitle": "이미지 추가",
+            "dropHint": "이미지를 놓아 추가"
         },
         "exportCard": "캐릭터 카드 내보내기",
         "exportCardNeedsPng": "캐릭터 카드 내보내기 (PNG 아바타 필요)",
@@ -129,6 +133,36 @@
             "title": "로어",
             "empty": "아직 로어가 없습니다. 대화에서 키워드가 나오면 해당 항목이 모델에게 전송됩니다.",
             "newBookName": "{{name}}의 로어"
+        },
+        "voice": {
+            "modeNone": "끄기",
+            "modeDescription": "속성으로 설명한 목소리",
+            "modeSample": "클립에서 복제한 목소리",
+            "modeSampleNeedsSave": "클립에서 복제한 목소리 (먼저 캐릭터를 저장)",
+            "unset": "상관없음",
+            "attributes": {
+                "gender": "성별",
+                "age": "나이",
+                "pitch": "음높이",
+                "style": "스타일",
+                "accent": "억양"
+            },
+            "chooseClip": "클립 선택",
+            "replaceClip": "클립 교체",
+            "chooseClipDialogTitle": "목소리 클립 선택",
+            "clip": "{{name}}, {{seconds}}초",
+            "clipHelp": "음악이나 효과음 없는 또렷한 말소리 5~15초가 가장 좋고, 최대 {{seconds}}초까지입니다. 클립의 말투가 모든 답장에 이어집니다.",
+            "removeClip": "클립 제거",
+            "transcript": "전사",
+            "transcriptHelp": "클립에서 말한 내용을 한 단어도 다르지 않게 적습니다. 다르면 복제 품질이 떨어집니다.",
+            "transcribe": "다시 전사",
+            "noTranscription": "음성 모델에 전사 모델이 없어 전사를 직접 입력해야 합니다.",
+            "preview": "목소리 듣기",
+            "previewText": "안녕, 만나서 반가워. 지난번 이야기 이어서 할까?",
+            "noConnection": "목소리를 들으려면 설정에서 음성 모델을 추가하세요.",
+            "dropHint": "목소리를 복제할 클립을 놓기",
+            "descriptionHelp": "답장을 읽어 줄 때 캐릭터가 어떤 목소리로 들리는지 정합니다. 속성은 OmniVoice에서 동작하고, 다른 음성 모델은 참고만 하거나 무시합니다.",
+            "sampleHelp": "클립의 목소리와 말투가 모든 답장에 이어집니다. OmniVoice처럼 목소리를 복제하는 음성 모델이 필요합니다."
         }
     },
     "creator": {
@@ -361,8 +395,7 @@
         },
         "connections": {
             "title": "연결",
-            "add": "연결 추가",
-            "intro": "캐릭터의 답변을 생성할 LLM 연결입니다. 로컬에서 실행하거나 상용 서비스가 호스팅하는 것을 사용할 수 있습니다.",
+            "intro": "캐릭터의 답장을 쓰는 텍스트 모델과 그것을 읽어 주는 음성 모델에 대한 연결입니다. 둘 다 로컬에서 실행하거나 상용 서비스를 이용할 수 있습니다.",
             "activate": "이 연결을 대화에 사용",
             "delete": "연결 삭제",
             "serverUrl": "서버 URL",
@@ -375,7 +408,14 @@
             "apiKeyUnreadable": "저장된 키는 다른 사용자나 다른 컴퓨터용으로 암호화되어 여기서는 읽을 수 없습니다. 다시 입력하세요.",
             "apiKeyRemove": "저장된 키 삭제",
             "thinking": "답변 전에 모델이 생각하도록 함",
-            "vision": "모델이 이미지를 볼 수 있음"
+            "vision": "모델이 이미지를 볼 수 있음",
+            "voice": "목소리",
+            "activateSpeech": "이 목소리를 대화에 사용",
+            "addText": "텍스트 모델 추가",
+            "addVoice": "음성 모델 추가",
+            "textModels": "텍스트 모델",
+            "voiceModels": "음성 모델",
+            "noVoiceModels": "아직 음성 모델이 없습니다. 추가하면 답장을 읽어 줍니다."
         },
         "profiles": {
             "title": "모델 프로필",
@@ -449,17 +489,23 @@
         "groups": {
             "local": "이 컴퓨터에서 모델 실행",
             "hosted": "호스팅된 모델 사용",
-            "other": "기타"
+            "other": "기타",
+            "tts": "음성 모델"
         },
         "providerNames": {
             "compatible": "OpenAI 호환",
-            "faux": "고정 답변"
+            "faux": "고정 답변",
+            "compatibleTts": "OpenAI 호환 음성",
+            "fauxTts": "테스트 음"
         },
         "providers": {
             "llamacpp": "이미 실행 중인 llama.cpp 서버 (이 컴퓨터 또는 네트워크).",
             "koboldcpp": "이미 실행 중인 KoboldCpp 서버 (이 컴퓨터 또는 네트워크).",
             "compatible": "OpenAI 호환 chat completions API를 제공하는 다른 서비스나 서버.",
-            "faux": "모델 없이 앱을 사용해 보기. 캐릭터가 고정된 문장으로 답합니다."
+            "faux": "모델 없이 앱을 사용해 보기. 캐릭터가 고정된 문장으로 답합니다.",
+            "audiocpp": "OmniVoice 같은 음성 합성 모델로 이미 실행 중인 audio.cpp 서버.",
+            "compatibleTts": "OpenAI 호환 음성 합성 API를 제공하는 다른 서비스나 서버.",
+            "fauxTts": "음성 모델 없이 읽어 주기를 시험해 봅니다. 각 문장이 음으로 재생됩니다."
         },
         "runningAt": "{{label}} ({{url}})",
         "runningNow": "실행 중: {{models}}",
@@ -498,6 +544,14 @@
             "waiting": "서버가 시작되기를 기다리는 중입니다. 터미널을 열어 두세요. 서버가 준비되면 여기에 버튼이 나타납니다.",
             "running": "{{url}}에서 {{models}} 실행 중.",
             "copyCommand": "명령 복사"
-        }
+        },
+        "compatibleTtsUrlHint": "서비스가 OpenAI 클라이언트용으로 안내하는 URL로, 보통 https://api.openai.com/v1 처럼 /v1 로 끝납니다.",
+        "voiceHint": "서비스가 제공하는 목소리 이름입니다. 이 제공자에서는 캐릭터별 목소리를 쓸 수 없습니다."
+    },
+    "speech": {
+        "title": "읽어 주기",
+        "readAloud": "새 답장 읽어 주기",
+        "volume": "음량",
+        "test": "테스트 문장 말하기"
     }
 }

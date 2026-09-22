@@ -43,7 +43,9 @@
         "generateReply": "生成回复",
         "regenerate": "重新生成",
         "regenerateHint": "{{action}}（右键单击或按住修饰键可停留在这一条）",
-        "continue": "继续"
+        "continue": "继续这条回复",
+        "speak": "朗读",
+        "stopSpeaking": "停止朗读"
     },
     "suggestion": {
         "change": "修改",
@@ -94,7 +96,8 @@
             "greetingsHelp": "每段对话开始时，会从中挑选一条作为开场白。如果没有，则由用户先说话。导入的开场白如果带有图片，会随之一同显示。",
             "images": "附加图片",
             "creatorNotes": "创作者备注",
-            "creatorNotesHelp": "不会发送给模型。"
+            "creatorNotesHelp": "不会发送给模型。",
+            "voice": "声音"
         },
         "newTitle": "新建角色",
         "editTitle": "编辑角色",
@@ -109,7 +112,8 @@
             "remove": "移除图片",
             "help": "合适时，模型可以随回复展示其中一张，由关键词决定展示哪张。",
             "add": "添加图片",
-            "addDialogTitle": "添加图片"
+            "addDialogTitle": "添加图片",
+            "dropHint": "拖放图片以添加"
         },
         "exportCard": "导出角色卡",
         "exportCardNeedsPng": "导出角色卡（需要 PNG 头像）",
@@ -129,6 +133,36 @@
             "title": "世界设定",
             "empty": "还没有世界设定。当关键词在对话中出现时，条目会发送给模型。",
             "newBookName": "{{name}} 的世界设定"
+        },
+        "voice": {
+            "modeNone": "关闭",
+            "modeDescription": "按属性描述的声音",
+            "modeSample": "从音频片段克隆的声音",
+            "modeSampleNeedsSave": "从音频片段克隆的声音（请先保存角色）",
+            "unset": "不限",
+            "attributes": {
+                "gender": "性别",
+                "age": "年龄",
+                "pitch": "音高",
+                "style": "风格",
+                "accent": "口音"
+            },
+            "chooseClip": "选择片段",
+            "replaceClip": "替换片段",
+            "chooseClipDialogTitle": "选择声音片段",
+            "clip": "{{name}}，{{seconds}} 秒",
+            "clipHelp": "5 到 15 秒不带音乐或音效的清晰语音效果最好，最长 {{seconds}} 秒。片段中的语气会带到每一条回复中。",
+            "removeClip": "移除片段",
+            "transcript": "文字稿",
+            "transcriptHelp": "片段中所说内容的逐字记录。不准确会降低克隆效果。",
+            "transcribe": "重新转写",
+            "noTranscription": "语音模型没有转写模型，需要手动输入文字稿。",
+            "preview": "试听声音",
+            "previewText": "你好，很高兴见到你。我们接着上次的话题继续吧？",
+            "noConnection": "在设置中添加语音模型后即可试听声音。",
+            "dropHint": "拖放用于克隆声音的片段",
+            "descriptionHelp": "朗读回复时角色的声音。属性适用于 OmniVoice；其他语音模型会将其作为提示或忽略。",
+            "sampleHelp": "片段中的声音和语气会带到每一条回复中。需要能克隆声音的语音模型，例如 OmniVoice。"
         }
     },
     "creator": {
@@ -361,8 +395,7 @@
         },
         "connections": {
             "title": "连接",
-            "add": "添加连接",
-            "intro": "用于为角色生成回复的 LLM 连接，可以是在本地运行的，也可以是由商业服务托管的。",
+            "intro": "连接到为角色撰写回复的文本模型，以及朗读这些回复的语音模型。两者都可以在本地运行，或使用商业服务。",
             "activate": "将此连接用于对话",
             "delete": "删除连接",
             "serverUrl": "服务器 URL",
@@ -375,7 +408,14 @@
             "apiKeyUnreadable": "保存的密钥是为其他用户或其他设备加密的，在这里无法读取。请重新输入。",
             "apiKeyRemove": "删除保存的密钥",
             "thinking": "让模型在回复前先思考",
-            "vision": "该模型可以看到图片"
+            "vision": "该模型可以看到图片",
+            "voice": "声音",
+            "activateSpeech": "在对话中使用此声音",
+            "addText": "添加文本模型",
+            "addVoice": "添加语音模型",
+            "textModels": "文本模型",
+            "voiceModels": "语音模型",
+            "noVoiceModels": "还没有语音模型。添加一个即可朗读回复。"
         },
         "profiles": {
             "title": "模型配置",
@@ -449,17 +489,23 @@
         "groups": {
             "local": "在本机运行模型",
             "hosted": "使用托管的模型",
-            "other": "其他"
+            "other": "其他",
+            "tts": "语音模型"
         },
         "providerNames": {
             "compatible": "兼容 OpenAI",
-            "faux": "预设回复"
+            "faux": "预设回复",
+            "compatibleTts": "OpenAI 兼容语音",
+            "fauxTts": "测试音"
         },
         "providers": {
             "llamacpp": "一个已在运行中的 llama.cpp 服务器，位于本机或你的网络中。",
             "koboldcpp": "一个已在运行中的 KoboldCpp 服务器，位于本机或你的网络中。",
             "compatible": "任何其他提供兼容 OpenAI 的 chat completions API 的服务或服务器。",
-            "faux": "在没有模型的情况下试用应用。角色会用固定文本回复。"
+            "faux": "在没有模型的情况下试用应用。角色会用固定文本回复。",
+            "audiocpp": "已经使用 OmniVoice 等语音合成模型运行的 audio.cpp 服务器。",
+            "compatibleTts": "任何其他提供 OpenAI 兼容语音 API 的服务或服务器。",
+            "fauxTts": "无需语音模型即可试用朗读。每个句子都会以一个音播放。"
         },
         "runningAt": "{{label}}，位于 {{url}}",
         "runningNow": "正在运行：{{models}}",
@@ -498,6 +544,14 @@
             "waiting": "正在等待服务器启动。请保持终端窗口打开，服务器就绪后这里会出现一个按钮。",
             "running": "{{models}} 正在 {{url}} 运行。",
             "copyCommand": "复制命令"
-        }
+        },
+        "compatibleTtsUrlHint": "服务为 OpenAI 客户端提供的 URL，通常以 /v1 结尾，例如 https://api.openai.com/v1。",
+        "voiceHint": "服务提供的声音名称。使用此提供方时角色不能有各自的声音。"
+    },
+    "speech": {
+        "title": "朗读",
+        "readAloud": "朗读新的回复",
+        "volume": "音量",
+        "test": "朗读测试句"
     }
 }

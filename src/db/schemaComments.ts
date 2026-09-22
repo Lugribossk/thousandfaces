@@ -16,6 +16,17 @@ const comments: Record<string, string> = {
         "What the creator of a character card wrote about it, from the card's creator_notes, e.g. which model it suits. Only for the user, never sent to the model.",
     "character.card":
         "The character card this was imported from, verbatim, so fields the app does not use survive a later export. Null for characters made in the app.",
+    "character.voiceMode":
+        "How the character's replies are read aloud when a text-to-speech connection is active: 'none' for the connection's default voice, 'description' for the voice_instructions, 'sample' for the clip in voice_sample. The other two settings are kept when the mode changes.",
+    "character.voiceInstructions":
+        "Comma-separated attributes of a designed voice, from the fixed vocabulary OmniVoice takes, e.g. 'female, elderly, low pitch'. See voiceDesign.ts.",
+    voiceSample:
+        "A clip of the voice a character's replies are read in, for text-to-speech servers that clone a voice from a reference. One per character, in its own table so the clip is not read with the character row. Kept when the character's voice mode changes.",
+    "voiceSample.name": "The file the clip came from, for showing which clip is in use.",
+    "voiceSample.data":
+        "The clip as 16-bit mono WAV, converted from whatever the user picked since that is what the servers take. Sent with every request, so it is a few seconds long.",
+    "voiceSample.transcript":
+        "What is said in the clip, word for word. Drafted by the server's transcription model and corrected by the user; the clone degrades when it is off.",
     characterImage:
         "Extra images of a character, such as expressions or places, that the model can show in a reply with the show_image tool. The tool is only offered when the character has some.",
     "characterImage.keyword":
@@ -64,13 +75,19 @@ const comments: Record<string, string> = {
         "How the model's thinking is made to begin, on servers that continue a partial thinking block, i.e. llama.cpp with thinking on. Ignored elsewhere. Copied from the model profile; empty for none.",
     "conversation.language":
         "The language the replies are written in, as typed by the user: a BCP 47 code like 'fr' or written out. Also steers the summary and title of the conversation. Empty for English, which adds nothing to the prompt since models fall into it on their own.",
+    "conversation.readAloud":
+        "Whether new replies are read aloud as they stream in, with the active text-to-speech connection. Starts as on when the character has a voice set, and is switched in the conversation's header.",
     "conversation.temperature": "Sampling temperature, null for the provider's default.",
     "conversation.samplingParams":
         "JSON object of extra sampling parameters passed through to OpenAI-compatible servers, e.g. top_k.",
     "conversation.activeLeafId":
         "The message at the end of the branch being shown. Its chain of parents is the visible conversation, and its siblings along the way are the alternatives that were swiped away.",
     connection:
-        "An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider.",
+        "An LLM or text-to-speech endpoint plus the credentials and model to use with it. Which columns matter depends on the provider.",
+    "connection.type":
+        "'text' for a language model that writes the replies, 'tts' for a text-to-speech server that reads them aloud. One of each can be active.",
+    "connection.voice":
+        "The voice name for text-to-speech providers that pick one by name, like OpenAI's speech API. Null for providers where the character's voice settings decide.",
     "connection.apiKey":
         "The API key, marked with how it is stored: 'enc:' and base64 when the OS key store encrypted it, 'raw:' and the key itself when the machine has no key store to use. See apiKeys.ts.",
     "connection.baseUrl": "The server URL without the /v1 API path.",
@@ -98,6 +115,10 @@ const comments: Record<string, string> = {
     "promptSnippet.sortOrder": "The order the snippets are offered and composed in.",
     "promptSnippet.defaultOn": "Whether a new conversation starts with the snippet switched on.",
     setting: "Global settings as a single row with id 1, so each setting is a typed column.",
+    "setting.activeConnectionId": "The text connection that generates the replies.",
+    "setting.activeTtsConnectionId": "The text-to-speech connection that reads replies aloud. Null for no speech.",
+    "setting.volume":
+        "Playback volume for speech from 0 to 1.5. Above 1 the player boosts the sound and limits the peaks so it does not distort.",
     "setting.themeId":
         "The UI theme in use. Null on a fresh database until the first start picks one for the system's light or dark preference; null otherwise falls back to the oldest theme.",
     "setting.language":

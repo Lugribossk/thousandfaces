@@ -38,6 +38,8 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("creator_notes", "text", col => col.notNull().defaultTo(""))
             .addColumn("card", "text")
             .addColumn("avatar_image_id", "text")
+            .addColumn("voice_mode", "text", col => col.notNull().defaultTo("none"))
+            .addColumn("voice_instructions", "text", col => col.notNull().defaultTo(""))
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("character_image_fk", ["avatar_image_id"], "image", ["id"], fk =>
                 fk.onDelete("set null")
@@ -48,6 +50,22 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .createIndex("character_avatar_image_id_idx")
             .on("character")
             .column("avatar_image_id")
+            .execute();
+
+        await tx.schema
+            .createTable("voice_sample")
+            .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
+            .addColumn("character_id", "text", col => col.notNull().unique())
+            .addColumn("name", "text", col => col.notNull())
+            .addColumn("data", "blob", col => col.notNull())
+            .addColumn("transcript", "text", col => col.notNull().defaultTo(""))
+            .addColumn("duration_seconds", "real", col => col.notNull())
+            .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
+            .addForeignKeyConstraint("voice_sample_character_fk", ["character_id"], "character", ["id"], fk =>
+                fk.onDelete("cascade")
+            )
+            // Rowid storage like the image table, since the clip is far larger than a page.
+            .modifyEnd(sql`strict`)
             .execute();
 
         await tx.schema
@@ -171,6 +189,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("reminder_prompt", "text", col => col.notNull().defaultTo(""))
             .addColumn("thinking_prefill", "text", col => col.notNull().defaultTo(""))
             .addColumn("language", "text", col => col.notNull().defaultTo(""))
+            .addColumn("read_aloud", "integer", col => col.notNull().defaultTo(0))
             .addColumn("active_leaf_id", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .addForeignKeyConstraint("conversation_character_fk", ["character_id"], "character", ["id"], fk =>
@@ -201,10 +220,12 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .createTable("connection")
             .addColumn("id", "text", col => col.notNull().primaryKey().defaultTo(uuid))
             .addColumn("name", "text", col => col.notNull())
+            .addColumn("type", "text", col => col.notNull().defaultTo("text"))
             .addColumn("provider", "text", col => col.notNull())
             .addColumn("base_url", "text")
             .addColumn("model", "text")
             .addColumn("api_key", "text")
+            .addColumn("voice", "text")
             .addColumn("thinking", "integer", col => col.notNull().defaultTo(1))
             .addColumn("vision", "integer", col => col.notNull().defaultTo(0))
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
@@ -249,11 +270,20 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
                     .check(sql`id = 1`)
             )
             .addColumn("active_connection_id", "text")
+            .addColumn("active_tts_connection_id", "text")
+            .addColumn("volume", "real", col => col.notNull().defaultTo(1))
             .addColumn("theme_id", "text")
             .addColumn("language", "text", col => col.notNull().defaultTo("en"))
             .addColumn("log_level", "text", col => col.notNull().defaultTo("warning"))
             .addForeignKeyConstraint("setting_connection_fk", ["active_connection_id"], "connection", ["id"], fk =>
                 fk.onDelete("set null")
+            )
+            .addForeignKeyConstraint(
+                "setting_tts_connection_fk",
+                ["active_tts_connection_id"],
+                "connection",
+                ["id"],
+                fk => fk.onDelete("set null")
             )
             .addForeignKeyConstraint("setting_theme_fk", ["theme_id"], "theme", ["id"], fk => fk.onDelete("set null"))
             .modifyEnd(sql`strict`)
@@ -420,6 +450,7 @@ export const down = async (db: Kysely<unknown>): Promise<void> => {
         await tx.schema.dropTable("lorebook").execute();
         await tx.schema.dropTable("greeting").execute();
         await tx.schema.dropTable("character_image").execute();
+        await tx.schema.dropTable("voice_sample").execute();
         await tx.schema.dropTable("character").execute();
         await tx.schema.dropTable("image").execute();
     });

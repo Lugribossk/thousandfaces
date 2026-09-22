@@ -43,7 +43,9 @@
         "generateReply": "返信を生成",
         "regenerate": "再生成",
         "regenerateHint": "{{action}}（右クリックまたは修飾キーを押したままにすると、このメッセージに留まります）",
-        "continue": "続きを生成"
+        "continue": "返答の続きを生成",
+        "speak": "読み上げる",
+        "stopSpeaking": "読み上げを止める"
     },
     "suggestion": {
         "change": "変更",
@@ -94,7 +96,8 @@
             "greetingsHelp": "会話の開始時に1つが選ばれます。ない場合はユーザーが最初に話します。インポートしたグリーティングに画像が付いている場合は、一緒に表示されます。",
             "images": "追加画像",
             "creatorNotes": "作成者のメモ",
-            "creatorNotesHelp": "モデルには送られません。"
+            "creatorNotesHelp": "モデルには送られません。",
+            "voice": "声"
         },
         "newTitle": "新しいキャラクター",
         "editTitle": "キャラクターを編集",
@@ -109,7 +112,8 @@
             "remove": "画像を削除",
             "help": "合う場面では、モデルが返信と一緒に1枚を表示できます。キーワードで選ばれます。",
             "add": "画像を追加",
-            "addDialogTitle": "画像を追加"
+            "addDialogTitle": "画像を追加",
+            "dropHint": "画像をドロップして追加"
         },
         "exportCard": "キャラクターカードをエクスポート",
         "exportCardNeedsPng": "キャラクターカードをエクスポート（PNG アバターが必要）",
@@ -129,6 +133,36 @@
             "title": "ロア",
             "empty": "まだロアがありません。会話中にキーワードが出ると、そのエントリーがモデルに送信されます。",
             "newBookName": "{{name}} のロア"
+        },
+        "voice": {
+            "modeNone": "オフ",
+            "modeDescription": "属性で指定した声",
+            "modeSample": "クリップから複製した声",
+            "modeSampleNeedsSave": "クリップから複製した声（先にキャラクターを保存）",
+            "unset": "指定なし",
+            "attributes": {
+                "gender": "性別",
+                "age": "年齢",
+                "pitch": "声の高さ",
+                "style": "スタイル",
+                "accent": "アクセント"
+            },
+            "chooseClip": "クリップを選ぶ",
+            "replaceClip": "クリップを差し替える",
+            "chooseClipDialogTitle": "声のクリップを選ぶ",
+            "clip": "{{name}}、{{seconds}}秒",
+            "clipHelp": "音楽や効果音のない明瞭な話し声が5〜15秒あると最も良く、最長{{seconds}}秒までです。クリップの話し方がすべての返答に引き継がれます。",
+            "removeClip": "クリップを削除",
+            "transcript": "書き起こし",
+            "transcriptHelp": "クリップで話されている内容を一語一句そのまま。ずれていると複製の質が落ちます。",
+            "transcribe": "もう一度書き起こす",
+            "noTranscription": "音声モデルに書き起こしモデルがないため、書き起こしは手で入力してください。",
+            "preview": "声を聞く",
+            "previewText": "こんにちは、会えてうれしいです。前に話したところから続けましょうか？",
+            "noConnection": "声を聞くには、設定で音声モデルを追加してください。",
+            "dropHint": "声を複製するクリップをドロップ",
+            "descriptionHelp": "返答を読み上げるときのキャラクターの声です。属性はOmniVoiceで使えます。他の音声モデルではヒントとして扱われるか無視されます。",
+            "sampleHelp": "クリップの声と話し方がすべての返答に引き継がれます。OmniVoiceなど、声を複製できる音声モデルが必要です。"
         }
     },
     "creator": {
@@ -361,8 +395,7 @@
         },
         "connections": {
             "title": "接続",
-            "add": "接続を追加",
-            "intro": "キャラクターの返信を生成する LLM への接続です。ローカルで動作するものと、商用サービスがホストするものがあります。",
+            "intro": "キャラクターの返答を書くテキストモデルと、それを読み上げる音声モデルへの接続です。どちらもローカルで動かすことも、商用サービスを使うこともできます。",
             "activate": "この接続を会話に使う",
             "delete": "接続を削除",
             "serverUrl": "サーバー URL",
@@ -375,7 +408,14 @@
             "apiKeyUnreadable": "保存されたキーは別のユーザーまたは別のマシン用に暗号化されているため、ここでは読み取れません。もう一度入力してください。",
             "apiKeyRemove": "保存されたキーを削除",
             "thinking": "返信の前にモデルに考えさせる",
-            "vision": "モデルは画像を認識できる"
+            "vision": "モデルは画像を認識できる",
+            "voice": "声",
+            "activateSpeech": "この声を会話で使う",
+            "addText": "テキストモデルを追加",
+            "addVoice": "音声モデルを追加",
+            "textModels": "テキストモデル",
+            "voiceModels": "音声モデル",
+            "noVoiceModels": "音声モデルはまだありません。追加すると返答を読み上げられます。"
         },
         "profiles": {
             "title": "モデルプロファイル",
@@ -449,17 +489,23 @@
         "groups": {
             "local": "このマシンでモデルを動かす",
             "hosted": "ホストされたモデルを使う",
-            "other": "その他"
+            "other": "その他",
+            "tts": "音声モデル"
         },
         "providerNames": {
             "compatible": "OpenAI 互換",
-            "faux": "定型の返信"
+            "faux": "定型の返信",
+            "compatibleTts": "OpenAI互換の音声",
+            "fauxTts": "テスト音"
         },
         "providers": {
             "llamacpp": "すでに起動している llama.cpp サーバー（このマシンまたはネットワーク上）。",
             "koboldcpp": "すでに起動している KoboldCpp サーバー（このマシンまたはネットワーク上）。",
             "compatible": "OpenAI 互換の chat completions API を持つその他のサービスやサーバー。",
-            "faux": "モデルなしでアプリを試す。キャラクターは決まった文章で返信します。"
+            "faux": "モデルなしでアプリを試す。キャラクターは決まった文章で返信します。",
+            "audiocpp": "OmniVoiceなどの音声合成モデルで既に動いているaudio.cppサーバー。",
+            "compatibleTts": "OpenAI互換の音声合成APIを持つその他のサービスやサーバー。",
+            "fauxTts": "音声モデルなしで読み上げを試せます。各文が音として再生されます。"
         },
         "runningAt": "{{label}}（{{url}}）",
         "runningNow": "実行中：{{models}}",
@@ -498,6 +544,14 @@
             "waiting": "サーバーの起動を待っています。ターミナルは開いたままにしてください。サーバーの準備ができると、ここにボタンが表示されます。",
             "running": "{{models}} が {{url}} で実行中です。",
             "copyCommand": "コマンドをコピー"
-        }
+        },
+        "compatibleTtsUrlHint": "サービスがOpenAIクライアント向けに示しているURL。通常は https://api.openai.com/v1 のように /v1 で終わります。",
+        "voiceHint": "サービスが提供する声の名前。このプロバイダーではキャラクターごとの声は使えません。"
+    },
+    "speech": {
+        "title": "読み上げ",
+        "readAloud": "新しい返答を読み上げる",
+        "volume": "音量",
+        "test": "テスト文を読み上げる"
     }
 }

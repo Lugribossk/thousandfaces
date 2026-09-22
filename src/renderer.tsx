@@ -16,6 +16,10 @@ import "./electron/api.ts";
 import {unwrapSqlite} from "./electron/sqliteWrapper.ts";
 import {ActiveModelStore} from "./llm/ActiveModelStore.ts";
 import {Llm} from "./llm/Llm.ts";
+import {ActiveTtsStore} from "./llm/tts/ActiveTtsStore.ts";
+import {Tts} from "./llm/tts/Tts.ts";
+import {ActiveTtsProvider} from "./llm/tts/useActiveTts.ts";
+import {TtsProvider} from "./llm/tts/useTts.ts";
 import {ActiveModelProvider} from "./llm/useActiveModel.ts";
 import {LlmProvider} from "./llm/useLlm.ts";
 import {ThemeProvider} from "./ui/theme/ThemeProvider.tsx";
@@ -38,6 +42,8 @@ try {
     const activeModel = new ActiveModelStore(db);
     const llm = new Llm(db, activeModel);
     llm.recoverInterrupted();
+    const activeTts = new ActiveTtsStore(db);
+    const tts = new Tts(db, activeTts, llm);
 
     // A fresh database has no settings. The first start selects a theme that matches the system's light or dark
     // setting (which Chromium reports through this media query) and the system's language when it matches an existing translation.
@@ -66,10 +72,14 @@ try {
             <DatabaseProvider value={db}>
                 <ActiveModelProvider value={activeModel}>
                     <LlmProvider value={llm}>
-                        <ThemeFromDbProvider>
-                            <LanguageFromDb />
-                            <Application />
-                        </ThemeFromDbProvider>
+                        <ActiveTtsProvider value={activeTts}>
+                            <TtsProvider value={tts}>
+                                <ThemeFromDbProvider>
+                                    <LanguageFromDb />
+                                    <Application />
+                                </ThemeFromDbProvider>
+                            </TtsProvider>
+                        </ActiveTtsProvider>
                     </LlmProvider>
                 </ActiveModelProvider>
             </DatabaseProvider>

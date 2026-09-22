@@ -229,7 +229,9 @@ const NewConversationForm: React.FunctionComponent<{
                     reminderPrompt: composeReminder(texts.end),
                     thinkingPrefill: thinkingPrefill.trim(),
                     temperature: profile?.temperature ?? null,
-                    samplingParams: profile?.samplingParams ?? null
+                    samplingParams: profile?.samplingParams ?? null,
+                    // A character given a voice is meant to be heard; switched in the conversation's header from there.
+                    readAloud: character.voiceMode === "none" ? 0 : 1
                 })
                 .returning("id")
         );

@@ -1,4 +1,4 @@
-import {type LocalModel, type LocalServer, serverAsker} from "./localServer.ts";
+import {type LocalModel, type LocalServer, serverAsker, trimUrl} from "./localServer.ts";
 
 /** What llama.cpp's model listing looks like, in its single-model mode and its router mode. */
 type LlamacppModelEntry = {
@@ -9,6 +9,8 @@ type LlamacppModelEntry = {
     /** Router mode: the launch arguments for the model, which is where the context size is before it is loaded. */
     status?: {value?: string; args?: string[]};
     architecture?: {input_modalities?: string[]};
+    /** Not from llama.cpp: what audio.cpp lists a model as, e.g. "tts". */
+    task?: string;
 };
 
 const toLocalModel = (entry: LlamacppModelEntry): LocalModel => {
@@ -32,6 +34,10 @@ const toLocalModel = (entry: LlamacppModelEntry): LocalModel => {
 const probe = async (baseUrl: string, signal?: AbortSignal): Promise<LocalModel[]> => {
     const ask = serverAsker(baseUrl, "llama.cpp", signal);
     const body = await ask<{data?: LlamacppModelEntry[]}>("/v1/models");
+    // Other servers answer the same listing: audio.cpp says what each model does, which llama.cpp never does.
+    if (body.data?.some(entry => entry.task !== undefined)) {
+        throw new Error(`Something other than llama.cpp answered at ${trimUrl(baseUrl)}.`);
+    }
     const models = (body.data ?? []).map(toLocalModel);
     if (models.length === 0) {
         throw new Error("The server has no model.");

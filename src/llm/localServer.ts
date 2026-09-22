@@ -28,7 +28,8 @@ export type LocalServer = {
     hint: string;
     /** What the server offers, rejecting when it is not there or has nothing. */
     probe: (baseUrl: string, signal?: AbortSignal) => Promise<LocalModel[]>;
-    features: PayloadFeatures;
+    /** How the chat server takes its prompts; not for the speech servers. */
+    features?: PayloadFeatures;
 };
 
 /** How long a local server gets to answer whether it is there. Local servers answer at once or not at all. */

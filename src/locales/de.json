@@ -44,7 +44,9 @@
         "generateReply": "Eine Antwort generieren",
         "regenerate": "Neu generieren",
         "regenerateHint": "{{action}} (Rechtsklick oder eine Modifikatortaste halten, um bei dieser zu bleiben)",
-        "continue": "Fortsetzen"
+        "continue": "Antwort fortsetzen",
+        "speak": "Vorlesen",
+        "stopSpeaking": "Vorlesen beenden"
     },
     "suggestion": {
         "change": "Ändern",
@@ -96,7 +98,8 @@
             "greetingsHelp": "Eine wird zum Beginn jedes Gesprächs ausgewählt. Ohne eine sprichst du zuerst. Ein Bild, das mit einer importierten Begrüßung kam, wird mit ihr angezeigt.",
             "images": "Zusätzliche Bilder",
             "creatorNotes": "Notizen des Erstellers",
-            "creatorNotesHelp": "Wird nicht an das Modell gesendet."
+            "creatorNotesHelp": "Wird nicht an das Modell gesendet.",
+            "voice": "Stimme"
         },
         "newTitle": "Neue Figur",
         "editTitle": "Figur bearbeiten",
@@ -111,7 +114,8 @@
             "remove": "Bild entfernen",
             "help": "Das Modell kann bei passender Gelegenheit eines mit einer Antwort zeigen, ausgewählt per Schlüsselwort.",
             "add": "Bild hinzufügen",
-            "addDialogTitle": "Ein Bild hinzufügen"
+            "addDialogTitle": "Ein Bild hinzufügen",
+            "dropHint": "Bild ablegen, um es hinzuzufügen"
         },
         "exportCard": "Charakterkarte exportieren",
         "exportCardNeedsPng": "Charakterkarte exportieren (erfordert einen PNG-Avatar)",
@@ -134,6 +138,36 @@
             "title": "Lore",
             "empty": "Noch kein Lore. Einträge werden an das Modell gesendet, wenn ihre Schlüsselwörter im Gespräch vorkommen.",
             "newBookName": "Lore von {{name}}"
+        },
+        "voice": {
+            "modeNone": "Aus",
+            "modeDescription": "Eine durch Merkmale beschriebene Stimme",
+            "modeSample": "Eine aus einem Clip geklonte Stimme",
+            "modeSampleNeedsSave": "Eine aus einem Clip geklonte Stimme (Figur zuerst speichern)",
+            "unset": "Beliebig",
+            "attributes": {
+                "gender": "Geschlecht",
+                "age": "Alter",
+                "pitch": "Tonhöhe",
+                "style": "Stil",
+                "accent": "Akzent"
+            },
+            "chooseClip": "Clip auswählen",
+            "replaceClip": "Clip ersetzen",
+            "chooseClipDialogTitle": "Stimm-Clip auswählen",
+            "clip": "{{name}}, {{seconds}} s",
+            "clipHelp": "5 bis 15 Sekunden klare Sprache ohne Musik oder Effekte funktionieren am besten, höchstens {{seconds}} Sekunden. Die Sprechweise im Clip überträgt sich auf jede Antwort.",
+            "removeClip": "Clip entfernen",
+            "transcript": "Transkript",
+            "transcriptHelp": "Genau das, was im Clip gesagt wird, Wort für Wort. Der Klon wird schlechter, wenn es abweicht.",
+            "transcribe": "Erneut transkribieren",
+            "noTranscription": "Das Stimmmodell hat kein Transkriptionsmodell, das Transkript muss eingetippt werden.",
+            "preview": "Stimme anhören",
+            "previewText": "Hallo, schön dich zu sehen. Sollen wir da weitermachen, wo wir aufgehört haben?",
+            "noConnection": "Füge in den Einstellungen ein Stimmmodell hinzu, um die Stimme zu hören.",
+            "dropHint": "Clip ablegen, aus dem die Stimme geklont wird",
+            "descriptionHelp": "Wie die Figur klingt, wenn Antworten vorgelesen werden. Die Merkmale funktionieren mit OmniVoice. Andere Stimmmodelle nehmen sie als Hinweis oder ignorieren sie.",
+            "sampleHelp": "Stimme und Sprechweise des Clips gehen in jede Antwort ein. Braucht ein Stimmmodell, das Stimmen klont, etwa OmniVoice."
         }
     },
     "creator": {
@@ -372,8 +406,7 @@
         },
         "connections": {
             "title": "Verbindungen",
-            "add": "Verbindung hinzufügen",
-            "intro": "Verbindungen zu einem LLM, das Antworten für Figuren erzeugt. Es kann eines sein, das lokal läuft, oder eines, das ein kommerzieller Dienst hostet.",
+            "intro": "Verbindungen zu einem Textmodell, das die Antworten der Figuren schreibt, und zu einem Stimmmodell, das sie vorliest. Beide können lokal laufen oder von einem kommerziellen Dienst gehostet werden.",
             "activate": "Diese Verbindung für Gespräche verwenden",
             "delete": "Verbindung löschen",
             "serverUrl": "Server-URL",
@@ -386,7 +419,14 @@
             "apiKeyUnreadable": "Der gespeicherte Schlüssel wurde für einen anderen Benutzer oder Rechner verschlüsselt und kann hier nicht gelesen werden. Tippe ihn erneut ein.",
             "apiKeyRemove": "Gespeicherten Schlüssel entfernen",
             "thinking": "Das Modell vor der Antwort nachdenken lassen",
-            "vision": "Das Modell kann Bilder sehen"
+            "vision": "Das Modell kann Bilder sehen",
+            "voice": "Stimme",
+            "activateSpeech": "Diese Stimme für Gespräche verwenden",
+            "addText": "Textmodell hinzufügen",
+            "addVoice": "Stimmmodell hinzufügen",
+            "textModels": "Textmodelle",
+            "voiceModels": "Stimmmodelle",
+            "noVoiceModels": "Noch kein Stimmmodell. Füge eines hinzu, um Antworten vorlesen zu lassen."
         },
         "profiles": {
             "title": "Modellprofile",
@@ -460,17 +500,23 @@
         "groups": {
             "local": "Ein Modell auf diesem Rechner ausführen",
             "hosted": "Ein gehostetes Modell verwenden",
-            "other": "Sonstiges"
+            "other": "Sonstiges",
+            "tts": "Stimmmodelle"
         },
         "providerNames": {
             "compatible": "OpenAI-kompatibel",
-            "faux": "Vorgefertigte Antworten"
+            "faux": "Vorgefertigte Antworten",
+            "compatibleTts": "OpenAI-kompatible Stimme",
+            "fauxTts": "Testtöne"
         },
         "providers": {
             "llamacpp": "Ein bereits laufender llama.cpp-Server, hier oder in deinem Netzwerk.",
             "koboldcpp": "Ein bereits laufender KoboldCpp-Server, hier oder in deinem Netzwerk.",
             "compatible": "Jeder andere Dienst oder Server mit einer OpenAI-kompatiblen Chat-Completions-API.",
-            "faux": "Probiere die App ohne Modell. Die Figuren antworten mit festem Text."
+            "faux": "Probiere die App ohne Modell. Die Figuren antworten mit festem Text.",
+            "audiocpp": "Ein audio.cpp-Server, der bereits mit einem Sprachausgabe-Modell wie OmniVoice läuft.",
+            "compatibleTts": "Jeder andere Dienst oder Server mit einer OpenAI-kompatiblen Speech-API.",
+            "fauxTts": "Vorlesen ohne Stimmmodell ausprobieren. Jeder Satz wird als Ton abgespielt."
         },
         "runningAt": "{{label}} unter {{url}}",
         "runningNow": "Läuft gerade: {{models}}",
@@ -510,6 +556,14 @@
             "waiting": "Warte auf den Start des Servers. Lass das Terminal geöffnet; ein Button erscheint hier, sobald der Server bereit ist.",
             "running": "{{models}} läuft unter {{url}}.",
             "copyCommand": "Befehl kopieren"
-        }
+        },
+        "compatibleTtsUrlHint": "Die URL, die der Dienst für OpenAI-Clients dokumentiert, meist mit /v1 am Ende, etwa https://api.openai.com/v1.",
+        "voiceHint": "Der Name einer Stimme, die der Dienst anbietet. Figuren können mit diesem Anbieter keine eigene Stimme haben."
+    },
+    "speech": {
+        "title": "Vorlesen",
+        "readAloud": "Neue Antworten vorlesen",
+        "volume": "Lautstärke",
+        "test": "Testsatz sprechen"
     }
 }

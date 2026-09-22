@@ -44,7 +44,9 @@
         "generateReply": "Generate a reply",
         "regenerate": "Regenerate",
         "regenerateHint": "{{action}} (right-click or hold a modifier key to stay on this one)",
-        "continue": "Continue"
+        "continue": "Continue the reply",
+        "speak": "Read aloud",
+        "stopSpeaking": "Stop reading"
     },
     "suggestion": {
         "change": "Change",
@@ -96,7 +98,8 @@
             "greetingsHelp": "One is picked to open each conversation. Without any, the user speaks first. A picture that came with an imported greeting is shown along with it.",
             "images": "Additional images",
             "creatorNotes": "Creator's notes",
-            "creatorNotesHelp": "Not sent to the model."
+            "creatorNotesHelp": "Not sent to the model.",
+            "voice": "Voice"
         },
         "newTitle": "New character",
         "editTitle": "Edit character",
@@ -111,7 +114,8 @@
             "remove": "Remove image",
             "help": "The model can show one of these with a reply when it fits, picked by keyword.",
             "add": "Add image",
-            "addDialogTitle": "Add an image"
+            "addDialogTitle": "Add an image",
+            "dropHint": "Drop an image to add it"
         },
         "exportCard": "Export character card",
         "exportCardNeedsPng": "Export character card (needs a PNG avatar)",
@@ -134,6 +138,36 @@
             "title": "Lore",
             "empty": "No lore yet. Entries are sent to the model when their keywords come up in the conversation.",
             "newBookName": "{{name}}'s lore"
+        },
+        "voice": {
+            "modeNone": "Off",
+            "modeDescription": "A voice described by attributes",
+            "modeSample": "A voice cloned from a clip",
+            "modeSampleNeedsSave": "A voice cloned from a clip (save the character first)",
+            "unset": "Any",
+            "attributes": {
+                "gender": "Gender",
+                "age": "Age",
+                "pitch": "Pitch",
+                "style": "Style",
+                "accent": "Accent"
+            },
+            "chooseClip": "Choose clip",
+            "replaceClip": "Replace clip",
+            "chooseClipDialogTitle": "Choose a voice clip",
+            "clip": "{{name}}, {{seconds}} s",
+            "clipHelp": "5 to 15 seconds of clear speech with no music or effects works best, up to {{seconds}} seconds. The delivery in the clip carries over to every reply.",
+            "removeClip": "Remove clip",
+            "transcript": "Transcript",
+            "transcriptHelp": "Exactly what is said in the clip, word for word. The clone degrades when it is off.",
+            "transcribe": "Transcribe again",
+            "noTranscription": "The voice model has no transcription model, so the transcript has to be typed.",
+            "preview": "Preview voice",
+            "previewText": "Hello, it's good to see you. Shall we pick up where we left off?",
+            "noConnection": "Add a voice model in the settings to hear the voice.",
+            "dropHint": "Drop a clip to clone the voice from",
+            "descriptionHelp": "How the character sounds when replies are read aloud. Attributes work with OmniVoice. Other voice models read them as a hint or ignore them.",
+            "sampleHelp": "The clip's voice and delivery are copied into every reply. Needs a voice model that clones voices, like OmniVoice."
         }
     },
     "creator": {
@@ -372,8 +406,7 @@
         },
         "connections": {
             "title": "Connections",
-            "add": "Add connection",
-            "intro": "Connections to an LLM that will generate responses for characters. Can be either one that runs locally or one that is hosted by a commercial service.",
+            "intro": "Connections to a text model that writes the replies of characters, and to a voice model that reads them aloud. Each can run locally or be hosted by a commercial service.",
             "activate": "Use this connection for conversations",
             "delete": "Delete connection",
             "serverUrl": "Server URL",
@@ -386,7 +419,14 @@
             "apiKeyUnreadable": "The saved key was encrypted for another user or machine and cannot be read here. Type it again.",
             "apiKeyRemove": "Remove the saved key",
             "thinking": "Let the model think before replying",
-            "vision": "The model can see images"
+            "vision": "The model can see images",
+            "voice": "Voice",
+            "activateSpeech": "Use this voice for conversations",
+            "addText": "Add text model",
+            "addVoice": "Add voice model",
+            "textModels": "Text models",
+            "voiceModels": "Voice models",
+            "noVoiceModels": "No voice model yet. Add one to have replies read aloud."
         },
         "profiles": {
             "title": "Model profiles",
@@ -460,17 +500,23 @@
         "groups": {
             "local": "Run a model on this machine",
             "hosted": "Use a hosted model",
-            "other": "Other"
+            "other": "Other",
+            "tts": "Voice models"
         },
         "providerNames": {
             "compatible": "OpenAI-compatible",
-            "faux": "Canned replies"
+            "faux": "Canned replies",
+            "compatibleTts": "OpenAI-compatible voice",
+            "fauxTts": "Test tones"
         },
         "providers": {
             "llamacpp": "A llama.cpp server that is already running, here or on your network.",
             "koboldcpp": "A KoboldCpp server that is already running, here or on your network.",
             "compatible": "Any other service or server with an OpenAI-compatible chat completions API.",
-            "faux": "Try the app without a model. Characters answer with fixed text."
+            "faux": "Try the app without a model. Characters answer with fixed text.",
+            "audiocpp": "An audio.cpp server that is already running with a text-to-speech model such as OmniVoice.",
+            "compatibleTts": "Any other service or server with an OpenAI-compatible speech API.",
+            "fauxTts": "Try reading aloud without a voice model. Every sentence is played as a tone."
         },
         "runningAt": "{{label}} at {{url}}",
         "runningNow": "Running now: {{models}}",
@@ -510,6 +556,14 @@
             "waiting": "Waiting for the server to start. Keep the terminal open, a button appears here when the server is ready.",
             "running": "{{models}} is running at {{url}}.",
             "copyCommand": "Copy command"
-        }
+        },
+        "compatibleTtsUrlHint": "The URL the service documents for OpenAI clients, usually ending in /v1, like https://api.openai.com/v1.",
+        "voiceHint": "The name of a voice the service offers. Characters cannot have voices of their own with this provider."
+    },
+    "speech": {
+        "title": "Read aloud",
+        "readAloud": "Read new replies aloud",
+        "volume": "Volume",
+        "test": "Speak a test phrase"
     }
 }

@@ -42,6 +42,7 @@ The renderer does almost everything, including database access. The preload open
 - Navigation is by `href` on Mui's buttons, menu items and links, routed through Wouter. Routes live in the URL hash.
 - UI text is translated with react-i18next: `const {t} = useTranslation()` and `t("section.key")`, with the `Trans` component for text around elements. Only the elements go in its children, and the locale file refers to them by index, like `<0>element child</0>`. Keys are nested by feature in `src/locales/en.json`. The `{{char}}` and `{{user}}` macros can be written into a locale file as they are: a placeholder without a value is left alone, so never pass `char` or `user` as an interpolation value.
 - Layout goes through `sx`, Mui 9 has no system props on components.
+- Use plain language and not metaphors, em dashes or semicolons in user-facing text. Clarity is more important than pedantic correctness.
 
 
 ## Code style

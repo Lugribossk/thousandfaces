@@ -73,6 +73,25 @@ describe("app", () => {
         await page.getByTestId("new-conversation").waitFor();
     });
 
+    it("reads a message aloud through the real audio player and stops when told", async () => {
+        launched = await launchApp({packaged: true, route: "/conversations/{conversation}"});
+        const {page} = launched;
+
+        // The long reply with actions and speech, read as tones by the seeded faux voice connection.
+        const button = page.getByTestId("speak-message").nth(1);
+        await button.waitFor();
+        const seededErrors = await page.getByTestId("message-error").count();
+        await button.click();
+        await expect.poll(() => button.getAttribute("title")).toBe("Stop reading");
+        await page.waitForTimeout(500);
+        // A reading that fails shows its reason in place of the stop title, so still stopping means it plays.
+        expect(await button.getAttribute("title")).toBe("Stop reading");
+
+        await button.click();
+        await expect.poll(() => button.getAttribute("title")).toBe("Read aloud");
+        expect(await page.getByTestId("message-error").count()).toBe(seededErrors);
+    });
+
     it("lists and searches conversations across characters", async () => {
         launched = await launchApp({packaged: true});
         const {page} = launched;

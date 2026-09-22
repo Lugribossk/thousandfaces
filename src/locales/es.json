@@ -45,7 +45,9 @@
         "generateReply": "Generar una respuesta",
         "regenerate": "Regenerar",
         "regenerateHint": "{{action}} (clic derecho o mantén una tecla modificadora para quedarte en esta)",
-        "continue": "Continuar"
+        "continue": "Continuar la respuesta",
+        "speak": "Leer en voz alta",
+        "stopSpeaking": "Dejar de leer"
     },
     "suggestion": {
         "change": "Cambiar",
@@ -98,7 +100,8 @@
             "greetingsHelp": "Se elige uno para abrir cada conversación. Sin ninguno, tú hablas primero. Una imagen que venga con un saludo importado se muestra junto a él.",
             "images": "Imágenes adicionales",
             "creatorNotes": "Notas del creador",
-            "creatorNotesHelp": "No se envía al modelo."
+            "creatorNotesHelp": "No se envía al modelo.",
+            "voice": "Voz"
         },
         "newTitle": "Nuevo personaje",
         "editTitle": "Editar personaje",
@@ -113,7 +116,8 @@
             "remove": "Eliminar imagen",
             "help": "El modelo puede mostrar una con una respuesta cuando encaje, elegida por palabra clave.",
             "add": "Añadir imagen",
-            "addDialogTitle": "Añadir una imagen"
+            "addDialogTitle": "Añadir una imagen",
+            "dropHint": "Suelta una imagen para añadirla"
         },
         "exportCard": "Exportar tarjeta de personaje",
         "exportCardNeedsPng": "Exportar tarjeta de personaje (requiere un avatar PNG)",
@@ -139,6 +143,36 @@
             "title": "Lore",
             "empty": "Aún no hay lore. Las entradas se envían al modelo cuando sus palabras clave aparecen en la conversación.",
             "newBookName": "El lore de {{name}}"
+        },
+        "voice": {
+            "modeNone": "Desactivada",
+            "modeDescription": "Una voz descrita por atributos",
+            "modeSample": "Una voz clonada de un clip",
+            "modeSampleNeedsSave": "Una voz clonada de un clip (guarda el personaje primero)",
+            "unset": "Cualquiera",
+            "attributes": {
+                "gender": "Género",
+                "age": "Edad",
+                "pitch": "Tono",
+                "style": "Estilo",
+                "accent": "Acento"
+            },
+            "chooseClip": "Elegir clip",
+            "replaceClip": "Reemplazar clip",
+            "chooseClipDialogTitle": "Elegir un clip de voz",
+            "clip": "{{name}}, {{seconds}} s",
+            "clipHelp": "Lo que mejor funciona son de 5 a 15 segundos de habla clara sin música ni efectos, hasta {{seconds}} segundos. La forma de hablar del clip pasa a cada respuesta.",
+            "removeClip": "Quitar clip",
+            "transcript": "Transcripción",
+            "transcriptHelp": "Exactamente lo que se dice en el clip, palabra por palabra. El clon empeora si no coincide.",
+            "transcribe": "Transcribir de nuevo",
+            "noTranscription": "El modelo de voz no tiene modelo de transcripción, así que hay que escribir la transcripción.",
+            "preview": "Escuchar la voz",
+            "previewText": "Hola, me alegro de verte. ¿Seguimos donde lo dejamos?",
+            "noConnection": "Añade un modelo de voz en los ajustes para escuchar la voz.",
+            "dropHint": "Suelta un clip del que clonar la voz",
+            "descriptionHelp": "Cómo suena el personaje cuando se leen las respuestas en voz alta. Los atributos funcionan con OmniVoice. Otros modelos de voz los toman como sugerencia o los ignoran.",
+            "sampleHelp": "La voz y la forma de hablar del clip pasan a cada respuesta. Necesita un modelo de voz que clone voces, como OmniVoice."
         }
     },
     "creator": {
@@ -383,8 +417,7 @@
         },
         "connections": {
             "title": "Conexiones",
-            "add": "Añadir conexión",
-            "intro": "Conexiones a un LLM que generará las respuestas de los personajes. Puede ser uno que se ejecute localmente o uno alojado por un servicio comercial.",
+            "intro": "Conexiones a un modelo de texto que escribe las respuestas de los personajes y a un modelo de voz que las lee en voz alta. Cada uno puede ejecutarse localmente o estar alojado en un servicio comercial.",
             "activate": "Usar esta conexión para las conversaciones",
             "delete": "Eliminar conexión",
             "serverUrl": "URL del servidor",
@@ -397,7 +430,14 @@
             "apiKeyUnreadable": "La clave guardada se cifró para otro usuario u otra máquina y no se puede leer aquí. Escríbela de nuevo.",
             "apiKeyRemove": "Quitar la clave guardada",
             "thinking": "Dejar que el modelo piense antes de responder",
-            "vision": "El modelo puede ver imágenes"
+            "vision": "El modelo puede ver imágenes",
+            "voice": "Voz",
+            "activateSpeech": "Usar esta voz en las conversaciones",
+            "addText": "Añadir modelo de texto",
+            "addVoice": "Añadir modelo de voz",
+            "textModels": "Modelos de texto",
+            "voiceModels": "Modelos de voz",
+            "noVoiceModels": "Aún no hay modelo de voz. Añade uno para que las respuestas se lean en voz alta."
         },
         "profiles": {
             "title": "Perfiles de modelo",
@@ -471,17 +511,23 @@
         "groups": {
             "local": "Ejecutar un modelo en este equipo",
             "hosted": "Usar un modelo alojado",
-            "other": "Otro"
+            "other": "Otro",
+            "tts": "Modelos de voz"
         },
         "providerNames": {
             "compatible": "Compatible con OpenAI",
-            "faux": "Respuestas predefinidas"
+            "faux": "Respuestas predefinidas",
+            "compatibleTts": "Voz compatible con OpenAI",
+            "fauxTts": "Tonos de prueba"
         },
         "providers": {
             "llamacpp": "Un servidor llama.cpp que ya se esté ejecutando, aquí o en tu red.",
             "koboldcpp": "Un servidor KoboldCpp que ya se esté ejecutando, aquí o en tu red.",
             "compatible": "Cualquier otro servicio o servidor con una API de chat completions compatible con OpenAI.",
-            "faux": "Prueba la aplicación sin un modelo. Los personajes responden con texto fijo."
+            "faux": "Prueba la aplicación sin un modelo. Los personajes responden con texto fijo.",
+            "audiocpp": "Un servidor audio.cpp que ya está en marcha con un modelo de texto a voz como OmniVoice.",
+            "compatibleTts": "Cualquier otro servicio o servidor con una API de voz compatible con OpenAI.",
+            "fauxTts": "Prueba la lectura en voz alta sin modelo de voz. Cada frase se reproduce como un tono."
         },
         "runningAt": "{{label}} en {{url}}",
         "runningNow": "En marcha: {{models}}",
@@ -522,6 +568,14 @@
             "waiting": "Esperando a que arranque el servidor. Mantén el terminal abierto; aparecerá un botón aquí cuando el servidor esté listo.",
             "running": "{{models}} se está ejecutando en {{url}}.",
             "copyCommand": "Copiar comando"
-        }
+        },
+        "compatibleTtsUrlHint": "La URL que el servicio documenta para clientes de OpenAI, normalmente terminada en /v1, como https://api.openai.com/v1.",
+        "voiceHint": "El nombre de una voz que ofrece el servicio. Con este proveedor los personajes no pueden tener voz propia."
+    },
+    "speech": {
+        "title": "Leer en voz alta",
+        "readAloud": "Leer las respuestas nuevas en voz alta",
+        "volume": "Volumen",
+        "test": "Decir una frase de prueba"
     }
 }

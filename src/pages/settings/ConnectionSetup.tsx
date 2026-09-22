@@ -21,13 +21,19 @@ import {useDb} from "../../db/useDb.ts";
 import {storeApiKey} from "../../llm/apiKeys.ts";
 import {
     compatibleProvider,
+    compatibleTtsProvider,
+    type ConnectionType,
+    fauxTtsProvider,
     hostedModels,
     localServer,
     probedServers,
     type ProviderGroup,
-    providerInfo
+    providerInfo,
+    providerType
 } from "../../llm/connections.ts";
 import type {LocalModel, LocalServer} from "../../llm/localServer.ts";
+import {useActiveTtsStore} from "../../llm/tts/useActiveTts.ts";
+import {useTts} from "../../llm/tts/useTts.ts";
 import {useActiveModelStore} from "../../llm/useActiveModel.ts";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
 import {FieldRow} from "../../ui/form/FieldRow.tsx";
@@ -44,12 +50,21 @@ import {providerName} from "./providerName.ts";
  * The providers with a description under their name, by the key of it. Hosted providers have none: their names say it
  * all, and the rows stay short enough to fit the list on one screen.
  */
-const descriptionKeys: Record<string, "llamacpp" | "koboldcpp" | "compatible" | "faux" | undefined> = {
+const descriptionKeys: Record<
+    string,
+    "llamacpp" | "koboldcpp" | "compatible" | "faux" | "audiocpp" | "compatibleTts" | "fauxTts" | undefined
+> = {
     llamacpp: "llamacpp",
     koboldcpp: "koboldcpp",
     [compatibleProvider]: "compatible",
-    faux: "faux"
+    faux: "faux",
+    audiocpp: "audiocpp",
+    [compatibleTtsProvider]: "compatibleTts",
+    [fauxTtsProvider]: "fauxTts"
 };
+
+/** The providers with nothing to reach, so adding one needs no test. */
+const untested = new Set(["faux", fauxTtsProvider]);
 
 /** Where the API key comes from, for the providers that also sell chat subscriptions people mistake for one. */
 const apiKeyNotes: Record<string, {subscription: string; console: string; url: string}> = {
@@ -63,15 +78,19 @@ const apiKeyNotes: Record<string, {subscription: string; console: string; url: s
 type Step = {kind: "choice"} | {kind: "guide"} | {kind: "form"; provider: string; baseUrl?: string};
 
 /**
- * Picks a provider, fills in what it needs, tests it and saves the connection, which becomes the active one when there is
- * none. The first-run setup page and the settings' add button both show this.
+ * Picks a provider of the given type, fills in what it needs, tests it and saves the connection, which becomes the
+ * active one of its type when there is none. The first-run setup page and the settings' add button both show this.
  */
-export const ConnectionSetup: React.FunctionComponent<{onDone: (connectionId: string) => void}> = ({onDone}) => {
+export const ConnectionSetup: React.FunctionComponent<{
+    type: ConnectionType;
+    onDone: (connectionId: string) => void;
+}> = ({type, onDone}) => {
     const [step, setStep] = useState<Step>({kind: "choice"});
     const toChoice = () => setStep({kind: "choice"});
     if (step.kind === "choice") {
         return (
             <ProviderChoice
+                type={type}
                 onPick={(provider, baseUrl) => setStep({kind: "form", provider, baseUrl})}
                 onGuide={() => setStep({kind: "guide"})}
             />
@@ -88,16 +107,21 @@ export const ConnectionSetup: React.FunctionComponent<{onDone: (connectionId: st
     return <ConnectionForm provider={step.provider} initialBaseUrl={step.baseUrl} onBack={toChoice} onDone={onDone} />;
 };
 
-const providerGroups: ProviderGroup[] = ["local", "hosted", "other"];
+/** The headings of each type of connection, in the order to show them. */
+const providerGroups: Record<ConnectionType, ProviderGroup[]> = {
+    text: ["local", "hosted", "other"],
+    tts: ["tts"]
+};
 
-/** A local server that answered while the list was shown. */
-type RunningServer = {provider: string; url: string; models: LocalModel[]};
+/** A local server that answered while the list was shown, listed under the group of its provider. */
+type RunningServer = {provider: string; group: ProviderGroup; url: string; models: LocalModel[]};
 
 const ProviderChoice: React.FunctionComponent<{
+    type: ConnectionType;
     onPick: (provider: string, baseUrl?: string) => void;
     onGuide: () => void;
-}> = ({onPick, onGuide}) => {
-    const running = useRunningServers();
+}> = ({type, onPick, onGuide}) => {
+    const running = useRunningServers(type);
     const {t} = useTranslation();
     const groups = Object.groupBy(Object.keys(providerInfo), provider => providerInfo[provider]!.group);
     const describe = (provider: string): string | undefined => {
@@ -107,12 +131,13 @@ const ProviderChoice: React.FunctionComponent<{
 
     return (
         <Stack spacing={2} data-testid="provider-choice">
-            {providerGroups.map(group => (
+            {providerGroups[type].map(group => (
                 <Stack key={group} spacing={0.5}>
                     <Typography variant="h6">{t(`setup.groups.${group}`)}</Typography>
                     <List disablePadding sx={{pl: 2}}>
-                        {group === "local" &&
-                            running.map(server => (
+                        {running
+                            .filter(server => server.group === group)
+                            .map(server => (
                                 <ListItemButton
                                     key={server.url}
                                     onClick={() => onPick(server.provider, server.url)}
@@ -148,21 +173,21 @@ const ProviderChoice: React.FunctionComponent<{
     );
 };
 
-/** Probes every local server's usual ports once and collects the ones that answer with a model. */
-const useRunningServers = (): RunningServer[] => {
+/** Probes the usual ports of the local servers of the type once and collects the ones that answer with a model. */
+const useRunningServers = (type: ConnectionType): RunningServer[] => {
     const [running, setRunning] = useState<RunningServer[]>([]);
     useEffect(() => {
         const controller = new AbortController();
-        for (const {provider, server} of probedServers) {
+        for (const {provider, server, group} of probedServers.filter(entry => providerType(entry.group) === type)) {
             for (const url of server.defaultUrls) {
                 server.probe(url, controller.signal).then(
-                    models => setRunning(previous => [...previous, {provider, url, models}]),
+                    models => setRunning(previous => [...previous, {provider, group, url, models}]),
                     () => undefined
                 );
             }
         }
         return () => controller.abort();
-    }, []);
+    }, [type]);
     return running;
 };
 
@@ -171,6 +196,7 @@ type Values = {
     baseUrl: string;
     model: string;
     apiKey: string;
+    voice: string;
     thinking: boolean;
     vision: boolean;
     /** Set by the "add anyway" button after a failed test, never by a field. */
@@ -186,8 +212,12 @@ const ConnectionForm: React.FunctionComponent<{
 }> = ({provider, initialBaseUrl, onBack, onDone}) => {
     const db = useDb("connection", "setting");
     const activeModel = useActiveModelStore();
+    const activeTts = useActiveTtsStore();
+    const tts = useTts();
     const {t} = useTranslation();
-    const fields = providerInfo[provider]?.fields ?? [];
+    const info = providerInfo[provider];
+    const fields = info?.fields ?? [];
+    const type = providerType(info?.group ?? "other");
     const models = hostedModels(provider);
     const server = localServer(provider);
     const apiKeyNote = apiKeyNotes[provider];
@@ -199,14 +229,27 @@ const ConnectionForm: React.FunctionComponent<{
     const toRow = (values: Values): Selectable<Connection> => ({
         id,
         name: values.name.trim(),
+        type,
         provider,
         baseUrl: fields.includes("baseUrl") ? values.baseUrl.trim() || null : null,
         model: fields.includes("model") ? values.model.trim() || null : null,
         apiKey: fields.includes("apiKey") ? values.apiKey.trim() || null : null,
+        voice: fields.includes("voice") ? values.voice.trim() || null : null,
         thinking: values.thinking ? 1 : 0,
         vision: values.vision ? 1 : 0,
         createdAt: new Date().toISOString()
     });
+
+    /** Resolves the connection and makes a request; a speech connection's test phrase is played so the voice is heard. */
+    const test = async (row: Selectable<Connection>) => {
+        if (type === "tts") {
+            const wav = await activeTts.testConnection(row, new AbortController().signal);
+            // Heard while the connection is saved; a phrase that will not play is a failed test like any other.
+            await tts.play(wav).scheduled;
+        } else {
+            await activeModel.testConnection(row, new AbortController().signal);
+        }
+    };
 
     const form = useForm<Values>({
         initialValues: {
@@ -214,6 +257,7 @@ const ConnectionForm: React.FunctionComponent<{
             baseUrl: initialBaseUrl ?? "",
             model: "",
             apiKey: "",
+            voice: "",
             thinking: true,
             vision: false,
             skipTest: false
@@ -231,16 +275,20 @@ const ConnectionForm: React.FunctionComponent<{
         },
         onSubmit: async values => {
             const {createdAt, ...row} = toRow(values);
-            if (!values.skipTest) {
-                await activeModel.testConnection({...row, createdAt}, new AbortController().signal);
+            if (!values.skipTest && !untested.has(provider)) {
+                await test({...row, createdAt});
             }
             // Encrypted only once the test has passed, since the test runs against the key as it was typed.
             const apiKey = row.apiKey === null ? null : await storeApiKey(row.apiKey);
             using tx = db.transaction();
             db.run(db.query.insertInto("connection").values({...row, apiKey}));
-            const {activeConnectionId} = db.findUnique(db.query.selectFrom("setting").selectAll());
-            if (activeConnectionId === null) {
+            // The first connection of its type becomes the active one, so nothing more has to be set up.
+            const setting = db.findUnique(db.query.selectFrom("setting").selectAll());
+            if (type === "text" && setting.activeConnectionId === null) {
                 db.run(db.query.updateTable("setting").set({activeConnectionId: id}).where("id", "=", 1));
+            }
+            if (type === "tts" && setting.activeTtsConnectionId === null) {
+                db.run(db.query.updateTable("setting").set({activeTtsConnectionId: id}).where("id", "=", 1));
             }
             tx.commit();
             onDone(id);
@@ -278,8 +326,8 @@ const ConnectionForm: React.FunctionComponent<{
             {fields.includes("baseUrl") && !server && (
                 <TextField
                     label={t("settings.connections.serverUrl")}
-                    placeholder="https://example.com/v1"
-                    helperText={t("setup.compatibleUrlHint")}
+                    placeholder={type === "tts" ? "https://api.openai.com/v1" : "https://example.com/v1"}
+                    helperText={type === "tts" ? t("setup.compatibleTtsUrlHint") : t("setup.compatibleUrlHint")}
                     fullWidth
                     testId="connection-base-url"
                     {...form.field("baseUrl")}
@@ -288,7 +336,7 @@ const ConnectionForm: React.FunctionComponent<{
             {fields.includes("model") && !models && !server && (
                 <TextField
                     label={t("settings.connections.model")}
-                    placeholder={t("setup.modelPlaceholder")}
+                    placeholder={type === "tts" ? "gpt-4o-mini-tts" : t("setup.modelPlaceholder")}
                     fullWidth
                     testId="connection-model"
                     {...form.field("model")}
@@ -334,6 +382,16 @@ const ConnectionForm: React.FunctionComponent<{
                     {...form.field("apiKey")}
                 />
             )}
+            {fields.includes("voice") && (
+                <TextField
+                    label={t("settings.connections.voice")}
+                    placeholder="alloy"
+                    helperText={t("setup.voiceHint")}
+                    fullWidth
+                    testId="connection-voice"
+                    {...form.field("voice")}
+                />
+            )}
             {fields.includes("thinking") && (
                 <Checkbox
                     label={t("settings.connections.thinking")}
@@ -367,7 +425,7 @@ const ConnectionForm: React.FunctionComponent<{
                 data-testid="add-connection"
                 {...form.submitButton}
             >
-                {provider === "faux" ? t("common.add") : t("setup.testAndAdd")}
+                {untested.has(provider) ? t("common.add") : t("setup.testAndAdd")}
             </Button>
         </Stack>
     );

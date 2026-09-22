@@ -23,6 +23,7 @@ import {EditPromptDialog} from "./EditPromptDialog.tsx";
 import {MessageList} from "./MessageList.tsx";
 import {PromptInspectorDialog} from "./PromptInspectorDialog.tsx";
 import {RenameConversationDialog} from "./RenameConversationDialog.tsx";
+import {SpeechMenu} from "./SpeechMenu.tsx";
 import {SummarizeDialog} from "./SummarizeDialog.tsx";
 import {readConversation} from "./useNextPrompt.ts";
 
@@ -103,6 +104,7 @@ export const ConversationPage: React.FunctionComponent = () => {
                 <Suspense>
                     <ContextUsage conversationId={conversationId} onSummarize={openSummarize} />
                 </Suspense>
+                <SpeechMenu conversationId={conversationId} />
                 <DropdownButton icon={<EllipsisVerticalIcon />} align="end" data-testid="conversation-menu">
                     <MenuItem onClick={() => setShowingMemories(true)} data-testid="show-memories">
                         {t("conversation.menu.memories")}

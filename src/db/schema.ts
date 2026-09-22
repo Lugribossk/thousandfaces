@@ -43,6 +43,17 @@ export type Character = {
      * after a separator, which import splits off; export joins it back with ' | '. Never sent to the model.
      */
     subtitle: Generated<string>;
+    /**
+     * Comma-separated attributes of a designed voice, from the fixed vocabulary OmniVoice takes, e.g. 'female, elderly,
+     * low pitch'. See voiceDesign.ts.
+     */
+    voiceInstructions: Generated<string>;
+    /**
+     * How the character's replies are read aloud when a text-to-speech connection is active: 'none' for the
+     * connection's default voice, 'description' for the voice_instructions, 'sample' for the clip in voice_sample. The
+     * other two settings are kept when the mode changes.
+     */
+    voiceMode: Generated<"none" | "description" | "sample">;
 };
 
 /**
@@ -65,7 +76,10 @@ export type CharacterLorebook = {
     lorebookId: string;
 };
 
-/** An LLM endpoint plus the credentials and model to use with it. Which columns matter depends on the provider. */
+/**
+ * An LLM or text-to-speech endpoint plus the credentials and model to use with it. Which columns matter depends on the
+ * provider.
+ */
 export type Connection = {
     /**
      * The API key, marked with how it is stored: 'enc:' and base64 when the OS key store encrypted it, 'raw:' and the
@@ -86,10 +100,20 @@ export type Connection = {
      */
     thinking: Generated<0 | 1>;
     /**
+     * 'text' for a language model that writes the replies, 'tts' for a text-to-speech server that reads them aloud. One
+     * of each can be active.
+     */
+    type: Generated<"text" | "tts">;
+    /**
      * Whether the model can see images, for providers that cannot tell us. Images attached to messages are only sent
      * when it can.
      */
     vision: Generated<0 | 1>;
+    /**
+     * The voice name for text-to-speech providers that pick one by name, like OpenAI's speech API. Null for providers
+     * where the character's voice settings decide.
+     */
+    voice: string | null;
 };
 
 /**
@@ -127,6 +151,11 @@ export type Conversation = {
      * prompt, persona description, scenario and examples.
      */
     prompt: string;
+    /**
+     * Whether new replies are read aloud as they stream in, with the active text-to-speech connection. Starts as on
+     * when the character has a voice set, and is switched in the conversation's header.
+     */
+    readAloud: Generated<0 | 1>;
     /**
      * Sent after the newest user message of every reply, as the last thing the model reads, for rules that fade at the
      * top of a long prompt: as a system message of its own on servers whose chat template takes one there, appended to
@@ -348,7 +377,10 @@ export type PromptSnippet = {
 
 /** Global settings as a single row with id 1, so each setting is a typed column. */
 export type Setting = {
+    /** The text connection that generates the replies. */
     activeConnectionId: string | null;
+    /** The text-to-speech connection that reads replies aloud. Null for no speech. */
+    activeTtsConnectionId: string | null;
     id: Generated<number>;
     /**
      * The UI language as the code of a file in src/locales, e.g. 'en'. The first start replaces the default with the
@@ -365,6 +397,11 @@ export type Setting = {
      * preference; null otherwise falls back to the oldest theme.
      */
     themeId: string | null;
+    /**
+     * Playback volume for speech from 0 to 1.5. Above 1 the player boosts the sound and limits the peaks so it does not
+     * distort.
+     */
+    volume: Generated<number>;
 };
 
 /**
@@ -414,6 +451,30 @@ export type TokenCalibration = {
     updatedAt: Generated<string>;
 };
 
+/**
+ * A clip of the voice a character's replies are read in, for text-to-speech servers that clone a voice from a
+ * reference. One per character, in its own table so the clip is not read with the character row. Kept when the
+ * character's voice mode changes.
+ */
+export type VoiceSample = {
+    characterId: string;
+    createdAt: Generated<string>;
+    /**
+     * The clip as 16-bit mono WAV, converted from whatever the user picked since that is what the servers take. Sent
+     * with every request, so it is a few seconds long.
+     */
+    data: Uint8Array;
+    durationSeconds: number;
+    id: Generated<string>;
+    /** The file the clip came from, for showing which clip is in use. */
+    name: string;
+    /**
+     * What is said in the clip, word for word. Drafted by the server's transcription model and corrected by the user;
+     * the clone degrades when it is off.
+     */
+    transcript: Generated<string>;
+};
+
 export type DB = {
     character: Character;
     characterImage: CharacterImage;
@@ -433,4 +494,5 @@ export type DB = {
     summary: Summary;
     theme: Theme;
     tokenCalibration: TokenCalibration;
+    voiceSample: VoiceSample;
 };

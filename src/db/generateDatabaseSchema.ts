@@ -36,8 +36,11 @@ await generate({
         columns: {
             "message.role": "'assistant' | 'user'",
             // SQLite has no boolean type; strict tables store them as 0/1 integers.
+            "connection.type": "Generated<'text' | 'tts'>",
             "connection.thinking": "Generated<0 | 1>",
             "connection.vision": "Generated<0 | 1>",
+            "character.voice_mode": "Generated<'none' | 'description' | 'sample'>",
+            "conversation.read_aloud": "Generated<0 | 1>",
             "theme.builtin": "Generated<0 | 1>",
             "lore_entry.constant": "Generated<0 | 1>",
             "lore_entry.enabled": "Generated<0 | 1>",
@@ -48,6 +51,7 @@ await generate({
             "setting.log_level": "Generated<'off' | 'error' | 'warning' | 'info' | 'debug' | 'trace'>",
             // node:sqlite reads blobs as Uint8Array.
             "image.data": "Uint8Array",
+            "voice_sample.data": "Uint8Array",
             ...jsonColumnOverrides
         }
     }

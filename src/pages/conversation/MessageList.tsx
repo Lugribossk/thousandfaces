@@ -6,6 +6,8 @@ import {useTranslation} from "react-i18next";
 import {dbNow} from "../../data/timestamps.ts";
 import type {Message} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
+import {useActiveTtsStore} from "../../llm/tts/useActiveTts.ts";
+import {useTts} from "../../llm/tts/useTts.ts";
 import {useLlm} from "../../llm/useLlm.ts";
 import type {MacroNames} from "../../prompt/macros.ts";
 import {MessageTree} from "../../prompt/messageTree.ts";
@@ -30,6 +32,9 @@ export const MessageList: React.FunctionComponent<{
 }> = ({conversationId, names, onRewrite, onSummarize}) => {
     const db = useDb("conversation", "memory", "message", "summary");
     const llm = useLlm();
+    const tts = useTts();
+    // Through the store rather than the setting table, which the volume slider writes on every step.
+    const canSpeak = useActiveTtsStore().connection() !== undefined;
     const {t} = useTranslation();
 
     const {activeLeafId} = db.findUnique(
@@ -116,7 +121,9 @@ export const MessageList: React.FunctionComponent<{
         delete: deleteMessage,
         edit: editMessage,
         rewrite: () => {},
-        continue: () => {}
+        continue: () => {},
+        speak: () => {},
+        stopSpeaking: () => {}
     });
     actions.current = {
         swipe: swipeTo,
@@ -126,7 +133,9 @@ export const MessageList: React.FunctionComponent<{
         delete: deleteMessage,
         edit: editMessage,
         rewrite: onRewrite,
-        continue: message => void llm.continue(message.id)
+        continue: message => void llm.continue(message.id),
+        speak: message => tts.speak(message.id),
+        stopSpeaking: () => tts.stop()
     };
 
     return (
@@ -145,6 +154,9 @@ export const MessageList: React.FunctionComponent<{
                                 entry={entry}
                                 busy={busy}
                                 latest={entry === path.at(-1)}
+                                canSpeak={canSpeak}
+                                speaking={tts.status?.messageId === entry.message.id && !tts.status.error}
+                                speechError={tts.status?.messageId === entry.message.id ? tts.status.error : undefined}
                                 names={names}
                                 actions={actions}
                                 memories={memoriesByMessage.get(entry.message.id) ?? noMemories}

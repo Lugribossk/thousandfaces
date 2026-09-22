@@ -21,10 +21,15 @@ import {SetupPage} from "./pages/settings/SetupPage.tsx";
 import {ErrorBoundary} from "./ui/ErrorBoundary.tsx";
 import {TitleBar} from "./ui/TitleBar.tsx";
 
-/** A fresh install lands on the setup page until it has a connection, since nothing else works without one. */
+/** A fresh install lands on the setup page until it has a text model, since nothing else works without one. */
 const HomePage: React.FunctionComponent = () => {
     const db = useDb("connection");
-    const {count} = db.findUnique(db.query.selectFrom("connection").select(eb => eb.fn.countAll<number>().as("count")));
+    const {count} = db.findUnique(
+        db.query
+            .selectFrom("connection")
+            .select(eb => eb.fn.countAll<number>().as("count"))
+            .where("type", "=", "text")
+    );
     if (count === 0) {
         return <Redirect to="/setup" replace />;
     }
@@ -43,7 +48,10 @@ export const Application: React.FunctionComponent = () => (
                         <Route path="/characters/new" component={CharacterEditPage} />
                         <Route path="/characters/suggest" component={SuggestCharacterPage} />
                         <Route path="/characters/:characterId" component={CharacterPage} />
-                        <Route path="/characters/:characterId/edit" component={CharacterEditPage} />
+                        {/* Keyed so the form starts over when the route changes from one character to another. */}
+                        <Route path="/characters/:characterId/edit">
+                            {params => <CharacterEditPage key={params.characterId} />}
+                        </Route>
                         <Route path="/characters/:characterId/lore" component={CharacterLorePage} />
                         <Route path="/characters/:characterId/new" component={NewConversationPage} />
                         <Route path="/conversations" component={ConversationsPage} />
@@ -52,7 +60,9 @@ export const Application: React.FunctionComponent = () => (
                         <Route path="/lorebooks/:lorebookId" component={LorebookPage} />
                         <Route path="/personas" component={PersonasPage} />
                         <Route path="/personas/new" component={PersonaEditPage} />
-                        <Route path="/personas/:personaId/edit" component={PersonaEditPage} />
+                        <Route path="/personas/:personaId/edit">
+                            {params => <PersonaEditPage key={params.personaId} />}
+                        </Route>
                         <Route path="/settings/:category" component={SettingsPage} />
                         <Route path="/settings">
                             <Redirect to="/settings/connections" replace />

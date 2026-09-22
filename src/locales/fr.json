@@ -45,7 +45,9 @@
         "generateReply": "Générer une réponse",
         "regenerate": "Régénérer",
         "regenerateHint": "{{action}} (clic droit ou maintiens une touche modificatrice pour rester sur celle-ci)",
-        "continue": "Continuer"
+        "continue": "Continuer la réponse",
+        "speak": "Lire à voix haute",
+        "stopSpeaking": "Arrêter la lecture"
     },
     "suggestion": {
         "change": "Changer",
@@ -98,7 +100,8 @@
             "greetingsHelp": "Une est choisie pour ouvrir chaque conversation. Sans aucune, c'est toi qui parles en premier. Une image fournie avec une salutation importée est affichée avec elle.",
             "images": "Images supplémentaires",
             "creatorNotes": "Notes du créateur",
-            "creatorNotesHelp": "N'est pas envoyé au modèle."
+            "creatorNotesHelp": "N'est pas envoyé au modèle.",
+            "voice": "Voix"
         },
         "newTitle": "Nouveau personnage",
         "editTitle": "Modifier le personnage",
@@ -113,7 +116,8 @@
             "remove": "Supprimer l'image",
             "help": "Le modèle peut en montrer une avec une réponse quand cela convient, choisie par mot-clé.",
             "add": "Ajouter une image",
-            "addDialogTitle": "Ajouter une image"
+            "addDialogTitle": "Ajouter une image",
+            "dropHint": "Déposez une image pour l'ajouter"
         },
         "exportCard": "Exporter la carte de personnage",
         "exportCardNeedsPng": "Exporter la carte de personnage (nécessite un avatar PNG)",
@@ -139,6 +143,36 @@
             "title": "Lore",
             "empty": "Pas encore de lore. Les entrées sont envoyées au modèle quand leurs mots-clés apparaissent dans la conversation.",
             "newBookName": "Le lore de {{name}}"
+        },
+        "voice": {
+            "modeNone": "Désactivée",
+            "modeDescription": "Une voix décrite par des attributs",
+            "modeSample": "Une voix clonée depuis un extrait",
+            "modeSampleNeedsSave": "Une voix clonée depuis un extrait (enregistrez d'abord le personnage)",
+            "unset": "Indifférent",
+            "attributes": {
+                "gender": "Genre",
+                "age": "Âge",
+                "pitch": "Hauteur",
+                "style": "Style",
+                "accent": "Accent"
+            },
+            "chooseClip": "Choisir un extrait",
+            "replaceClip": "Remplacer l'extrait",
+            "chooseClipDialogTitle": "Choisir un extrait de voix",
+            "clip": "{{name}}, {{seconds}} s",
+            "clipHelp": "5 à 15 secondes de parole claire sans musique ni effets donnent le meilleur résultat, jusqu'à {{seconds}} secondes. La manière de parler de l'extrait se retrouve dans chaque réponse.",
+            "removeClip": "Retirer l'extrait",
+            "transcript": "Transcription",
+            "transcriptHelp": "Exactement ce qui est dit dans l'extrait, mot pour mot. Le clone se dégrade si elle est inexacte.",
+            "transcribe": "Transcrire à nouveau",
+            "noTranscription": "Le modèle vocal n'a pas de modèle de transcription, la transcription doit donc être saisie.",
+            "preview": "Écouter la voix",
+            "previewText": "Bonjour, ça fait plaisir de te voir. On reprend là où on s'était arrêtés ?",
+            "noConnection": "Ajoutez un modèle vocal dans les réglages pour entendre la voix.",
+            "dropHint": "Déposez un extrait dont cloner la voix",
+            "descriptionHelp": "Comment sonne le personnage quand les réponses sont lues à voix haute. Les attributs fonctionnent avec OmniVoice. Les autres modèles vocaux les prennent comme indication ou les ignorent.",
+            "sampleHelp": "La voix et la manière de parler de l'extrait se retrouvent dans chaque réponse. Demande un modèle vocal qui clone les voix, comme OmniVoice."
         }
     },
     "creator": {
@@ -383,8 +417,7 @@
         },
         "connections": {
             "title": "Connexions",
-            "add": "Ajouter une connexion",
-            "intro": "Des connexions à un LLM qui générera les réponses des personnages. Il peut s'agir d'un modèle local ou d'un service hébergé par un prestataire commercial.",
+            "intro": "Connexions à un modèle de texte qui écrit les réponses des personnages et à un modèle vocal qui les lit à voix haute. Chacun peut tourner en local ou être hébergé par un service commercial.",
             "activate": "Utiliser cette connexion pour les conversations",
             "delete": "Supprimer la connexion",
             "serverUrl": "URL du serveur",
@@ -397,7 +430,14 @@
             "apiKeyUnreadable": "La clé enregistrée a été chiffrée pour un autre utilisateur ou une autre machine et ne peut pas être lue ici. Saisis-la à nouveau.",
             "apiKeyRemove": "Supprimer la clé enregistrée",
             "thinking": "Laisser le modèle réfléchir avant de répondre",
-            "vision": "Le modèle peut voir les images"
+            "vision": "Le modèle peut voir les images",
+            "voice": "Voix",
+            "activateSpeech": "Utiliser cette voix pour les conversations",
+            "addText": "Ajouter un modèle de texte",
+            "addVoice": "Ajouter un modèle vocal",
+            "textModels": "Modèles de texte",
+            "voiceModels": "Modèles vocaux",
+            "noVoiceModels": "Pas encore de modèle vocal. Ajoutez-en un pour que les réponses soient lues à voix haute."
         },
         "profiles": {
             "title": "Profils de modèle",
@@ -471,17 +511,23 @@
         "groups": {
             "local": "Exécuter un modèle sur cette machine",
             "hosted": "Utiliser un modèle hébergé",
-            "other": "Autre"
+            "other": "Autre",
+            "tts": "Modèles vocaux"
         },
         "providerNames": {
             "compatible": "Compatible OpenAI",
-            "faux": "Réponses toutes faites"
+            "faux": "Réponses toutes faites",
+            "compatibleTts": "Voix compatible OpenAI",
+            "fauxTts": "Tonalités de test"
         },
         "providers": {
             "llamacpp": "Un serveur llama.cpp déjà en cours d'exécution, ici ou sur ton réseau.",
             "koboldcpp": "Un serveur KoboldCpp déjà en cours d'exécution, ici ou sur ton réseau.",
             "compatible": "Tout autre service ou serveur avec une API de complétions de chat compatible OpenAI.",
-            "faux": "Essaie l'application sans modèle. Les personnages répondent avec un texte fixe."
+            "faux": "Essaie l'application sans modèle. Les personnages répondent avec un texte fixe.",
+            "audiocpp": "Un serveur audio.cpp déjà lancé avec un modèle de synthèse vocale comme OmniVoice.",
+            "compatibleTts": "Tout autre service ou serveur avec une API de synthèse vocale compatible OpenAI.",
+            "fauxTts": "Essayez la lecture à voix haute sans modèle vocal. Chaque phrase est jouée comme une tonalité."
         },
         "runningAt": "{{label}} à {{url}}",
         "runningNow": "En cours : {{models}}",
@@ -522,6 +568,14 @@
             "waiting": "En attente du démarrage du serveur. Garde le terminal ouvert ; un bouton apparaîtra ici quand le serveur sera prêt.",
             "running": "{{models}} est en cours d'exécution à {{url}}.",
             "copyCommand": "Copier la commande"
-        }
+        },
+        "compatibleTtsUrlHint": "L'URL que le service documente pour les clients OpenAI, se terminant généralement par /v1, comme https://api.openai.com/v1.",
+        "voiceHint": "Le nom d'une voix proposée par le service. Avec ce fournisseur, les personnages ne peuvent pas avoir leur propre voix."
+    },
+    "speech": {
+        "title": "Lecture à voix haute",
+        "readAloud": "Lire les nouvelles réponses à voix haute",
+        "volume": "Volume",
+        "test": "Dire une phrase de test"
     }
 }

@@ -7,10 +7,12 @@ import {resolveModel} from "../../src/llm/connections.ts";
 const connection = (overrides: Partial<Selectable<Connection>>): Selectable<Connection> => ({
     id: "c1",
     name: "Test",
+    type: "text",
     provider: "anthropic",
     baseUrl: null,
     model: null,
     apiKey: "key",
+    voice: null,
     thinking: 1,
     vision: 0,
     createdAt: "2026-09-11T00:00:00.000Z",

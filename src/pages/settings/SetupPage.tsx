@@ -18,7 +18,12 @@ export const SetupPage: React.FunctionComponent = () => {
     const db = useDb("connection", "setting");
     const [, navigate] = useLocation();
     const {t, i18n} = useTranslation();
-    const {count} = db.findUnique(db.query.selectFrom("connection").select(eb => eb.fn.countAll<number>().as("count")));
+    const {count} = db.findUnique(
+        db.query
+            .selectFrom("connection")
+            .select(eb => eb.fn.countAll<number>().as("count"))
+            .where("type", "=", "text")
+    );
     const firstRun = count === 0;
 
     /** Gets the user into the app without a model by adding the canned reply connection, which needs no settings. */
@@ -80,7 +85,7 @@ export const SetupPage: React.FunctionComponent = () => {
                     </>
                 )}
                 {!firstRun && <Typography color="text.secondary">{t("setup.addAnother")}</Typography>}
-                <ConnectionSetup onDone={() => navigate("/")} />
+                <ConnectionSetup type="text" onDone={() => navigate("/")} />
             </ScrollArea>
             {firstRun && (
                 <Button

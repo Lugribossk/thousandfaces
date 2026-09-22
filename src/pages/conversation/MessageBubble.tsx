@@ -1,4 +1,4 @@
-import {CircularProgress, IconButton, Paper, Stack, Tooltip, Typography, useTheme} from "@mui/material";
+import {CircularProgress, Divider, IconButton, Paper, Stack, Tooltip, Typography, useTheme} from "@mui/material";
 import type {Selectable} from "kysely";
 import {memo, type MouseEvent, type RefObject, useState} from "react";
 import {useTranslation} from "react-i18next";
@@ -13,9 +13,11 @@ import {
     CheckIcon,
     MessageCirclePlusIcon,
     PencilIcon,
+    MessageSquareMoreIcon,
     RefreshCwIcon,
-    StepForwardIcon,
     Trash2Icon,
+    Volume2Icon,
+    VolumeXIcon,
     WandSparklesIcon,
     XIcon
 } from "../../ui/icons/Icons.tsx";
@@ -35,6 +37,9 @@ export type MessageActions = {
     rewrite: (message: Selectable<Message>) => void;
     /** Has the model write on from where the reply stops, appending to it. */
     continue: (message: Selectable<Message>) => void;
+    /** Reads the message aloud from the start. */
+    speak: (message: Selectable<Message>) => void;
+    stopSpeaking: () => void;
 };
 
 type MessageBubbleProps = {
@@ -43,6 +48,12 @@ type MessageBubbleProps = {
     busy: boolean;
     /** The last message always shows its controls, the others only while hovered. */
     latest: boolean;
+    /** Whether there is a text-to-speech connection to read the message with, which is what shows the speaker button. */
+    canSpeak: boolean;
+    /** Whether this message is the one being read aloud. */
+    speaking: boolean;
+    /** Why reading this message stopped, until another starts. */
+    speechError: string | undefined;
     /** For showing the name macros resolved. The stored text keeps them. */
     names: MacroNames;
     /** Behind a ref so the bubbles can be memoized while the handlers still see the current page state. */
@@ -61,6 +72,9 @@ export const noMemories: MessageBubbleProps["memories"] = [];
 const sameBubble = (a: MessageBubbleProps, b: MessageBubbleProps): boolean =>
     a.busy === b.busy &&
     a.latest === b.latest &&
+    a.canSpeak === b.canSpeak &&
+    a.speaking === b.speaking &&
+    a.speechError === b.speechError &&
     a.names.char === b.names.char &&
     a.names.user === b.names.user &&
     a.entry.index === b.entry.index &&
@@ -73,7 +87,17 @@ const sameBubble = (a: MessageBubbleProps, b: MessageBubbleProps): boolean =>
     );
 
 export const MessageBubble = memo(
-    ({entry: {message, siblings, index, childCount}, busy, latest, names, actions, memories}: MessageBubbleProps) => {
+    ({
+        entry: {message, siblings, index, childCount},
+        busy,
+        latest,
+        canSpeak,
+        speaking,
+        speechError,
+        names,
+        actions,
+        memories
+    }: MessageBubbleProps) => {
         const theme = useTheme();
         const {t} = useTranslation();
         const onSwipe = (sibling: Selectable<Message>) => actions.current.swipe(sibling);
@@ -287,8 +311,29 @@ export const MessageBubble = memo(
                             disabled={busy || pending || message.content === null}
                             data-testid="continue-message"
                         >
-                            <StepForwardIcon fontSize="inherit" />
+                            <MessageSquareMoreIcon fontSize="inherit" />
                         </IconButton>
+                    )}
+                    {/* Set apart from the generation buttons by the divider, and both of its states are speaker glyphs, so
+                    it does not pair up with the continue button as playback controls. Reading works on a reply that is
+                    still streaming in, which is then followed to its end. */}
+                    {!editing && !fromUser && canSpeak && (
+                        <>
+                            <Divider orientation="vertical" flexItem sx={{mx: 0.5, my: 0.75}} />
+                            <IconButton
+                                title={speechError ?? (speaking ? t("message.stopSpeaking") : t("message.speak"))}
+                                size="small"
+                                color={speechError ? "error" : "default"}
+                                onClick={() =>
+                                    speaking ? actions.current.stopSpeaking() : actions.current.speak(message)
+                                }
+                                disabled={message.content === null}
+                                data-testid="speak-message"
+                            >
+                                {speaking && <VolumeXIcon fontSize="inherit" />}
+                                {!speaking && <Volume2Icon fontSize="inherit" />}
+                            </IconButton>
+                        </>
                     )}
                     {!editing && !isRoot && (
                         <IconButton

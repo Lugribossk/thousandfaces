@@ -19,17 +19,28 @@ import {koboldcppServer} from "./koboldcpp.ts";
 import {llamacppServer} from "./llamacpp.ts";
 import {type LocalServer, resolveLocal} from "./localServer.ts";
 import {resolveOpenaiCompatible} from "./openaiCompatibleServer.ts";
+import {audiocppServer} from "./tts/audiocpp.ts";
 
-export type ConnectionField = "baseUrl" | "model" | "apiKey" | "thinking" | "vision";
+export type ConnectionField = "baseUrl" | "model" | "apiKey" | "voice" | "thinking" | "vision";
 
-/** The servers the user runs themselves, keyed by the connection's provider value. */
+/** The chat servers the user runs themselves, keyed by the connection's provider value. */
 const localServers: Record<string, LocalServer> = {llamacpp: llamacppServer, koboldcpp: koboldcppServer};
 
+/** The text-to-speech servers the user runs themselves, keyed the same way. */
+const ttsServers: Record<string, LocalServer> = {audiocpp: audiocppServer};
+
 /** The server behind a connection, for probing it in the settings, or undefined for the providers that are not local. */
-export const localServer = (provider: string): LocalServer | undefined => localServers[provider];
+export const localServer = (provider: string): LocalServer | undefined =>
+    localServers[provider] ?? ttsServers[provider];
 
 /** Any other service speaking the OpenAI chat completions protocol, configured by URL and model name. */
 export const compatibleProvider = "openai-compatible";
+
+/** Any other service speaking the OpenAI speech protocol, configured by URL, model and voice name. */
+export const compatibleTtsProvider = "openai-compatible-tts";
+
+/** Tones in place of speech, for trying the reading aloud without a voice model, like the faux text provider. */
+export const fauxTtsProvider = "faux-tts";
 
 /**
  * The pi-ai providers with a fixed catalog of models behind an API key, keyed by the connection's provider value. Adding
@@ -48,8 +59,13 @@ const hostedProviders: Record<string, {label: string; create: () => Provider}> =
     "opencode-go": {label: "OpenCode Go", create: opencodeGoProvider}
 };
 
-/** The heading a provider is listed under when picking one. */
-export type ProviderGroup = "local" | "hosted" | "other";
+/** The heading a provider is listed under when picking one. The speech providers have a heading of their own. */
+export type ProviderGroup = "local" | "hosted" | "other" | "tts";
+
+export type ConnectionType = Selectable<Connection>["type"];
+
+/** The type of connection a provider makes, from the heading it is listed under. */
+export const providerType = (group: ProviderGroup): ConnectionType => (group === "tts" ? "tts" : "text");
 
 /**
  * Group and the connection fields each provider actually uses, for the settings UI, in the order to offer them. The
@@ -66,13 +82,17 @@ export const providerInfo: Record<string, {label?: string; group: ProviderGroup;
         ])
     ),
     [compatibleProvider]: {group: "other", fields: ["baseUrl", "model", "apiKey", "thinking", "vision"]},
-    faux: {group: "other", fields: []}
+    faux: {group: "other", fields: []},
+    audiocpp: {label: audiocppServer.label, group: "tts", fields: ["baseUrl", "model"]},
+    [compatibleTtsProvider]: {group: "tts", fields: ["baseUrl", "model", "apiKey", "voice"]},
+    [fauxTtsProvider]: {group: "tts", fields: []}
 };
 
 /** The local servers to look for while the provider list is shown, so a running one can be picked directly. */
-export const probedServers: {provider: string; server: LocalServer}[] = Object.entries(localServers).map(
-    ([provider, server]) => ({provider, server})
-);
+export const probedServers: {provider: string; server: LocalServer; group: ProviderGroup}[] = [
+    ...Object.entries(localServers).map(([provider, server]) => ({provider, server, group: "local" as const})),
+    ...Object.entries(ttsServers).map(([provider, server]) => ({provider, server, group: "tts" as const}))
+];
 
 /**
  * Whether a connection is only known to work once a request has gone through: local servers are already reached when
@@ -127,6 +147,9 @@ const hostedProvider = (provider: string): Provider | undefined => {
 
 /** Turns a connection into a pi-ai provider and the model to request from it. */
 export const resolveModel: ResolveModel = async (connection, signal) => {
+    if (connection.type === "tts") {
+        throw new Error("A text-to-speech connection cannot generate replies.");
+    }
     const local = localServers[connection.provider];
     if (local) {
         return resolveLocal(local, connection, signal);

@@ -1,17 +1,23 @@
-import {Card, CardContent, IconButton, MenuItem, Radio, Stack, Tooltip} from "@mui/material";
+import {Alert, Button, Card, CardContent, IconButton, MenuItem, Radio, Stack, Tooltip} from "@mui/material";
 import type {Selectable} from "kysely";
 import React, {useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
 
+import {errorMessage} from "../../data/errors.ts";
 import type {Connection} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
 import {hostedModels, localServer, providerInfo} from "../../llm/connections.ts";
 import type {LocalModel} from "../../llm/localServer.ts";
+import {useActiveTtsStore} from "../../llm/tts/useActiveTts.ts";
+import {useTts} from "../../llm/tts/useTts.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
+import {FieldRow} from "../../ui/form/FieldRow.tsx";
 import {Select} from "../../ui/form/Select.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
-import {Trash2Icon} from "../../ui/icons/Icons.tsx";
+import {PlayIcon, Trash2Icon} from "../../ui/icons/Icons.tsx";
+import {useRequestSignal} from "../../ui/useRequestSignal.ts";
+import {VolumeControl} from "../VolumeControl.tsx";
 
 import {ApiKeyField} from "./ApiKeyField.tsx";
 import {ModelPicker} from "./ModelPicker.tsx";
@@ -49,7 +55,81 @@ const useLocalModels = (connection: Selectable<Connection>): LocalModel[] => {
     return offered;
 };
 
-/** Edits a connection in place, with the radio that makes it the one conversations use. */
+/**
+ * The voice name, saved trimmed on every change. The field keeps its own text so that a space being typed is not trimmed
+ * away before the next word comes.
+ */
+const VoiceNameField: React.FunctionComponent<{voice: string | null; onChange: (voice: string | null) => void}> = ({
+    voice,
+    onChange
+}) => {
+    const [text, setText] = useState(voice ?? "");
+    const {t} = useTranslation();
+    const change = (value: string) => {
+        setText(value);
+        onChange(value.trim() || null);
+    };
+    return (
+        <TextField
+            label={t("settings.connections.voice")}
+            placeholder="alloy"
+            value={text}
+            onChange={change}
+            fullWidth
+            testId="connection-voice"
+        />
+    );
+};
+
+/** Plays the test phrase through the connection as it is saved, so a changed voice or model can be heard right away. */
+const SpeechTest: React.FunctionComponent<{connection: Selectable<Connection>}> = ({connection}) => {
+    const activeTts = useActiveTtsStore();
+    const tts = useTts();
+    const signal = useRequestSignal();
+    const [speaking, setSpeaking] = useState(false);
+    const [error, setError] = useState<string | undefined>(undefined);
+    const {t} = useTranslation();
+
+    const speak = async () => {
+        setSpeaking(true);
+        setError(undefined);
+        try {
+            const wav = await activeTts.testConnection(connection, signal.start());
+            const playback = tts.play(wav);
+            await playback.scheduled;
+            await playback.ended;
+        } catch (cause) {
+            setError(errorMessage(cause));
+        } finally {
+            setSpeaking(false);
+        }
+    };
+
+    return (
+        <Stack spacing={1}>
+            <FieldRow>
+                <Button
+                    variant="outlined"
+                    startIcon={<PlayIcon />}
+                    onClick={() => void speak()}
+                    loading={speaking}
+                    sx={{flexShrink: 0}}
+                    data-testid="speak-test"
+                >
+                    {t("speech.test")}
+                </Button>
+                <VolumeControl sx={{width: 240, px: 1}} />
+            </FieldRow>
+            {error && (
+                <Alert severity="error" onClose={() => setError(undefined)} data-testid="speak-test-error">
+                    {error}
+                </Alert>
+            )}
+        </Stack>
+    );
+};
+
+/** Edits a connection in place, with the radio that makes it the one conversations use for its type. */
 export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Connection>; active: boolean}> = ({
     connection,
     active
@@ -60,9 +140,17 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
     const server = localServer(connection.provider);
     const serverModels = useLocalModels(connection);
     const {t} = useTranslation();
+    const speech = connection.type === "tts";
 
     const update = (values: Partial<Selectable<Connection>>) =>
         db.run(db.query.updateTable("connection").set(values).where("id", "=", connection.id));
+    const activate = () =>
+        db.run(
+            db.query
+                .updateTable("setting")
+                .set(speech ? {activeTtsConnectionId: connection.id} : {activeConnectionId: connection.id})
+                .where("id", "=", 1)
+        );
 
     // A model the server no longer lists stays pickable, so the select never shows the row's value as blank.
     const modelNames = serverModels.map(model => model.alias ?? model.id);
@@ -76,17 +164,12 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
                 title={connection.name}
                 subheader={providerName(connection.provider, t)}
                 avatar={
-                    <Tooltip title={t("settings.connections.activate")}>
+                    <Tooltip
+                        title={speech ? t("settings.connections.activateSpeech") : t("settings.connections.activate")}
+                    >
                         <Radio
                             checked={active}
-                            onChange={() =>
-                                db.run(
-                                    db.query
-                                        .updateTable("setting")
-                                        .set({activeConnectionId: connection.id})
-                                        .where("id", "=", 1)
-                                )
-                            }
+                            onChange={activate}
                             slotProps={{input: {"data-testid": "activate-connection"} as object}}
                         />
                     </Tooltip>
@@ -155,6 +238,9 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
                     {fields.includes("apiKey") && (
                         <ApiKeyField stored={connection.apiKey} onChange={apiKey => update({apiKey})} />
                     )}
+                    {fields.includes("voice") && (
+                        <VoiceNameField voice={connection.voice} onChange={voice => update({voice})} />
+                    )}
                     {fields.includes("thinking") && (
                         <Checkbox
                             label={t("settings.connections.thinking")}
@@ -171,6 +257,7 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
                             testId="connection-vision"
                         />
                     )}
+                    {speech && <SpeechTest connection={connection} />}
                 </Stack>
             </CardContent>
         </Card>

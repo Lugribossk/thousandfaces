@@ -8,6 +8,7 @@ import {createDatabase, type Database, migrateDatabase} from "../../src/db/Datab
 import {openSqlite} from "../../src/db/SqliteHandle.ts";
 import type {Message} from "../../src/db/schema.ts";
 
+import {createToneWav} from "./testAudio.ts";
 import {createPng} from "./testImages.ts";
 
 /**
@@ -84,7 +85,10 @@ export const testData = (db: Database): void => {
                 scenario: "{{user}} meets {{char}} at a roadside shrine outside Argos.",
                 examples: "<START>\n{{user}}: Who are you?\n{{char}}: A man who has looked at death through a mirror.",
                 creatorNotes: "Works best with a model that keeps a solemn tone.",
-                avatarImageId: perseusImageId
+                avatarImageId: perseusImageId,
+                // Read aloud in a designed voice.
+                voiceMode: "description",
+                voiceInstructions: "male, middle-aged, low pitch, british accent"
             },
             // Kysely inserts null for columns a row leaves out in a multi-row insert, so every column is spelled out.
             {
@@ -95,7 +99,10 @@ export const testData = (db: Database): void => {
                 scenario: "",
                 examples: "",
                 creatorNotes: "",
-                avatarImageId: null
+                avatarImageId: null,
+                // Read aloud in a voice cloned from the clip below.
+                voiceMode: "sample",
+                voiceInstructions: ""
             },
             {
                 id: seedIds.ariadne,
@@ -105,9 +112,21 @@ export const testData = (db: Database): void => {
                 scenario: "",
                 examples: "",
                 creatorNotes: "",
-                avatarImageId: null
+                avatarImageId: null,
+                voiceMode: "none",
+                voiceInstructions: ""
             }
         ])
+    );
+    // A stand-in for a clip of Theseus speaking, a two second tone.
+    db.run(
+        db.query.insertInto("voiceSample").values({
+            characterId: seedIds.theseus,
+            name: "theseus-hail.mp3",
+            data: createToneWav(2),
+            transcript: "Hail, traveler. The labyrinth is behind me now.",
+            durationSeconds: 2
+        })
     );
     // Ariadne has no greeting, so the user speaks first with her.
     db.run(
@@ -232,13 +251,47 @@ export const testData = (db: Database): void => {
             thinking: 1
         })
     );
+    // The voice connections. The tones are the active one, so reading aloud works in tests without a server.
+    const {id: fauxTtsConnectionId} = db.run(
+        db.query
+            .insertInto("connection")
+            .values({name: "Test tones", type: "tts", provider: "faux-tts"})
+            .returning("id")
+    );
+    db.run(
+        db.query.insertInto("connection").values({
+            name: "audio.cpp",
+            type: "tts",
+            provider: "audiocpp",
+            baseUrl: "http://localhost:9940",
+            model: "omnivoice"
+        })
+    );
+    db.run(
+        db.query.insertInto("connection").values({
+            name: "OpenAI speech",
+            type: "tts",
+            provider: "openai-compatible-tts",
+            baseUrl: "https://api.openai.com/v1",
+            model: "gpt-4o-mini-tts",
+            voice: "coral",
+            apiKey: "raw:sk-not-a-real-key"
+        })
+    );
     // Pinned so screenshots do not depend on the machine's light or dark setting, which the first start would follow.
     const {id: darkThemeId} = db.findUnique(db.query.selectFrom("theme").select("id").where("name", "=", "Dark"));
     db.run(
         db.query
             .updateTable("setting")
-            // English regardless of the machine's language, so tests can assert on the text.
-            .set({activeConnectionId: dummyConnectionId, themeId: darkThemeId, language: "en"})
+            .set({
+                activeConnectionId: dummyConnectionId,
+                activeTtsConnectionId: fauxTtsConnectionId,
+                // Muted so scripts that press the speech buttons against a running server make no sound.
+                volume: 0,
+                themeId: darkThemeId,
+                // English regardless of the machine's language, so tests can assert on the text.
+                language: "en"
+            })
             .where("id", "=", 1)
     );
 
@@ -265,6 +318,8 @@ export const testData = (db: Database): void => {
                 reminderPrompt: "[Write only {{char}}'s next turn.]",
                 temperature: 1.0,
                 samplingParams: '{"top_k": 64, "top_p": 0.95}',
+                // Off although Perseus has a voice, so replies generated in tests do not reach for a speech server.
+                readAloud: 0,
                 createdAt: minutesAgo(30)
             },
             // Kysely inserts null for columns a row leaves out in a multi-row insert, so this one has no persona.
@@ -276,6 +331,7 @@ export const testData = (db: Database): void => {
                 prompt: "You are Perseus, slayer of Medusa.",
                 immersionPrompt: "",
                 reminderPrompt: "",
+                readAloud: 0,
                 createdAt: minutesAgo(5)
             },
             {
@@ -286,6 +342,7 @@ export const testData = (db: Database): void => {
                 prompt: "You are Theseus.",
                 immersionPrompt: "",
                 reminderPrompt: "",
+                readAloud: 0,
                 createdAt: minutesAgo(180)
             }
         ])

@@ -29,13 +29,16 @@ export const TextField: React.FunctionComponent<TextFieldProps> = ({
         }
     };
 
+    // Merged with what the caller puts on the input, like an aria-label, when that is given as an object.
+    const htmlInput = typeof slotProps?.htmlInput === "object" ? slotProps.htmlInput : {};
+
     return (
         <MuiTextField
             {...props}
             value={value}
             onChange={event => onChange(event.target.value)}
             onKeyDown={handleKeyDown}
-            slotProps={{...slotProps, htmlInput: testId ? {"data-testid": testId} : slotProps?.htmlInput}}
+            slotProps={{...slotProps, htmlInput: testId ? {...htmlInput, "data-testid": testId} : slotProps?.htmlInput}}
         />
     );
 };
