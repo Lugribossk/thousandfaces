@@ -153,7 +153,14 @@ void app.whenReady().then(async () => {
             "Content-Security-Policy": [policy]
         };
         if (details.url.startsWith(server.url)) {
-            callback({responseHeaders});
+            // Cross-origin isolation, for SharedArrayBuffer and precise timers.
+            callback({
+                responseHeaders: {
+                    ...responseHeaders,
+                    "Cross-Origin-Opener-Policy": ["same-origin"],
+                    "Cross-Origin-Embedder-Policy": ["require-corp"]
+                }
+            });
             return;
         }
         // The renderer talks to the LLM providers directly, and some of them, like OpenCode, answer without CORS headers,
@@ -179,6 +186,17 @@ void app.whenReady().then(async () => {
             statusLine: details.method === "OPTIONS" ? "HTTP/1.1 204 No Content" : details.statusLine
         });
     });
+
+    // Electron grants every permission unless told otherwise, like the camera, notifications or USB devices.
+    const allowedPermissions = new Set(["clipboard-sanitized-write"]);
+    session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+        const allowed = allowedPermissions.has(permission);
+        if (!allowed) {
+            logging.log("info", "Denied permission:", permission);
+        }
+        callback(allowed);
+    });
+    session.defaultSession.setPermissionCheckHandler((_webContents, permission) => allowedPermissions.has(permission));
 
     const dbPath = stringArg(args.db) ?? path.join(dataDir, "db.sqlite");
     logging.log("info", "Database:", dbPath);
