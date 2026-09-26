@@ -67,7 +67,7 @@ jobs:
           name: app-log-${{ matrix.os }}
           path: target/package/**/data/app.log
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 2
 
       # Artifact storage is limited, so only keep packages for releases and manual runs, and only briefly.
       - uses: actions/upload-artifact@v7
