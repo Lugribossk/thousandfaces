@@ -30,8 +30,9 @@ export const openSqlite = (filename: string): SqliteHandle => {
     const sqlite = new DatabaseSync(filename);
 
     // https://sqlite.org/pragma.html
-    sqlite.exec("PRAGMA synchronous = NORMAL");
+    // First, so the other pragmas wait for another connection's lock rather than fail.
     sqlite.exec("PRAGMA busy_timeout = 5000");
+    sqlite.exec("PRAGMA synchronous = NORMAL");
     sqlite.exec("PRAGMA foreign_keys = ON");
     sqlite.exec("PRAGMA secure_delete = FAST");
     sqlite.exec("PRAGMA journal_size_limit = 67108864");

@@ -60,6 +60,15 @@ jobs:
             npm run test:e2e
           fi
 
+      # The packaged app's own log has what the test output lacks, like preload errors.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: app-log-${{ matrix.os }}
+          path: target/package/**/data/app.log
+          if-no-files-found: ignore
+          retention-days: 7
+
       # Artifact storage is limited, so only keep packages for releases and manual runs, and only briefly.
       - uses: actions/upload-artifact@v7
         if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'

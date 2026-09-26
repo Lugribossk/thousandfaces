@@ -224,7 +224,11 @@ void app.whenReady().then(async () => {
             // The build puts the preload next to this file, see vite.main.config.ts.
             preload: path.join(import.meta.dirname, built ? "preload.mjs" : "electron/preload.ts"),
             // The preload opens the database and passes the version to the renderer, see preload.ts.
-            additionalArguments: [`--db=${dbPath}`, ...(app.isPackaged ? [`--version=${app.getVersion()}`] : [])],
+            additionalArguments: [
+                `--db=${dbPath}`,
+                `--page=${server.url}`,
+                ...(app.isPackaged ? [`--version=${app.getVersion()}`] : [])
+            ],
             offscreen: headless
         }
     });

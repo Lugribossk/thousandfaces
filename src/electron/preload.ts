@@ -13,34 +13,43 @@ const {values: args} = parseArgs({
     args: process.argv.slice(1),
     options: {
         db: {type: "string"},
+        page: {type: "string"},
         version: {type: "string"}
     },
     strict: false,
     allowPositionals: true
 });
-if (typeof args.db !== "string") {
-    throw new Error("The preload needs the database path in --db=");
+
+const exposeApis = (dbPath: string) => {
+    contextBridge.exposeInMainWorld("sqlite", wrapSqlite(openSqlite(dbPath)));
+
+    const files: FileApi = {
+        openFile: options => ipcRenderer.invoke(FILE_CHANNELS.open, options),
+        openFiles: options => ipcRenderer.invoke(FILE_CHANNELS.openMany, options),
+        saveFile: options => ipcRenderer.invoke(FILE_CHANNELS.save, options),
+        pickSavePath: options => ipcRenderer.invoke(FILE_CHANNELS.pickSavePath, options),
+        openDataFolder: () => ipcRenderer.invoke(FILE_CHANNELS.openDataFolder)
+    };
+    contextBridge.exposeInMainWorld("files", files);
+
+    const secrets: SecretApi = {
+        encrypt: plaintext => ipcRenderer.invoke(SECRET_CHANNELS.encrypt, plaintext),
+        decrypt: base64 => ipcRenderer.invoke(SECRET_CHANNELS.decrypt, base64)
+    };
+    contextBridge.exposeInMainWorld("secrets", secrets);
+
+    const appWindow: WindowApi = {
+        version: typeof args.version === "string" ? args.version : undefined,
+        setTitleBarColors: colors => ipcRenderer.send(WINDOW_CHANNELS.setTitleBarColors, colors)
+    };
+    contextBridge.exposeInMainWorld("appWindow", appWindow);
+};
+
+if (typeof args.db !== "string" || typeof args.page !== "string") {
+    throw new Error("The preload needs the database path in --db= and the page URL in --page=");
 }
-
-contextBridge.exposeInMainWorld("sqlite", wrapSqlite(openSqlite(args.db)));
-
-const files: FileApi = {
-    openFile: options => ipcRenderer.invoke(FILE_CHANNELS.open, options),
-    openFiles: options => ipcRenderer.invoke(FILE_CHANNELS.openMany, options),
-    saveFile: options => ipcRenderer.invoke(FILE_CHANNELS.save, options),
-    pickSavePath: options => ipcRenderer.invoke(FILE_CHANNELS.pickSavePath, options),
-    openDataFolder: () => ipcRenderer.invoke(FILE_CHANNELS.openDataFolder)
-};
-contextBridge.exposeInMainWorld("files", files);
-
-const secrets: SecretApi = {
-    encrypt: plaintext => ipcRenderer.invoke(SECRET_CHANNELS.encrypt, plaintext),
-    decrypt: base64 => ipcRenderer.invoke(SECRET_CHANNELS.decrypt, base64)
-};
-contextBridge.exposeInMainWorld("secrets", secrets);
-
-const appWindow: WindowApi = {
-    version: typeof args.version === "string" ? args.version : undefined,
-    setTitleBarColors: colors => ipcRenderer.send(WINDOW_CHANNELS.setTitleBarColors, colors)
-};
-contextBridge.exposeInMainWorld("appWindow", appWindow);
+// This also runs for the window's initial about:blank, in a process Chromium replaces with a new one for our page since
+// that is cross-origin isolated. Opening the database there too can make the page's own open fail as locked.
+if (location.href.startsWith(args.page)) {
+    exposeApis(args.db);
+}

@@ -44,7 +44,7 @@ const startBareServer = (): Promise<{url: string; requests: string[]; close: () 
  * is served on only exist there.
  */
 describe("app", () => {
-    let launched: LaunchedApp;
+    let launched: LaunchedApp | undefined;
     let server: Awaited<ReturnType<typeof startBareServer>>;
 
     beforeAll(async () => {
@@ -52,7 +52,9 @@ describe("app", () => {
     });
 
     afterEach(async () => {
-        await launched.close();
+        // Unset when the launch failed, which closes the app itself.
+        await launched?.close();
+        launched = undefined;
     });
 
     afterAll(async () => {
