@@ -798,14 +798,16 @@ describe("Llm", () => {
         });
 
         it("reports the answer so far while it streams", async () => {
-            faux.setResponses([fauxAssistantMessage("word ".repeat(60))]);
+            // 500 tokens take 250 ms at the faux rate, well past the flush interval on any timer resolution.
+            const text = "word ".repeat(400);
+            faux.setResponses([fauxAssistantMessage(text)]);
             const partials: string[] = [];
 
             const answer = await createLlm().complete({prompt: "Go", onPartial: p => partials.push(p)});
 
             expect(partials.length).toBeGreaterThan(0);
             expect(partials.at(-1)!.length).toBeLessThanOrEqual(answer.length + 1);
-            expect(answer).toBe("word ".repeat(60).trim());
+            expect(answer).toBe(text.trim());
         });
 
         it("sends an attached image as a content part", async () => {

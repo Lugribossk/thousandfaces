@@ -60,11 +60,15 @@ jobs:
             npm run test:e2e
           fi
 
+      # Artifact storage is limited, so only keep packages for releases and manual runs, and only briefly.
       - uses: actions/upload-artifact@v7
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
         with:
           name: package-${{ matrix.os }}
           path: target/dist/*.zip
           if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
 
   release:
     if: github.ref_type == 'tag'
