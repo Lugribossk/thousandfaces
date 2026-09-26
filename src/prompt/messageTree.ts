@@ -70,6 +70,15 @@ export class MessageTree {
         return current;
     }
 
+    /** The message and everything below it on every branch, which is what deleting it removes. */
+    subtree(id: string): Selectable<Message>[] {
+        const message = this.byId.get(id);
+        if (!message) {
+            return [];
+        }
+        return [message, ...(this.childrenOf.get(id) ?? []).flatMap(child => this.subtree(child.id))];
+    }
+
     /**
      * The message to make the active leaf once the given one and everything below it is deleted: the newest leaf under the
      * nearest remaining sibling, otherwise the parent. Undefined when nothing would be left.

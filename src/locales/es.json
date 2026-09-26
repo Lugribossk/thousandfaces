@@ -47,7 +47,13 @@
         "regenerateHint": "{{action}} (clic derecho o mantén una tecla modificadora para quedarte en esta)",
         "continue": "Continuar la respuesta",
         "speak": "Leer en voz alta",
-        "stopSpeaking": "Dejar de leer"
+        "stopSpeaking": "Dejar de leer",
+        "delete": {
+            "title": "Eliminar mensaje",
+            "body_one": "También se eliminará el mensaje que va después.",
+            "body_many": "También se eliminarán los {{count}} mensajes que van después, incluidas otras versiones que puedes deslizar.",
+            "body_other": "También se eliminarán los {{count}} mensajes que van después, incluidas otras versiones que puedes deslizar."
+        }
     },
     "suggestion": {
         "change": "Cambiar",
@@ -450,6 +456,9 @@
             "intro": "Prompts y muestreo predeterminados para una familia de modelos, que se emparejan con el id del modelo al empezar una conversación.",
             "newName": "Nuevo perfil",
             "delete": "Eliminar perfil",
+            "active": "En uso",
+            "activeNote": "Las conversaciones nuevas con {{model}} de {{connection}} usan el perfil {{profile}}.",
+            "noneActiveNote": "Ningún perfil coincide con {{model}} de {{connection}}, así que las conversaciones nuevas empiezan sin prompt de rol.",
             "pattern": "Patrón del id del modelo",
             "patternHelp": "No distingue mayúsculas y minúsculas, * coincide con cualquier cosa. Gana el patrón coincidente más largo.",
             "roleplayPrompt": "Prompt de rol",

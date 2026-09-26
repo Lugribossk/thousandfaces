@@ -47,7 +47,13 @@
         "regenerateHint": "{{action}} (clic droit ou maintiens une touche modificatrice pour rester sur celle-ci)",
         "continue": "Continuer la réponse",
         "speak": "Lire à voix haute",
-        "stopSpeaking": "Arrêter la lecture"
+        "stopSpeaking": "Arrêter la lecture",
+        "delete": {
+            "title": "Supprimer le message",
+            "body_one": "Le message qui suit sera aussi supprimé.",
+            "body_many": "Les {{count}} messages qui suivent seront aussi supprimés, y compris les autres versions que vous pouvez faire défiler.",
+            "body_other": "Les {{count}} messages qui suivent seront aussi supprimés, y compris les autres versions que vous pouvez faire défiler."
+        }
     },
     "suggestion": {
         "change": "Changer",
@@ -450,6 +456,9 @@
             "intro": "Prompts et échantillonnage par défaut pour une famille de modèles, mis en correspondance avec l'id du modèle au début d'une conversation.",
             "newName": "Nouveau profil",
             "delete": "Supprimer le profil",
+            "active": "Utilisé",
+            "activeNote": "Les nouvelles conversations avec {{model}} via {{connection}} utilisent le profil {{profile}}.",
+            "noneActiveNote": "Aucun profil ne correspond à {{model}} via {{connection}}, les nouvelles conversations commencent donc sans prompt de jeu de rôle.",
             "pattern": "Motif de l'id du modèle",
             "patternHelp": "Insensible à la casse, * correspond à tout. Le motif correspondant le plus long l'emporte.",
             "roleplayPrompt": "Prompt de jeu de rôle",

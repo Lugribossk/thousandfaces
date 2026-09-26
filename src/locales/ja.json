@@ -45,7 +45,11 @@
         "regenerateHint": "{{action}}（右クリックまたは修飾キーを押したままにすると、このメッセージに留まります）",
         "continue": "返答の続きを生成",
         "speak": "読み上げる",
-        "stopSpeaking": "読み上げを止める"
+        "stopSpeaking": "読み上げを止める",
+        "delete": {
+            "title": "メッセージを削除",
+            "body_other": "この後の {{count}} 件のメッセージも削除されます。スワイプで切り替えられる別のバージョンも含まれます。"
+        }
     },
     "suggestion": {
         "change": "変更",
@@ -428,6 +432,9 @@
             "intro": "モデルファミリーごとの既定のプロンプトとサンプリング設定。会話の開始時にモデル ID で照合されます。",
             "newName": "新しいプロファイル",
             "delete": "プロファイルを削除",
+            "active": "使用中",
+            "activeNote": "{{connection}} の {{model}} で始める新しい会話は {{profile}} プロファイルを使います。",
+            "noneActiveNote": "{{connection}} の {{model}} に合うプロファイルがないため、新しい会話はロールプレイ用プロンプトなしで始まります。",
             "pattern": "モデル ID のパターン",
             "patternHelp": "大文字と小文字を区別せず、* は任意の文字に一致します。最も長く一致したパターンが優先されます。",
             "roleplayPrompt": "ロールプレイプロンプト",

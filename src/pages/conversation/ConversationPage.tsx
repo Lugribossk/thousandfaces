@@ -7,6 +7,7 @@ import {useHistoryState} from "wouter/use-browser-location";
 
 import type {Message} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
+import {deleteUnusedAttachments} from "../../images/deleteUnusedAttachments.ts";
 import {useLlm} from "../../llm/useLlm.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
@@ -44,6 +45,8 @@ export const ConversationPage: React.FunctionComponent = () => {
     const {conversationId} = useParams<{conversationId: string}>();
     const [, navigate] = useLocation();
     const db = useDb("character", "conversation", "persona");
+    // For deleting, which touches tables that re-rendering on would mean following every streamed chunk.
+    const writeDb = useDb();
     const llm = useLlm();
     const {t} = useTranslation();
 
@@ -79,15 +82,30 @@ export const ConversationPage: React.FunctionComponent = () => {
         return () => window.removeEventListener("keydown", onKey);
     }, [rewriteTarget]);
 
-    /** The messages and their memories go with it through the cascading foreign keys. */
+    /**
+     * The messages and their memories go with it through the cascading foreign keys. The images attached to the messages
+     * are not reached by the cascade, so they go separately.
+     */
     const deleteConversation = () => {
         if (llm.generation?.conversationId === conversationId) {
             llm.stop();
         }
+        const attachedImageIds = writeDb
+            .findAll(
+                writeDb.query
+                    .selectFrom("message")
+                    .select("attachmentImageId")
+                    .where("conversationId", "=", conversationId)
+                    .where("attachmentImageId", "is not", null)
+            )
+            .map(row => row.attachmentImageId!);
         // Leave first, so the page is not rendered against a row that is gone.
         navigate(backTo, {state: opened?.backState});
-        db.run(db.query.deleteFrom("conversation").where("id", "=", conversationId));
-        db.sqlite.exec("PRAGMA incremental_vacuum");
+        using tx = writeDb.transaction();
+        writeDb.run(writeDb.query.deleteFrom("conversation").where("id", "=", conversationId));
+        deleteUnusedAttachments(writeDb, attachedImageIds);
+        tx.commit();
+        writeDb.sqlite.exec("PRAGMA incremental_vacuum");
     };
 
     const openSummarize = () => setSummarizing(true);

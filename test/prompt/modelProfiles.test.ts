@@ -3,11 +3,17 @@ import {describe, expect, it} from "vitest";
 import {matchModelProfile} from "../../src/prompt/modelProfiles.ts";
 
 describe("matchModelProfile", () => {
+    const profile = (name: string, pattern: string, createdAt = "2026-01-01 00:00:00.000") => ({
+        id: name,
+        name,
+        pattern,
+        createdAt
+    });
     const profiles = [
-        {name: "Gemma 4", pattern: "gemma-4*"},
-        {name: "Gemma 4 large", pattern: "gemma-4-31b*"},
-        {name: "Qwen 3", pattern: "*qwen3*"},
-        {name: "DeepSeek", pattern: "deepseek*"}
+        profile("Gemma 4", "gemma-4*"),
+        profile("Gemma 4 large", "gemma-4-31b*"),
+        profile("Qwen 3", "*qwen3*"),
+        profile("DeepSeek", "deepseek*")
     ];
 
     it("matches globs case-insensitively against the whole id", () => {
@@ -28,8 +34,16 @@ describe("matchModelProfile", () => {
         expect(matchModelProfile(profiles, "gemma-4-31b-it")?.name).toBe("Gemma 4 large");
     });
 
+    it("prefers the oldest profile between equally long patterns, whatever order they come in", () => {
+        const older = profile("Older", "*gemma*", "2026-01-01 00:00:00.000");
+        const newer = profile("Newer", "gemma-*", "2026-01-02 00:00:00.000");
+
+        expect(matchModelProfile([newer, older], "gemma-4")?.name).toBe("Older");
+        expect(matchModelProfile([older, newer], "gemma-4")?.name).toBe("Older");
+    });
+
     it("treats regex characters in the pattern literally", () => {
-        expect(matchModelProfile([{pattern: "a.b"}], "axb")).toBeUndefined();
-        expect(matchModelProfile([{pattern: "a.b"}], "a.b")).toBeDefined();
+        expect(matchModelProfile([profile("Dot", "a.b")], "axb")).toBeUndefined();
+        expect(matchModelProfile([profile("Dot", "a.b")], "a.b")).toBeDefined();
     });
 });

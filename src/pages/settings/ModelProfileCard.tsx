@@ -1,10 +1,12 @@
-import {Card, CardContent, IconButton, Stack, Tooltip} from "@mui/material";
+import {Card, CardContent, Chip, IconButton, Stack, Tooltip} from "@mui/material";
 import type {Selectable} from "kysely";
-import React, {useState} from "react";
+import React, {Suspense, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import type {ModelProfile} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
+import {useActiveModel} from "../../llm/useActiveModel.ts";
+import {matchModelProfile} from "../../prompt/modelProfiles.ts";
 import {parseSamplingParams} from "../../prompt/samplingParams.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {TextField} from "../../ui/form/TextField.tsx";
@@ -53,6 +55,25 @@ const validSamplingParams = (text: string): string | null | undefined => {
     }
 };
 
+/**
+ * Marks the profile that a conversation started now would get from the active connection's model. On its own, so only
+ * it waits for the model to be known.
+ */
+const ActiveProfileChip: React.FunctionComponent<{profileId: string}> = ({profileId}) => {
+    const db = useDb("modelProfile");
+    const active = useActiveModel();
+    const {t} = useTranslation();
+    if (!active.modelNames) {
+        return null;
+    }
+    const matched = matchModelProfile(db.findAll(db.query.selectFrom("modelProfile").selectAll()), active.modelNames);
+    if (matched?.id !== profileId) {
+        return null;
+    }
+
+    return <Chip label={t("settings.profiles.active")} color="primary" size="small" data-testid="active-profile" />;
+};
+
 /** Edits a model profile in place. */
 export const ModelProfileCard: React.FunctionComponent<{profile: Selectable<ModelProfile>}> = ({profile}) => {
     const db = useDb("modelProfile");
@@ -76,14 +97,19 @@ export const ModelProfileCard: React.FunctionComponent<{profile: Selectable<Mode
                 title={profile.name}
                 subheader={profile.pattern}
                 action={
-                    <Tooltip title={t("settings.profiles.delete")}>
-                        <IconButton
-                            onClick={() => db.run(db.query.deleteFrom("modelProfile").where("id", "=", profile.id))}
-                            data-testid="delete-model-profile"
-                        >
-                            <Trash2Icon />
-                        </IconButton>
-                    </Tooltip>
+                    <>
+                        <Suspense>
+                            <ActiveProfileChip profileId={profile.id} />
+                        </Suspense>
+                        <Tooltip title={t("settings.profiles.delete")}>
+                            <IconButton
+                                onClick={() => db.run(db.query.deleteFrom("modelProfile").where("id", "=", profile.id))}
+                                data-testid="delete-model-profile"
+                            >
+                                <Trash2Icon />
+                            </IconButton>
+                        </Tooltip>
+                    </>
                 }
             />
             <CardContent>

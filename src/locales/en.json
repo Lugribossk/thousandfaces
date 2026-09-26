@@ -46,7 +46,12 @@
         "regenerateHint": "{{action}} (right-click or hold a modifier key to stay on this one)",
         "continue": "Continue the reply",
         "speak": "Read aloud",
-        "stopSpeaking": "Stop reading"
+        "stopSpeaking": "Stop reading",
+        "delete": {
+            "title": "Delete message",
+            "body_one": "This also deletes the message after it.",
+            "body_other": "This also deletes the {{count}} messages after it, including other versions you can swipe to."
+        }
     },
     "suggestion": {
         "change": "Change",
@@ -439,6 +444,9 @@
             "intro": "Default prompts and sampling for a model family, matched on the model id when a conversation starts.",
             "newName": "New profile",
             "delete": "Delete profile",
+            "active": "In use",
+            "activeNote": "New conversations with {{model}} from {{connection}} use the {{profile}} profile.",
+            "noneActiveNote": "No profile matches {{model}} from {{connection}}, so new conversations start without a roleplay prompt.",
             "pattern": "Model id pattern",
             "patternHelp": "Case-insensitive, * matches anything. The longest matching pattern wins.",
             "roleplayPrompt": "Roleplay prompt",

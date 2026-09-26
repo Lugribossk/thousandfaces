@@ -45,7 +45,11 @@
         "regenerateHint": "{{action}}（右键单击或按住修饰键可停留在这一条）",
         "continue": "继续这条回复",
         "speak": "朗读",
-        "stopSpeaking": "停止朗读"
+        "stopSpeaking": "停止朗读",
+        "delete": {
+            "title": "删除消息",
+            "body_other": "之后的 {{count}} 条消息也会被删除，包括可以滑动切换的其他版本。"
+        }
     },
     "suggestion": {
         "change": "修改",
@@ -428,6 +432,9 @@
             "intro": "某个模型系列的默认提示词和采样设置，在对话开始时按模型 ID 匹配。",
             "newName": "新建配置",
             "delete": "删除配置",
+            "active": "使用中",
+            "activeNote": "使用 {{connection}} 的 {{model}} 开始的新对话会使用 {{profile}} 配置。",
+            "noneActiveNote": "没有与 {{connection}} 的 {{model}} 匹配的配置，因此新对话将不带角色扮演提示词开始。",
             "pattern": "模型 ID 匹配模式",
             "patternHelp": "不区分大小写，* 匹配任意内容。匹配最长的模式优先。",
             "roleplayPrompt": "角色扮演提示词",

@@ -1,17 +1,19 @@
-import {Chip, Container, Divider, Stack} from "@mui/material";
+import {Button, Chip, Container, DialogActions, DialogContent, Divider, Stack, Typography} from "@mui/material";
 import type {Selectable} from "kysely";
-import React, {Fragment, useRef} from "react";
+import React, {Fragment, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {dbNow} from "../../data/timestamps.ts";
 import type {Message} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
+import {deleteUnusedAttachments} from "../../images/deleteUnusedAttachments.ts";
 import {useActiveTtsStore} from "../../llm/tts/useActiveTts.ts";
 import {useTts} from "../../llm/tts/useTts.ts";
 import {useLlm} from "../../llm/useLlm.ts";
 import type {MacroNames} from "../../prompt/macros.ts";
 import {MessageTree} from "../../prompt/messageTree.ts";
 import {activeSummary} from "../../prompt/summaries.ts";
+import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {ScrollArea} from "../../ui/ScrollArea.tsx";
 import {ScrollTextIcon} from "../../ui/icons/Icons.tsx";
 
@@ -30,9 +32,10 @@ export const MessageList: React.FunctionComponent<{
     /** Opens the summarize dialog, from the divider under the summarized messages. */
     onSummarize: () => void;
 }> = ({conversationId, names, onRewrite, onSummarize}) => {
-    const db = useDb("conversation", "memory", "message", "summary");
+    const db = useDb("conversation", "image", "memory", "message", "summary");
     const llm = useLlm();
     const tts = useTts();
+    const [confirmingDelete, setConfirmingDelete] = useState<Selectable<Message> | null>(null);
     // Through the store rather than the setting table, which the volume slider writes on every step.
     const canSpeak = useActiveTtsStore().connection() !== undefined;
     const {t} = useTranslation();
@@ -100,9 +103,15 @@ export const MessageList: React.FunctionComponent<{
         void llm.reply(id);
     };
 
-    /** Removes the message and its descendants through the cascading foreign key, moving the leaf to what is left. */
+    /**
+     * Removes the message and its descendants through the cascading foreign key, moving the leaf to what is left. The
+     * images attached to them are not reached by the cascade, so they go separately.
+     */
     const deleteMessage = (message: Selectable<Message>) => {
         const leaf = tree.leafAfterDeleting(message.id);
+        const attachedImageIds = tree
+            .subtree(message.id)
+            .flatMap(removed => (removed.attachmentImageId === null ? [] : [removed.attachmentImageId]));
         using tx = db.transaction();
         db.run(db.query.deleteFrom("message").where("id", "=", message.id));
         db.run(
@@ -111,14 +120,27 @@ export const MessageList: React.FunctionComponent<{
                 .set({activeLeafId: leaf?.id ?? null})
                 .where("id", "=", conversationId)
         );
+        deleteUnusedAttachments(db, attachedImageIds);
         tx.commit();
+        if (attachedImageIds.length > 0) {
+            db.sqlite.exec("PRAGMA incremental_vacuum");
+        }
+    };
+
+    /** Asks first when messages below would go too, since they may include other branches that are out of sight. */
+    const requestDelete = (message: Selectable<Message>) => {
+        if (tree.subtree(message.id).length > 1) {
+            setConfirmingDelete(message);
+        } else {
+            deleteMessage(message);
+        }
     };
 
     // Refreshed every render so the memoized bubbles always reach the handlers closing over the current tree.
     const actions = useRef<MessageActions>({
         swipe: swipeTo,
         regenerate: () => {},
-        delete: deleteMessage,
+        delete: requestDelete,
         edit: editMessage,
         rewrite: () => {},
         continue: () => {},
@@ -130,7 +152,7 @@ export const MessageList: React.FunctionComponent<{
         // A user turn is answered directly; an assistant turn's alternative hangs off the user turn before it.
         regenerate: (message, activate) =>
             void llm.reply(message.role === "user" ? message.id : message.parentId!, {activate}),
-        delete: deleteMessage,
+        delete: requestDelete,
         edit: editMessage,
         rewrite: onRewrite,
         continue: message => void llm.continue(message.id),
@@ -139,44 +161,76 @@ export const MessageList: React.FunctionComponent<{
     };
 
     return (
-        <ScrollArea
-            ref={tail.ref}
-            onScroll={tail.onScroll}
-            padding={2}
-            sx={{scrollbarGutter: "stable"}}
-            data-testid="messages"
-        >
-            <Container maxWidth="md" disableGutters>
-                <Stack spacing={0}>
-                    {path.map(entry => (
-                        <Fragment key={entry.message.id}>
-                            <MessageBubble
-                                entry={entry}
-                                busy={busy}
-                                latest={entry === path.at(-1)}
-                                canSpeak={canSpeak}
-                                speaking={tts.status?.messageId === entry.message.id && !tts.status.error}
-                                speechError={tts.status?.messageId === entry.message.id ? tts.status.error : undefined}
-                                names={names}
-                                actions={actions}
-                                memories={memoriesByMessage.get(entry.message.id) ?? noMemories}
-                            />
-                            {entry.message.id === summaryAnchorId && (
-                                <Divider sx={{my: 1}}>
-                                    <Chip
-                                        icon={<ScrollTextIcon />}
-                                        label={t("conversation.summarize.divider")}
-                                        size="small"
-                                        variant="outlined"
-                                        onClick={onSummarize}
-                                        data-testid="summary-divider"
-                                    />
-                                </Divider>
-                            )}
-                        </Fragment>
-                    ))}
-                </Stack>
-            </Container>
-        </ScrollArea>
+        <>
+            {confirmingDelete && (
+                <DialogWithClose
+                    title={t("message.delete.title")}
+                    onClose={() => setConfirmingDelete(null)}
+                    testId="delete-message-dialog"
+                >
+                    <DialogContent>
+                        <Typography>
+                            {t("message.delete.body", {count: tree.subtree(confirmingDelete.id).length - 1})}
+                        </Typography>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={() => setConfirmingDelete(null)}>{t("common.cancel")}</Button>
+                        <Button
+                            variant="contained"
+                            color="error"
+                            disabled={busy}
+                            onClick={() => {
+                                deleteMessage(confirmingDelete);
+                                setConfirmingDelete(null);
+                            }}
+                            data-testid="confirm-delete-message"
+                        >
+                            {t("common.delete")}
+                        </Button>
+                    </DialogActions>
+                </DialogWithClose>
+            )}
+            <ScrollArea
+                ref={tail.ref}
+                onScroll={tail.onScroll}
+                padding={2}
+                sx={{scrollbarGutter: "stable"}}
+                data-testid="messages"
+            >
+                <Container maxWidth="md" disableGutters>
+                    <Stack spacing={0}>
+                        {path.map(entry => (
+                            <Fragment key={entry.message.id}>
+                                <MessageBubble
+                                    entry={entry}
+                                    busy={busy}
+                                    latest={entry === path.at(-1)}
+                                    canSpeak={canSpeak}
+                                    speaking={tts.status?.messageId === entry.message.id && !tts.status.error}
+                                    speechError={
+                                        tts.status?.messageId === entry.message.id ? tts.status.error : undefined
+                                    }
+                                    names={names}
+                                    actions={actions}
+                                    memories={memoriesByMessage.get(entry.message.id) ?? noMemories}
+                                />
+                                {entry.message.id === summaryAnchorId && (
+                                    <Divider sx={{my: 1}}>
+                                        <Chip
+                                            icon={<ScrollTextIcon />}
+                                            label={t("conversation.summarize.divider")}
+                                            size="small"
+                                            variant="outlined"
+                                            onClick={onSummarize}
+                                            data-testid="summary-divider"
+                                        />
+                                    </Divider>
+                                )}
+                            </Fragment>
+                        ))}
+                    </Stack>
+                </Container>
+            </ScrollArea>
+        </>
     );
 };

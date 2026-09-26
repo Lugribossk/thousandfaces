@@ -46,7 +46,12 @@
         "regenerateHint": "{{action}} (Rechtsklick oder eine Modifikatortaste halten, um bei dieser zu bleiben)",
         "continue": "Antwort fortsetzen",
         "speak": "Vorlesen",
-        "stopSpeaking": "Vorlesen beenden"
+        "stopSpeaking": "Vorlesen beenden",
+        "delete": {
+            "title": "Nachricht löschen",
+            "body_one": "Dabei wird auch die Nachricht danach gelöscht.",
+            "body_other": "Dabei werden auch die {{count}} Nachrichten danach gelöscht, einschließlich anderer Versionen, zu denen du wischen kannst."
+        }
     },
     "suggestion": {
         "change": "Ändern",
@@ -439,6 +444,9 @@
             "intro": "Standard-Prompts und Sampling für eine Modellfamilie, abgeglichen über die Modell-ID beim Start eines Gesprächs.",
             "newName": "Neues Profil",
             "delete": "Profil löschen",
+            "active": "Aktiv",
+            "activeNote": "Neue Unterhaltungen mit {{model}} über {{connection}} verwenden das Profil {{profile}}.",
+            "noneActiveNote": "Kein Profil passt zu {{model}} über {{connection}}, daher beginnen neue Unterhaltungen ohne Rollenspiel-Prompt.",
             "pattern": "Muster der Modell-ID",
             "patternHelp": "Groß-/Kleinschreibung egal, * passt auf alles. Das längste passende Muster gewinnt.",
             "roleplayPrompt": "Rollenspiel-Prompt",

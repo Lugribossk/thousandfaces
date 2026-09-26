@@ -91,6 +91,21 @@ describe("MessageTree", () => {
         expect(tree.newestLeaf("unknown")).toBeUndefined();
     });
 
+    it("collects a message and everything below it on every branch", () => {
+        const tree = new MessageTree(messages);
+
+        expect(tree.subtree("question").map(entry => entry.id)).toEqual([
+            "question",
+            "reply1",
+            "reply2",
+            "followup",
+            "answer1",
+            "answer2"
+        ]);
+        expect(tree.subtree("answer1").map(entry => entry.id)).toEqual(["answer1"]);
+        expect(tree.subtree("unknown")).toEqual([]);
+    });
+
     it("picks the leaf to show after deleting a message", () => {
         const tree = new MessageTree(messages);
 

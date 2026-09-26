@@ -416,13 +416,16 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
         // newer models fix their sampling parameters and reject a temperature, so that profile only carries the prompts.
         // The Default profile matches anything with its single-character pattern, so it only applies when no longer,
         // more specific pattern does, and it gives unmatched models the standard prompts instead of empty fields.
-        await sql`insert into model_profile (name, pattern, roleplay_prompt, immersion_prompt, temperature, sampling_params) values
-            ('Gemma 4', 'gemma-4*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.0, '{"top_k": 64, "top_p": 0.95, "min_p": 0.03}'),
-            ('Qwen 3', '*qwen3*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 0.6, '{"top_k": 20, "top_p": 0.95, "min_p": 0}'),
-            ('DeepSeek', 'deepseek*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.3, null),
-            ('Kimi', '*kimi*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, null, null),
-            ('GLM', '*glm*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.0, '{"top_p": 0.95}'),
-            ('Default', '*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, null, null)`.execute(tx);
+        // A second apart, since the settings page lists profiles by when they were created.
+        await sql`insert into model_profile (name, pattern, roleplay_prompt, immersion_prompt, temperature, sampling_params, created_at) values
+            ('Gemma 4', 'gemma-4*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.0, '{"top_k": 64, "top_p": 0.95, "min_p": 0.03}', datetime('subsec', '-6 seconds')),
+            ('Qwen 3', '*qwen3*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 0.6, '{"top_k": 20, "top_p": 0.95, "min_p": 0}', datetime('subsec', '-5 seconds')),
+            ('DeepSeek', 'deepseek*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.3, null, datetime('subsec', '-4 seconds')),
+            ('Kimi', '*kimi*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, null, null, datetime('subsec', '-3 seconds')),
+            ('GLM', '*glm*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, 1.0, '{"top_p": 0.95}', datetime('subsec', '-2 seconds')),
+            ('Default', '*', ${defaultRoleplayPrompt}, ${defaultImmersionPrompt}, null, null, datetime('subsec', '-1 seconds'))`.execute(
+            tx
+        );
 
         for (const [index, snippet] of defaultSnippets.entries()) {
             await sql`insert into prompt_snippet (name, why, content, exclusive_group, position, sort_order, default_on)
