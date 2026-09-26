@@ -143,7 +143,7 @@ const comments: Record<string, string> = {
     "message.completedAt": "Null while the reply is still being generated.",
     memory: "Facts the character has picked up from conversations, to be recalled later. Put into the system prompt of every reply of the character where they apply, appended to the conversation's frozen prompt.",
     "memory.sourceMessageId":
-        "The reply that saved the memory. It only applies while that reply is on the active branch of its conversation, so swiping it away or regenerating it drops the memory again. Null for memories added by hand, which always apply.",
+        "The reply that saved the memory, or for a recap of a conversation the newest message it covers, which may be the user's. It only applies while that message is on the active branch of its conversation, so swiping it away or regenerating it drops the memory again. Null for memories added by hand, which always apply.",
     "memory.content": "The fact itself, in the model's words. May contain the {{char}} and {{user}} macros.",
     summary:
         "The story so far, standing in for the older messages of a conversation once they no longer fit the model's context. The messages stay in the database and on screen; only the prompt sends the summary and the messages after its anchor.",

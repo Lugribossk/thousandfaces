@@ -308,6 +308,12 @@
             "profileSource": "Profil {{name}}",
             "activeModelSource": "aktives Modell"
         },
+        "remember": {
+            "title": "Dieses Gespräch merken",
+            "intro": "{{name}} erinnert sich in anderen Gesprächen an diesen Bericht über das Gespräch. Er wird als Erinnerung an der neuesten Nachricht gespeichert und ist wieder vergessen, wenn diese Nachricht verworfen wird.",
+            "draftPlaceholder": "Der Bericht erscheint hier, während er geschrieben wird",
+            "again": "Nochmal"
+        },
         "summarize": {
             "title": "Ältere Nachrichten zusammenfassen",
             "divider": "Bis hierher zusammengefasst, die Nachrichten darunter liest das Modell vollständig",

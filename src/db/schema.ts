@@ -272,8 +272,9 @@ export type Memory = {
     createdAt: Generated<string>;
     id: Generated<string>;
     /**
-     * The reply that saved the memory. It only applies while that reply is on the active branch of its conversation, so
-     * swiping it away or regenerating it drops the memory again. Null for memories added by hand, which always apply.
+     * The reply that saved the memory, or for a recap of a conversation the newest message it covers, which may be the
+     * user's. It only applies while that message is on the active branch of its conversation, so swiping it away or
+     * regenerating it drops the memory again. Null for memories added by hand, which always apply.
      */
     sourceMessageId: string | null;
 };

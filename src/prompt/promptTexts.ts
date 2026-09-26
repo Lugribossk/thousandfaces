@@ -121,6 +121,42 @@ export const summarizeRequest = ({
         .filter(part => part !== "")
         .join("\n\n");
 
+// --- Recapping a finished conversation as a memory ---
+
+/**
+ * Asks for what later conversations need, which start somewhere new: events and what changed, not the state of the
+ * scene. Measured to keep the events and drop the scenery, see .claude/docs/recap-findings.md.
+ */
+export const recapPrompt =
+    "You write down what a character will remember of a roleplay conversation that is over, for later conversations " +
+    "between the same two characters. Those start somewhere new, so leave out what only mattered in the moment, such " +
+    "as the weather, who sat where, what they ate or held, and what was said line by line. Keep what still matters " +
+    "afterwards: what happened, how it ended, what changed between them, what each learned about the other, and " +
+    "promises or unfinished business. When little happened, say so in a sentence and do not add anything. Write plain " +
+    "prose in the third person and past tense, naming both characters, without headings, lists or commentary. Keep " +
+    "the story's own tone and content; do not soften or judge it. At most about 100 words. Reply with only the account.";
+
+/** The user message with the conversation, and what happened before it when a summary or an earlier round covers that. */
+export const recapRequest = ({
+    characterName,
+    userName,
+    earlier,
+    transcript
+}: {
+    characterName: string;
+    userName: string;
+    earlier: string | undefined;
+    transcript: string;
+}): string =>
+    [
+        `The conversation is between ${characterName}, played by the model, and ${userName}, played by the user.`,
+        earlier ? `What happened earlier in the conversation, to be included in the account:\n${earlier}` : "",
+        earlier ? `The rest of the conversation:\n\n${transcript}` : `The conversation:\n\n${transcript}`,
+        "Reply with only the account."
+    ]
+        .filter(part => part !== "")
+        .join("\n\n");
+
 // --- Tools ---
 
 /**

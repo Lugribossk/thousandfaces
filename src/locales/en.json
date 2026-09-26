@@ -308,6 +308,12 @@
             "profileSource": "{{name}} profile",
             "activeModelSource": "active model"
         },
+        "remember": {
+            "title": "Remember this conversation",
+            "intro": "{{name}} will remember this account of the conversation in other conversations. It is saved as a memory on the newest message, so it is forgotten again if that message is swiped away.",
+            "draftPlaceholder": "The account appears here as it is written",
+            "again": "Again"
+        },
         "summarize": {
             "title": "Summarize older messages",
             "divider": "Summarized up to here, the model reads the messages below in full",

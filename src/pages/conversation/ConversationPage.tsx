@@ -22,6 +22,7 @@ import {ConversationComposer} from "./ConversationComposer.tsx";
 import {EditPromptDialog} from "./EditPromptDialog.tsx";
 import {MessageList} from "./MessageList.tsx";
 import {PromptInspectorDialog} from "./PromptInspectorDialog.tsx";
+import {RememberConversationDialog} from "./RememberConversationDialog.tsx";
 import {RenameConversationDialog} from "./RenameConversationDialog.tsx";
 import {SpeechMenu} from "./SpeechMenu.tsx";
 import {SummarizeDialog} from "./SummarizeDialog.tsx";
@@ -47,6 +48,8 @@ export const ConversationPage: React.FunctionComponent = () => {
     const {t} = useTranslation();
 
     const {conversation, persona, names} = readConversation(db, conversationId);
+    // Not while a reply is still coming in, which the recap would cut off.
+    const canRemember = conversation.activeLeafId !== null && llm.generation?.conversationId !== conversationId;
     // Opened from a list other than the character's, like the conversations page, back returns there as it was left.
     const opened = useHistoryState<ConversationPageState | null>();
     const backTo = opened?.backTo ?? `/characters/${conversation.characterId}`;
@@ -55,6 +58,7 @@ export const ConversationPage: React.FunctionComponent = () => {
     const [showingMemories, setShowingMemories] = useState(false);
     const [inspectingPrompt, setInspectingPrompt] = useState(false);
     const [summarizing, setSummarizing] = useState(false);
+    const [remembering, setRemembering] = useState(false);
     const [editingPrompt, setEditingPrompt] = useState(false);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     /** The message the composer's next send will rewrite, or null for normal chatting. */
@@ -109,6 +113,13 @@ export const ConversationPage: React.FunctionComponent = () => {
                     <MenuItem onClick={() => setShowingMemories(true)} data-testid="show-memories">
                         {t("conversation.menu.memories")}
                     </MenuItem>
+                    <MenuItem
+                        onClick={() => setRemembering(true)}
+                        disabled={!canRemember}
+                        data-testid="remember-conversation"
+                    >
+                        {t("conversation.remember.title")}
+                    </MenuItem>
                     <MenuItem onClick={openSummarize} data-testid="summarize">
                         {t("conversation.summarize.title")}
                     </MenuItem>
@@ -138,6 +149,9 @@ export const ConversationPage: React.FunctionComponent = () => {
                 <PromptInspectorDialog conversationId={conversationId} onClose={() => setInspectingPrompt(false)} />
             )}
             {summarizing && <SummarizeDialog conversationId={conversationId} onClose={() => setSummarizing(false)} />}
+            {remembering && (
+                <RememberConversationDialog conversationId={conversationId} onClose={() => setRemembering(false)} />
+            )}
             {editingPrompt && <EditPromptDialog conversation={conversation} onClose={() => setEditingPrompt(false)} />}
             {renaming && (
                 <RenameConversationDialog

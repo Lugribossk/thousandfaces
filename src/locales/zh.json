@@ -300,6 +300,12 @@
             "profileSource": "{{name}} 配置",
             "activeModelSource": "当前模型"
         },
+        "remember": {
+            "title": "记住这次对话",
+            "intro": "{{name}} 会在其他对话中记得这段对话经过。它作为记忆保存在最新的消息上，因此如果那条消息被划走，就会再次忘记。",
+            "draftPlaceholder": "对话经过会随着生成显示在这里",
+            "again": "再来一次"
+        },
         "summarize": {
             "title": "总结较早的消息",
             "divider": "已总结到这里，以下消息模型会完整读取",

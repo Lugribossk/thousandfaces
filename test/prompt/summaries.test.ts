@@ -3,7 +3,7 @@ import {beforeEach, describe, expect, it} from "vitest";
 import {dbNow} from "../../src/data/timestamps.ts";
 import type {Database} from "../../src/db/Database.ts";
 import type {Completer, Completion} from "../../src/prompt/Completer.ts";
-import {activeSummary, splitForSummary, summarizeMessages} from "../../src/prompt/summaries.ts";
+import {activeSummary, recapConversation, splitForSummary, summarizeMessages} from "../../src/prompt/summaries.ts";
 import {createTestDatabase} from "../support/utils.tsx";
 
 const names = {char: "Perseus", user: "Danaë"};
@@ -153,5 +153,32 @@ describe("summarizeMessages", () => {
         expect(llm.prompts.at(-1)).toContain(`folded into the new one:\nround ${rounds - 1}`);
         expect(llm.prompts.join("\n")).toContain("Turn 39");
         expect(summary).toBe(`round ${rounds}`);
+    });
+});
+
+describe("recapConversation", () => {
+    const messages = [
+        {role: "user" as const, content: "Hello {{char}}"},
+        {role: "assistant" as const, content: "Hail, {{user}}."}
+    ];
+
+    it("sends the conversation with the summary standing in for the older part, hotter when asked again", async () => {
+        const completions: Completion[] = [];
+        const llm: Completer = {
+            complete: completion => {
+                completions.push(completion);
+                return Promise.resolve("  They met.  ");
+            },
+            immersionPrompt: () => Promise.resolve("")
+        };
+        const input = {messages, names, language: "en", contextWindow: 32000, charsPerToken: 4};
+
+        expect(await recapConversation(llm, {...input, summary: "{{user}} arrived.", again: false})).toBe("They met.");
+        await recapConversation(llm, {...input, summary: undefined, again: true});
+
+        expect(completions[0]!.prompt).toContain("to be included in the account:\nDanaë arrived.");
+        expect(completions[0]!.prompt).toContain("The rest of the conversation:\n\nDanaë: Hello Perseus");
+        expect(completions[1]!.prompt).toContain("The conversation:\n\nDanaë: Hello Perseus");
+        expect(completions[1]!.temperature).toBeGreaterThan(completions[0]!.temperature!);
     });
 });

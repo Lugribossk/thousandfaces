@@ -300,6 +300,12 @@
             "profileSource": "{{name}} 프로필",
             "activeModelSource": "현재 모델"
         },
+        "remember": {
+            "title": "이 대화 기억하기",
+            "intro": "{{name}}은(는) 다른 대화에서도 이 대화의 기록을 기억합니다. 최신 메시지에 기억으로 저장되므로 그 메시지를 스와이프로 넘기면 다시 잊습니다.",
+            "draftPlaceholder": "기록이 작성되는 대로 여기에 표시됩니다",
+            "again": "다시"
+        },
         "summarize": {
             "title": "오래된 메시지 요약",
             "divider": "여기까지 요약됨. 아래 메시지는 모델이 전문을 읽습니다",

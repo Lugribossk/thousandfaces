@@ -316,6 +316,12 @@
             "profileSource": "perfil {{name}}",
             "activeModelSource": "modelo activo"
         },
+        "remember": {
+            "title": "Recordar esta conversación",
+            "intro": "{{name}} recordará este relato de la conversación en otras conversaciones. Se guarda como recuerdo en el mensaje más reciente, así que se olvida de nuevo si ese mensaje se descarta.",
+            "draftPlaceholder": "El relato aparece aquí a medida que se escribe",
+            "again": "Otra vez"
+        },
         "summarize": {
             "title": "Resumir los mensajes antiguos",
             "divider": "Resumido hasta aquí, el modelo lee los mensajes de abajo en su totalidad",
