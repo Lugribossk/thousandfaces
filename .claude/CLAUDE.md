@@ -10,6 +10,7 @@ The renderer does almost everything, including database access. The preload open
 - The renderer has no Node. Anything needing it goes through the preload or main. Use `src/data/bytes.ts` instead of Buffer.
 - Never render untrusted text as HTML, only as React elements.
 - Main takes `--db=<file>`, `--path=<route>` and `--headless` arguments for scripts that drive the app, see `test/e2e/launchApp.ts`.
+- Main can also install llama.cpp into the data folder and run it as a child process, in `src/electron/servers`. The renderer's `ManagedServerStore` decides when it runs: while the active connection is one with `managed` set. Versions and hashes are pinned in `llamacppBuilds.ts`, see [local-server-install-notes.md](./docs/local-server-install-notes.md).
 
 
 ## Database
@@ -67,6 +68,6 @@ The renderer does almost everything, including database access. The preload open
 ## Other
 - `npm run build` bundles with Vite, packages with @electron/packager into `target/package` and zips to `target/dist`. The zip is portable, data lands in `data/` next to the exe.
 - `.github/workflows/build.yml` runs the checks, tests and a build on Windows, Linux and macOS for every push. To release, bump the version in `package.json`, push a `v<version>` tag, and the workflow attaches the zips to a draft release to publish by hand.
-- Npm scripts produce compact output when run by an agent, so run them without piping through tail/head.
+- Npm scripts produce compact output when run by an agent, so run them without tail, head, -Last or similar.
 - Put temporary files in a subfolder in the `target` folder.
 - Save findings about library usage, bugs and similar in files in the project `.claude/docs` folder rather than memory.

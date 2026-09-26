@@ -232,7 +232,8 @@
         },
         "activeModel": {
             "retry": "다시 시도",
-            "connections": "연결"
+            "connections": "연결",
+            "starting": "llama.cpp를 시작하는 중입니다. 처음 시작할 때 모델을 다운로드하므로 오래 걸릴 수 있습니다."
         },
         "context": {
             "summarize": "요약",
@@ -425,7 +426,22 @@
             "addVoice": "음성 모델 추가",
             "textModels": "텍스트 모델",
             "voiceModels": "음성 모델",
-            "noVoiceModels": "아직 음성 모델이 없습니다. 추가하면 답장을 읽어 줍니다."
+            "noVoiceModels": "아직 음성 모델이 없습니다. 추가하면 답장을 읽어 줍니다.",
+            "runByApp": "{{provider}}, 앱이 실행",
+            "runByUser": "{{provider}}, 직접 실행",
+            "managed": {
+                "downloading": "llama.cpp 다운로드 중: {{total}} 중 {{done}}",
+                "unpacking": "llama.cpp 압축 해제 중",
+                "notInstalled": "llama.cpp가 앱의 데이터 폴더에 설치되어 있지 않습니다.",
+                "install": "설치",
+                "starting": "llama.cpp를 시작하는 중입니다. 처음 시작할 때 모델을 다운로드하므로 오래 걸릴 수 있습니다.",
+                "modelDownload": "모델 다운로드 중: 지금까지 {{size}}",
+                "running": "llama.cpp {{version}}({{backend}})가 실행 중입니다.",
+                "exited": "llama.cpp가 코드 {{code}}로 종료되었습니다.",
+                "stopped": "llama.cpp가 실행되고 있지 않습니다.",
+                "start": "시작",
+                "idle": "이 연결을 사용하는 동안 앱이 llama.cpp를 시작합니다."
+            }
         },
         "profiles": {
             "title": "모델 프로필",
@@ -522,6 +538,19 @@
         },
         "runningAt": "{{label}} ({{url}})",
         "runningNow": "실행 중: {{models}}",
+        "install": {
+            "title": "llama.cpp를 대신 설치해 주세요",
+            "subtitle": "앱이 llama.cpp와 그래픽 카드에 맞는 모델을 다운로드하고 대신 실행합니다.",
+            "intro": "llama.cpp는 내 컴퓨터에서 모델을 실행합니다. 무료이고, 작성한 내용이 이 컴퓨터를 벗어나지 않습니다. 앱은 llama.cpp와 모델을 데이터 폴더에 보관하고 이 연결을 사용할 때마다 시작합니다. 최소 6 GB 메모리의 그래픽 카드가 필요합니다.",
+            "download": "llama.cpp {{version}}({{backend}}용, {{size}})를 다운로드합니다.",
+            "downloadForGpu": "{{gpu}}용 llama.cpp {{version}}({{backend}}, {{size}})를 다운로드합니다.",
+            "installed": "llama.cpp {{version}}({{backend}}용)가 이미 설치되어 있습니다.",
+            "modelBody": "큰 모델일수록 대화를 더 잘 쓰지만 그래픽 메모리가 더 필요합니다. 모델은 llama.cpp를 처음 시작할 때 다운로드되며 시간이 좀 걸립니다.",
+            "installAndStart": "설치하고 시작",
+            "start": "시작",
+            "ready": "llama.cpp가 실행되어 준비되었습니다.",
+            "done": "완료"
+        },
         "guide": {
             "title": "llama.cpp 설정 도움받기",
             "subtitle": "그래픽 카드에 맞는 모델을 단계별로 설치하고 실행합니다."

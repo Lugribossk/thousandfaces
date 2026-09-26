@@ -39,6 +39,7 @@ await generate({
             "connection.type": "Generated<'text' | 'tts'>",
             "connection.thinking": "Generated<0 | 1>",
             "connection.vision": "Generated<0 | 1>",
+            "connection.managed": "'installed' | null",
             "character.voice_mode": "Generated<'none' | 'description' | 'sample'>",
             "conversation.read_aloud": "Generated<0 | 1>",
             "theme.builtin": "Generated<0 | 1>",

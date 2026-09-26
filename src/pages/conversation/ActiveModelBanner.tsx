@@ -3,14 +3,24 @@ import React from "react";
 import {useTranslation} from "react-i18next";
 
 import {useActiveModel, useActiveModelStore} from "../../llm/useActiveModel.ts";
+import {useManagedServer} from "../../llm/useManagedServer.ts";
 
 /** Says so above the composer when the active connection cannot be used, e.g. llama.cpp is not running, before sending fails. */
 export const ActiveModelBanner: React.FunctionComponent = () => {
     const activeModel = useActiveModelStore();
     const active = useActiveModel();
+    const managedServer = useManagedServer();
     const {t} = useTranslation();
     if (!active.error) {
         return null;
+    }
+    // The server the app runs is not up yet, which is expected for a while rather than a problem.
+    if (active.connection?.managed === "installed" && managedServer.state?.runningArgs && !managedServer.ready) {
+        return (
+            <Alert severity="info" square data-testid="active-model-starting">
+                {t("conversation.activeModel.starting")}
+            </Alert>
+        );
     }
     return (
         <Alert

@@ -43,6 +43,7 @@ import {useForm} from "../../ui/form/useForm.ts";
 import {ArrowLeftIcon} from "../../ui/icons/Icons.tsx";
 
 import {LlamacppGuide} from "./LlamacppGuide.tsx";
+import {LlamacppInstall} from "./LlamacppInstall.tsx";
 import {ModelPicker} from "./ModelPicker.tsx";
 import {providerName} from "./providerName.ts";
 
@@ -75,7 +76,7 @@ const apiKeyNotes: Record<string, {subscription: string; console: string; url: s
     mistral: {subscription: "Le Chat", console: "console.mistral.ai", url: "https://console.mistral.ai/"}
 };
 
-type Step = {kind: "choice"} | {kind: "guide"} | {kind: "form"; provider: string; baseUrl?: string};
+type Step = {kind: "choice"} | {kind: "install"} | {kind: "guide"} | {kind: "form"; provider: string; baseUrl?: string};
 
 /**
  * Picks a provider of the given type, fills in what it needs, tests it and saves the connection, which becomes the
@@ -92,9 +93,13 @@ export const ConnectionSetup: React.FunctionComponent<{
             <ProviderChoice
                 type={type}
                 onPick={(provider, baseUrl) => setStep({kind: "form", provider, baseUrl})}
+                onInstall={() => setStep({kind: "install"})}
                 onGuide={() => setStep({kind: "guide"})}
             />
         );
+    }
+    if (step.kind === "install") {
+        return <LlamacppInstall onBack={toChoice} onDone={onDone} />;
     }
     if (step.kind === "guide") {
         return (
@@ -119,8 +124,9 @@ type RunningServer = {provider: string; group: ProviderGroup; url: string; model
 const ProviderChoice: React.FunctionComponent<{
     type: ConnectionType;
     onPick: (provider: string, baseUrl?: string) => void;
+    onInstall: () => void;
     onGuide: () => void;
-}> = ({type, onPick, onGuide}) => {
+}> = ({type, onPick, onInstall, onGuide}) => {
     const running = useRunningServers(type);
     const {t} = useTranslation();
     const groups = Object.groupBy(Object.keys(providerInfo), provider => providerInfo[provider]!.group);
@@ -152,6 +158,14 @@ const ProviderChoice: React.FunctionComponent<{
                                     />
                                 </ListItemButton>
                             ))}
+                        {group === "local" && (
+                            <ListItemButton onClick={onInstall} data-testid="provider-install">
+                                <ListItemText
+                                    primary={t("setup.install.title")}
+                                    secondary={t("setup.install.subtitle")}
+                                />
+                            </ListItemButton>
+                        )}
                         {group === "local" && (
                             <ListItemButton onClick={onGuide} data-testid="provider-guide">
                                 <ListItemText primary={t("setup.guide.title")} secondary={t("setup.guide.subtitle")} />
@@ -237,6 +251,8 @@ const ConnectionForm: React.FunctionComponent<{
         voice: fields.includes("voice") ? values.voice.trim() || null : null,
         thinking: values.thinking ? 1 : 0,
         vision: values.vision ? 1 : 0,
+        managed: null,
+        modelTier: null,
         createdAt: new Date().toISOString()
     });
 

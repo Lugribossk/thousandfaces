@@ -248,7 +248,8 @@
         },
         "activeModel": {
             "retry": "Reintentar",
-            "connections": "Conexiones"
+            "connections": "Conexiones",
+            "starting": "llama.cpp se está iniciando. La primera vez descarga el modelo, lo que puede tardar bastante."
         },
         "context": {
             "summarize": "Resumir",
@@ -449,7 +450,22 @@
             "addVoice": "Añadir modelo de voz",
             "textModels": "Modelos de texto",
             "voiceModels": "Modelos de voz",
-            "noVoiceModels": "Aún no hay modelo de voz. Añade uno para que las respuestas se lean en voz alta."
+            "noVoiceModels": "Aún no hay modelo de voz. Añade uno para que las respuestas se lean en voz alta.",
+            "runByApp": "{{provider}}, lo ejecuta la app",
+            "runByUser": "{{provider}}, lo ejecutas tú",
+            "managed": {
+                "downloading": "Descargando llama.cpp: {{done}} de {{total}}",
+                "unpacking": "Descomprimiendo llama.cpp",
+                "notInstalled": "llama.cpp no está instalado en la carpeta de datos de la app.",
+                "install": "Instalar",
+                "starting": "Iniciando llama.cpp. La primera vez descarga el modelo, lo que puede tardar bastante.",
+                "modelDownload": "Descargando el modelo: {{size}} hasta ahora",
+                "running": "llama.cpp {{version}} para {{backend}} está en marcha.",
+                "exited": "llama.cpp se detuvo con el código {{code}}.",
+                "stopped": "llama.cpp no está en marcha.",
+                "start": "Iniciar",
+                "idle": "La app inicia llama.cpp mientras esta conexión está en uso."
+            }
         },
         "profiles": {
             "title": "Perfiles de modelo",
@@ -546,6 +562,19 @@
         },
         "runningAt": "{{label}} en {{url}}",
         "runningNow": "En marcha: {{models}}",
+        "install": {
+            "title": "Instala llama.cpp por mí",
+            "subtitle": "La app descarga llama.cpp y un modelo adecuado para tu tarjeta gráfica, y lo ejecuta por ti.",
+            "intro": "llama.cpp ejecuta el modelo en tu propio ordenador. Es gratis y nada de lo que escribas sale del equipo. La app lo guarda junto con el modelo en su carpeta de datos y lo inicia siempre que esta conexión está en uso. Necesitas una tarjeta gráfica con al menos 6 GB de memoria.",
+            "download": "Se descarga llama.cpp {{version}} para {{backend}}, {{size}}.",
+            "downloadForGpu": "Se descarga llama.cpp {{version}} para {{backend}} en la {{gpu}}, {{size}}.",
+            "installed": "llama.cpp {{version}} para {{backend}} ya está instalado.",
+            "modelBody": "Los modelos más grandes escriben mejores diálogos pero necesitan más memoria gráfica. El modelo se descarga la primera vez que se inicia llama.cpp, lo que lleva un rato.",
+            "installAndStart": "Instalar e iniciar",
+            "start": "Iniciar",
+            "ready": "llama.cpp está en marcha y listo.",
+            "done": "Listo"
+        },
         "guide": {
             "title": "Ayúdame a configurar llama.cpp",
             "subtitle": "Instálalo y arranca un modelo que encaje con tu tarjeta gráfica, paso a paso."

@@ -15,6 +15,8 @@ const connection = (overrides: Partial<Selectable<Connection>> = {}): Selectable
     voice: "coral",
     thinking: 1,
     vision: 0,
+    managed: null,
+    modelTier: null,
     createdAt: "2026-09-20T00:00:00.000Z",
     ...overrides
 });

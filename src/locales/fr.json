@@ -248,7 +248,8 @@
         },
         "activeModel": {
             "retry": "Réessayer",
-            "connections": "Connexions"
+            "connections": "Connexions",
+            "starting": "llama.cpp démarre. Au premier démarrage, le modèle est téléchargé, ce qui peut prendre longtemps."
         },
         "context": {
             "summarize": "Résumer",
@@ -449,7 +450,22 @@
             "addVoice": "Ajouter un modèle vocal",
             "textModels": "Modèles de texte",
             "voiceModels": "Modèles vocaux",
-            "noVoiceModels": "Pas encore de modèle vocal. Ajoutez-en un pour que les réponses soient lues à voix haute."
+            "noVoiceModels": "Pas encore de modèle vocal. Ajoutez-en un pour que les réponses soient lues à voix haute.",
+            "runByApp": "{{provider}}, lancé par l'app",
+            "runByUser": "{{provider}}, lancé par toi",
+            "managed": {
+                "downloading": "Téléchargement de llama.cpp : {{done}} sur {{total}}",
+                "unpacking": "Décompression de llama.cpp",
+                "notInstalled": "llama.cpp n'est pas installé dans le dossier de données de l'app.",
+                "install": "Installer",
+                "starting": "Démarrage de llama.cpp. Au premier démarrage, le modèle est téléchargé, ce qui peut prendre longtemps.",
+                "modelDownload": "Téléchargement du modèle : {{size}} pour l'instant",
+                "running": "llama.cpp {{version}} pour {{backend}} est lancé.",
+                "exited": "llama.cpp s'est arrêté avec le code {{code}}.",
+                "stopped": "llama.cpp n'est pas lancé.",
+                "start": "Démarrer",
+                "idle": "L'app démarre llama.cpp tant que cette connexion est utilisée."
+            }
         },
         "profiles": {
             "title": "Profils de modèle",
@@ -546,6 +562,19 @@
         },
         "runningAt": "{{label}} à {{url}}",
         "runningNow": "En cours : {{models}}",
+        "install": {
+            "title": "Installe llama.cpp pour moi",
+            "subtitle": "L'app télécharge llama.cpp et un modèle adapté à ta carte graphique, et le lance pour toi.",
+            "intro": "llama.cpp exécute le modèle sur ton propre ordinateur. C'est gratuit et rien de ce que tu écris ne quitte la machine. L'app le garde avec le modèle dans son dossier de données et le démarre dès que cette connexion est utilisée. Il te faut une carte graphique avec au moins 6 Go de mémoire.",
+            "download": "Cela télécharge llama.cpp {{version}} pour {{backend}}, {{size}}.",
+            "downloadForGpu": "Cela télécharge llama.cpp {{version}} pour {{backend}} sur la {{gpu}}, {{size}}.",
+            "installed": "llama.cpp {{version}} pour {{backend}} est déjà installé.",
+            "modelBody": "Les modèles plus grands écrivent de meilleurs dialogues mais demandent plus de mémoire graphique. Le modèle est téléchargé au premier démarrage de llama.cpp, ce qui prend un moment.",
+            "installAndStart": "Installer et démarrer",
+            "start": "Démarrer",
+            "ready": "llama.cpp est lancé et prêt.",
+            "done": "Terminé"
+        },
         "guide": {
             "title": "Aide-moi à installer llama.cpp",
             "subtitle": "Installe-le et démarre un modèle adapté à ta carte graphique, étape par étape."

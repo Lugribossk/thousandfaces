@@ -1,4 +1,5 @@
 import {Alert, Button, Card, CardContent, IconButton, MenuItem, Radio, Stack, Tooltip} from "@mui/material";
+import type {TFunction} from "i18next";
 import type {Selectable} from "kysely";
 import React, {useEffect, useState} from "react";
 import {useTranslation} from "react-i18next";
@@ -7,6 +8,7 @@ import {errorMessage} from "../../data/errors.ts";
 import type {Connection} from "../../db/schema.ts";
 import {useDb} from "../../db/useDb.ts";
 import {hostedModels, localServer, providerInfo} from "../../llm/connections.ts";
+import {modelTiers} from "../../llm/llamacppSetup.ts";
 import type {LocalModel} from "../../llm/localServer.ts";
 import {useActiveTtsStore} from "../../llm/tts/useActiveTts.ts";
 import {useTts} from "../../llm/tts/useTts.ts";
@@ -20,6 +22,7 @@ import {useRequestSignal} from "../../ui/useRequestSignal.ts";
 import {VolumeControl} from "../VolumeControl.tsx";
 
 import {ApiKeyField} from "./ApiKeyField.tsx";
+import {ManagedServerStatus} from "./ManagedServerStatus.tsx";
 import {ModelPicker} from "./ModelPicker.tsx";
 import {providerName} from "./providerName.ts";
 
@@ -129,6 +132,18 @@ const SpeechTest: React.FunctionComponent<{connection: Selectable<Connection>}> 
     );
 };
 
+/** The provider, and for a local server who starts it, since that decides whether the app has anything to do with it. */
+const runBy = (connection: Selectable<Connection>, t: TFunction): string => {
+    const provider = providerName(connection.provider, t);
+    if (connection.managed === "installed") {
+        return t("settings.connections.runByApp", {provider});
+    }
+    if (localServer(connection.provider)) {
+        return t("settings.connections.runByUser", {provider});
+    }
+    return provider;
+};
+
 /** Edits a connection in place, with the radio that makes it the one conversations use for its type. */
 export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Connection>; active: boolean}> = ({
     connection,
@@ -141,6 +156,7 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
     const serverModels = useLocalModels(connection);
     const {t} = useTranslation();
     const speech = connection.type === "tts";
+    const managed = connection.managed === "installed";
 
     const update = (values: Partial<Selectable<Connection>>) =>
         db.run(db.query.updateTable("connection").set(values).where("id", "=", connection.id));
@@ -162,7 +178,7 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
         <Card data-testid="connection">
             <CardHeader
                 title={connection.name}
-                subheader={providerName(connection.provider, t)}
+                subheader={runBy(connection, t)}
                 avatar={
                     <Tooltip
                         title={speech ? t("settings.connections.activateSpeech") : t("settings.connections.activate")}
@@ -193,7 +209,24 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
                         onChange={name => update({name})}
                         fullWidth
                     />
-                    {fields.includes("baseUrl") && (
+                    {managed && (
+                        <>
+                            <Select
+                                label={t("setup.llamacpp.graphicsMemory")}
+                                value={connection.modelTier ?? ""}
+                                onChange={modelTier => update({modelTier: modelTier || null})}
+                                testId="model-tier"
+                            >
+                                {modelTiers.map(tier => (
+                                    <MenuItem key={tier.id} value={tier.id}>
+                                        {`${tier.label}: ${tier.note}`}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                            <ManagedServerStatus active={active} />
+                        </>
+                    )}
+                    {fields.includes("baseUrl") && !managed && (
                         <TextField
                             label={t("settings.connections.serverUrl")}
                             placeholder={server?.defaultUrls[0]}
@@ -211,7 +244,7 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
                             testId="connection-model"
                         />
                     )}
-                    {fields.includes("model") && !models && server && (
+                    {fields.includes("model") && !models && server && !managed && (
                         <Select
                             label={t("settings.connections.model")}
                             value={connection.model ?? ""}

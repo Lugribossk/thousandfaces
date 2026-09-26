@@ -10,6 +10,7 @@ import {titleBarHeight} from "./electron/api.ts";
 import {registerFileHandlers} from "./electron/fileHandlers.ts";
 import {type Logging, openLogging} from "./electron/mainLogging.ts";
 import {registerSecretHandlers} from "./electron/secretHandlers.ts";
+import {registerServerHandlers} from "./electron/servers/serverHandlers.ts";
 import {registerWindowHandlers} from "./electron/windowHandlers.ts";
 
 const built = process.env.NODE_ENV === "production";
@@ -119,6 +120,7 @@ const startDevServer = async (): Promise<DevServer> => {
 registerFileHandlers(dataDir);
 registerWindowHandlers();
 registerSecretHandlers();
+const stopServers = registerServerHandlers(dataDir, logging);
 
 void app.whenReady().then(async () => {
     if (!singleInstance) {
@@ -281,4 +283,7 @@ void app.whenReady().then(async () => {
 });
 
 app.on("window-all-closed", () => app.quit());
-app.on("will-quit", () => logging.log("info", "Quitting"));
+app.on("will-quit", () => {
+    logging.log("info", "Quitting");
+    stopServers();
+});

@@ -222,6 +222,17 @@ export const testData = (db: Database): void => {
             .insertInto("connection")
             .values({name: "llama.cpp", provider: "llamacpp", baseUrl: "http://localhost:9931", vision: 1})
     );
+    // One the app runs itself. Inactive, so nothing tries to start a server that is not installed.
+    db.run(
+        db.query.insertInto("connection").values({
+            name: "Gemma on this computer",
+            provider: "llamacpp",
+            baseUrl: "http://localhost:9931",
+            managed: "installed",
+            modelTier: "12",
+            vision: 1
+        })
+    );
     db.run(
         db.query
             .insertInto("connection")

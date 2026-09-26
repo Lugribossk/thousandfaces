@@ -232,7 +232,8 @@
         },
         "activeModel": {
             "retry": "重试",
-            "connections": "连接"
+            "connections": "连接",
+            "starting": "llama.cpp 正在启动。首次启动时会下载模型，可能需要很长时间。"
         },
         "context": {
             "summarize": "总结",
@@ -425,7 +426,22 @@
             "addVoice": "添加语音模型",
             "textModels": "文本模型",
             "voiceModels": "语音模型",
-            "noVoiceModels": "还没有语音模型。添加一个即可朗读回复。"
+            "noVoiceModels": "还没有语音模型。添加一个即可朗读回复。",
+            "runByApp": "{{provider}}，由应用运行",
+            "runByUser": "{{provider}}，由你运行",
+            "managed": {
+                "downloading": "正在下载 llama.cpp：{{done}} / {{total}}",
+                "unpacking": "正在解压 llama.cpp",
+                "notInstalled": "llama.cpp 没有安装在应用的数据文件夹中。",
+                "install": "安装",
+                "starting": "正在启动 llama.cpp。首次启动时会下载模型，可能需要很长时间。",
+                "modelDownload": "正在下载模型：已下载 {{size}}",
+                "running": "llama.cpp {{version}}（{{backend}}）正在运行。",
+                "exited": "llama.cpp 已停止，代码 {{code}}。",
+                "stopped": "llama.cpp 没有在运行。",
+                "start": "启动",
+                "idle": "使用此连接时，应用会启动 llama.cpp。"
+            }
         },
         "profiles": {
             "title": "模型配置",
@@ -522,6 +538,19 @@
         },
         "runningAt": "{{label}}，位于 {{url}}",
         "runningNow": "正在运行：{{models}}",
+        "install": {
+            "title": "帮我安装 llama.cpp",
+            "subtitle": "应用会下载 llama.cpp 和适合你显卡的模型，并替你运行。",
+            "intro": "llama.cpp 在你自己的电脑上运行模型。它免费，而且你写的内容不会离开这台机器。应用把它和模型保存在数据文件夹中，并在使用此连接时启动它。你需要一块至少 6 GB 显存的显卡。",
+            "download": "将下载适用于 {{backend}} 的 llama.cpp {{version}}，大小 {{size}}。",
+            "downloadForGpu": "将为 {{gpu}} 下载适用于 {{backend}} 的 llama.cpp {{version}}，大小 {{size}}。",
+            "installed": "适用于 {{backend}} 的 llama.cpp {{version}} 已安装。",
+            "modelBody": "模型越大，对话写得越好，但需要更多显存。模型会在 llama.cpp 首次启动时下载，需要一段时间。",
+            "installAndStart": "安装并启动",
+            "start": "启动",
+            "ready": "llama.cpp 已运行，可以使用了。",
+            "done": "完成"
+        },
         "guide": {
             "title": "帮我设置 llama.cpp",
             "subtitle": "一步一步安装并启动一个适合你显卡的模型。"

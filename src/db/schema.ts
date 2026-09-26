@@ -90,8 +90,18 @@ export type Connection = {
     baseUrl: string | null;
     createdAt: Generated<string>;
     id: Generated<string>;
+    /**
+     * Who runs the server: null when the user starts it themselves, 'installed' when the app starts the llama.cpp it
+     * installed in its data folder, which it does while the connection is active.
+     */
+    managed: "installed" | null;
     /** Null means whatever the server has loaded, for providers that can tell us. */
     model: string | null;
+    /**
+     * For a server the app starts, the id of the model tier in llamacppSetup.ts that it serves, which decides the model
+     * and its arguments.
+     */
+    modelTier: string | null;
     name: string;
     provider: string;
     /**

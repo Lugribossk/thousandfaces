@@ -93,23 +93,35 @@ export const modelTiers: ModelTier[] = [
 /** The port llama.cpp says it will move to, and one nobody else squats on. The setup probes it. */
 const port = 9931;
 
+/** Where the server the app starts listens. */
+export const managedBaseUrl = `http://localhost:${port}`;
+
 /**
- * The command that downloads the model on first run and serves it. Sampling is left to the app, which sends the model
+ * The arguments that download the model on first run and serve it. Sampling is left to the app, which sends the model
  * profile's parameters with every request, and thinking is toggled per request too.
  */
-export const serveCommand = (tier: ModelTier): string =>
+export const serveArgs = (tier: ModelTier): string[] =>
     [
-        "llama serve",
-        `-hf ${tier.model}`,
-        `--alias ${tier.alias}`,
-        `--port ${port}`,
+        ["-hf", tier.model],
+        ["--alias", tier.alias],
+        ["--port", String(port)],
         // The app answers CORS itself, but without this the server warns at startup, which looks like a problem.
-        "--cors-origins localhost",
+        ["--cors-origins", "localhost"],
         // Every layer on the GPU: the automatic choice sometimes leaves some on the CPU, which is quietly slow.
-        "-ngl 999",
-        `-c ${tier.contextTokens}`,
-        "-ctk q8_0 -ctv q8_0",
-        "-fa on",
-        ...(tier.draft ? ["--spec-type draft-mtp --spec-draft-n-max 2"] : []),
-        ...(tier.visionOnCpu ? ["--no-mmproj-offload --image-max-tokens 512"] : [])
-    ].join(" ");
+        ["-ngl", "999"],
+        ["-c", String(tier.contextTokens)],
+        ["-ctk", "q8_0", "-ctv", "q8_0"],
+        ["-fa", "on"],
+        tier.draft ? ["--spec-type", "draft-mtp", "--spec-draft-n-max", "2"] : [],
+        tier.visionOnCpu ? ["--no-mmproj-offload", "--image-max-tokens", "512"] : []
+    ].flat();
+
+/** The command for the user to run with the llama that llama.app installs. */
+export const serveCommand = (tier: ModelTier): string => ["llama", "serve", ...serveArgs(tier)].join(" ");
+
+/**
+ * The largest tier that fits the memory, or undefined when not even the smallest does. Rounded since cards report a
+ * little less than their size, like 24564 MiB for 24 GB.
+ */
+export const tierForMemory = (memoryMiB: number): ModelTier | undefined =>
+    modelTiers.findLast(tier => Number(tier.id) <= Math.round(memoryMiB / 1024));

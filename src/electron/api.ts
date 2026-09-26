@@ -11,6 +11,7 @@ declare global {
         files: FileApi;
         appWindow: WindowApi;
         secrets: SecretApi;
+        servers: ServerApi;
     }
 }
 
@@ -74,6 +75,58 @@ export type SecretApi = {
 export const SECRET_CHANNELS = {
     encrypt: "secrets:encrypt",
     decrypt: "secrets:decrypt"
+};
+
+/** The local servers the app can install and run itself, see servers/serverHandlers.ts. */
+export type ServerProgram = "llamacpp";
+
+/** What installing would download on this machine. */
+export type InstallPlan = {
+    version: string;
+    /** Like "CUDA 13" or "Vulkan". */
+    backend: string;
+    bytes: number;
+    /** The NVIDIA card the build was picked for, if there is one. */
+    gpuName: string | undefined;
+    /** From the NVIDIA driver or the installed server, undefined when neither can tell. */
+    graphicsMemoryMiB: number | undefined;
+};
+
+export type ServerState = {
+    /** What is in the data folder, undefined when nothing is. */
+    installed: {version: string; backend: string} | undefined;
+    /** Undefined while no install is running. */
+    installing: {step: "download" | "unpack"; doneBytes: number; totalBytes: number} | undefined;
+    installError: string | undefined;
+    /** The arguments the server runs with, undefined while it is not running. */
+    runningArgs: string[] | undefined;
+    /** How much of the model the running server has downloaded so far, undefined while it downloads nothing. */
+    modelDownloadBytes: number | undefined;
+    /** The last lines the server printed, newest last. Kept after it exits, since they say why. */
+    output: string[];
+    /** How the last run ended by itself, undefined while running, before the first run and after a requested stop. */
+    exitCode: number | null | undefined;
+};
+
+export type ServerApi = {
+    plan: (program: ServerProgram) => Promise<InstallPlan>;
+    /** Downloads and unpacks the build from the plan, replacing an installed one and stopping it first. */
+    install: (program: ServerProgram) => Promise<void>;
+    /** Starts the installed server, restarting it when it already runs with other arguments. */
+    start: (program: ServerProgram, args: string[]) => Promise<void>;
+    stop: (program: ServerProgram) => Promise<void>;
+    state: (program: ServerProgram) => Promise<ServerState>;
+    /** Calls the listener whenever a server's state changes, until the returned function is called. */
+    subscribe: (listener: (program: ServerProgram, state: ServerState) => void) => () => void;
+};
+
+export const SERVER_CHANNELS = {
+    plan: "servers:plan",
+    install: "servers:install",
+    start: "servers:start",
+    stop: "servers:stop",
+    state: "servers:state",
+    changed: "servers:changed"
 };
 
 // The window's own title bar is hidden and the renderer draws one, see TitleBar.tsx. Windows still paints the minimize,

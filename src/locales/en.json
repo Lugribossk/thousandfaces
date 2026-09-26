@@ -240,7 +240,8 @@
         },
         "activeModel": {
             "retry": "Retry",
-            "connections": "Connections"
+            "connections": "Connections",
+            "starting": "llama.cpp is starting. The first start downloads the model, which can take a long time."
         },
         "context": {
             "summarize": "Summarize",
@@ -437,7 +438,22 @@
             "addVoice": "Add voice model",
             "textModels": "Text models",
             "voiceModels": "Voice models",
-            "noVoiceModels": "No voice model yet. Add one to have replies read aloud."
+            "noVoiceModels": "No voice model yet. Add one to have replies read aloud.",
+            "runByApp": "{{provider}}, run by the app",
+            "runByUser": "{{provider}}, run by you",
+            "managed": {
+                "downloading": "Downloading llama.cpp: {{done}} of {{total}}",
+                "unpacking": "Unpacking llama.cpp",
+                "notInstalled": "llama.cpp is not installed in the app's data folder.",
+                "install": "Install",
+                "starting": "Starting llama.cpp. The first start downloads the model, which can take a long time.",
+                "modelDownload": "Downloading the model: {{size}} so far",
+                "running": "llama.cpp {{version}} for {{backend}} is running.",
+                "exited": "llama.cpp stopped with code {{code}}.",
+                "stopped": "llama.cpp is not running.",
+                "start": "Start",
+                "idle": "The app starts llama.cpp while this connection is in use."
+            }
         },
         "profiles": {
             "title": "Model profiles",
@@ -534,6 +550,19 @@
         },
         "runningAt": "{{label}} at {{url}}",
         "runningNow": "Running now: {{models}}",
+        "install": {
+            "title": "Install llama.cpp for me",
+            "subtitle": "The app downloads llama.cpp and a model that fits your graphics card, and runs it for you.",
+            "intro": "llama.cpp runs the model on your own computer. It is free and nothing you write leaves the machine. The app keeps it and the model in its data folder and starts it whenever this connection is in use. You need a graphics card with at least 6 GB of memory.",
+            "download": "This downloads llama.cpp {{version}} for {{backend}}, {{size}}.",
+            "downloadForGpu": "This downloads llama.cpp {{version}} for {{backend}} on the {{gpu}}, {{size}}.",
+            "installed": "llama.cpp {{version}} for {{backend}} is already installed.",
+            "modelBody": "Bigger models are better at writing dialogue but need more graphics memory. The model is downloaded the first time llama.cpp starts, which takes a while.",
+            "installAndStart": "Install and start",
+            "start": "Start",
+            "ready": "llama.cpp is running and ready.",
+            "done": "Done"
+        },
         "guide": {
             "title": "Help me set up llama.cpp",
             "subtitle": "Install it and start a model that fits your graphics card, step by step."

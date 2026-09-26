@@ -4,7 +4,18 @@ import {contextBridge, ipcRenderer} from "electron";
 
 import {openSqlite} from "../db/SqliteHandle.ts";
 
-import {type FileApi, FILE_CHANNELS, type SecretApi, SECRET_CHANNELS, type WindowApi, WINDOW_CHANNELS} from "./api.ts";
+import {
+    type FileApi,
+    FILE_CHANNELS,
+    type SecretApi,
+    SECRET_CHANNELS,
+    type ServerApi,
+    SERVER_CHANNELS,
+    type ServerProgram,
+    type ServerState,
+    type WindowApi,
+    WINDOW_CHANNELS
+} from "./api.ts";
 import {wrapSqlite} from "./sqliteWrapper.ts";
 
 // The preload has Node, so the database is opened here and the renderer reaches it through the context bridge without
@@ -37,6 +48,20 @@ const exposeApis = (dbPath: string) => {
         decrypt: base64 => ipcRenderer.invoke(SECRET_CHANNELS.decrypt, base64)
     };
     contextBridge.exposeInMainWorld("secrets", secrets);
+
+    const servers: ServerApi = {
+        plan: program => ipcRenderer.invoke(SERVER_CHANNELS.plan, program),
+        install: program => ipcRenderer.invoke(SERVER_CHANNELS.install, program),
+        start: (program, serverArgs) => ipcRenderer.invoke(SERVER_CHANNELS.start, program, serverArgs),
+        stop: program => ipcRenderer.invoke(SERVER_CHANNELS.stop, program),
+        state: program => ipcRenderer.invoke(SERVER_CHANNELS.state, program),
+        subscribe: listener => {
+            const handler = (_event: unknown, program: ServerProgram, state: ServerState) => listener(program, state);
+            ipcRenderer.on(SERVER_CHANNELS.changed, handler);
+            return () => ipcRenderer.off(SERVER_CHANNELS.changed, handler);
+        }
+    };
+    contextBridge.exposeInMainWorld("servers", servers);
 
     const appWindow: WindowApi = {
         version: typeof args.version === "string" ? args.version : undefined,

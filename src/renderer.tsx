@@ -16,12 +16,14 @@ import "./electron/api.ts";
 import {unwrapSqlite} from "./electron/sqliteWrapper.ts";
 import {ActiveModelStore} from "./llm/ActiveModelStore.ts";
 import {Llm} from "./llm/Llm.ts";
+import {ManagedServerStore} from "./llm/ManagedServerStore.ts";
 import {ActiveTtsStore} from "./llm/tts/ActiveTtsStore.ts";
 import {Tts} from "./llm/tts/Tts.ts";
 import {ActiveTtsProvider} from "./llm/tts/useActiveTts.ts";
 import {TtsProvider} from "./llm/tts/useTts.ts";
 import {ActiveModelProvider} from "./llm/useActiveModel.ts";
 import {LlmProvider} from "./llm/useLlm.ts";
+import {ManagedServerProvider} from "./llm/useManagedServer.ts";
 import {ThemeProvider} from "./ui/theme/ThemeProvider.tsx";
 import {builtinThemes} from "./ui/theme/themeDefinition.ts";
 
@@ -40,6 +42,7 @@ try {
     configureLogging(db.findUnique(db.query.selectFrom("setting").select("logLevel")).logLevel);
 
     const activeModel = new ActiveModelStore(db);
+    const managedServer = new ManagedServerStore(db, activeModel, window.servers);
     const llm = new Llm(db, activeModel);
     llm.recoverInterrupted();
     const activeTts = new ActiveTtsStore(db);
@@ -71,16 +74,18 @@ try {
         <StrictMode>
             <DatabaseProvider value={db}>
                 <ActiveModelProvider value={activeModel}>
-                    <LlmProvider value={llm}>
-                        <ActiveTtsProvider value={activeTts}>
-                            <TtsProvider value={tts}>
-                                <ThemeFromDbProvider>
-                                    <LanguageFromDb />
-                                    <Application />
-                                </ThemeFromDbProvider>
-                            </TtsProvider>
-                        </ActiveTtsProvider>
-                    </LlmProvider>
+                    <ManagedServerProvider value={managedServer}>
+                        <LlmProvider value={llm}>
+                            <ActiveTtsProvider value={activeTts}>
+                                <TtsProvider value={tts}>
+                                    <ThemeFromDbProvider>
+                                        <LanguageFromDb />
+                                        <Application />
+                                    </ThemeFromDbProvider>
+                                </TtsProvider>
+                            </ActiveTtsProvider>
+                        </LlmProvider>
+                    </ManagedServerProvider>
                 </ActiveModelProvider>
             </DatabaseProvider>
         </StrictMode>

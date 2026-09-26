@@ -96,6 +96,10 @@ const comments: Record<string, string> = {
         "Whether to ask the model to think before replying, for providers that support turning it on and off. On by default since local models call tools far more reliably when thinking.",
     "connection.vision":
         "Whether the model can see images, for providers that cannot tell us. Images attached to messages are only sent when it can.",
+    "connection.managed":
+        "Who runs the server: null when the user starts it themselves, 'installed' when the app starts the llama.cpp it installed in its data folder, which it does while the connection is active.",
+    "connection.modelTier":
+        "For a server the app starts, the id of the model tier in llamacppSetup.ts that it serves, which decides the model and its arguments.",
     modelProfile:
         "Defaults for a family of models, picked by matching the pattern against the model id when a conversation starts.",
     "modelProfile.pattern":

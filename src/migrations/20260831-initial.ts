@@ -228,6 +228,8 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
             .addColumn("voice", "text")
             .addColumn("thinking", "integer", col => col.notNull().defaultTo(1))
             .addColumn("vision", "integer", col => col.notNull().defaultTo(0))
+            .addColumn("managed", "text")
+            .addColumn("model_tier", "text")
             .addColumn("created_at", "text", col => col.notNull().defaultTo(now))
             .modifyEnd(end)
             .execute();
