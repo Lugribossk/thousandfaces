@@ -92,9 +92,10 @@ export type Connection = {
     id: Generated<string>;
     /**
      * Who runs the server: null when the user starts it themselves, 'installed' when the app starts the llama.cpp it
-     * installed in its data folder, which it does while the connection is active.
+     * installed in its data folder, 'external' when it starts one the user installed at server_path. The app runs it
+     * while the connection is active.
      */
-    managed: "installed" | null;
+    managed: "installed" | "external" | null;
     /** Null means whatever the server has loaded, for providers that can tell us. */
     model: string | null;
     /**
@@ -104,6 +105,11 @@ export type Connection = {
     modelTier: string | null;
     name: string;
     provider: string;
+    /**
+     * For an 'external' server, the llama-server or llama executable to start. Main only starts one it found on the
+     * machine or the user picked in its file dialog.
+     */
+    serverPath: string | null;
     /**
      * Whether to ask the model to think before replying, for providers that support turning it on and off. On by
      * default since local models call tools far more reliably when thinking.

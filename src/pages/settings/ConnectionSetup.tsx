@@ -253,6 +253,7 @@ const ConnectionForm: React.FunctionComponent<{
         vision: values.vision ? 1 : 0,
         managed: null,
         modelTier: null,
+        serverPath: null,
         createdAt: new Date().toISOString()
     });
 

@@ -10,7 +10,7 @@ The renderer does almost everything, including database access. The preload open
 - The renderer has no Node. Anything needing it goes through the preload or main. Use `src/data/bytes.ts` instead of Buffer.
 - Never render untrusted text as HTML, only as React elements.
 - Main takes `--db=<file>`, `--path=<route>` and `--headless` arguments for scripts that drive the app, see `test/e2e/launchApp.ts`.
-- Main can also install llama.cpp into the data folder and run it as a child process, in `src/electron/servers`. The renderer's `ManagedServerStore` decides when it runs: while the active connection is one with `managed` set. Versions and hashes are pinned in `llamacppBuilds.ts`, see [local-server-install-notes.md](./docs/local-server-install-notes.md).
+- Main can also install llama.cpp into the data folder, or find one the user installed, and run it as a child process, in `src/electron/servers`. It only starts an executable it installed, found or had picked in its own dialog. The renderer's `ManagedServerStore` decides when it runs: while the active connection is one with `managed` set. Versions and hashes are pinned in `llamacppBuilds.ts`, see [local-server-install-notes.md](./docs/local-server-install-notes.md).
 
 
 ## Database

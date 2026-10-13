@@ -233,6 +233,18 @@ export const testData = (db: Database): void => {
             vision: 1
         })
     );
+    // One the app runs from the user's own install, which does not exist here.
+    db.run(
+        db.query.insertInto("connection").values({
+            name: "My llama.cpp",
+            provider: "llamacpp",
+            baseUrl: "http://localhost:9931",
+            managed: "external",
+            serverPath: "C:\\Users\\Someone\\scoop\\apps\\llama.cpp\\current\\llama-server.exe",
+            modelTier: "24",
+            vision: 1
+        })
+    );
     db.run(
         db.query
             .insertInto("connection")

@@ -13,8 +13,11 @@ export type ServerBuild = {
     files: ReleaseFile[];
 };
 
-/** Pinned since the serve arguments in llamacppSetup.ts are checked against it. Update the hashes along with it. */
-export const llamacppVersion = "b11203";
+/**
+ * Pinned since the serve arguments in llamacppSetup.ts are checked against it. Update the hashes along with it. The
+ * build that the v0.6.0 release tags, which itself has no downloads.
+ */
+export const llamacppVersion = "b11429";
 
 const releaseFile = (name: string, bytes: number, sha256: string): ReleaseFile => ({
     name,
@@ -30,8 +33,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-win-cuda-13.4-x64.zip`,
-                152330454,
-                "bb1b89fd100c646f4ee1aedcd493207c971edd3e9aa14aefea62d23be1b906f7"
+                153089864,
+                "76ddc6eff2389570789ed608881efc6977751a722015d8e8c94f302224ff1a3a"
             ),
             // The CUDA libraries, so only the driver has to be installed.
             releaseFile(
@@ -47,8 +50,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-win-cuda-12.4-x64.zip`,
-                263056822,
-                "96cbbc38a42be0032d01880fda776af254cbad538a8149354b8c64f4cb9f58cf"
+                264478423,
+                "dd6df685c1024e6aa55ca55ad35038692d5e284d4dc895e7a646c3245d3d14ff"
             ),
             releaseFile(
                 "cudart-llama-bin-win-cuda-12.4-x64.zip",
@@ -63,8 +66,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-win-vulkan-x64.zip`,
-                33062061,
-                "1c57f5ca7173479f66c44365056680f23f274f43a3a44eb12f00485af9588189"
+                33337769,
+                "1bfe78ad9168b79fa02bf67f6af9f5e17a966d824d77238517f7bef12ac73b36"
             )
         ]
     },
@@ -74,8 +77,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-win-cpu-arm64.zip`,
-                12039991,
-                "98348202a4673512803ff2a20289014c79e898cfb234747fa3668122847a3c07"
+                12229035,
+                "ee0f631a9e58b146ff50714099d9cb498906af3143a773b580093a9214a8d1e5"
             )
         ]
     },
@@ -85,13 +88,13 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-ubuntu-cuda-13.4-x64.tar.gz`,
-                151677328,
-                "a9ef1c045fc3cb84c7f6687a3733438d40cd2674472604255fda0811ee80cf26"
+                152519318,
+                "8082b7eaa74a714c9fecca19128f751c8e32da763ee8096b8ad1e824da7621d3"
             ),
             releaseFile(
                 `cudart-llama-${llamacppVersion}-bin-ubuntu-cuda-13.4-x64.tar.gz`,
-                440236535,
-                "d9f1fe5bdc21e989bdc014c052a6fb37ce4bdab87938e2b728d7e0e4abc2bdcc"
+                440236630,
+                "93d18648d815b2bd624d83d82f653e1db97afb478f02064305fe3cf570040a6d"
             )
         ]
     },
@@ -101,13 +104,13 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-ubuntu-cuda-12.8-x64.tar.gz`,
-                170915029,
-                "db75bfb9719e2d5f55a1afe9e48d9b432e5422b56c8b36576789a5e33ffa81b6"
+                171651873,
+                "b13c64b9224d3c89d9993945d70cc21177ad00178c21b8d34237e3bc139834f1"
             ),
             releaseFile(
                 `cudart-llama-${llamacppVersion}-bin-ubuntu-cuda-12.8-x64.tar.gz`,
-                594377589,
-                "110f1dc140b1a415af7474e75397f249d0fc0969993a65476e674bb27e0b821d"
+                594377569,
+                "f4ab593e31507320b121f2cb21791f4c72420a2483d3df8bf2ca1a97d04e6845"
             )
         ]
     },
@@ -117,8 +120,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-ubuntu-vulkan-x64.tar.gz`,
-                31346731,
-                "7a281861234a6bcfda73aec471f89debe46e386558d107d807a6b2c2e753651d"
+                31636673,
+                "632c4e98feba2b94407a2130e3133e0c3aefb0ea1ab41337e926d8bfafdd0b74"
             )
         ]
     },
@@ -128,8 +131,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-ubuntu-vulkan-arm64.tar.gz`,
-                24669680,
-                "e66131ebd4334ed8a2c55fc9741b8a5a5f8d9de032df7b86043d7c17042fad5b"
+                24845090,
+                "702d99c4219b4314cc6d3b10fb41ae96cbfc68226305c2681269dfb51487af34"
             )
         ]
     },
@@ -139,8 +142,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-macos-arm64.tar.gz`,
-                11755505,
-                "cf108f901d15bbc1f0106002404e890b14d6267d054ac06995b1f726a6a5f7e4"
+                11971406,
+                "740288ec6887be94280a5dfa25b5e23a78285cab104519e6c7e218904ee82459"
             )
         ]
     },
@@ -150,8 +153,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-macos-x64.tar.gz`,
-                11309036,
-                "72532fd38ea3eeeb7ddb53dd5a53775a3e4d430f08512e021926ad41fa5b358c"
+                11487431,
+                "29ac3ea02be6bd143e824973f2cc5fa74bc4094393a9eaab0ff6814f19dd8522"
             )
         ]
     }
@@ -219,4 +222,48 @@ export const pickLlamacppBuild = (platform: string, arch: string, gpus: NvidiaGp
 export const largestDeviceMiB = (output: string): number | undefined => {
     const sizes = [...output.matchAll(/^\s*\S+: .*\((\d+) MiB,/gm)].map(([, size]) => Number(size));
     return sizes.length > 0 ? Math.max(...sizes) : undefined;
+};
+
+/** What the devices in the output of `--list-devices` run on, like "CUDA" for "CUDA0: NVIDIA GeForce RTX 4090 (…)". */
+export const deviceBackends = (output: string): string[] => {
+    const names = [...output.matchAll(/^\s*([A-Za-z]+)\d*: .*\(\d+ MiB,/gm)].map(([, name = ""]) =>
+        name === "MTL" ? "Metal" : name
+    );
+    return [...new Set(names)];
+};
+
+/** The build from `--version`, like 10970 for "version: 0.4.1-dev (build 10970, commit bfdc32183)". */
+export const parseBuildNumber = (output: string): number | undefined => {
+    const match = /\bbuild (\d+)/.exec(output);
+    return match ? Number(match[1]) : undefined;
+};
+
+/** The oldest build the serve arguments are known to work with, a Scoop install of b10970. */
+export const oldestTestedBuild = 10970;
+
+/**
+ * Whether the executable is the `llama` launcher that llama.app and newer releases have, which serves with `llama
+ * serve` and otherwise takes the same arguments as llama-server.
+ */
+export const isLauncher = (executable: string): boolean => /(^|[\\/])llama(\.exe)?$/i.test(executable);
+
+/**
+ * Where llama.cpp downloads -hf models when left to its own settings, in the order common/hf-cache.cpp checks. Undefined
+ * when there is no home folder to fall back on.
+ */
+export const huggingFaceCacheDir = (
+    env: Record<string, string | undefined>,
+    homeDir: string | undefined,
+    join: (...parts: string[]) => string
+): string | undefined => {
+    const entries: [string | undefined, string[]][] = [
+        [env.LLAMA_CACHE, []],
+        [env.HF_HUB_CACHE, []],
+        [env.HUGGINGFACE_HUB_CACHE, []],
+        [env.HF_HOME, ["hub"]],
+        [env.XDG_CACHE_HOME, ["huggingface", "hub"]],
+        [homeDir, [".cache", "huggingface", "hub"]]
+    ];
+    const [base, parts = []] = entries.find(([value]) => value) ?? [];
+    return base && join(base, ...parts);
 };

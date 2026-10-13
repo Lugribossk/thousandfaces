@@ -1,15 +1,19 @@
 import {type ChildProcess, execFile, spawn} from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import {promisify} from "node:util";
 
 import {BrowserWindow, ipcMain} from "electron";
 
-import {type InstallPlan, SERVER_CHANNELS, type ServerProgram, type ServerState} from "../api.ts";
+import {type InstallPlan, SERVER_CHANNELS, type ServerProgram, type ServerRun, type ServerState} from "../api.ts";
 import type {Logging} from "../mainLogging.ts";
 
 import {download} from "./download.ts";
+import {createExternalServers} from "./externalServers.ts";
 import {
+    huggingFaceCacheDir,
+    isLauncher,
     largestDeviceMiB,
     llamacppVersion,
     type NvidiaGpu,
@@ -20,10 +24,12 @@ import {
 } from "./llamacppBuilds.ts";
 
 // Main installs llama.cpp into the data folder and runs it as a child process, since the renderer has no Node. The
-// renderer decides when it runs and with which arguments, see ManagedServerStore.ts, and main only ever starts the
-// executable it installed itself. Layout, all under the data folder:
+// renderer decides when it runs and with which arguments, see ManagedServerStore.ts. Main starts the executable it
+// installed itself or one the user installed, see externalServers.ts. Layout, all under the data folder:
 //   programs/llamacpp/   the unpacked release, with install.json saying which build it is
-//   models/llamacpp/     LLAMA_CACHE, where the server keeps the models it downloads with -hf
+//   programs/picked.json the user's installs picked in the dialog
+//   models/llamacpp/     LLAMA_CACHE for the app's install, where it keeps the models it downloads with -hf. The user's
+//                        own installs keep their environment and so their own cache.
 //   downloads/           archives while they download, removed once unpacked
 
 const run = promisify(execFile);
@@ -43,36 +49,83 @@ const dllNotFound = 0xc0000135;
 /** How often to measure the model download, which llama.cpp only shows progress for in a terminal. */
 const downloadPollIntervalMs = 1000;
 
+const downloadingSuffix = ".downloadInProgress";
+
 /**
- * How much llama.cpp has downloaded of the model it is downloading into the cache, undefined when it downloads nothing.
- * Counts the files already finished in the same folder, since it downloads the model and its vision encoder side by
- * side. The files still downloading are opened to measure them, as Windows only updates the size in the folder
- * listing when a file is closed.
+ * The file's size, undefined when it is gone or a folder. Opened to measure it, as Windows only updates the size in the
+ * folder listing when a file is closed.
  */
-const downloadingBytes = (cacheDir: string): number | undefined => {
+const openFileSize = (file: string): number | undefined => {
     try {
-        const entries = fs
-            .readdirSync(cacheDir, {recursive: true, withFileTypes: true})
-            .filter(entry => entry.isFile());
-        const downloading = entries.filter(entry => entry.name.endsWith(".downloadInProgress"));
-        if (downloading.length === 0) {
-            return undefined;
+        const fd = fs.openSync(file, "r");
+        try {
+            const stats = fs.fstatSync(fd);
+            return stats.isFile() ? stats.size : undefined;
+        } finally {
+            fs.closeSync(fd);
         }
-        const folders = new Set(downloading.map(entry => entry.parentPath));
-        let total = 0;
-        for (const entry of entries.filter(candidate => folders.has(candidate.parentPath))) {
-            const fd = fs.openSync(path.join(entry.parentPath, entry.name), "r");
-            try {
-                total += fs.fstatSync(fd).size;
-            } finally {
-                fs.closeSync(fd);
-            }
-        }
-        return total;
     } catch {
-        // A file that finished and was renamed while measuring is measured again in a moment.
         return undefined;
     }
+};
+
+/**
+ * Reports how much llama.cpp has downloaded into the cache, undefined when it downloads nothing, and returns what stops
+ * watching. Only files it creates or writes after the watch starts count, so a download an earlier run abandoned and
+ * llama.cpp left behind does not. Counts the files it already finished in the same folder, since it downloads the
+ * model and its vision encoder side by side. The files are only measured while one of them is still downloading.
+ */
+const watchModelDownload = (cacheDir: string, report: (bytes: number | undefined) => void): (() => void) => {
+    const written = new Set<string>();
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const measure = () => {
+        const sizes = new Map<string, number>();
+        for (const file of written) {
+            const size = openFileSize(file);
+            // A finished download is renamed, and the watch reports the new name.
+            if (size === undefined) {
+                written.delete(file);
+            } else {
+                sizes.set(file, size);
+            }
+        }
+        const folders = new Set([...sizes.keys()].filter(file => file.endsWith(downloadingSuffix)).map(path.dirname));
+        if (folders.size === 0) {
+            clearInterval(timer);
+            timer = undefined;
+            report(undefined);
+            return;
+        }
+        let total = 0;
+        for (const [file, size] of sizes) {
+            if (folders.has(path.dirname(file))) {
+                total += size;
+            }
+        }
+        report(total);
+    };
+
+    let watcher: fs.FSWatcher;
+    try {
+        fs.mkdirSync(cacheDir, {recursive: true});
+        watcher = fs.watch(cacheDir, {recursive: true}, (_event, name) => {
+            if (!name) {
+                return;
+            }
+            written.add(path.join(cacheDir, name));
+            if (name.endsWith(downloadingSuffix)) {
+                timer ??= setInterval(measure, downloadPollIntervalMs);
+            }
+        });
+    } catch {
+        return () => undefined;
+    }
+    const close = () => {
+        watcher.close();
+        clearInterval(timer);
+    };
+    watcher.on("error", close);
+    return close;
 };
 
 type Installed = {version: string; build: string; backend: string};
@@ -102,6 +155,8 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
     const modelsDir = (program: ServerProgram) => path.join(dataDir, "models", program);
     const downloadsDir = path.join(dataDir, "downloads");
     const executable = (program: ServerProgram) => path.join(programDir(program), executableName);
+    // llama.cpp is the only program so far.
+    const external = createExternalServers(dataDir, programDir("llamacpp"));
 
     const readInstalled = (program: ServerProgram): Installed | undefined => {
         try {
@@ -120,7 +175,8 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
                 installed: undefined,
                 installing: undefined,
                 installError: undefined,
-                runningArgs: undefined,
+                running: undefined,
+                startError: undefined,
                 modelDownloadBytes: undefined,
                 output: [],
                 exitCode: undefined
@@ -332,20 +388,49 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
         clearTimeout(timer);
     };
 
-    const start = async (program: ServerProgram, args: string[]): Promise<void> => {
-        const server = servers[program];
-        if (!readInstalled(program)) {
-            throw new Error("llama.cpp is not installed.");
+    /** Why the run cannot start, undefined when it can. */
+    const startProblem = async (program: ServerProgram, {serverPath}: ServerRun): Promise<string | undefined> => {
+        if (!serverPath) {
+            return readInstalled(program) ? undefined : "llama.cpp is not installed.";
         }
-        if (server.child && JSON.stringify(server.state.runningArgs) === JSON.stringify(args)) {
+        if (!fs.existsSync(serverPath)) {
+            return `There is no llama.cpp at ${serverPath} any more.`;
+        }
+        if (!(await external.isApproved(serverPath))) {
+            return "The app only starts a llama.cpp it found on this computer or that was picked for it.";
+        }
+        return undefined;
+    };
+
+    const start = async (program: ServerProgram, serverRun: ServerRun): Promise<void> => {
+        const server = servers[program];
+        const {serverPath, args} = serverRun;
+        const problem = await startProblem(program, serverRun);
+        if (problem) {
+            await stop(program);
+            update(program, {startError: problem});
+            throw new Error(problem);
+        }
+        if (server.child && JSON.stringify(server.state.running) === JSON.stringify(serverRun)) {
             return;
         }
         await stop(program);
 
-        fs.mkdirSync(modelsDir(program), {recursive: true});
-        const child = spawn(executable(program), args, {
-            cwd: programDir(program),
-            env: {...process.env, LLAMA_CACHE: modelsDir(program)},
+        const file = serverPath ?? executable(program);
+        const cacheDir = serverPath ? huggingFaceCacheDir(process.env, os.homedir(), path.join) : modelsDir(program);
+        if (!serverPath) {
+            fs.mkdirSync(modelsDir(program), {recursive: true});
+        }
+        const stopWatching = cacheDir
+            ? watchModelDownload(cacheDir, modelDownloadBytes => {
+                  if (modelDownloadBytes !== server.state.modelDownloadBytes) {
+                      update(program, {modelDownloadBytes}, true);
+                  }
+              })
+            : () => undefined;
+        const child = spawn(file, serverPath && isLauncher(serverPath) ? ["serve", ...args] : args, {
+            cwd: path.dirname(file),
+            env: serverPath ? process.env : {...process.env, LLAMA_CACHE: modelsDir(program)},
             windowsHide: true,
             stdio: ["ignore", "pipe", "pipe"]
         });
@@ -354,24 +439,22 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
         server.partialLine = "";
         server.redrawLast = false;
         const started = Date.now();
-        logging.log("info", `Started llama.cpp, process ${child.pid}`);
-        update(program, {runningArgs: args, modelDownloadBytes: undefined, output: [], exitCode: undefined});
-        const downloadTimer = setInterval(() => {
-            const modelDownloadBytes = downloadingBytes(modelsDir(program));
-            if (modelDownloadBytes !== server.state.modelDownloadBytes) {
-                update(program, {modelDownloadBytes}, true);
-            }
-        }, downloadPollIntervalMs);
-
-        child.stdout.setEncoding("utf8").on("data", (text: string) => addOutput(program, text));
-        child.stderr.setEncoding("utf8").on("data", (text: string) => addOutput(program, text));
-        // Only when the program cannot be run at all; exit follows when it ran.
-        child.on("error", error => {
-            logging.log("error", "llama.cpp could not be started:", error.message);
-            addOutput(program, `\n${error.message}\n`);
+        logging.log("info", `Started llama.cpp${serverPath ? " installed by the user" : ""}, process ${child.pid}`);
+        update(program, {
+            running: serverRun,
+            startError: undefined,
+            modelDownloadBytes: undefined,
+            output: [],
+            exitCode: undefined
         });
-        child.on("exit", (code, signal) => {
-            clearInterval(downloadTimer);
+
+        let ended = false;
+        const end = (code: number | null, signal: NodeJS.Signals | null) => {
+            if (ended) {
+                return;
+            }
+            ended = true;
+            stopWatching();
             if (server.child === child) {
                 server.child = undefined;
             }
@@ -381,11 +464,23 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
             const seconds = Math.round((Date.now() - started) / 1000);
             logging.log("info", `llama.cpp exited after ${seconds} s with`, code ?? signal);
             update(program, {
-                runningArgs: undefined,
+                running: undefined,
                 modelDownloadBytes: undefined,
                 exitCode: server.stopping ? undefined : code
             });
+        };
+
+        child.stdout.setEncoding("utf8").on("data", (text: string) => addOutput(program, text));
+        child.stderr.setEncoding("utf8").on("data", (text: string) => addOutput(program, text));
+        child.on("error", error => {
+            logging.log("error", "llama.cpp could not be started:", error.message);
+            addOutput(program, `\n${error.message}\n`);
+            // A program that could not be run at all gets no exit event.
+            if (child.pid === undefined) {
+                end(null, null);
+            }
         });
+        child.on("exit", end);
     };
 
     ipcMain.handle(SERVER_CHANNELS.plan, (_event, program: ServerProgram) => plan(program));
@@ -393,8 +488,10 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
     ipcMain.handle(SERVER_CHANNELS.install, (_event, program: ServerProgram) =>
         serially(program, () => install(program))
     );
-    ipcMain.handle(SERVER_CHANNELS.start, (_event, program: ServerProgram, args: string[]) =>
-        serially(program, () => start(program, args))
+    ipcMain.handle(SERVER_CHANNELS.findExternal, () => external.find());
+    ipcMain.handle(SERVER_CHANNELS.pickExternal, event => external.pick(BrowserWindow.fromWebContents(event.sender)));
+    ipcMain.handle(SERVER_CHANNELS.start, (_event, program: ServerProgram, serverRun: ServerRun) =>
+        serially(program, () => start(program, serverRun))
     );
     ipcMain.handle(SERVER_CHANNELS.stop, (_event, program: ServerProgram) => serially(program, () => stop(program)));
     ipcMain.handle(SERVER_CHANNELS.state, (_event, program: ServerProgram) => servers[program].state);

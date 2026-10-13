@@ -1,7 +1,7 @@
 import {getLogger} from "../app/logging.ts";
 import {errorMessage} from "../data/errors.ts";
 import type {Database} from "../db/Database.ts";
-import type {InstallPlan, ServerApi, ServerState} from "../electron/api.ts";
+import type {ExternalServer, InstallPlan, ServerApi, ServerRun, ServerState} from "../electron/api.ts";
 
 import type {ActiveModelStore} from "./ActiveModelStore.ts";
 import {llamacppServer} from "./llamacpp.ts";
@@ -20,9 +20,9 @@ export type ManagedServer = {
 };
 
 /**
- * Runs the llama.cpp that the app installed while the active text connection is one the app manages, and stops it when
- * another connection becomes active so it does not hold on to the graphics memory. Main does the actual work, see
- * electron/servers/serverHandlers.ts. Components observe it through useManagedServer().
+ * Runs llama.cpp, the app's install or the user's own, while the active text connection is one the app manages, and
+ * stops it when another connection becomes active so it does not hold on to the graphics memory. Main does the actual
+ * work, see electron/servers/serverHandlers.ts. Components observe it through useManagedServer().
  */
 export class ManagedServerStore {
     private readonly activeModel: ActiveModelStore;
@@ -53,9 +53,9 @@ export class ManagedServerStore {
 
     /** Starts the server for the active connection, also after it stopped by itself. */
     start(): void {
-        const args = this.wantedArgs();
-        if (args) {
-            this.startWith(args);
+        const run = this.wantedRun();
+        if (run) {
+            this.startWith(run);
         }
     }
 
@@ -67,21 +67,35 @@ export class ManagedServerStore {
         return this.api.install("llamacpp");
     }
 
-    /** The arguments for the active connection, or undefined when it is not one the app runs. */
-    private wantedArgs(): string[] | undefined {
-        const connection = this.activeModel.connection();
-        if (connection?.managed !== "installed") {
-            return undefined;
-        }
-        const tier = modelTiers.find(candidate => candidate.id === connection.modelTier);
-        return tier && serveArgs(tier);
+    findExternal(): Promise<ExternalServer[]> {
+        return this.api.findExternal("llamacpp");
     }
 
-    private startWith(args: string[]): void {
-        this.startedKey = JSON.stringify(args);
+    pickExternal(): Promise<ExternalServer | undefined> {
+        return this.api.pickExternal("llamacpp");
+    }
+
+    /** What to run for the active connection, or undefined when it is not one the app runs. */
+    private wantedRun(): ServerRun | undefined {
+        const connection = this.activeModel.connection();
+        const tier = modelTiers.find(candidate => candidate.id === connection?.modelTier);
+        if (!tier) {
+            return undefined;
+        }
+        if (connection?.managed === "installed") {
+            return {serverPath: undefined, args: serveArgs(tier)};
+        }
+        if (connection?.managed === "external" && connection.serverPath) {
+            return {serverPath: connection.serverPath, args: serveArgs(tier)};
+        }
+        return undefined;
+    }
+
+    private startWith(run: ServerRun): void {
+        this.startedKey = JSON.stringify(run);
         log.info("Starting llama.cpp");
         this.api
-            .start("llamacpp", args)
+            .start("llamacpp", run)
             .catch((error: unknown) => log.error("Starting llama.cpp failed: {error}", {error: errorMessage(error)}));
     }
 
@@ -90,30 +104,26 @@ export class ManagedServerStore {
         if (!state) {
             return;
         }
-        const args = this.wantedArgs();
-        if (!args) {
+        const run = this.wantedRun();
+        if (!run) {
             this.startedKey = undefined;
-            if (state.runningArgs) {
+            if (state.running) {
                 log.info("Stopping llama.cpp since its connection is no longer active");
                 void this.api.stop("llamacpp");
             }
             return;
         }
-        const key = JSON.stringify(args);
-        if (
-            !state.installed ||
-            state.installing ||
-            JSON.stringify(state.runningArgs) === key ||
-            this.startedKey === key
-        ) {
+        const key = JSON.stringify(run);
+        const waitsForInstall = !run.serverPath && (!state.installed || !!state.installing);
+        if (waitsForInstall || JSON.stringify(state.running) === key || this.startedKey === key) {
             return;
         }
-        this.startWith(args);
+        this.startWith(run);
     }
 
     private receive(state: ServerState): void {
         const wasReady = this.current.ready;
-        this.current = {state, ready: !!state.runningArgs && wasReady};
+        this.current = {state, ready: !!state.running && wasReady};
         this.emit();
         if (wasReady && !this.current.ready) {
             this.activeModel.forget();
@@ -123,7 +133,7 @@ export class ManagedServerStore {
     }
 
     private watchReady(): void {
-        const starting = !!this.current.state?.runningArgs && !this.current.ready;
+        const starting = !!this.current.state?.running && !this.current.ready;
         if (!starting) {
             clearInterval(this.readyTimer);
             this.readyTimer = undefined;
@@ -132,7 +142,7 @@ export class ManagedServerStore {
         this.readyTimer ??= setInterval(() => {
             llamacppServer.probe(managedBaseUrl).then(
                 () => {
-                    if (!this.current.state?.runningArgs || this.current.ready) {
+                    if (!this.current.state?.running || this.current.ready) {
                         return;
                     }
                     log.info("llama.cpp is ready");

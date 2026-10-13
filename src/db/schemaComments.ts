@@ -97,9 +97,11 @@ const comments: Record<string, string> = {
     "connection.vision":
         "Whether the model can see images, for providers that cannot tell us. Images attached to messages are only sent when it can.",
     "connection.managed":
-        "Who runs the server: null when the user starts it themselves, 'installed' when the app starts the llama.cpp it installed in its data folder, which it does while the connection is active.",
+        "Who runs the server: null when the user starts it themselves, 'installed' when the app starts the llama.cpp it installed in its data folder, 'external' when it starts one the user installed at server_path. The app runs it while the connection is active.",
     "connection.modelTier":
         "For a server the app starts, the id of the model tier in llamacppSetup.ts that it serves, which decides the model and its arguments.",
+    "connection.serverPath":
+        "For an 'external' server, the llama-server or llama executable to start. Main only starts one it found on the machine or the user picked in its file dialog.",
     modelProfile:
         "Defaults for a family of models, picked by matching the pattern against the model id when a conversation starts.",
     "modelProfile.pattern":

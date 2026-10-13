@@ -49,12 +49,20 @@ const exposeApis = (dbPath: string) => {
     };
     contextBridge.exposeInMainWorld("secrets", secrets);
 
+    // Main's messages are written for the user, without the channel Electron puts in front of them.
+    const invoke = (channel: string, ...invokeArgs: unknown[]) =>
+        ipcRenderer.invoke(channel, ...invokeArgs).catch((error: unknown) => {
+            const message = error instanceof Error ? error.message : String(error);
+            throw new Error(message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ""));
+        });
     const servers: ServerApi = {
-        plan: program => ipcRenderer.invoke(SERVER_CHANNELS.plan, program),
-        install: program => ipcRenderer.invoke(SERVER_CHANNELS.install, program),
-        start: (program, serverArgs) => ipcRenderer.invoke(SERVER_CHANNELS.start, program, serverArgs),
-        stop: program => ipcRenderer.invoke(SERVER_CHANNELS.stop, program),
-        state: program => ipcRenderer.invoke(SERVER_CHANNELS.state, program),
+        plan: program => invoke(SERVER_CHANNELS.plan, program),
+        install: program => invoke(SERVER_CHANNELS.install, program),
+        findExternal: program => invoke(SERVER_CHANNELS.findExternal, program),
+        pickExternal: program => invoke(SERVER_CHANNELS.pickExternal, program),
+        start: (program, run) => invoke(SERVER_CHANNELS.start, program, run),
+        stop: program => invoke(SERVER_CHANNELS.stop, program),
+        state: program => invoke(SERVER_CHANNELS.state, program),
         subscribe: listener => {
             const handler = (_event: unknown, program: ServerProgram, state: ServerState) => listener(program, state);
             ipcRenderer.on(SERVER_CHANNELS.changed, handler);

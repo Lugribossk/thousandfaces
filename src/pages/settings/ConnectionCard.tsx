@@ -12,6 +12,7 @@ import {modelTiers} from "../../llm/llamacppSetup.ts";
 import type {LocalModel} from "../../llm/localServer.ts";
 import {useActiveTtsStore} from "../../llm/tts/useActiveTts.ts";
 import {useTts} from "../../llm/tts/useTts.ts";
+import {useManagedServerStore} from "../../llm/useManagedServer.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
 import {FieldRow} from "../../ui/form/FieldRow.tsx";
@@ -132,10 +133,53 @@ const SpeechTest: React.FunctionComponent<{connection: Selectable<Connection>}> 
     );
 };
 
+/** The user's own llama.cpp that the app runs, which can only be changed through main's file dialog. */
+const ServerPathField: React.FunctionComponent<{
+    serverPath: string | null;
+    onChange: (serverPath: string) => void;
+}> = ({serverPath, onChange}) => {
+    const store = useManagedServerStore();
+    const [error, setError] = useState<string>();
+    const {t} = useTranslation();
+    const pick = async () => {
+        setError(undefined);
+        try {
+            const server = await store.pickExternal();
+            if (server) {
+                onChange(server.path);
+            }
+        } catch (cause) {
+            setError(errorMessage(cause));
+        }
+    };
+    return (
+        <Stack spacing={1}>
+            <FieldRow>
+                <TextField
+                    label={t("settings.connections.serverPath")}
+                    value={serverPath ?? ""}
+                    onChange={() => undefined}
+                    slotProps={{input: {readOnly: true}}}
+                    fullWidth
+                    testId="server-path"
+                />
+                <Button variant="outlined" onClick={() => void pick()} sx={{flexShrink: 0}} data-testid="pick-server">
+                    {t("settings.connections.changeServer")}
+                </Button>
+            </FieldRow>
+            {error && (
+                <Alert severity="error" onClose={() => setError(undefined)}>
+                    {error}
+                </Alert>
+            )}
+        </Stack>
+    );
+};
+
 /** The provider, and for a local server who starts it, since that decides whether the app has anything to do with it. */
 const runBy = (connection: Selectable<Connection>, t: TFunction): string => {
     const provider = providerName(connection.provider, t);
-    if (connection.managed === "installed") {
+    if (connection.managed) {
         return t("settings.connections.runByApp", {provider});
     }
     if (localServer(connection.provider)) {
@@ -156,7 +200,7 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
     const serverModels = useLocalModels(connection);
     const {t} = useTranslation();
     const speech = connection.type === "tts";
-    const managed = connection.managed === "installed";
+    const managed = !!connection.managed;
 
     const update = (values: Partial<Selectable<Connection>>) =>
         db.run(db.query.updateTable("connection").set(values).where("id", "=", connection.id));
@@ -209,6 +253,12 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
                         onChange={name => update({name})}
                         fullWidth
                     />
+                    {connection.managed === "external" && (
+                        <ServerPathField
+                            serverPath={connection.serverPath}
+                            onChange={serverPath => update({serverPath})}
+                        />
+                    )}
                     {managed && (
                         <>
                             <Select
@@ -223,7 +273,7 @@ export const ConnectionCard: React.FunctionComponent<{connection: Selectable<Con
                                     </MenuItem>
                                 ))}
                             </Select>
-                            <ManagedServerStatus active={active} />
+                            <ManagedServerStatus active={active} serverPath={connection.serverPath ?? undefined} />
                         </>
                     )}
                     {fields.includes("baseUrl") && !managed && (

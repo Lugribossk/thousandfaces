@@ -15,7 +15,7 @@ export const ActiveModelBanner: React.FunctionComponent = () => {
         return null;
     }
     // The server the app runs is not up yet, which is expected for a while rather than a problem.
-    if (active.connection?.managed === "installed" && managedServer.state?.runningArgs && !managedServer.ready) {
+    if (active.connection?.managed && managedServer.state?.running && !managedServer.ready) {
         return (
             <Alert severity="info" square data-testid="active-model-starting">
                 {t("conversation.activeModel.starting")}

@@ -92,14 +92,33 @@ export type InstallPlan = {
     graphicsMemoryMiB: number | undefined;
 };
 
+/** A llama.cpp the user installed, found on the PATH or picked in a dialog. */
+export type ExternalServer = {
+    /** The llama-server or llama executable, with links and Scoop shims followed to the real file. */
+    path: string;
+    /** Like 10970, undefined when its --version does not say. */
+    build: number | undefined;
+    /** Like "CUDA", undefined when it lists no GPU. */
+    backend: string | undefined;
+    /** Of the largest device it lists. */
+    graphicsMemoryMiB: number | undefined;
+    /** Where it downloads models and finds the ones it already has, from the user's environment. */
+    modelCacheDir: string | undefined;
+};
+
+/** What a server runs: `serverPath` is an external server's, undefined for the one the app installed. */
+export type ServerRun = {serverPath: string | undefined; args: string[]};
+
 export type ServerState = {
     /** What is in the data folder, undefined when nothing is. */
     installed: {version: string; backend: string} | undefined;
     /** Undefined while no install is running. */
     installing: {step: "download" | "unpack"; doneBytes: number; totalBytes: number} | undefined;
     installError: string | undefined;
-    /** The arguments the server runs with, undefined while it is not running. */
-    runningArgs: string[] | undefined;
+    /** Undefined while it is not running. */
+    running: ServerRun | undefined;
+    /** Why the last start did not even get to run the server, like a missing executable. */
+    startError: string | undefined;
     /** How much of the model the running server has downloaded so far, undefined while it downloads nothing. */
     modelDownloadBytes: number | undefined;
     /** The last lines the server printed, newest last. Kept after it exits, since they say why. */
@@ -112,8 +131,12 @@ export type ServerApi = {
     plan: (program: ServerProgram) => Promise<InstallPlan>;
     /** Downloads and unpacks the build from the plan, replacing an installed one and stopping it first. */
     install: (program: ServerProgram) => Promise<void>;
-    /** Starts the installed server, restarting it when it already runs with other arguments. */
-    start: (program: ServerProgram, args: string[]) => Promise<void>;
+    /** Looks for installs on the PATH and in the usual places, apart from the app's own. */
+    findExternal: (program: ServerProgram) => Promise<ExternalServer[]>;
+    /** Asks for the executable of an install, undefined when cancelled. Rejects a file that is not one. */
+    pickExternal: (program: ServerProgram) => Promise<ExternalServer | undefined>;
+    /** Starts the server, restarting it when it already runs something else. */
+    start: (program: ServerProgram, run: ServerRun) => Promise<void>;
     stop: (program: ServerProgram) => Promise<void>;
     state: (program: ServerProgram) => Promise<ServerState>;
     /** Calls the listener whenever a server's state changes, until the returned function is called. */
@@ -123,6 +146,8 @@ export type ServerApi = {
 export const SERVER_CHANNELS = {
     plan: "servers:plan",
     install: "servers:install",
+    findExternal: "servers:findExternal",
+    pickExternal: "servers:pickExternal",
     start: "servers:start",
     stop: "servers:stop",
     state: "servers:state",

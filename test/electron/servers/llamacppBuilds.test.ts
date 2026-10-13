@@ -1,8 +1,12 @@
 import {describe, expect, it} from "vitest";
 
 import {
+    deviceBackends,
+    huggingFaceCacheDir,
+    isLauncher,
     largestDeviceMiB,
     type NvidiaGpu,
+    parseBuildNumber,
     parseNvidiaSmi,
     pickLlamacppBuild
 } from "../../../src/electron/servers/llamacppBuilds.ts";
@@ -72,5 +76,64 @@ describe("largestDeviceMiB", () => {
 
     it("is undefined without devices", () => {
         expect(largestDeviceMiB("Available devices:\n")).toBeUndefined();
+    });
+});
+
+describe("deviceBackends", () => {
+    it("names each kind of device once, with Metal spelled out", () => {
+        const output = [
+            "Available devices:",
+            "  CUDA0: NVIDIA GeForce RTX 4090 (24563 MiB, 21844 MiB free)",
+            "  CUDA1: NVIDIA GeForce RTX 3060 (12288 MiB, 12000 MiB free)",
+            "  Vulkan0: Intel(R) Iris(R) Xe Graphics (16188 MiB, 15420 MiB free)"
+        ].join("\n");
+        expect(deviceBackends(output)).toEqual(["CUDA", "Vulkan"]);
+        expect(deviceBackends("  MTL0: Apple M2 Pro (21845 MiB, 21845 MiB free)")).toEqual(["Metal"]);
+    });
+
+    it("is empty for a build that lists no GPU", () => {
+        expect(deviceBackends("Available devices:\n")).toEqual([]);
+    });
+});
+
+describe("parseBuildNumber", () => {
+    it("reads the build from --version", () => {
+        expect(
+            parseBuildNumber(
+                "version: 0.4.1-dev (build 10970, commit bfdc32183)\nbuilt with Clang 20.1.8 for Windows x86_64"
+            )
+        ).toBe(10970);
+    });
+
+    it("is undefined for a program that is not llama.cpp", () => {
+        expect(parseBuildNumber("llama-stack 0.2.1")).toBeUndefined();
+    });
+});
+
+describe("isLauncher", () => {
+    it("tells the llama launcher from llama-server on any platform", () => {
+        expect(isLauncher("C:\\Users\\Someone\\AppData\\Local\\Microsoft\\WindowsApps\\llama.exe")).toBe(true);
+        expect(isLauncher("/home/someone/.local/bin/llama")).toBe(true);
+        expect(isLauncher("C:\\Users\\Someone\\scoop\\apps\\llama.cpp\\current\\llama-server.exe")).toBe(false);
+        expect(isLauncher("/opt/homebrew/bin/llama-server")).toBe(false);
+    });
+});
+
+describe("huggingFaceCacheDir", () => {
+    const join = (...parts: string[]) => parts.join("/");
+
+    it("takes the first variable that is set, in llama.cpp's order", () => {
+        expect(huggingFaceCacheDir({LLAMA_CACHE: "E:/Llm/models", HF_HOME: "/hf"}, "/home/someone", join)).toBe(
+            "E:/Llm/models"
+        );
+        expect(huggingFaceCacheDir({HF_HOME: "/hf", XDG_CACHE_HOME: "/xdg"}, "/home/someone", join)).toBe("/hf/hub");
+        expect(huggingFaceCacheDir({LLAMA_CACHE: "", XDG_CACHE_HOME: "/xdg"}, undefined, join)).toBe(
+            "/xdg/huggingface/hub"
+        );
+    });
+
+    it("falls back to the cache in the home folder", () => {
+        expect(huggingFaceCacheDir({}, "/home/someone", join)).toBe("/home/someone/.cache/huggingface/hub");
+        expect(huggingFaceCacheDir({}, undefined, join)).toBeUndefined();
     });
 });

@@ -39,9 +39,13 @@ const Output: React.FunctionComponent<{lines: string[]}> = ({lines}) => {
 
 /**
  * What the llama.cpp that the app runs is doing: installing, starting, running or stopped, with what it last printed.
- * It only runs for the active connection, so `active` says whether what it does is about this one.
+ * It only runs for the active connection, so `active` says whether what it does is about this one. `serverPath` is the
+ * user's own install to run, which has nothing to install.
  */
-export const ManagedServerStatus: React.FunctionComponent<{active: boolean}> = ({active}) => {
+export const ManagedServerStatus: React.FunctionComponent<{active: boolean; serverPath?: string}> = ({
+    active,
+    serverPath
+}) => {
     const store = useManagedServerStore();
     const {state, ready} = useManagedServer();
     const {t, i18n} = useTranslation();
@@ -49,7 +53,7 @@ export const ManagedServerStatus: React.FunctionComponent<{active: boolean}> = (
         return null;
     }
 
-    if (state.installing) {
+    if (state.installing && !serverPath) {
         const {step, doneBytes, totalBytes} = state.installing;
         return (
             <Stack spacing={1} data-testid="server-status">
@@ -69,7 +73,7 @@ export const ManagedServerStatus: React.FunctionComponent<{active: boolean}> = (
         );
     }
 
-    if (!state.installed) {
+    if (!state.installed && !serverPath) {
         return (
             <Stack spacing={1} data-testid="server-status">
                 {state.installError && <Alert severity="error">{state.installError}</Alert>}
@@ -100,18 +104,27 @@ export const ManagedServerStatus: React.FunctionComponent<{active: boolean}> = (
         );
     }
 
-    if (state.runningArgs && ready) {
+    // The path is shown next to this already.
+    if (state.running && ready && serverPath) {
+        return (
+            <Typography color="text.secondary" data-testid="server-status">
+                {t("settings.connections.managed.runningExternal")}
+            </Typography>
+        );
+    }
+
+    if (state.running && ready && !serverPath) {
         return (
             <Typography color="text.secondary" data-testid="server-status">
                 {t("settings.connections.managed.running", {
-                    version: state.installed.version,
-                    backend: state.installed.backend
+                    version: state.installed?.version,
+                    backend: state.installed?.backend
                 })}
             </Typography>
         );
     }
 
-    if (state.runningArgs) {
+    if (state.running) {
         return (
             <Stack spacing={1} data-testid="server-status">
                 <Typography color="text.secondary">{t("settings.connections.managed.starting")}</Typography>
@@ -125,6 +138,22 @@ export const ManagedServerStatus: React.FunctionComponent<{active: boolean}> = (
                 )}
                 {state.modelDownloadBytes === undefined && <Output lines={state.output.slice(-1)} />}
             </Stack>
+        );
+    }
+
+    if (state.startError) {
+        return (
+            <Alert
+                severity="error"
+                action={
+                    <Button color="inherit" size="small" onClick={() => store.start()}>
+                        {t("settings.connections.managed.start")}
+                    </Button>
+                }
+                data-testid="server-status"
+            >
+                {state.startError}
+            </Alert>
         );
     }
 

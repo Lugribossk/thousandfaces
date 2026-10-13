@@ -17,6 +17,7 @@ const connection = (overrides: Partial<Selectable<Connection>>): Selectable<Conn
     vision: 0,
     managed: null,
     modelTier: null,
+    serverPath: null,
     createdAt: "2026-09-11T00:00:00.000Z",
     ...overrides
 });

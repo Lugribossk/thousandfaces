@@ -112,6 +112,9 @@ export const serveArgs = (tier: ModelTier): string[] =>
         ["-c", String(tier.contextTokens)],
         ["-ctk", "q8_0", "-ctv", "q8_0"],
         ["-fa", "on"],
+        // One user needs one slot. The default of 4 takes 1.3 GB more with the draft model, which pushed the 31B on a
+        // 24 GB card into shared memory and down to 1 token per second.
+        ["--parallel", "1"],
         tier.draft ? ["--spec-type", "draft-mtp", "--spec-draft-n-max", "2"] : [],
         tier.visionOnCpu ? ["--no-mmproj-offload", "--image-max-tokens", "512"] : []
     ].flat();

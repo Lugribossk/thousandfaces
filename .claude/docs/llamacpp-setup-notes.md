@@ -37,6 +37,11 @@ Measured: 31B UD-Q4_K_XL, 32k context, q8_0 KV cache, mmproj on CPU, mtp draft, 
 on an RTX 4090 (`nvidia-smi`). Weights 17.5 + draft 0.5 leave about 5.7 GB for KV cache and compute buffers, so roughly
 3.5 GB of q8 KV at 32k plus 1 to 2 GB of buffers. The 12B has fewer and narrower layers, estimated at under half of that.
 
+Without `--parallel 1` the server picks 4 slots (b11203, `n_slots = 4` in the log). With the same settings otherwise
+the server process then took 22.0 GB dedicated plus 0.56 GB shared memory instead of 21.05 plus 0.19, and ran at
+1.4 tokens per second instead of 59. Windows moves what does not fit into shared system memory without an error, and
+the startup log only warns that it "failed to measure the memory of the extra model, fitting without it".
+
 Unsloth's own table (4-bit, including some context): E2B 4 GB, E4B 5.5 to 6 GB, 12B 7 to 8 GB, 26B-A4B 16 to 18 GB,
 31B 17 to 20 GB. Recommended sampling for all: temperature 1.0, top_p 0.95, top_k 64.
 
