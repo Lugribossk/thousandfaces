@@ -89,7 +89,9 @@ const watchModelDownload = (cacheDir: string, report: (bytes: number | undefined
                 sizes.set(file, size);
             }
         }
-        const folders = new Set([...sizes.keys()].filter(file => file.endsWith(downloadingSuffix)).map(path.dirname));
+        const folders = new Set(
+            [...sizes.keys()].filter(file => file.endsWith(downloadingSuffix)).map(file => path.dirname(file))
+        );
         if (folders.size === 0) {
             clearInterval(timer);
             timer = undefined;
@@ -417,7 +419,9 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
         await stop(program);
 
         const file = serverPath ?? executable(program);
-        const cacheDir = serverPath ? huggingFaceCacheDir(process.env, os.homedir(), path.join) : modelsDir(program);
+        const cacheDir = serverPath
+            ? huggingFaceCacheDir(process.env, os.homedir(), (...parts) => path.join(...parts))
+            : modelsDir(program);
         if (!serverPath) {
             fs.mkdirSync(modelsDir(program), {recursive: true});
         }

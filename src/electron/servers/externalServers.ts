@@ -90,7 +90,7 @@ const describe = async (executable: string): Promise<ExternalServer | undefined>
             build,
             backend: deviceBackends(devices).join(", ") || undefined,
             graphicsMemoryMiB: largestDeviceMiB(devices),
-            modelCacheDir: huggingFaceCacheDir(process.env, os.homedir(), path.join)
+            modelCacheDir: huggingFaceCacheDir(process.env, os.homedir(), (...parts) => path.join(...parts))
         };
     } catch {
         return undefined;

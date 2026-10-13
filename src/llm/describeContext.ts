@@ -28,6 +28,8 @@ export const describeContext = (context: Context, extras: PromptExtras = {}): st
 
 const describeMessage = (message: Message): string => {
     switch (message.role) {
+        case "system":
+            return `--- system\n${typeof message.content === "string" ? message.content : message.content.map(describeBlock).join("\n")}`;
         case "user":
             return `--- user\n${typeof message.content === "string" ? message.content : message.content.map(describeBlock).join("\n")}`;
         case "assistant":

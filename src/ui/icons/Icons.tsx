@@ -197,8 +197,8 @@ export const AlarmSmokeIcon = /*#__PURE__*/ createIcon(
 export const AlbumIcon = /*#__PURE__*/ createIcon(
     "Album",
     <>
-        <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-        <polyline points="11 3 11 11 14 8 17 11 17 3" />
+        <path d="M11 3v7.751a.25.25 0 00.407.195l2.28-1.834a.5.5 0 01.627 0l2.28 1.834a.25.25 0 00.406-.195V3" />
+        <rect x="3" y="3" width="18" height="18" rx="2" />
     </>
 );
 
@@ -669,6 +669,15 @@ export const ArmchairIcon = /*#__PURE__*/ createIcon(
         <path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z" />
         <path d="M5 18v2" />
         <path d="M19 18v2" />
+    </>
+);
+
+export const ArmenianDramIcon = /*#__PURE__*/ createIcon(
+    "ArmenianDram",
+    <>
+        <path d="M11 10h8" />
+        <path d="M11 14h8" />
+        <path d="M17 20V10a6 6 0 0 0-12 0" />
     </>
 );
 
@@ -1663,6 +1672,14 @@ export const BandageIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const BangladeshiTakaIcon = /*#__PURE__*/ createIcon(
+    "BangladeshiTaka",
+    <>
+        <path d="M6 5a2 2 0 0 1 4 0v12a4 4 0 0 0 8 0 2 2 0 0 0-4 0" />
+        <path d="M6 9h12" />
+    </>
+);
+
 export const BanknoteArrowDownIcon = /*#__PURE__*/ createIcon(
     "BanknoteArrowDown",
     <>
@@ -2367,6 +2384,14 @@ export const BookAudioIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const BookBookmarkIcon = /*#__PURE__*/ createIcon(
+    "BookBookmark",
+    <>
+        <path d="M10 2v7.751a.25.25 0 00.407.195l2.28-1.834a.5.5 0 01.627 0l2.28 1.834A.25.25 0 0016 9.751V2" />
+        <path d="M4 19.5v-15A2.5 2.5 0 016.5 2H19a1 1 0 011 1v18a1 1 0 01-1 1H6.5a1 1 0 010-5H20" />
+    </>
+);
+
 export const BookCheckIcon = /*#__PURE__*/ createIcon(
     "BookCheck",
     <>
@@ -2461,8 +2486,8 @@ export const BookLockIcon = /*#__PURE__*/ createIcon(
 export const BookMarkedIcon = /*#__PURE__*/ createIcon(
     "BookMarked",
     <>
-        <path d="M10 2v8l3-3 3 3V2" />
-        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+        <path d="M10 2v7.751a.25.25 0 00.407.195l2.28-1.834a.5.5 0 01.627 0l2.28 1.834A.25.25 0 0016 9.751V2" />
+        <path d="M4 19.5v-15A2.5 2.5 0 016.5 2H19a1 1 0 011 1v18a1 1 0 01-1 1H6.5a1 1 0 010-5H20" />
     </>
 );
 
@@ -2878,6 +2903,18 @@ export const BrickWallIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const BridgeIcon = /*#__PURE__*/ createIcon(
+    "Bridge",
+    <>
+        <path d="M10 9.728V16" />
+        <path d="M14 9.728V16" />
+        <path d="M18 20V4" />
+        <path d="m22 11-4-4A7.5 7.5 0 0 1 6 7l-4 4" />
+        <path d="M22 16H2" />
+        <path d="M6 20V4" />
+    </>
+);
+
 export const BriefcaseBusinessIcon = /*#__PURE__*/ createIcon(
     "BriefcaseBusiness",
     <>
@@ -2913,6 +2950,16 @@ export const BriefcaseMedicalIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const BriefcasePlusIcon = /*#__PURE__*/ createIcon(
+    "BriefcasePlus",
+    <>
+        <path d="M13.354 20H4a2 2 0 01-2-2V8a2 2 0 012-2h16a2 2 0 012 2v3.354" />
+        <path d="M16 11.354V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v16" />
+        <path d="M16 17h6" />
+        <path d="M19 14v6" />
+    </>
+);
+
 export const BriefcaseIcon = /*#__PURE__*/ createIcon(
     "Briefcase",
     <>
@@ -2933,10 +2980,10 @@ export const BringToFrontIcon = /*#__PURE__*/ createIcon(
 export const BroccoliIcon = /*#__PURE__*/ createIcon(
     "Broccoli",
     <>
-        <path d="M10 13a3 3 0 0 1-2.121-5.121" />
-        <path d="M15.606 14.204c-3.5 1.5-5.899 4.503-8.899 7.503A1 1 0 0 1 6 22c-2 0-4-2-4-4a1 1 0 0 1 .293-.707c1.911-1.911 3.823-3.578 5.347-5.441" />
-        <path d="M16.573 14.737A4 4 0 0 1 14 11" />
-        <path d="M7.14 10.907a4 4 0 1 1 2.756-7.43A4 4 0 0 1 16.7 4.48a2 2 0 0 1 2.82 2.82 4 4 0 0 1 1.002 6.805A4 4 0 1 1 13 16" />
+        <path d="M10 13a3 3 0 01-2.121-5.121" />
+        <path d="M15.606 14.204c-3.5 1.5-5.899 4.503-8.899 7.503A1 1 0 016 22c-2 0-4-2-4-4a1 1 0 01.293-.707c1.911-1.911 3.823-3.578 5.347-5.441" />
+        <path d="M16.573 14.737A4 4 0 0114 11" />
+        <path d="M7.14 10.907a4 4 0 112.756-7.43A4 4 0 0116.7 4.48a2 2 0 012.82 2.82 4 4 0 011.002 6.805 4 4 0 11-7.51 1.59" />
     </>
 );
 
@@ -3047,6 +3094,31 @@ export const BugIcon = /*#__PURE__*/ createIcon(
 
 export const Building2Icon = /*#__PURE__*/ createIcon(
     "Building2",
+    <>
+        <path d="M10 12h4" />
+        <path d="M10 8h4" />
+        <path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+        <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />
+        <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
+    </>
+);
+
+export const BuildingComplexPlusIcon = /*#__PURE__*/ createIcon(
+    "BuildingComplexPlus",
+    <>
+        <path d="M10 12h4" />
+        <path d="M10 21v-3a2 2 0 013.05-1.702" />
+        <path d="M10 8h4" />
+        <path d="M16 19h6" />
+        <path d="M18 7h2a2 2 0 012 2v4.355" />
+        <path d="M19 16v6" />
+        <path d="M6 10H4a2 2 0 00-2 2v7a2 2 0 002 2h8.535" />
+        <path d="M6 21V5a2 2 0 012-2h8a2 2 0 012 2v7.126" />
+    </>
+);
+
+export const BuildingComplexIcon = /*#__PURE__*/ createIcon(
+    "BuildingComplex",
     <>
         <path d="M10 12h4" />
         <path d="M10 8h4" />
@@ -3229,6 +3301,18 @@ export const CalendarCheckIcon = /*#__PURE__*/ createIcon(
         <rect x="3" y="3" width="18" height="18" rx="2" />
         <path d="M3 9h18" />
         <path d="m9 15 2 2 4-4" />
+    </>
+);
+
+export const CalendarChevronsRightIcon = /*#__PURE__*/ createIcon(
+    "CalendarChevronsRight",
+    <>
+        <path d="m13 21 3-3-3-3" />
+        <path d="M16 2v3" />
+        <path d="m19 21 3-3-3-3" />
+        <path d="M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h4" />
+        <path d="M3 9h18" />
+        <path d="M8 2v3" />
     </>
 );
 
@@ -3462,6 +3546,28 @@ export const CameraIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const CanSodaIcon = /*#__PURE__*/ createIcon(
+    "CanSoda",
+    <>
+        <path d="m17 22 1.664-2.496a2 2 0 00.336-1.11V5.606a2 2 0 00-.336-1.11L17 2" />
+        <path d="M18 22H6" />
+        <path d="M18 2H6" />
+        <path d="M5 17h14" />
+        <path d="M5 7h14" />
+        <path d="m7 22-1.664-2.496A2 2 0 015 18.394V5.606a2 2 0 01.336-1.11L7 2" />
+    </>
+);
+
+export const CanIcon = /*#__PURE__*/ createIcon(
+    "Can",
+    <>
+        <path d="M21 10.5a9 2.5 0 01-18 0v8a9 2.5 0 0018 0z" />
+        <path d="M21 10.5A9 2.5 25.32 004.59 3.47 9 2.5 25.32 0021 10.5" />
+        <path d="M3 10.5a9 2.5 0 016.527-2.405" />
+        <path d="M9 16.858a31 31 0 006 0" />
+    </>
+);
+
 export const CandlestickChartIcon = /*#__PURE__*/ createIcon(
     "CandlestickChart",
     <>
@@ -3613,7 +3719,7 @@ export const CardSimIcon = /*#__PURE__*/ createIcon(
         <path d="M12 14v4" />
         <path d="M14.172 2a2 2 0 0 1 1.414.586l3.828 3.828A2 2 0 0 1 20 7.828V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" />
         <path d="M8 14h8" />
-        <rect x="8" y="10" width="8" height="8" rx="1" />
+        <rect x="8" y="10" width="8" height="8" rx="2" />
     </>
 );
 
@@ -3623,6 +3729,26 @@ export const CarrotIcon = /*#__PURE__*/ createIcon(
         <path d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3" />
         <path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7" />
         <path d="m8 15-2.58-2.58" />
+    </>
+);
+
+export const CartonOffIcon = /*#__PURE__*/ createIcon(
+    "CartonOff",
+    <>
+        <path d="M10 10H5v10a2 2 0 002 2h10a2 2 0 002-2v-1" />
+        <path d="M13 22v-9" />
+        <path d="M13.902 8.245 16 6h-4.343" />
+        <path d="M19 13.343V10a2 2 0 00-.539-1.367L16 6V3a1 1 0 00-1-1H9a1 1 0 00-.857.486" />
+        <path d="m2 2 20 20" />
+        <path d="M7.034 7.034 5.539 8.633A2 2 0 005 10" />
+    </>
+);
+
+export const CartonIcon = /*#__PURE__*/ createIcon(
+    "Carton",
+    <>
+        <path d="M13 22V10a2 2 0 01.539-1.367L16 6H8L5.539 8.633A2 2 0 005 10v10a2 2 0 002 2h10a2 2 0 002-2V10a2 2 0 00-.539-1.367L16 6V3a1 1 0 00-1-1H9a1 1 0 00-1 1v3" />
+        <path d="M5 10h8" />
     </>
 );
 
@@ -4440,6 +4566,21 @@ export const CircleChevronUpIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const CircleDashedCheckIcon = /*#__PURE__*/ createIcon(
+    "CircleDashedCheck",
+    <>
+        <path d="M10.1 2.182a10 10 0 013.8 0" />
+        <path d="M13.9 21.818a10 10 0 01-3.8 0" />
+        <path d="m16 9-5.5 5.5L8 12" />
+        <path d="M17.609 3.721a10 10 0 012.69 2.7" />
+        <path d="M2.182 13.9a10 10 0 010-3.8" />
+        <path d="M20.279 17.609a10 10 0 01-2.7 2.69" />
+        <path d="M21.818 10.1a10 10 0 010 3.8" />
+        <path d="M3.721 6.391a10 10 0 012.7-2.69" />
+        <path d="M6.391 20.279a10 10 0 01-2.69-2.7" />
+    </>
+);
+
 export const CircleDashedIcon = /*#__PURE__*/ createIcon(
     "CircleDashed",
     <>
@@ -4790,6 +4931,32 @@ export const ClapperboardIcon = /*#__PURE__*/ createIcon(
         <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z" />
         <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
         <path d="m6.18 5.276 3.1 3.899" />
+    </>
+);
+
+export const ClefAltoIcon = /*#__PURE__*/ createIcon(
+    "ClefAlto",
+    <>
+        <path d="M10 4v16" />
+        <path d="M14 4.764a3 3 0 1 1-.152 4.327A4 4 0 0 1 10 12a4 4 0 0 1 3.848 2.909A3 3 0 1 1 14 19.236" />
+        <path d="M6 4v16" />
+    </>
+);
+
+export const ClefBassIcon = /*#__PURE__*/ createIcon(
+    "ClefBass",
+    <>
+        <path d="M19 11h.01" />
+        <path d="M19 6h.01" />
+        <path d="M5 8c0-4 4-4 4-4 6 0 6 6 6 6 0 7-10 11-10 11" />
+        <circle cx="7" cy="8" r="2" />
+    </>
+);
+
+export const ClefTrebleIcon = /*#__PURE__*/ createIcon(
+    "ClefTreble",
+    <>
+        <path d="M10.586 21.414a2 2 0 0 0 3.378-1.791L11.036 4.377a2 2 0 1 1 3.378 1.037C12.414 7.414 7 8 7 13a5 5 0 0 0 5 5 5 4 0 0 0 5-4 3 3 0 0 0-3-3 3 2 0 0 0-3 2" />
     </>
 );
 
@@ -5548,10 +5715,11 @@ export const ComponentIcon = /*#__PURE__*/ createIcon(
 export const ComputerIcon = /*#__PURE__*/ createIcon(
     "Computer",
     <>
-        <rect width="14" height="8" x="5" y="2" rx="2" />
-        <rect width="20" height="8" x="2" y="14" rx="2" />
-        <path d="M6 18h2" />
         <path d="M12 18h6" />
+        <path d="M6 18h.01" />
+        <path d="M8 6h1" />
+        <rect x="2" y="14" width="20" height="8" rx="2" />
+        <rect x="4" y="2" width="16" height="12" rx="2" />
     </>
 );
 
@@ -5642,12 +5810,15 @@ export const ContrastIcon = /*#__PURE__*/ createIcon(
 export const CookieIcon = /*#__PURE__*/ createIcon(
     "Cookie",
     <>
-        <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
-        <path d="M8.5 8.5v.01" />
-        <path d="M16 15.5v.01" />
-        <path d="M12 12v.01" />
-        <path d="M11 17v.01" />
-        <path d="M7 14v.01" />
+        <path d="M11 17h.01" />
+        <path d="M11.496 2c.324-.016.558.292.529.615a4 4 0 004.235 4.368.713.713 0 01.758.757 4 4 0 004.366 4.237c.323-.03.63.204.614.527a10 10 0 01-2.915 6.566A1 1 0 114.93 4.918 10 10 0 0111.496 2" />
+        <path d="M12 12h.01" />
+        <path d="M16 16h.01" />
+        <path d="M16 3h.01" />
+        <path d="M21 4h.01" />
+        <path d="M21 8h.01" />
+        <path d="M7 14h.01" />
+        <path d="M9 8h.01" />
     </>
 );
 
@@ -5829,27 +6000,40 @@ export const CreditCardCheckIcon = /*#__PURE__*/ createIcon(
     "CreditCardCheck",
     <>
         <path d="M12.5 19H4a2 2 0 01-2-2V7a2 2 0 012-2h16a2 2 0 012 2v4" />
-        <path d="m16 17 2 2 4-4" />
         <path d="M2 10h20" />
+        <path d="M6 14h2" />
+        <path d="m16 17 2 2 4-4" />
     </>
 );
 
 export const CreditCardMinusIcon = /*#__PURE__*/ createIcon(
     "CreditCardMinus",
     <>
-        <path d="M16 17h6" />
-        <path d="M22 10H2" />
         <path d="M22 13V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2h8.536" />
+        <path d="M22 10H2" />
+        <path d="M6 14h2" />
+        <path d="M16 17h6" />
     </>
 );
 
 export const CreditCardPlusIcon = /*#__PURE__*/ createIcon(
     "CreditCardPlus",
     <>
+        <path d="M22 11.354V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2h8.536" />
+        <path d="M22 10H2" />
+        <path d="M6 14h2" />
         <path d="M16 17h6" />
         <path d="M19 14v6" />
-        <path d="M22 10H2" />
-        <path d="M22 11.354V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2h8.536" />
+    </>
+);
+
+export const CreditCardReaderIcon = /*#__PURE__*/ createIcon(
+    "CreditCardReader",
+    <>
+        <path d="M15 16v1" />
+        <path d="M16.963 7.734A1 1 0 0015.999 7H8.003a1 1 0 00-.964.734L4.073 18.467A2 2 0 006 21h12a2 2 0 001.927-2.532z" />
+        <path d="M2.678 8.5A2 2 0 012 7V5a2 2 0 012-2h16a2 2 0 012 2v2a2 2 0 01-.676 1.499" />
+        <path d="m9 21 2-14" />
     </>
 );
 
@@ -5857,8 +6041,9 @@ export const CreditCardXIcon = /*#__PURE__*/ createIcon(
     "CreditCardX",
     <>
         <path d="M12.5 19H4a2 2 0 01-2-2V7a2 2 0 012-2h16a2 2 0 012 2v3.5" />
-        <path d="m16.5 14.5 5 5" />
         <path d="M2 10h20" />
+        <path d="M6 14h2" />
+        <path d="m16.5 14.5 5 5" />
         <path d="m21.5 14.5-5 5" />
     </>
 );
@@ -5868,6 +6053,7 @@ export const CreditCardIcon = /*#__PURE__*/ createIcon(
     <>
         <rect width="20" height="14" x="2" y="5" rx="2" />
         <line x1="2" x2="22" y1="10" y2="10" />
+        <path d="M6 14h2" />
     </>
 );
 
@@ -5932,6 +6118,19 @@ export const CupSodaIcon = /*#__PURE__*/ createIcon(
         <path d="M5 8h14" />
         <path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0" />
         <path d="m12 8 1-6h2" />
+    </>
+);
+
+export const CupcakeIcon = /*#__PURE__*/ createIcon(
+    "Cupcake",
+    <>
+        <path d="M12 22v-9" />
+        <path d="M14 4h1a3 3 0 013 3l-.004.125A4 4 0 0121 11v2" />
+        <path d="m15.5 22 1.5-9" />
+        <path d="M21 13a1 1 0 01.919 1.394l-2.74 6.394A2 2 0 0117.34 22H6.659a2 2 0 01-1.838-1.212l-2.74-6.394A1 1 0 013 13z" />
+        <path d="M3 13v-2a4 4 0 013.003-3.875L6 7a3 3 0 013-3h1" />
+        <path d="M8.5 22 7 13" />
+        <circle cx="12" cy="4" r="2" />
     </>
 );
 
@@ -6384,6 +6583,18 @@ export const DollarSignIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const DomeIcon = /*#__PURE__*/ createIcon(
+    "Dome",
+    <>
+        <path d="M10 21v-3a2 2 0 014 0v3" />
+        <path d="M12 2v2" />
+        <path d="M18 12v9" />
+        <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2v-6a1 1 0 011-1h18a1 1 0 011 1z" />
+        <path d="M4 12a8 8 0 0116 0" />
+        <path d="M6 12v9" />
+    </>
+);
+
 export const DonutIcon = /*#__PURE__*/ createIcon(
     "Donut",
     <>
@@ -6392,34 +6603,74 @@ export const DonutIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const DoorClosedCogIcon = /*#__PURE__*/ createIcon(
+    "DoorClosedCog",
+    <>
+        <path d="m14.305 19.53.923-.382" />
+        <path d="m15.229 16.852-.924-.383" />
+        <path d="m16.852 15.228-.383-.923" />
+        <path d="m16.852 20.773-.383.924" />
+        <path d="M19 10.35V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
+        <path d="m19.148 15.228.383-.923" />
+        <path d="m19.53 21.697-.382-.924" />
+        <path d="M2 21h8.58" />
+        <path d="m20.773 16.852.922-.383" />
+        <path d="m20.773 19.148.922.383" />
+        <path d="M9 12h.01" />
+        <circle cx="18" cy="18" r="3" />
+    </>
+);
+
 export const DoorClosedLockedIcon = /*#__PURE__*/ createIcon(
     "DoorClosedLocked",
     <>
-        <path d="M10 12h.01" />
-        <path d="M18 9V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14" />
-        <path d="M2 20h8" />
-        <path d="M20 17v-2a2 2 0 1 0-4 0v2" />
-        <rect x="14" y="17" width="8" height="5" rx="1" />
+        <path d="M19 8V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
+        <path d="M2 21h8" />
+        <path d="M20 16v-2a2 2 0 00-4 0v2" />
+        <path d="M9 12h.01" />
+        <rect x="14" y="16" width="8" height="5" rx="1" />
+    </>
+);
+
+export const DoorClosedPackageIcon = /*#__PURE__*/ createIcon(
+    "DoorClosedPackage",
+    <>
+        <path d="M18 13v3" />
+        <path d="M19 9V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
+        <path d="M2 21h8" />
+        <path d="M9 12h.01" />
+        <rect x="14" y="13" width="8" height="8" rx="1" />
     </>
 );
 
 export const DoorClosedIcon = /*#__PURE__*/ createIcon(
     "DoorClosed",
     <>
-        <path d="M10 12h.01" />
-        <path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14" />
-        <path d="M2 20h20" />
+        <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
+        <path d="M2 21h20" />
+        <path d="M9 12h.01" />
     </>
 );
 
 export const DoorOpenIcon = /*#__PURE__*/ createIcon(
     "DoorOpen",
     <>
-        <path d="M11 20H2" />
-        <path d="M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z" />
-        <path d="M11 4H8a2 2 0 0 0-2 2v14" />
+        <path d="M10 21H2" />
+        <path d="M10 3H7a2 2 0 00-2 2v16" />
         <path d="M14 12h.01" />
-        <path d="M22 20h-3" />
+        <path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" />
+        <path d="M22 21h-3" />
+    </>
+);
+
+export const DoorStairwellIcon = /*#__PURE__*/ createIcon(
+    "DoorStairwell",
+    <>
+        <path d="M12 17v-3a1 1 0 011-1h6" />
+        <path d="M19 17h-9a1 1 0 00-1 1v3" />
+        <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
+        <path d="M19 9h-3a1 1 0 00-1 1v3" />
+        <path d="M22 21H2" />
     </>
 );
 
@@ -6693,6 +6944,26 @@ export const EllipsisIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const EngineIcon = /*#__PURE__*/ createIcon(
+    "Engine",
+    <>
+        <path d="M10 3h6" />
+        <path d="M13 3v4" />
+        <path d="M2 10v6" />
+        <path d="M2 13h4" />
+        <path d="M6 16a2 2 0 002 2h1a2 2 0 011.6.8l.3.4a2 2 0 001.6.8h2.264a2 2 0 001.789-1.106l1.67-3.341a1 1 0 01.895-.553H21a1 1 0 001-1v-4a1 1 0 00-1-1h-3.5a1 1 0 01-.8-.4l-.9-1.2A1 1 0 0015 7h-4a1 1 0 00-.8.4l-.9 1.2a1 1 0 01-.8.4H7a1 1 0 00-1 1z" />
+    </>
+);
+
+export const EqualApproximatelyNotIcon = /*#__PURE__*/ createIcon(
+    "EqualApproximatelyNot",
+    <>
+        <path d="M5 15a6.5 6.5 0 0 1 7 0 6.5 6.5 0 0 0 7 0" />
+        <path d="M5 9a6.5 6.5 0 0 1 7 0 6.5 6.5 0 0 0 7 0" />
+        <line x1="19" x2="5" y1="5" y2="19" />
+    </>
+);
+
 export const EqualApproximatelyIcon = /*#__PURE__*/ createIcon(
     "EqualApproximately",
     <>
@@ -6930,6 +7201,19 @@ export const FastForwardIcon = /*#__PURE__*/ createIcon(
     <>
         <path d="M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z" />
         <path d="M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z" />
+    </>
+);
+
+export const FaucetIcon = /*#__PURE__*/ createIcon(
+    "Faucet",
+    <>
+        <path d="M10.083 5.428 5.57 4.083a2 2 0 10.001 3.834l4.512-1.345" />
+        <path d="M12 8v3" />
+        <path d="m13.917 5.428 4.511-1.345a2 2 0 110 3.834l-4.51-1.345" />
+        <path d="M18 17v-4.006" />
+        <path d="M22 11v8" />
+        <path d="M22 12h-3a1 1 0 00-1 .994h-2.539a4 4 0 00-6.915-.012L7 13a5 5 0 00-5 5v1a1 1 0 001 1h2a1 1 0 001-1v-1a1 1 0 01.995-1l1.552.018a4 4 0 006.907 0L18 17a1 1 0 001 1h3" />
+        <circle cx="12" cy="6" r="2" />
     </>
 );
 
@@ -8031,12 +8315,12 @@ export const FlaskRoundIcon = /*#__PURE__*/ createIcon(
 export const FlipHorizontal2Icon = /*#__PURE__*/ createIcon(
     "FlipHorizontal2",
     <>
-        <path d="m3 7 5 5-5 5V7" />
-        <path d="m21 7-5 5 5 5V7" />
-        <path d="M12 20v2" />
-        <path d="M12 14v2" />
-        <path d="M12 8v2" />
-        <path d="M12 2v2" />
+        <path d="M10 12H8" />
+        <path d="M16 12h-2" />
+        <path d="M22 12h-2" />
+        <path d="M4 12H2" />
+        <path d="M7.298 20.288A1 1 0 008 22h8a1 1 0 00.703-1.712l-3.991-3.99a1 1 0 00-1.424-.001z" />
+        <path d="M7.298 3.712A1 1 0 018 2h8a1 1 0 01.703 1.712l-3.991 3.99a1 1 0 01-1.424.001z" />
     </>
 );
 
@@ -8055,12 +8339,12 @@ export const FlipHorizontalIcon = /*#__PURE__*/ createIcon(
 export const FlipVertical2Icon = /*#__PURE__*/ createIcon(
     "FlipVertical2",
     <>
-        <path d="m17 3-5 5-5-5h10" />
-        <path d="m17 21-5-5-5 5h10" />
-        <path d="M4 12H2" />
-        <path d="M10 12H8" />
-        <path d="M16 12h-2" />
-        <path d="M22 12h-2" />
+        <path d="M12 14v2" />
+        <path d="M12 20v2" />
+        <path d="M12 2v2" />
+        <path d="M12 8v2" />
+        <path d="M20.288 16.703A1 1 0 0022 16V8a1 1 0 00-1.712-.703l-3.99 3.991a1 1 0 00-.001 1.424z" />
+        <path d="M3.712 16.703A1 1 0 012 16V8a1 1 0 011.712-.703l3.99 3.991a1 1 0 01.001 1.424z" />
     </>
 );
 
@@ -8155,8 +8439,8 @@ export const FolderArchiveIcon = /*#__PURE__*/ createIcon(
 export const FolderBookmarkIcon = /*#__PURE__*/ createIcon(
     "FolderBookmark",
     <>
-        <path d="M12 6v8l3-3 3 3V6" />
-        <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z" />
+        <path d="M12 6v7.751a.25.25 0 00.407.195l2.28-1.834a.5.5 0 01.627 0l2.28 1.834a.25.25 0 00.406-.195V6" />
+        <path d="M20 20a2 2 0 002-2V8a2 2 0 00-2-2h-7.9a2 2 0 01-1.69-.9L9.6 3.9A2 2 0 007.93 3H4a2 2 0 00-2 2v13a2 2 0 002 2z" />
     </>
 );
 
@@ -8709,6 +8993,30 @@ export const GanttChartIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const GapHorizontalIcon = /*#__PURE__*/ createIcon(
+    "GapHorizontal",
+    <>
+        <path d="M12 2v2" />
+        <path d="M12 8v2" />
+        <path d="M12 14v2" />
+        <path d="M12 20v2" />
+        <path d="M21 3h-3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3" />
+        <path d="M3 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H3" />
+    </>
+);
+
+export const GapVerticalIcon = /*#__PURE__*/ createIcon(
+    "GapVertical",
+    <>
+        <path d="M2 12h2" />
+        <path d="M8 12h2" />
+        <path d="M14 12h2" />
+        <path d="M20 12h2" />
+        <path d="M3 21v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3" />
+        <path d="M3 3v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V3" />
+    </>
+);
+
 export const GaugeCircleIcon = /*#__PURE__*/ createIcon(
     "GaugeCircle",
     <>
@@ -8753,6 +9061,43 @@ export const GeorgianLariIcon = /*#__PURE__*/ createIcon(
         <path d="M13 12V3" />
         <path d="M4 21h16" />
         <path d="M9 12V3" />
+    </>
+);
+
+export const GermOffIcon = /*#__PURE__*/ createIcon(
+    "GermOff",
+    <>
+        <path d="m11 2 .925 1.848" />
+        <path d="M13 15h.01" />
+        <path d="M13.424 7.768a2 2 0 112.808 2.808" />
+        <path d="m16 21-1-2.472" />
+        <path d="M16.988 16.988A12 12 0 019 20a5 5 0 01-2.759-9.171 8.8 8.8 0 002.307-2.28" />
+        <path d="m19 2-1 1.804" />
+        <path d="m2 19 2.746-1.373" />
+        <path d="m2 2 20 20" />
+        <path d="m22 16-2.474-2.13a12 12 0 001.376-3.786 6 6 0 00-10.313-5.151" />
+        <path d="m22 5-1.804 1" />
+        <path d="m3 10 2 2" />
+        <path d="M9 16h.01" />
+        <path d="M9 20v2" />
+    </>
+);
+
+export const GermIcon = /*#__PURE__*/ createIcon(
+    "Germ",
+    <>
+        <path d="m11 2 .925 1.848" />
+        <path d="M13 15h.01" />
+        <path d="m16 21-1-2.472" />
+        <path d="m19 2-1 1.804" />
+        <path d="m2 19 2.746-1.373" />
+        <path d="m22 16-2.474-2.13" />
+        <path d="m22 5-1.804 1" />
+        <path d="m3 10 2 2" />
+        <path d="M9 16h.01" />
+        <path d="M9 20v2" />
+        <path d="M9.33 7.035c-.51 1.478-1.786 2.93-3.09 3.794A5 5 0 009 20a12.1 12.1 0 0011.902-9.916A6 6 0 009.33 7.035" />
+        <circle cx="15" cy="9" r="2" />
     </>
 );
 
@@ -8999,6 +9344,16 @@ export const GlobeCheckIcon = /*#__PURE__*/ createIcon(
     <>
         <path d="m15 6 2 2 4-4" />
         <path d="M2 12h20A10 10 0 1 1 12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 4-10" />
+    </>
+);
+
+export const GlobeCodeIcon = /*#__PURE__*/ createIcon(
+    "GlobeCode",
+    <>
+        <path d="M15.5 10 13 7.5 15.5 5" />
+        <path d="M15.861 14A14.5 14.5 0 0112 22a14.48 14.48 0 010-20 10 10 0 109.888 11.5" />
+        <path d="M19.5 5 22 7.5 19.5 10" />
+        <path d="M2 12h8.5" />
     </>
 );
 
@@ -9250,6 +9605,16 @@ export const GripIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const GroceriesIcon = /*#__PURE__*/ createIcon(
+    "Groceries",
+    <>
+        <path d="M10 15h4" />
+        <path d="M19.424 11.095a2.5 2.5 0 00.471-2.309 2 2 0 00.424-3.286 2 2 0 00-2.143-3.322 2 2 0 00-.676.502 2 2 0 00-3.287.424 2.5 2.5 0 00-3.189 2.06A3 3 0 0012 11l4-4" />
+        <path d="M4 12.006A1 1 0 014.994 11H19a1 1 0 011 1v7a2 2 0 01-2 2H6a2 2 0 01-2-2z" />
+        <path d="M7 11a4 4 0 01-4-4V5a1 1 0 011-1h2a4 4 0 013.584 2.222" />
+    </>
+);
+
 export const GroupIcon = /*#__PURE__*/ createIcon(
     "Group",
     <>
@@ -9389,6 +9754,14 @@ export const HandbagIcon = /*#__PURE__*/ createIcon(
     <>
         <path d="M2.048 18.566A2 2 0 0 0 4 21h16a2 2 0 0 0 1.952-2.434l-2-9A2 2 0 0 0 18 8H6a2 2 0 0 0-1.952 1.566z" />
         <path d="M8 11V6a4 4 0 0 1 8 0v5" />
+    </>
+);
+
+export const HandleBottomRightIcon = /*#__PURE__*/ createIcon(
+    "HandleBottomRight",
+    <>
+        <path d="M21 8 8 21" />
+        <path d="m21 15-6 6" />
     </>
 );
 
@@ -9726,6 +10099,15 @@ export const HighlighterIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const HikingStickIcon = /*#__PURE__*/ createIcon(
+    "HikingStick",
+    <>
+        <path d="M13.5 10.5 2 22" />
+        <path d="M16.352 11.648a1.205 1.205 0 01-1.704 0l-2.296-2.296a1.205 1.205 0 010-1.704l.72-.72a2 2 0 011.022-.546l.599-.12a2 2 0 001.569-1.57l.12-.598a2 2 0 01.546-1.022l.72-.72a1.205 1.205 0 011.704 0l2.296 2.296a1.205 1.205 0 010 1.704l-6.02 6.02a1 1 0 103 3l.201-.201A7.4 7.4 0 0021 9.93V7" />
+        <path d="m6 21-3-3" />
+    </>
+);
+
 export const HistoryIcon = /*#__PURE__*/ createIcon(
     "History",
     <>
@@ -9799,6 +10181,25 @@ export const HotelIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const HourglassCogIcon = /*#__PURE__*/ createIcon(
+    "HourglassCog",
+    <>
+        <path d="m14.305 19.53.923-.382" />
+        <path d="m15.228 16.852-.923-.383" />
+        <path d="m16.852 15.228-.383-.923" />
+        <path d="m16.852 20.772-.383.924" />
+        <path d="M17 2v4.172a2 2 0 0 1-.586 1.414l-8.828 8.828A2 2 0 0 0 7 17.828V22" />
+        <path d="m19.148 15.228.383-.923" />
+        <path d="m19.53 21.696-.382-.924" />
+        <path d="m20.772 16.852.924-.383" />
+        <path d="m20.772 19.148.924.383" />
+        <path d="M5 22h6.159" />
+        <path d="M5 2h14" />
+        <path d="M7 2v4.172a2 2 0 0 0 .586 1.414l5.188 5.188" />
+        <circle cx="18" cy="18" r="3" />
+    </>
+);
+
 export const HourglassIcon = /*#__PURE__*/ createIcon(
     "Hourglass",
     <>
@@ -9806,6 +10207,23 @@ export const HourglassIcon = /*#__PURE__*/ createIcon(
         <path d="M5 2h14" />
         <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
         <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+    </>
+);
+
+export const HouseCogIcon = /*#__PURE__*/ createIcon(
+    "HouseCog",
+    <>
+        <path d="M10.584 21H5a2 2 0 01-2-2v-9a2 2 0 01.709-1.527l7-6a2 2 0 012.582 0l7 6A2 2 0 0121 10.001v.583" />
+        <path d="M14 12H10a1 1 0 00-1 1v8" />
+        <path d="m14.305 19.53.923-.382" />
+        <path d="m15.229 16.852-.924-.383" />
+        <path d="m16.852 15.228-.383-.923" />
+        <path d="m16.852 20.773-.383.924" />
+        <path d="m19.148 15.228.383-.923" />
+        <path d="m19.53 21.697-.382-.924" />
+        <path d="m20.773 16.852.922-.383" />
+        <path d="m20.773 19.148.922.383" />
+        <circle cx="18" cy="18" r="3" />
     </>
 );
 
@@ -9855,6 +10273,15 @@ export const HouseIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const HousesIcon = /*#__PURE__*/ createIcon(
+    "Houses",
+    <>
+        <path d="m12.681 4.24.834-.715a1.45 1.45 0 011.88 0l5.09 4.364A1.45 1.45 0 0121 9v6.546a1.45 1.45 0 01-1 1.381" />
+        <path d="M15.485 11.889A1.45 1.45 0 0116 13v6.546A1.454 1.454 0 0114.546 21H4.364a1.454 1.454 0 01-1.454-1.454V13a1.45 1.45 0 01.515-1.111l5.09-4.364a1.45 1.45 0 011.88 0z" />
+        <path d="M7.41 20.546v-4a1 1 0 011-1h2a1 1 0 011 1v4" />
+    </>
+);
+
 export const IceCream2Icon = /*#__PURE__*/ createIcon(
     "IceCream2",
     <>
@@ -9895,8 +10322,8 @@ export const IdCardLanyardIcon = /*#__PURE__*/ createIcon(
     "IdCardLanyard",
     <>
         <path d="M13.5 8h-3" />
-        <path d="m15 2-1 2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3" />
-        <path d="M16.899 22A5 5 0 0 0 7.1 22" />
+        <path d="m15 2-1 2h3a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2h3" />
+        <path d="M16 22a4 4 0 00-8 0" />
         <path d="m9 2 3 6" />
         <circle cx="12" cy="15" r="3" />
     </>
@@ -9905,10 +10332,10 @@ export const IdCardLanyardIcon = /*#__PURE__*/ createIcon(
 export const IdCardIcon = /*#__PURE__*/ createIcon(
     "IdCard",
     <>
+        <path d="M13 19a4 4 0 00-8 0" />
         <path d="M16 10h2" />
         <path d="M16 14h2" />
-        <path d="M6.17 15a3 3 0 0 1 5.66 0" />
-        <circle cx="9" cy="11" r="2" />
+        <circle cx="9" cy="12" r="3" />
         <rect x="2" y="5" width="20" height="14" rx="2" />
     </>
 );
@@ -10127,6 +10554,15 @@ export const IterationCwIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const IvBagIcon = /*#__PURE__*/ createIcon(
+    "IvBag",
+    <>
+        <path d="M12 18v2a2 2 0 002 2h6" />
+        <path d="M6 11c.72.5 1.44 1 3 1 3 0 3-2 6-2 1.56 0 2.28.5 3 1" />
+        <path d="M9.293 3c.453 0 .887-.18 1.207-.5s.754-.5 1.207-.5h.586c.453 0 .887.18 1.207.5s.754.5 1.207.5H16a2 2 0 012 2v11a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2z" />
+    </>
+);
+
 export const JapaneseYenIcon = /*#__PURE__*/ createIcon(
     "JapaneseYen",
     <>
@@ -10193,6 +10629,15 @@ export const KayakIcon = /*#__PURE__*/ createIcon(
         <path d="M20.97 3.61a.45.45 0 0 0-.58-.58C10.2 6.6 6.6 10.2 3.03 20.39a.45.45 0 0 0 .58.58C13.8 17.4 17.4 13.8 20.97 3.61" />
         <path d="m6.707 6.707 10.586 10.586" />
         <path d="M7 5a2 2 0 1 0-2 2h1a1 1 0 0 0 1-1z" />
+    </>
+);
+
+export const KazakhTengeIcon = /*#__PURE__*/ createIcon(
+    "KazakhTenge",
+    <>
+        <path d="M12 8v12" />
+        <path d="M6 4h12" />
+        <path d="M6 8h12" />
     </>
 );
 
@@ -10265,6 +10710,14 @@ export const KeyboardIcon = /*#__PURE__*/ createIcon(
         <path d="M7 16h10" />
         <path d="M8 12h.01" />
         <rect width="20" height="16" x="2" y="4" rx="2" />
+    </>
+);
+
+export const LambdaIcon = /*#__PURE__*/ createIcon(
+    "Lambda",
+    <>
+        <path d="M11.38 10 5 20" />
+        <path d="M19 18a2 2 0 01-2 2c-4.87-.003-5.052-16-10-16a2 2 0 00-2 2" />
     </>
 );
 
@@ -10508,6 +10961,26 @@ export const LayersIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const LayoutArrowDownIcon = /*#__PURE__*/ createIcon(
+    "LayoutArrowDown",
+    <>
+        <rect width="7" height="7" x="3" y="3" rx="1" />
+        <rect width="7" height="7" x="3" y="14" rx="1" />
+        <path d="M18 3v18" />
+        <path d="m21 18-3 3-3-3" />
+    </>
+);
+
+export const LayoutArrowRightIcon = /*#__PURE__*/ createIcon(
+    "LayoutArrowRight",
+    <>
+        <rect width="7" height="7" x="3" y="3" rx="1" />
+        <rect width="7" height="7" x="14" y="3" rx="1" />
+        <path d="M3 18h18" />
+        <path d="m18 21 3-3-3-3" />
+    </>
+);
+
 export const LayoutDashboardIcon = /*#__PURE__*/ createIcon(
     "LayoutDashboard",
     <>
@@ -10524,6 +10997,16 @@ export const LayoutFreeformIcon = /*#__PURE__*/ createIcon(
         <rect width="7" height="7" x="3" y="3" rx="1" />
         <rect width="7" height="7" x="14" y="4" rx="1" />
         <rect width="7" height="7" x="4" y="14" rx="1" />
+    </>
+);
+
+export const LayoutGridCirclesIcon = /*#__PURE__*/ createIcon(
+    "LayoutGridCircles",
+    <>
+        <circle cx="17.5" cy="17.5" r="3.5" />
+        <circle cx="17.5" cy="6.5" r="3.5" />
+        <circle cx="6.5" cy="17.5" r="3.5" />
+        <circle cx="6.5" cy="6.5" r="3.5" />
     </>
 );
 
@@ -10588,8 +11071,8 @@ export const LayoutIcon = /*#__PURE__*/ createIcon(
 export const LeafIcon = /*#__PURE__*/ createIcon(
     "Leaf",
     <>
-        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        <path d="M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20" />
+        <path d="M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13" />
     </>
 );
 
@@ -10604,9 +11087,10 @@ export const LeafyGreenIcon = /*#__PURE__*/ createIcon(
 export const LecternIcon = /*#__PURE__*/ createIcon(
     "Lectern",
     <>
-        <path d="M16 12h3a2 2 0 0 0 1.902-1.38l1.056-3.333A1 1 0 0 0 21 6H3a1 1 0 0 0-.958 1.287l1.056 3.334A2 2 0 0 0 5 12h3" />
-        <path d="M18 6V3a1 1 0 0 0-1-1h-3" />
-        <rect width="8" height="12" x="8" y="10" rx="1" />
+        <path d="M15 13h4a2 2 0 001.901-1.38l1.057-4.333A1 1 0 0021 6H3a1 1 0 00-.958 1.287L3.1 11.621A2 2 0 005.001 13h4" />
+        <path d="M15 22V11a1 1 0 00-1-1h-4a1 1 0 00-1 1v11" />
+        <path d="M18 22H6" />
+        <path d="M18 6V3a1 1 0 00-1-1h-3" />
     </>
 );
 
@@ -10624,6 +11108,15 @@ export const LensConvexIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const LensIcon = /*#__PURE__*/ createIcon(
+    "Lens",
+    <>
+        <path d="M15.725 7.296h.01" />
+        <path d="M6 12a6 6 0 016-6" />
+        <circle cx="12" cy="12" r="10" />
+    </>
+);
+
 export const LetterTextIcon = /*#__PURE__*/ createIcon(
     "LetterText",
     <>
@@ -10632,6 +11125,16 @@ export const LetterTextIcon = /*#__PURE__*/ createIcon(
         <path d="M3 19h18" />
         <path d="m3 12 3.553-7.724a.5.5 0 0 1 .894 0L11 12" />
         <path d="M3.92 10h6.16" />
+    </>
+);
+
+export const LettersIcon = /*#__PURE__*/ createIcon(
+    "Letters",
+    <>
+        <path d="M15 8H9" />
+        <path d="M21 15.354a4 4 0 100 5.292" />
+        <path d="M3 18h4a2 2 0 010 4H3.5a.5.5 0 01-.5-.5v-7a.5.5 0 01.5-.5H6a2 2 0 010 4" />
+        <path d="m8 10 3.453-7.648a.6.6 0 011.094 0L16 10" />
     </>
 );
 
@@ -10707,6 +11210,24 @@ export const LightbulbIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const LighthouseIcon = /*#__PURE__*/ createIcon(
+    "Lighthouse",
+    <>
+        <path d="M12 3V2" />
+        <path d="M16.066 16.865 7 22l2-11V6a3 3 0 016 0v5l2 11" />
+        <path d="m19.792 4.5.866-.5" />
+        <path d="m19.797 13.5.866.5" />
+        <path d="M21 9h1" />
+        <path d="M3 9H2" />
+        <path d="m4.203 13.5-.866.5" />
+        <path d="M4.208 4.5 3.342 4" />
+        <path d="M5.5 22h13" />
+        <path d="m7.932 16.875 7.377-4.178" />
+        <path d="M8 11h8" />
+        <path d="M8 7h8" />
+    </>
+);
+
 export const LineChartIcon = /*#__PURE__*/ createIcon(
     "LineChart",
     <>
@@ -10715,11 +11236,35 @@ export const LineChartIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const LineDotBottomVerticalIcon = /*#__PURE__*/ createIcon(
+    "LineDotBottomVertical",
+    <>
+        <path d="M12 3v12" />
+        <circle cx="12" cy="18" r="3" />
+    </>
+);
+
+export const LineDotLeftHorizontalIcon = /*#__PURE__*/ createIcon(
+    "LineDotLeftHorizontal",
+    <>
+        <path d="M9 12h12" />
+        <circle cx="6" cy="12" r="3" />
+    </>
+);
+
 export const LineDotRightHorizontalIcon = /*#__PURE__*/ createIcon(
     "LineDotRightHorizontal",
     <>
         <path d="M 3 12 L 15 12" />
         <circle cx="18" cy="12" r="3" />
+    </>
+);
+
+export const LineDotTopVerticalIcon = /*#__PURE__*/ createIcon(
+    "LineDotTopVertical",
+    <>
+        <path d="M12 9v12" />
+        <circle cx="12" cy="6" r="3" />
     </>
 );
 
@@ -11241,6 +11786,15 @@ export const MailClockIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const MailDotIcon = /*#__PURE__*/ createIcon(
+    "MailDot",
+    <>
+        <path d="M12.674 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4.675" />
+        <path d="m2 7 9 5.701a2 2 0 0 0 2 0l1.084-.686" />
+        <circle cx="19" cy="7" r="3" />
+    </>
+);
+
 export const MailMinusIcon = /*#__PURE__*/ createIcon(
     "MailMinus",
     <>
@@ -11255,6 +11809,15 @@ export const MailOpenIcon = /*#__PURE__*/ createIcon(
     <>
         <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z" />
         <path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10" />
+    </>
+);
+
+export const MailPenIcon = /*#__PURE__*/ createIcon(
+    "MailPen",
+    <>
+        <path d="M15.363 17.634a2 2 0 00-.506.854l-.837 2.87a.5.5 0 00.62.62l2.87-.837a2 2 0 00.854-.506l3.013-3.009a1 1 0 10-3.004-3.004z" />
+        <path d="M22 10.38V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h6.25" />
+        <path d="m22 7-8.991 5.727a2 2 0 01-2.009 0L2 7" />
     </>
 );
 
@@ -11479,9 +12042,9 @@ export const MapPinIcon = /*#__PURE__*/ createIcon(
 export const MapPinnedIcon = /*#__PURE__*/ createIcon(
     "MapPinned",
     <>
-        <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0" />
+        <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 01-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0112 0" />
+        <path d="M4.474 15h-.197a1 1 0 00-.969.753l-1.097 4.35a1.5 1.5 0 001.444 1.898L20.344 22a1.5 1.5 0 001.446-1.897l-1.098-4.35a1 1 0 00-.969-.753h-.197" />
         <circle cx="12" cy="8" r="2" />
-        <path d="M8.714 14h-3.71a1 1 0 0 0-.948.683l-2.004 6A1 1 0 0 0 3 22h18a1 1 0 0 0 .948-1.316l-2-6a1 1 0 0 0-.949-.684h-3.712" />
     </>
 );
 
@@ -11932,6 +12495,14 @@ export const MessageSquareIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const MessagesCircleIcon = /*#__PURE__*/ createIcon(
+    "MessagesCircle",
+    <>
+        <path d="M19.95 10.05a7 7 0 011.412 7.872 1 1 0 00-.058.787l.675 2.089a1 1 0 01-1.236 1.168l-2.155-.631a1 1 0 00-.745.06 7 7 0 01-7.793-1.445" />
+        <path d="M2.696 12.708a1 1 0 00-.058-.785 7 7 0 113.518 3.473 1 1 0 00-.744-.061l-2.155.63a1 1 0 01-1.236-1.167z" />
+    </>
+);
+
 export const MessagesSquareIcon = /*#__PURE__*/ createIcon(
     "MessagesSquare",
     <>
@@ -12241,6 +12812,19 @@ export const MonitorPauseIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const MonitorPcIcon = /*#__PURE__*/ createIcon(
+    "MonitorPc",
+    <>
+        <path d="M10 15H4a2 2 0 01-2-2V7a2 2 0 012-2h6" />
+        <path d="M10 19H5" />
+        <path d="M14 11h8" />
+        <path d="M14 7h8" />
+        <path d="M18 17h.01" />
+        <path d="M9 19v-4" />
+        <rect x="14" y="3" width="8" height="18" rx="1" />
+    </>
+);
+
 export const MonitorPlayIcon = /*#__PURE__*/ createIcon(
     "MonitorPlay",
     <>
@@ -12506,6 +13090,25 @@ export const MouseIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const MouthOffIcon = /*#__PURE__*/ createIcon(
+    "MouthOff",
+    <>
+        <path d="M13.074 7.417a2.6 2.6 0 012.989.099c1.829 1.36 3.053 2.076 5.479 3.644a1 1 0 01.308 1.368 11.6 11.6 0 01-1.617 2.05" />
+        <path d="M2 12a50.5 50.5 0 0010.99.99" />
+        <path d="m2 2 20 20" />
+        <path d="M21 11a1 1 0 011 1 51 51 0 01-3.734.61" />
+        <path d="M7.695 7.695c-1.7 1.247-2.92 1.967-5.238 3.464a1 1 0 00-.307 1.369 11.6 11.6 0 0014.766 4.388" />
+    </>
+);
+
+export const MouthIcon = /*#__PURE__*/ createIcon(
+    "Mouth",
+    <>
+        <path d="M2 12a50.5 50.5 0 0020 0 1 1 0 00-1-1" />
+        <path d="M2.457 11.159a1 1 0 00-.307 1.369 11.59 11.59 0 0019.7 0 1 1 0 00-.308-1.368c-2.426-1.568-3.65-2.284-5.479-3.644a2.6 2.6 0 00-3.373.208 1 1 0 01-1.38 0 2.62 2.62 0 00-3.373-.208c-1.83 1.36-3.053 2.076-5.48 3.643" />
+    </>
+);
+
 export const Move3DIcon = /*#__PURE__*/ createIcon(
     "Move3D",
     <>
@@ -12705,6 +13308,17 @@ export const NavigationIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const NepaliRupeeIcon = /*#__PURE__*/ createIcon(
+    "NepaliRupee",
+    <>
+        <path d="M18 16.173 A4.74 4.74 0 0 0 13.496 8.005" />
+        <path d="M4 3 L20 3" />
+        <path d="M5 13 L13.5 21" />
+        <path d="M5 13 L9 13" />
+        <path d="M8 13 C15.5 13 14.667 3 8 3" />
+    </>
+);
+
 export const NetworkIcon = /*#__PURE__*/ createIcon(
     "Network",
     <>
@@ -12743,6 +13357,19 @@ export const NonBinaryIcon = /*#__PURE__*/ createIcon(
         <path d="m8.5 4 7 4" />
         <path d="m8.5 8 7-4" />
         <circle cx="12" cy="17" r="5" />
+    </>
+);
+
+export const NotebookDotIcon = /*#__PURE__*/ createIcon(
+    "NotebookDot",
+    <>
+        <path d="M16 11.75V22" />
+        <path d="M2 10h4" />
+        <path d="M2 14h4" />
+        <path d="M2 18h4" />
+        <path d="M2 6h4" />
+        <path d="M20 11.75V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h5.65" />
+        <circle cx="18" cy="5" r="3" />
     </>
 );
 
@@ -12834,20 +13461,20 @@ export const NotepadTextIcon = /*#__PURE__*/ createIcon(
 export const NutOffIcon = /*#__PURE__*/ createIcon(
     "NutOff",
     <>
-        <path d="M12 4V2" />
-        <path d="M5 10v4a7.004 7.004 0 0 0 5.277 6.787c.412.104.802.292 1.102.592L12 22l.621-.621c.3-.3.69-.488 1.102-.592a7.01 7.01 0 0 0 4.125-2.939" />
-        <path d="M19 10v3.343" />
-        <path d="M12 12c-1.349-.573-1.905-1.005-2.5-2-.546.902-1.048 1.353-2.5 2-1.018-.644-1.46-1.08-2-2-1.028.71-1.69.918-3 1 1.081-1.048 1.757-2.03 2-3 .194-.776.84-1.551 1.79-2.21m11.654 5.997c.887-.457 1.28-.891 1.556-1.787 1.032.916 1.683 1.157 3 1-1.297-1.036-1.758-2.03-2-3-.5-2-4-4-8-4-.74 0-1.461.068-2.15.192" />
-        <line x1="2" x2="22" y1="2" y2="22" />
+        <path d="M11.868 11.868a.88.88 0 01-.488.252c-1.78.28-3.54-.17-4.88-.62 0 1.272-.229 3.578-.653 5.347a10 10 0 01-.417 1.363c-.21.52-.82.55-1.17.12a10 10 0 01.677-13.393" />
+        <path d="M12.14 6.485a27.4 27.4 0 004.707-.638L20 9a7.23 7.23 0 011.706 7.05" />
+        <path d="m2 2 20 20" />
+        <path d="M20.707 20.707A1 1 0 0120 21h-1c-1.069 0-1.648.242-2.485.552A7.2 7.2 0 019.002 20l-3.155-3.153" />
+        <path d="M8.356 2.7a10 10 0 019.974 1.56c.43.35.4.97-.12 1.17a10 10 0 01-1.363.417" />
     </>
 );
 
 export const NutIcon = /*#__PURE__*/ createIcon(
     "Nut",
     <>
-        <path d="M12 4V2" />
-        <path d="M5 10v4a7.004 7.004 0 0 0 5.277 6.787c.412.104.802.292 1.102.592L12 22l.621-.621c.3-.3.69-.488 1.102-.592A7.003 7.003 0 0 0 19 14v-4" />
-        <path d="M12 4C8 4 4.5 6 4 8c-.243.97-.919 1.952-2 3 1.31-.082 1.972-.29 3-1 .54.92.982 1.356 2 2 1.452-.647 1.954-1.098 2.5-2 .595.995 1.151 1.427 2.5 2 1.31-.621 1.862-1.058 2.5-2 .629.977 1.162 1.423 2.5 2 1.209-.548 1.68-.967 2-2 1.032.916 1.683 1.157 3 1-1.297-1.036-1.758-2.03-2-3-.5-2-4-4-8-4Z" />
+        <path d="M16.847 5.847 20 9a7.23 7.23 0 011.551 7.516C21.241 17.352 21 17.932 21 19v1a1 1 0 01-1 1h-1c-1.069 0-1.648.242-2.485.552A7.2 7.2 0 019.002 20l-3.155-3.153" />
+        <path d="M18.21 5.43c-1.71.69-5.07 1.07-6.71 1.07.46 1.38.91 2.74.61 4.88a.88.88 0 01-.73.74c-1.78.28-3.54-.17-4.88-.62 0 1.64-.38 5-1.07 6.71-.21.52-.82.55-1.17.12A10 10 0 0118.33 4.26c.43.35.4.97-.12 1.17" />
+        <path d="M4.93 4.93 3 3a.7.7 0 010-1" />
     </>
 );
 
@@ -13405,6 +14032,20 @@ export const ParenthesesIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const ParkIcon = /*#__PURE__*/ createIcon(
+    "Park",
+    <>
+        <path d="M12 18h10" />
+        <path d="M13.248 9.998A4.5 4.5 0 0 0 11.75 8.6V8a1 1 0 0 0-7.5 0 4.9 4.9 0 0 0 2.25 9H8" />
+        <path d="m15 14-2 6" />
+        <path d="m19 14 2 6" />
+        <path d="M21 14h-8" />
+        <path d="M8 20v-5.922a2 2 0 0 0-.586-1.414L6.5 11.75" />
+        <path d="M9.205 12.795 8 14" />
+        <circle cx="19" cy="6" r="2" />
+    </>
+);
+
 export const ParkingCircleOffIcon = /*#__PURE__*/ createIcon(
     "ParkingCircleOff",
     <>
@@ -13552,9 +14193,9 @@ export const PenSquareIcon = /*#__PURE__*/ createIcon(
 export const PenToolIcon = /*#__PURE__*/ createIcon(
     "PenTool",
     <>
-        <path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z" />
-        <path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18" />
-        <path d="m2.3 2.3 7.286 7.286" />
+        <path d="m18 13-.654-4.736a4 4 0 00-2.756-3.266l-9.163-2.9a2 2 0 00-2.017.493l-.82.819a2 2 0 00-.492 2.017l2.9 9.163a4 4 0 003.266 2.756L13 18" />
+        <path d="M18.648 12.352a1.205 1.205 0 011.704 0l1.296 1.296a1.205 1.205 0 010 1.704l-6.296 6.296a1.205 1.205 0 01-1.704 0l-1.296-1.296a1.205 1.205 0 010-1.704z" />
+        <path d="m3 3 6.586 6.586" />
         <circle cx="11" cy="11" r="2" />
     </>
 );
@@ -13716,6 +14357,15 @@ export const PhoneIncomingIcon = /*#__PURE__*/ createIcon(
         <path d="M16 2v6h6" />
         <path d="m22 2-6 6" />
         <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+    </>
+);
+
+export const PhoneLogIcon = /*#__PURE__*/ createIcon(
+    "PhoneLog",
+    <>
+        <path d="M13.832 16.568a1 1 0 001.213-.303l.355-.465A2 2 0 0117 15h3a2 2 0 012 2v3a2 2 0 01-2 2A18 18 0 012 4a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-.8 1.6l-.468.351a1 1 0 00-.292 1.233 14 14 0 006.392 6.384" />
+        <path d="M14.396 4.171h7.171" />
+        <path d="M17.343 8.17h4.224" />
     </>
 );
 
@@ -13946,6 +14596,15 @@ export const PlaneIcon = /*#__PURE__*/ createIcon(
     "Plane",
     <>
         <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+    </>
+);
+
+export const PlantPotIcon = /*#__PURE__*/ createIcon(
+    "PlantPot",
+    <>
+        <path d="M14 8.536V6a4 4 0 014-4h1.5a.5.5 0 01.5.5V4a4 4 0 01-4 4 4 4 0 00-4 4 5 5 0 01-8-4 5 5 0 018 4c0 2 1 3 1 5" />
+        <path d="m18 17-1.085 3.58A2 2 0 0115 22H9.002a2 2 0 01-1.913-1.418L6 17" />
+        <path d="M5 17h14" />
     </>
 );
 
@@ -14202,6 +14861,19 @@ export const PresentationIcon = /*#__PURE__*/ createIcon(
         <path d="M2 3h20" />
         <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" />
         <path d="m7 21 5-5 5 5" />
+    </>
+);
+
+export const Printer3dIcon = /*#__PURE__*/ createIcon(
+    "Printer3d",
+    <>
+        <path d="M10 11v1" />
+        <path d="M12 8h8" />
+        <path d="M15 20v-3a1 1 0 00-1-1H9a1 1 0 00-1 1v3" />
+        <path d="M4 20h16" />
+        <path d="M4 22V4a2 2 0 012-2h12a2 2 0 012 2v18" />
+        <path d="M4 8h4" />
+        <path d="M8.635 10.093A2 2 0 018 8.631V7a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-.293.707l-1 1a1 1 0 01-1.414 0z" />
     </>
 );
 
@@ -14912,6 +15584,15 @@ export const RotateCcwIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const RotateCwClockIcon = /*#__PURE__*/ createIcon(
+    "RotateCwClock",
+    <>
+        <path d="M12 7v5l4 2" />
+        <path d="M16 8h5V3" />
+        <path d="m21 8-2.3-2.3A9.7 9.7 0 0012 3a9 9 0 109 9" />
+    </>
+);
+
 export const RotateCwFadingClockIcon = /*#__PURE__*/ createIcon(
     "RotateCwFadingClock",
     <>
@@ -15023,6 +15704,17 @@ export const RssIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const RugbyBallIcon = /*#__PURE__*/ createIcon(
+    "RugbyBall",
+    <>
+        <path d="m10 10 4 4" />
+        <path d="m13 7 4 4" />
+        <path d="M15.34 2.138A15 15 0 002.138 15.34c-.357 2.94.004 4.919.805 5.717.798.8 2.778 1.162 5.718.805A15 15 0 0021.862 8.661c.357-2.94-.004-4.92-.805-5.718-.798-.8-2.778-1.162-5.717-.805" />
+        <path d="M17 7 7 17" />
+        <path d="m7 13 4 4" />
+    </>
+);
+
 export const RulerDimensionLineIcon = /*#__PURE__*/ createIcon(
     "RulerDimensionLine",
     <>
@@ -15068,11 +15760,10 @@ export const SailboatIcon = /*#__PURE__*/ createIcon(
 export const SaladIcon = /*#__PURE__*/ createIcon(
     "Salad",
     <>
+        <path d="M19.496 12a2.5 2.5 0 00.399-2.214A2 2 0 0020.32 6.5 2 2 0 0019 3a2 2 0 00-1.5.68 2 2 0 00-3.287.424 2.5 2.5 0 00-3.189 2.06A3 3 0 0012 12l4-4" />
+        <path d="M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z" />
         <path d="M7 21h10" />
-        <path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z" />
-        <path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1" />
-        <path d="m13 12 4-4" />
-        <path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2" />
+        <path d="M9.85 6.907A3.5 3.5 0 005.05 12" />
     </>
 );
 
@@ -15090,10 +15781,10 @@ export const SandwichIcon = /*#__PURE__*/ createIcon(
 export const SatelliteDishIcon = /*#__PURE__*/ createIcon(
     "SatelliteDish",
     <>
-        <path d="M4 10a7.31 7.31 0 0 0 10 10Z" />
-        <path d="m9 15 3-3" />
-        <path d="M17 13a6 6 0 0 0-6-6" />
-        <path d="M21 13A10 10 0 0 0 11 3" />
+        <path d="M18 12a6 6 0 00-6-6" />
+        <path d="M2.824 10.459a8 8 0 0010.717 10.717c.558-.276.623-1.012.183-1.452l-9.448-9.448c-.44-.44-1.176-.375-1.452.183" />
+        <path d="M22 12A10 10 0 0012 2" />
+        <path d="m9 15 4-4" />
     </>
 );
 
@@ -15146,7 +15837,6 @@ export const SaveOffIcon = /*#__PURE__*/ createIcon(
         <path d="M17 21v-4" />
         <path d="m2 2 20 20" />
         <path d="M20.41 20.41A2 2 0 0 1 19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 .59-1.41" />
-        <path d="M29.5 11.5s5 5 4 5" />
         <path d="M9 3h6.2a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V15" />
     </>
 );
@@ -15452,6 +16142,14 @@ export const ScooterIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const ScratchBlocksIcon = /*#__PURE__*/ createIcon(
+    "ScratchBlocks",
+    <>
+        <path d="M19 5a2 2 0 012 2v11a2 2 0 01-2 2h-5.586a1 1 0 00-.707.293l-1.414 1.414a1 1 0 01-.707.293H8.414a1 1 0 01-.707-.293l-1.414-1.414A1 1 0 005.586 20H5a2 2 0 01-2-2V5.286c0-.394.11-.785.36-1.09a6 6 0 019.168-.133C12.996 4.6 13.637 5 14.35 5z" />
+        <path d="M21 12h-7.586a1 1 0 00-.707.293l-1.414 1.414a1 1 0 01-.707.293H8.414a1 1 0 01-.707-.293l-1.414-1.414A1 1 0 005.586 12H3" />
+    </>
+);
+
 export const ScreenShareOffIcon = /*#__PURE__*/ createIcon(
     "ScreenShareOff",
     <>
@@ -15471,6 +16169,17 @@ export const ScreenShareIcon = /*#__PURE__*/ createIcon(
         <path d="M12 17v4" />
         <path d="m17 8 5-5" />
         <path d="M17 3h5v5" />
+    </>
+);
+
+export const ScrewIcon = /*#__PURE__*/ createIcon(
+    "Screw",
+    <>
+        <path d="M10 9v10" />
+        <path d="M14 13v2" />
+        <path d="M16.5 10.5 5.706 21.294A2.4 2.4 0 014.002 22H2.5a.5.5 0 01-.5-.5v-1.502a2.4 2.4 0 01.706-1.704L13.5 7.5" />
+        <path d="M20.819 11.575a6 6 0 00.969-5.162.6.6 0 00-.981-.219l-.455.454a1.2 1.2 0 01-1.704 0l-1.296-1.296a1.2 1.2 0 010-1.704l.454-.453a.595.595 0 00-.219-.98 6 6 0 00-5.162.967 2 2 0 00-.222 3.019l5.596 5.597a2 2 0 003.02-.222" />
+        <path d="M6 13v8" />
     </>
 );
 
@@ -15833,6 +16542,15 @@ export const ShieldHalfIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const ShieldHouseIcon = /*#__PURE__*/ createIcon(
+    "ShieldHouse",
+    <>
+        <path d="M15 22a1 1 0 01-1-1v-4a1 1 0 01.445-.832l3-2a1 1 0 011.11 0l3 2A1 1 0 0122 17v4a1 1 0 01-1 1z" />
+        <path d="M18 22v-3" />
+        <path d="M20 10.418V6a1 1 0 00-1-1c-2 0-4.49-1.19-6.24-2.72a1.17 1.17 0 00-1.52 0C9.5 3.8 7 5 5 5a1 1 0 00-1 1v7c0 4.602 2.67 7.1 6.037 8.603" />
+    </>
+);
+
 export const ShieldKeyholeIcon = /*#__PURE__*/ createIcon(
     "ShieldKeyhole",
     <>
@@ -15987,6 +16705,31 @@ export const ShoppingBasketIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const ShoppingCartMinusIcon = /*#__PURE__*/ createIcon(
+    "ShoppingCartMinus",
+    <>
+        <path d="M16 5h6" />
+        <path d="m2.05 2.05 1.099-.028a1 1 0 011.008.815l2.69 14.347A1 1 0 007.83 18H18" />
+        <path d="M4.564 5H12" />
+        <path d="M6.25 14h12.712a2 2 0 001.991-1.57l.514-3.113" />
+        <circle cx="18" cy="20" r="2" />
+        <circle cx="8" cy="20" r="2" />
+    </>
+);
+
+export const ShoppingCartPlusIcon = /*#__PURE__*/ createIcon(
+    "ShoppingCartPlus",
+    <>
+        <path d="M16 5h6" />
+        <path d="M19 2v6" />
+        <path d="m2.05 2.05 1.099-.028a1 1 0 011.008.815l2.69 14.347A1 1 0 007.83 18H18" />
+        <path d="M4.564 5H12" />
+        <path d="M6.25 14h12.712a2 2 0 001.991-1.57l.172-1.041" />
+        <circle cx="18" cy="20" r="2" />
+        <circle cx="8" cy="20" r="2" />
+    </>
+);
+
 export const ShoppingCartIcon = /*#__PURE__*/ createIcon(
     "ShoppingCart",
     <>
@@ -16035,14 +16778,27 @@ export const ShredderIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const ShrimpOffIcon = /*#__PURE__*/ createIcon(
+    "ShrimpOff",
+    <>
+        <path d="M10 2a3.28 3.28 0 003.227 1.798l6.17-.561A1 1 0 1119.614 8H13.5" />
+        <path d="M11 20c-.5.5-1.12 1-2.5 1a1 1 0 010-5H12a7 7 0 003.283-.817" />
+        <path d="M11 22c-.5-.5-1.12-1-2.5-1a6.5 6.5 0 01-5.63-3.25 6.44 6.44 0 015.236-9.744" />
+        <path d="M18.04 12.54A7 7 0 0019 9V8" />
+        <path d="m2 2 20 20" />
+        <path d="M8 16c-2 0-4.5-4-4-6" />
+        <path d="M9.43 9.33A8.5 8.5 0 0010 16" />
+    </>
+);
+
 export const ShrimpIcon = /*#__PURE__*/ createIcon(
     "Shrimp",
     <>
-        <path d="M11 12h.01" />
-        <path d="M13 22c.5-.5 1.12-1 2.5-1-1.38 0-2-.5-2.5-1" />
-        <path d="M14 2a3.28 3.28 0 0 1-3.227 1.798l-6.17-.561A2.387 2.387 0 1 0 4.387 8H15.5a1 1 0 0 1 0 13 1 1 0 0 0 0-5H12a7 7 0 0 1-7-7V8" />
-        <path d="M14 8a8.5 8.5 0 0 1 0 8" />
-        <path d="M16 16c2 0 4.5-4 4-6" />
+        <path d="M10 2a3.28 3.28 0 003.227 1.798l6.17-.561A1 1 0 1119.614 8H8.5a6.44 6.44 0 00-5.63 9.75A6.5 6.5 0 008.5 21c1.38 0 2-.5 2.5-1" />
+        <path d="M10 8a8.5 8.5 0 000 8" />
+        <path d="M11 22c-.5-.5-1.12-1-2.5-1a1 1 0 010-5H12a7 7 0 007-7V8" />
+        <path d="M13 12h.01" />
+        <path d="M8 16c-2 0-4.5-4-4-6" />
     </>
 );
 
@@ -16432,12 +17188,12 @@ export const SortDescIcon = /*#__PURE__*/ createIcon(
 export const SoupIcon = /*#__PURE__*/ createIcon(
     "Soup",
     <>
-        <path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z" />
-        <path d="M7 21h10" />
+        <path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62" />
+        <path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62" />
         <path d="M19.5 12 22 6" />
-        <path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62" />
-        <path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62" />
-        <path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62" />
+        <path d="M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z" />
+        <path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62" />
+        <path d="M7 21h10" />
     </>
 );
 
@@ -16754,6 +17510,14 @@ export const SquareAsteriskIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const SquareBookmarkIcon = /*#__PURE__*/ createIcon(
+    "SquareBookmark",
+    <>
+        <path d="M11 3v7.751a.25.25 0 00.407.195l2.28-1.834a.5.5 0 01.627 0l2.28 1.834a.25.25 0 00.406-.195V3" />
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+    </>
+);
+
 export const SquareBottomDashedScissorsIcon = /*#__PURE__*/ createIcon(
     "SquareBottomDashedScissors",
     <>
@@ -16916,6 +17680,26 @@ export const SquareDashedMousePointerIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const SquareDashedPlusIcon = /*#__PURE__*/ createIcon(
+    "SquareDashedPlus",
+    <>
+        <path d="M5 3a2 2 0 0 0-2 2" />
+        <path d="M19 3a2 2 0 0 1 2 2" />
+        <path d="M21 19a2 2 0 0 1-2 2" />
+        <path d="M5 21a2 2 0 0 1-2-2" />
+        <path d="M9 3h1" />
+        <path d="M9 21h1" />
+        <path d="M14 3h1" />
+        <path d="M14 21h1" />
+        <path d="M3 9v1" />
+        <path d="M21 9v1" />
+        <path d="M3 14v1" />
+        <path d="M21 14v1" />
+        <path d="M8 12h8" />
+        <path d="M12 8v8" />
+    </>
+);
+
 export const SquareDashedTextIcon = /*#__PURE__*/ createIcon(
     "SquareDashedText",
     <>
@@ -16949,6 +17733,43 @@ export const SquareDashedTopSolidIcon = /*#__PURE__*/ createIcon(
         <path d="M3 9v1" />
         <path d="M5 21a2 2 0 0 1-2-2" />
         <path d="M9 21h1" />
+    </>
+);
+
+export const SquareDashedXCornerIcon = /*#__PURE__*/ createIcon(
+    "SquareDashedXCorner",
+    <>
+        <path d="M14 3h1" />
+        <path d="m16 16 5 5" />
+        <path d="M19 3a2 2 0 012 2" />
+        <path d="m21 16-5 5" />
+        <path d="M21 9v1" />
+        <path d="M3 14v1" />
+        <path d="M3 9v1" />
+        <path d="M5 21a2 2 0 01-2-2" />
+        <path d="M5 3a2 2 0 00-2 2" />
+        <path d="M9 21h1" />
+        <path d="M9 3h1" />
+    </>
+);
+
+export const SquareDashedXIcon = /*#__PURE__*/ createIcon(
+    "SquareDashedX",
+    <>
+        <path d="M14 21h1" />
+        <path d="M14 3h1" />
+        <path d="M19 3a2 2 0 012 2" />
+        <path d="M21 14v1" />
+        <path d="M21 19a2 2 0 01-2 2" />
+        <path d="M21 9v1" />
+        <path d="M3 14v1" />
+        <path d="M3 9v1" />
+        <path d="M5 21a2 2 0 01-2-2" />
+        <path d="M5 3a2 2 0 00-2 2" />
+        <path d="m9 15 6-6" />
+        <path d="M9 21h1" />
+        <path d="M9 3h1" />
+        <path d="m9 9 6 6" />
     </>
 );
 
@@ -17003,6 +17824,15 @@ export const SquareEqualIcon = /*#__PURE__*/ createIcon(
         <rect width="18" height="18" x="3" y="3" rx="2" />
         <path d="M7 10h10" />
         <path d="M7 14h10" />
+    </>
+);
+
+export const SquareExclamationPointIcon = /*#__PURE__*/ createIcon(
+    "SquareExclamationPoint",
+    <>
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <line x1="12" x2="12" y1="8" y2="12" />
+        <line x1="12" x2="12.01" y1="16" y2="16" />
     </>
 );
 
@@ -17221,6 +18051,16 @@ export const SquareSlashIcon = /*#__PURE__*/ createIcon(
     <>
         <rect width="18" height="18" x="3" y="3" rx="2" />
         <line x1="9" x2="15" y1="15" y2="9" />
+    </>
+);
+
+export const SquareSparklesIcon = /*#__PURE__*/ createIcon(
+    "SquareSparkles",
+    <>
+        <path d="M11 15H7" />
+        <path d="M15.41 2.49a.6.6 0 011.18 0l.63 3.334a1.2 1.2 0 00.956.955l3.334.631a.6.6 0 010 1.18l-3.334.63a1.2 1.2 0 00-.955.956l-.631 3.334a.6.6 0 01-1.18 0l-.63-3.334a1.2 1.2 0 00-.956-.955L10.49 8.59a.6.6 0 010-1.18l3.334-.63a1.2 1.2 0 00.955-.956z" />
+        <path d="M21 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h6" />
+        <path d="M9 13v4" />
     </>
 );
 
@@ -17841,7 +18681,9 @@ export const SyringeIcon = /*#__PURE__*/ createIcon(
 export const Table2Icon = /*#__PURE__*/ createIcon(
     "Table2",
     <>
-        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18" />
+        <path d="M3 9h18" />
+        <path d="M9 3v18" />
+        <rect x="3" y="3" width="18" height="18" rx="2" />
     </>
 );
 
@@ -18188,6 +19030,33 @@ export const TextAlignEndIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const TextAlignJustifyCenterIcon = /*#__PURE__*/ createIcon(
+    "TextAlignJustifyCenter",
+    <>
+        <path d="M3 5h18" />
+        <path d="M3 12h18" />
+        <path d="M7 19h10" />
+    </>
+);
+
+export const TextAlignJustifyEndIcon = /*#__PURE__*/ createIcon(
+    "TextAlignJustifyEnd",
+    <>
+        <path d="M3 5h18" />
+        <path d="M3 12h18" />
+        <path d="M11 19h10" />
+    </>
+);
+
+export const TextAlignJustifyStartIcon = /*#__PURE__*/ createIcon(
+    "TextAlignJustifyStart",
+    <>
+        <path d="M3 5h18" />
+        <path d="M3 12h18" />
+        <path d="M3 19h10" />
+    </>
+);
+
 export const TextAlignJustifyIcon = /*#__PURE__*/ createIcon(
     "TextAlignJustify",
     <>
@@ -18383,6 +19252,20 @@ export const ThumbsUpIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const TicTacToeIcon = /*#__PURE__*/ createIcon(
+    "TicTacToe",
+    <>
+        <path d="M12 2v20" />
+        <path d="m21 16-5 5" />
+        <path d="m21 21-5-5" />
+        <path d="M22 12H2" />
+        <path d="M8 3 3 8" />
+        <path d="M8 8 3 3" />
+        <circle cx="18.5" cy="5.5" r="2.5" />
+        <circle cx="5.5" cy="18.5" r="2.5" />
+    </>
+);
+
 export const TicketCheckIcon = /*#__PURE__*/ createIcon(
     "TicketCheck",
     <>
@@ -18541,9 +19424,9 @@ export const ToolCaseIcon = /*#__PURE__*/ createIcon(
     "ToolCase",
     <>
         <path d="M10 15h4" />
-        <path d="m14.817 10.995-.971-1.45 1.034-1.232a2 2 0 0 0-2.025-3.238l-1.82.364L9.91 3.885a2 2 0 0 0-3.625.748L6.141 6.55l-1.725.426a2 2 0 0 0-.19 3.756l.657.27" />
-        <path d="m18.822 10.995 2.26-5.38a1 1 0 0 0-.557-1.318L16.954 2.9a1 1 0 0 0-1.281.533l-.924 2.122" />
-        <path d="M4 12.006A1 1 0 0 1 4.994 11H19a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+        <path d="m14.5 4.058.571-1.429a1 1 0 011.3-.558l5 2a1 1 0 01.549.534.88.88 0 01.01.765l-2.332 5.83" />
+        <path d="M15.634 11a2 2 0 00-.186-.34l-1.17-1.757 1.31-1.656a2 2 0 00-2.109-3.165l-2.032.57-1.17-1.758a2 2 0 00-3.664 1.028l-.086 2.11-2.032.568a2 2 0 00-.155 3.8l1.617.6" />
+        <path d="M4 12.006A1 1 0 014.994 11H19a1 1 0 011 1v7a2 2 0 01-2 2H6a2 2 0 01-2-2z" />
     </>
 );
 
@@ -18555,6 +19438,29 @@ export const ToolboxIcon = /*#__PURE__*/ createIcon(
         <path d="M17 6a2 2 0 011.414.586l3 3A2 2 0 0122 11v8a2 2 0 01-2 2H4a2 2 0 01-2-2v-8a2 2 0 01.586-1.414l3-3A2 2 0 017 6z" />
         <path d="M2 14h20" />
         <path d="M8 12v4" />
+    </>
+);
+
+export const ToothbrushSparklesIcon = /*#__PURE__*/ createIcon(
+    "ToothbrushSparkles",
+    <>
+        <path d="M10 3H8" />
+        <path d="M14.586 11.414 22 4" />
+        <path d="M15 11a8 8 0 01-.429.4" />
+        <path d="m2 22 7-7c1.857-1.857 3.714-1.99 5.571-3.6l-1.985-1.986A2 2 0 0114 6a2 2 0 012-2 2 2 0 013.262-1.552l2.152 2.138" />
+        <path d="M20 15v4" />
+        <path d="M22 17h-4" />
+        <path d="M4 5v4" />
+        <path d="M6 7H2" />
+        <path d="M9 2v2" />
+    </>
+);
+
+export const ToothbrushIcon = /*#__PURE__*/ createIcon(
+    "Toothbrush",
+    <>
+        <path d="M15 11c-2 2-4 2-6 4l-7 7" />
+        <path d="m22 4-7.414 7.414-2-2A2 2 0 0114 6c0-.512.196-1.024.586-1.414A2 2 0 0116 4a2 2 0 013.262-1.552l2.152 2.138" />
     </>
 );
 
@@ -18755,9 +19661,25 @@ export const Trash2Icon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const TrashOffIcon = /*#__PURE__*/ createIcon(
+    "TrashOff",
+    <>
+        <path d="M10 11v6" />
+        <path d="M14 17v-3" />
+        <path d="M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-1.576.768" />
+        <path d="M19 6v7.344" />
+        <path d="m2 2 20 20" />
+        <path d="M21 6h-9.344" />
+        <path d="M3 6h3" />
+        <path d="M5 6v14a2 2 0 002 2h10a2 2 0 002-2v-1" />
+    </>
+);
+
 export const TrashIcon = /*#__PURE__*/ createIcon(
     "Trash",
     <>
+        <path d="M10 11v6" />
+        <path d="M14 11v6" />
         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
         <path d="M3 6h18" />
         <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
@@ -18864,6 +19786,30 @@ export const TriangleIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const TrianglesCenterlineDashedHorizontalIcon = /*#__PURE__*/ createIcon(
+    "TrianglesCenterlineDashedHorizontal",
+    <>
+        <path d="M10 12H8" />
+        <path d="M16 12h-2" />
+        <path d="M22 12h-2" />
+        <path d="M4 12H2" />
+        <path d="M7.298 20.288A1 1 0 008 22h8a1 1 0 00.703-1.712l-3.991-3.99a1 1 0 00-1.424-.001z" />
+        <path d="M7.298 3.712A1 1 0 018 2h8a1 1 0 01.703 1.712l-3.991 3.99a1 1 0 01-1.424.001z" />
+    </>
+);
+
+export const TrianglesCenterlineDashedVerticalIcon = /*#__PURE__*/ createIcon(
+    "TrianglesCenterlineDashedVertical",
+    <>
+        <path d="M12 14v2" />
+        <path d="M12 20v2" />
+        <path d="M12 2v2" />
+        <path d="M12 8v2" />
+        <path d="M20.288 16.703A1 1 0 0022 16V8a1 1 0 00-1.712-.703l-3.99 3.991a1 1 0 00-.001 1.424z" />
+        <path d="M3.712 16.703A1 1 0 012 16V8a1 1 0 011.712-.703l3.99 3.991a1 1 0 01.001 1.424z" />
+    </>
+);
+
 export const TrophyIcon = /*#__PURE__*/ createIcon(
     "Trophy",
     <>
@@ -18897,6 +19843,15 @@ export const TruckIcon = /*#__PURE__*/ createIcon(
         <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
         <circle cx="17" cy="18" r="2" />
         <circle cx="7" cy="18" r="2" />
+    </>
+);
+
+export const TubeLotionIcon = /*#__PURE__*/ createIcon(
+    "TubeLotion",
+    <>
+        <path d="M15 18v3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-3" />
+        <path d="M17 2a2 2 0 0 1 1.6 3.2A8 8 0 0 0 17 10v6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-6a8 8 0 0 0-1.6-4.8A2 2 0 0 1 7 2z" />
+        <path d="M7 10a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0" />
     </>
 );
 
@@ -19245,6 +20200,18 @@ export const UserCogIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const UserGroupIcon = /*#__PURE__*/ createIcon(
+    "UserGroup",
+    <>
+        <path d="M17 21v-1a2 2 0 00-2-2H9a2 2 0 00-2 2v1" />
+        <path d="M19 10h1a2 2 0 012 2v1" />
+        <path d="M5 10H4a2 2 0 00-2 2v1" />
+        <circle cx="12" cy="11" r="3" />
+        <circle cx="18" cy="4" r="2" />
+        <circle cx="6" cy="4" r="2" />
+    </>
+);
+
 export const UserKeyIcon = /*#__PURE__*/ createIcon(
     "UserKey",
     <>
@@ -19349,6 +20316,18 @@ export const UserRoundCogIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const UserRoundGroupIcon = /*#__PURE__*/ createIcon(
+    "UserRoundGroup",
+    <>
+        <path d="M17 21a5 5 0 00-10 0" />
+        <path d="M22 10.5a3.5 3.5 0 00-5.507-2.868" />
+        <path d="M7.507 7.632A3.5 3.5 0 002 10.5" />
+        <circle cx="12" cy="13" r="3" />
+        <circle cx="18.5" cy="4.5" r="2.5" />
+        <circle cx="5.5" cy="4.5" r="2.5" />
+    </>
+);
+
 export const UserRoundKeyIcon = /*#__PURE__*/ createIcon(
     "UserRoundKey",
     <>
@@ -19395,6 +20374,15 @@ export const UserRoundSearchIcon = /*#__PURE__*/ createIcon(
         <path d="M2 21a8 8 0 0 1 10.434-7.62" />
         <circle cx="18" cy="18" r="3" />
         <path d="m22 22-1.9-1.9" />
+    </>
+);
+
+export const UserRoundStarIcon = /*#__PURE__*/ createIcon(
+    "UserRoundStar",
+    <>
+        <path d="M16.051 12.616a1 1 0 0 1 1.909.024l.737 1.452a1 1 0 0 0 .737.535l1.634.256a1 1 0 0 1 .588 1.806l-1.172 1.168a1 1 0 0 0-.282.866l.259 1.613a1 1 0 0 1-1.541 1.134l-1.465-.75a1 1 0 0 0-.912 0l-1.465.75a1 1 0 0 1-1.539-1.133l.258-1.613a1 1 0 0 0-.282-.867l-1.156-1.152a1 1 0 0 1 .572-1.822l1.633-.256a1 1 0 0 0 .737-.535z" />
+        <path d="M2 21a8 8 0 0 1 6.778-7.905" />
+        <path d="M8.927 12.885a5 5 0 1 1 6.061-4.535" />
     </>
 );
 
@@ -19587,17 +20575,31 @@ export const VaultIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const VectorPolygonIcon = /*#__PURE__*/ createIcon(
+    "VectorPolygon",
+    <>
+        <path d="m12.828 4.813 5.344 2.375" />
+        <path d="m15.769 18.153 3.461-8.306" />
+        <path d="m5.687 14.074 7.625 4.852" />
+        <path d="M9.772 5.579 5.228 11.42" />
+        <circle cx="11" cy="4" r="2" />
+        <circle cx="15" cy="20" r="2" />
+        <circle cx="20" cy="8" r="2" />
+        <circle cx="4" cy="13" r="2" />
+    </>
+);
+
 export const VectorSquareIcon = /*#__PURE__*/ createIcon(
     "VectorSquare",
     <>
-        <path d="M19.5 7a24 24 0 0 1 0 10" />
-        <path d="M4.5 7a24 24 0 0 0 0 10" />
-        <path d="M7 19.5a24 24 0 0 0 10 0" />
-        <path d="M7 4.5a24 24 0 0 1 10 0" />
-        <rect x="17" y="17" width="5" height="5" rx="1" />
-        <rect x="17" y="2" width="5" height="5" rx="1" />
-        <rect x="2" y="17" width="5" height="5" rx="1" />
-        <rect x="2" y="2" width="5" height="5" rx="1" />
+        <path d="M17.055 4.533a24 24 0 00-10.11 0" />
+        <path d="M19.467 17.055a24 24 0 000-10.11" />
+        <path d="M4.533 6.945a24 24 0 000 10.11" />
+        <path d="M6.945 19.467a24 24 0 0010.11 0" />
+        <circle cx="19" cy="19" r="2" />
+        <circle cx="19" cy="5" r="2" />
+        <circle cx="5" cy="19" r="2" />
+        <circle cx="5" cy="5" r="2" />
     </>
 );
 
@@ -19702,6 +20704,58 @@ export const ViewIcon = /*#__PURE__*/ createIcon(
         <path d="M21 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2" />
         <circle cx="12" cy="12" r="1" />
         <path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0" />
+    </>
+);
+
+export const VirusOffIcon = /*#__PURE__*/ createIcon(
+    "VirusOff",
+    <>
+        <path d="M10.01 10h.01" />
+        <path d="M12 14.991h.01" />
+        <path d="M12 22v-3" />
+        <path d="M12 2v3" />
+        <path d="M13 22h-2" />
+        <path d="M13 2h-2" />
+        <path d="m16.5 19.794-1-1.733" />
+        <path d="m16.5 4.205-1 1.732" />
+        <path d="M18.891 13.235a7 7 0 00-8.126-8.126" />
+        <path d="m19.794 7.5-1.732 1" />
+        <path d="M2 12h3" />
+        <path d="M2 13v-2" />
+        <path d="m2 2 20 20" />
+        <path d="M22 12h-3" />
+        <path d="M22 13v-2" />
+        <path d="m4.206 16.5 1.732-1" />
+        <path d="m4.206 7.5 1.732 1" />
+        <path d="M7.05 7.05a7 7 0 009.9 9.9" />
+        <path d="m7.5 19.794 1-1.733" />
+        <path d="M9 12h.01" />
+    </>
+);
+
+export const VirusIcon = /*#__PURE__*/ createIcon(
+    "Virus",
+    <>
+        <path d="M12 14.991h.01" />
+        <path d="M12 22v-3" />
+        <path d="M12 2v3" />
+        <path d="M13 22h-2" />
+        <path d="M13 2h-2" />
+        <path d="M13.99 10H14" />
+        <path d="m16.5 19.794-1-1.733" />
+        <path d="m16.5 4.205-1 1.732" />
+        <path d="m19.794 16.5-1.732-1" />
+        <path d="m19.794 7.5-1.732 1" />
+        <path d="M2 12h3" />
+        <path d="M2 13v-2" />
+        <path d="M22 12h-3" />
+        <path d="M22 13v-2" />
+        <path d="m4.206 16.5 1.732-1" />
+        <path d="m4.206 7.5 1.732 1" />
+        <path d="m7.5 19.794 1-1.733" />
+        <path d="m7.5 4.205 1 1.732" />
+        <path d="M9 12h.01" />
+        <circle cx="12" cy="12" r="7" />
     </>
 );
 
@@ -20060,6 +21114,14 @@ export const WheatIcon = /*#__PURE__*/ createIcon(
     </>
 );
 
+export const WhistleIcon = /*#__PURE__*/ createIcon(
+    "Whistle",
+    <>
+        <path d="M10 6v4" />
+        <path d="M21 6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.675A7 7 0 1 1 9 6z" />
+    </>
+);
+
 export const WholeWordIcon = /*#__PURE__*/ createIcon(
     "WholeWord",
     <>
@@ -20080,11 +21142,11 @@ export const WifiCogIcon = /*#__PURE__*/ createIcon(
         <path d="m16.852 20.772-.383.924" />
         <path d="m19.148 15.228.383-.923" />
         <path d="m19.53 21.696-.382-.924" />
-        <path d="M2 7.82a15 15 0 0 1 20 0" />
+        <path d="M2 8.82a15 15 0 0120 0" />
         <path d="m20.772 16.852.924-.383" />
         <path d="m20.772 19.148.924.383" />
-        <path d="M5 11.858a10 10 0 0 1 11.5-1.785" />
-        <path d="M8.5 15.429a5 5 0 0 1 2.413-1.31" />
+        <path d="M5 12.859a10 10 0 0110.18-2.342" />
+        <path d="M8.5 16.429a5 5 0 011.998-1.2" />
         <circle cx="18" cy="18" r="3" />
     </>
 );
@@ -20095,6 +21157,17 @@ export const WifiHighIcon = /*#__PURE__*/ createIcon(
         <path d="M12 20h.01" />
         <path d="M5 12.859a10 10 0 0 1 14 0" />
         <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+    </>
+);
+
+export const WifiLockIcon = /*#__PURE__*/ createIcon(
+    "WifiLock",
+    <>
+        <path d="M2 8.82a15 15 0 0120 0" />
+        <path d="M20 16v-2a2 2 0 00-4 0v2" />
+        <path d="M5 12.859a10 10 0 018.436-2.756" />
+        <path d="M8.5 16.429a5 5 0 011.794-1.13" />
+        <rect x="14" y="16" width="8" height="5" rx="1" />
     </>
 );
 
@@ -20166,6 +21239,16 @@ export const WindArrowDownIcon = /*#__PURE__*/ createIcon(
         <path d="M12.8 21.6A2 2 0 1 0 14 18H2" />
         <path d="M17.5 10a2.5 2.5 0 1 1 2 4H2" />
         <path d="m6 6 4 4 4-4" />
+    </>
+);
+
+export const WindArrowUpIcon = /*#__PURE__*/ createIcon(
+    "WindArrowUp",
+    <>
+        <path d="M10 2v8" />
+        <path d="M12.8 21.6A2 2 0 1 0 14 18H2" />
+        <path d="M17.5 10a2.5 2.5 0 1 1 2 4H2" />
+        <path d="m6 6 4 -4 4 4" />
     </>
 );
 

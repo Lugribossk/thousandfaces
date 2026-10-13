@@ -1,6 +1,6 @@
 # pi-ai notes
 
-Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, last checked against 0.84.4.
+Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, last checked against 1.1.0.
 
 - The `openai-completions` API throws `No API key for provider` when the resolved key is empty, even for keyless local servers. `src/llm/llamacpp.ts` resolves a placeholder key for llama.cpp, which ignores it.
 - Streams end with a `done` event or an `error` event; both carry the final `AssistantMessage`. A user abort arrives as an `error` event with `stopReason: "aborted"`, not as a thrown exception. Aborting before the stream starts (e.g. during a model list fetch) throws instead, so check `signal.aborted` in the catch.
@@ -49,4 +49,10 @@ Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, la
   `openrouter.ai`, `api.x.ai` and others get their thinking format and `max_tokens` field without configuration, which
   is what the generic OpenAI-compatible provider in `../src/llm/openaiCompatibleServer.ts` relies on. Everything else gets
   OpenAI's `reasoning_effort`, which unknown servers may ignore.
-- `fauxProvider()` keeps a response queue per handle, so the handle must be reused across requests. Responses can be factories receiving the `Context`, which is handy for asserting what was sent.
+- `fauxProvider()` keeps a response queue per handle, so the handle must be reused across requests. Responses can be
+  factories receiving what was sent, which is handy for asserting on it. Since 0.86 that is a `TranscriptContext`: the
+  `Context`'s `systemPrompt` and `tools` are folded into a leading `system` message, read back with
+  `getCurrentSystemPrompt()` and `getCurrentTools()`. `test/llm/Llm.test.ts` wraps `setResponses` to undo that.
+- Since 0.86 `Message` includes a `system` role, which can also appear mid-conversation. The `openai-completions` API
+  collapses later ones into the leading message unless the model's `compat.supportsMidConvoSystemMessages` is set,
+  which is off for unknown servers, so the reminder still goes in through the payload hook.

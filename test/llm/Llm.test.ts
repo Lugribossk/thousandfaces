@@ -1,5 +1,13 @@
-import {fauxAssistantMessage, fauxProvider, fauxText, fauxThinking, fauxToolCall} from "@earendil-works/pi-ai";
-import type {Context} from "@earendil-works/pi-ai";
+import {
+    fauxAssistantMessage,
+    fauxProvider,
+    fauxText,
+    fauxThinking,
+    fauxToolCall,
+    getCurrentSystemPrompt,
+    getCurrentTools
+} from "@earendil-works/pi-ai";
+import type {TranscriptContext} from "@earendil-works/pi-ai";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
 import {dbNow} from "../../src/data/timestamps.ts";
@@ -19,6 +27,14 @@ describe("Llm", () => {
     const faux = fauxProvider({tokensPerSecond: 2000});
     const resolveFaux: ResolveModel = async () => ({provider: faux.provider, model: faux.getModel()});
     const createLlm = (resolve: ResolveModel = resolveFaux) => new Llm(db, new ActiveModelStore(db, resolve));
+
+    /** The texts of the messages the model got, in order, starting with the system prompt. */
+    const contextTexts = (context: TranscriptContext) =>
+        context.messages.map(message =>
+            typeof message.content === "string"
+                ? message.content
+                : message.content.map(block => (block.type === "text" ? block.text : "")).join("")
+        );
 
     const replies = () =>
         db.findAll(
@@ -189,12 +205,7 @@ describe("Llm", () => {
                 .insertInto("summary")
                 .values({conversationId, anchorMessageId: second, content: "They talked of old things."})
         );
-        faux.setResponses([
-            context =>
-                fauxAssistantMessage(
-                    `${context.systemPrompt}|${context.messages.map(message => message.content as string).join(",")}`
-                )
-        ]);
+        faux.setResponses([context => fauxAssistantMessage(contextTexts(context).join("|"))]);
 
         await createLlm().reply(third);
 
@@ -251,7 +262,7 @@ describe("Llm", () => {
                 .where("id", "=", conversationId)
         );
         const userId = insertMessage("user", "Hello");
-        faux.setResponses([context => fauxAssistantMessage(context.systemPrompt ?? "")]);
+        faux.setResponses([context => fauxAssistantMessage(getCurrentSystemPrompt(context.messages))]);
 
         await createLlm().reply(userId);
 
@@ -299,22 +310,13 @@ describe("Llm", () => {
         const third = insertMessage("user", "Three", second);
         // Not part of the chain, so it must be left out.
         insertMessage("user", "Other branch", first);
-        faux.setResponses([
-            context => {
-                const texts = context.messages.map(message =>
-                    typeof message.content === "string"
-                        ? message.content
-                        : message.content.map(block => (block.type === "text" ? block.text : "")).join("")
-                );
-                return fauxAssistantMessage(`${context.systemPrompt}|${texts.join(",")}`);
-            }
-        ]);
+        faux.setResponses([context => fauxAssistantMessage(contextTexts(context).join("|"))]);
 
         await createLlm().reply(third);
 
         // Looked up by parent since the seeded reply may share its millisecond timestamp with the generated one.
         const reply = db.findUnique(db.query.selectFrom("message").selectAll().where("parentId", "=", third));
-        expect(reply.content).toBe("You are Perseus.|One,Two,Three");
+        expect(reply.content).toBe("You are Perseus.|One|Two|Three");
     });
 
     it("resolves the name macros in the prompt and messages", async () => {
@@ -325,12 +327,7 @@ describe("Llm", () => {
                 .where("id", "=", conversationId)
         );
         const userId = insertMessage("user", "Hello {{char}}");
-        faux.setResponses([
-            context => {
-                const first = context.messages[0]!;
-                return fauxAssistantMessage(`${context.systemPrompt}|${first.content as string}`);
-            }
-        ]);
+        faux.setResponses([context => fauxAssistantMessage(contextTexts(context).join("|"))]);
 
         await createLlm().reply(userId);
 
@@ -338,14 +335,6 @@ describe("Llm", () => {
     });
 
     describe("rewrite", () => {
-        /** The texts of the context's messages, in order, for seeing what the rewrite prompt was made of. */
-        const contextTexts = (context: Context) =>
-            context.messages.map(message =>
-                typeof message.content === "string"
-                    ? message.content
-                    : message.content.map(block => (block.type === "text" ? block.text : "")).join("")
-            );
-
         it("rewrites a reply into a sibling of it", async () => {
             const first = insertMessage("user", "Hello");
             const draft = insertMessage("assistant", "Take one.", first);
@@ -353,9 +342,9 @@ describe("Llm", () => {
             faux.setResponses([
                 context => {
                     seen = {
-                        system: context.systemPrompt ?? "",
+                        system: getCurrentSystemPrompt(context.messages),
                         texts: contextTexts(context),
-                        toolCount: context.tools?.length ?? 0
+                        toolCount: getCurrentTools(context.messages).length
                     };
                     return fauxAssistantMessage("Take two.");
                 }
@@ -413,13 +402,6 @@ describe("Llm", () => {
     });
 
     describe("continue", () => {
-        const contextTexts = (context: Context) =>
-            context.messages.map(message =>
-                typeof message.content === "string"
-                    ? message.content
-                    : message.content.map(block => (block.type === "text" ? block.text : "")).join("")
-            );
-
         it("appends the continuation to the reply in place", async () => {
             const first = insertMessage("user", "Hello");
             const reply = insertMessage("assistant", "The fire cracks.", first);
@@ -427,7 +409,7 @@ describe("Llm", () => {
             let seen: {texts: string[]; toolCount: number} | undefined;
             faux.setResponses([
                 context => {
-                    seen = {texts: contextTexts(context), toolCount: context.tools?.length ?? 0};
+                    seen = {texts: contextTexts(context), toolCount: getCurrentTools(context.messages).length};
                     return fauxAssistantMessage([fauxThinking("Add the dog."), fauxText("Somewhere a dog barks.")]);
                 }
             ]);
@@ -467,7 +449,8 @@ describe("Llm", () => {
         const addMemory = (content: string, sourceMessageId: string | null) =>
             db.run(db.query.insertInto("memory").values({characterId, content, sourceMessageId}));
         /** Replies with the system prompt so the test can see which memories were sent. */
-        const echoSystemPrompt = () => faux.setResponses([context => fauxAssistantMessage(context.systemPrompt ?? "")]);
+        const echoSystemPrompt = () =>
+            faux.setResponses([context => fauxAssistantMessage(getCurrentSystemPrompt(context.messages))]);
 
         it("appends the memories on the parent chain to the system prompt", async () => {
             const first = insertMessage("user", "I am allergic to shellfish.");
@@ -704,7 +687,12 @@ describe("Llm", () => {
         it("offers the show_image tool only when the character has images, and attaches the shown one", async () => {
             const userId = insertMessage("user", "How do you look?");
             faux.setResponses([
-                context => fauxAssistantMessage(String(context.tools?.map(tool => tool.name).join(",")))
+                context =>
+                    fauxAssistantMessage(
+                        getCurrentTools(context.messages)
+                            .map(tool => tool.name)
+                            .join(",")
+                    )
             ]);
             await createLlm().reply(userId);
             expect(replies()[0]!.content).toBe("remember");
@@ -729,17 +717,17 @@ describe("Llm", () => {
                     .values({conversationId, role: "user", content: "Look", attachmentImageId, completedAt: dbNow})
                     .returning("id")
             ).id;
-            const echoFirstContent = () =>
+            const echoUserContent = () =>
                 faux.setResponses([
                     context => {
-                        const {content} = context.messages[0]!;
+                        const {content} = context.messages.find(message => message.role === "user")!;
                         return fauxAssistantMessage(
                             typeof content === "string" ? content : content.map(block => block.type).join(",")
                         );
                     }
                 ]);
 
-            echoFirstContent();
+            echoUserContent();
             const blind: ResolveModel = async () => ({
                 provider: faux.provider,
                 model: {...faux.getModel(), input: ["text"]}
@@ -748,7 +736,7 @@ describe("Llm", () => {
             expect(replies()[0]!.content).toContain("not shown to you");
 
             // The dummy model takes images.
-            echoFirstContent();
+            echoUserContent();
             await createLlm().reply(userId);
             expect(replies().at(-1)!.content).toBe("text,image");
         });
@@ -774,6 +762,7 @@ describe("Llm", () => {
                 context =>
                     fauxAssistantMessage(
                         context.messages
+                            .filter(message => message.role === "user")
                             .map(message => (typeof message.content === "string" ? "text" : "pixels"))
                             .join(",")
                     )
@@ -787,9 +776,7 @@ describe("Llm", () => {
 
     describe("complete", () => {
         it("answers a one-off prompt as text without touching the message table", async () => {
-            faux.setResponses([
-                context => fauxAssistantMessage(`${context.systemPrompt}|${context.messages[0]!.content as string}`)
-            ]);
+            faux.setResponses([context => fauxAssistantMessage(contextTexts(context).join("|"))]);
 
             const answer = await createLlm().complete({systemPrompt: "Be brief.", prompt: "Name this"});
 
@@ -811,7 +798,7 @@ describe("Llm", () => {
         });
 
         it("sends an attached image as a content part", async () => {
-            let sent: Context | undefined;
+            let sent: TranscriptContext | undefined;
             faux.setResponses([
                 context => {
                     sent = context;
@@ -825,7 +812,7 @@ describe("Llm", () => {
             });
 
             expect(answer).toBe("Seen.");
-            expect(sent?.messages[0]?.content).toEqual([
+            expect(sent?.messages.find(message => message.role === "user")?.content).toEqual([
                 {type: "text", text: "Who is this?"},
                 {type: "image", data: "AQID", mimeType: "image/png"}
             ]);
