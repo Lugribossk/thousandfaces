@@ -14,6 +14,7 @@ import {
 import {Migrator} from "kysely/migration";
 
 import {getLogger} from "../app/logging.ts";
+import {errorMessage} from "../data/errors.ts";
 import {migrations} from "../migrations/migrations.ts";
 
 import {
@@ -177,24 +178,67 @@ export const createDatabase = (sqlite: SqliteHandle): Database => {
     return new Database(kysely, sqlite, camel);
 };
 
-export const migrateDatabase = async (db: Database) => {
-    const migrator = new Migrator({
-        db: db.query,
-        provider: {getMigrations: async () => migrations}
-    });
+/** The database has migrations this version of the app does not know, so a newer version wrote it. */
+export class DatabaseTooNewError extends Error {}
 
-    const result = await migrator.migrateToLatest();
+/**
+ * A migration failed or left rows that point at rows that are gone. They all run in one transaction, so the database
+ * is left as it was.
+ */
+export class MigrationError extends Error {}
 
-    if (result.error) {
-        throw result.error instanceof Error ? result.error : new Error(result.error as string);
+/** The names of the migrations applied to the database, none for a new one. */
+const appliedMigrations = (db: Database): string[] => {
+    const tables = db.sqlite.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'kysely_migration'",
+        []
+    );
+    if (tables.rows.length === 0) {
+        return [];
+    }
+    return db.sqlite.execute("SELECT name FROM kysely_migration", []).rows.map(row => row.name as string);
+};
+
+/** Applies the pending migrations. `backUp` is called first when they would change a database that already has data. */
+export const migrateDatabase = async (db: Database, backUp?: () => Promise<void>) => {
+    const applied = appliedMigrations(db);
+    const unknown = applied.filter(name => !Object.hasOwn(migrations, name));
+    if (unknown.length > 0) {
+        throw new DatabaseTooNewError(`Unknown database migrations: ${unknown.join(", ")}`);
+    }
+    if (Object.keys(migrations).every(name => applied.includes(name))) {
+        log.info("No database migrations to apply.");
+        return;
+    }
+    if (applied.length > 0 && backUp) {
+        await backUp();
+        log.info("Backed up the database before migrating");
     }
 
-    if (!result.results) {
-        throw new Error("Error running migrations");
-    } else if (result.results.length === 0) {
-        log.info("No database migrations to apply.");
-    } else {
-        log.info("Database migrations applied: {names}", {names: result.results.map(r => r.migrationName).join(", ")});
+    // SQLite ignores this inside a transaction. Left on, dropping a table to rebuild it would delete or unlink the rows
+    // in other tables that point at it, through their ON DELETE actions.
+    db.sqlite.exec("PRAGMA foreign_keys = OFF");
+    try {
+        const results = await db.query.transaction().execute(async tx => {
+            const migrator = new Migrator({
+                db: tx,
+                provider: {getMigrations: async () => migrations}
+            });
+            const result = await migrator.migrateToLatest();
+            if (result.error) {
+                throw new MigrationError(errorMessage(result.error), {cause: result.error});
+            }
+            // What the foreign keys would have refused along the way, checked once before committing.
+            const broken = db.sqlite.execute("PRAGMA foreign_key_check", []).rows;
+            if (broken.length > 0) {
+                const tables = [...new Set(broken.map(row => row.table as string))].join(", ");
+                throw new MigrationError(`The migrations left rows in ${tables} that point at rows that are gone.`);
+            }
+            return result.results ?? [];
+        });
+        log.info("Database migrations applied: {names}", {names: results.map(r => r.migrationName).join(", ")});
+    } finally {
+        db.sqlite.exec("PRAGMA foreign_keys = ON");
     }
 };
 

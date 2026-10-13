@@ -3,6 +3,13 @@
         "name": "Thousand Faces",
         "windowTitle": "{{title}} - {{appName}}"
     },
+    "startup": {
+        "title": "应用无法启动",
+        "openFailed": "无法打开数据文件夹中的数据文件 db.sqlite。如果其他程序正在使用它，请关闭该程序后重新启动应用。如果文件已损坏，请用备份替换它。",
+        "tooNew": "你的数据是由较新版本的应用保存的。请使用该版本或更新的版本。",
+        "updateFailed": "无法为此版本的应用更新你的数据。数据未被更改，更新前的副本保存在数据文件夹中的 backups 文件夹里。",
+        "failed": "启动时出现了问题。"
+    },
     "common": {
         "add": "添加",
         "backToStart": "返回起始页",
@@ -26,7 +33,8 @@
         "save": "保存",
         "saveOrCancelFirst": "请先保存或取消更改",
         "stop": "停止",
-        "suggest": "生成建议"
+        "suggest": "生成建议",
+        "unsupportedImage": "仅支持 PNG、JPEG 和 WebP 图片。"
     },
     "nav": {
         "characters": "角色",
@@ -182,7 +190,6 @@
             "changePlaceholder": "描述要对该角色做的修改",
             "dropHint": "拖入图片以据此创建角色",
             "useOrCancelFirst": "请先使用一条建议或取消",
-            "unsupportedImage": "仅支持 PNG、JPEG 和 WebP 图片。",
             "randomize": "随机起点",
             "randomizeHelp": "为每个角色随机指定类型和与你的关系，使多次建议各不相同。关闭后仅依据图片或你的描述。"
         },
@@ -488,7 +495,7 @@
             "databaseTitle": "数据库",
             "databaseHint": "应用将所有数据（包括角色、对话和图片）保存为一个 SQLite 数据库文件。托管模型的 API 密钥会针对本机的用户账户加密，不会随文件一起转移。",
             "openFolder": "打开数据文件夹",
-            "backupHint": "你可以保存此文件的副本以备份所有数据。要恢复备份，请关闭应用，然后用该副本替换数据文件夹中的 db.sqlite。",
+            "backupHint": "你可以保存此文件的副本以备份所有数据。在更新更改你的数据之前，应用也会在 backups 文件夹中保存一份副本。要恢复备份，请关闭应用，如果数据文件夹中有 db.sqlite-wal 和 db.sqlite-shm，请将其删除，然后用该副本替换 db.sqlite。",
             "backup": "备份数据",
             "backupDialogTitle": "保存备份",
             "fileFilter": "数据库备份",
@@ -499,7 +506,7 @@
             "logLevelOff": "关闭",
             "logLevelWarning": "警告和错误（无个人数据）",
             "logLevelInfo": "信息",
-            "logLevelDebug": "调试（数据库查询）",
+            "logLevelDebug": "调试（包含部分个人数据）",
             "logLevelTrace": "追踪（完整提示内容和数据库查询）",
             "privacyTitle": "隐私",
             "privacyHint": "应用不收集任何产品分析数据。使用本地模型时，任何数据都不会离开你的电脑。使用托管模型时，应用只与该提供商通信。"

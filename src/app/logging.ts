@@ -5,20 +5,23 @@ import {
     getTextFormatter,
     type Logger
 } from "@logtape/logtape";
-import type {Selectable} from "kysely";
 
-import type {DB} from "../db/schema.ts";
+import type {LogLevelSetting} from "../electron/api.ts";
 
 const isProduction = process.env.NODE_ENV === "production";
 
 const ROOT_CATEGORY = "app";
 
-type LogLevel = Selectable<DB["setting"]>["logLevel"];
-
 /** Logger under the app's root category, e.g. `getLogger("db")`. Logs go nowhere until {@link configureLogging} is called. */
 export const getLogger = (...category: string[]): Logger => getLogTapeLogger([ROOT_CATEGORY, ...category]);
 
-export const configureLogging = (level: LogLevel = isProduction ? "info" : "debug") => {
+/** Applies the setting both here and to what main writes to the log file, see mainLogging.ts. */
+export const applyLogLevel = (level: LogLevelSetting) => {
+    configureLogging(level);
+    window.logFile.setLevel(level);
+};
+
+export const configureLogging = (level: LogLevelSetting = isProduction ? "info" : "debug") => {
     configureSync({
         // A hot reload of the entry runs this again, which errors unless reset: true.
         reset: true,

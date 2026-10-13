@@ -3,6 +3,13 @@
         "name": "Thousand Faces",
         "windowTitle": "{{title}} - {{appName}}"
     },
+    "startup": {
+        "title": "The app could not start",
+        "openFailed": "The data file db.sqlite in the data folder could not be opened. If another program is using it, close that program and start the app again. If the file is damaged, replace it with a backup.",
+        "tooNew": "Your data was saved by a newer version of the app. Use that version or a newer one.",
+        "updateFailed": "Your data could not be updated for this version of the app. It was left as it was, and there is a copy from before the update in the backups folder in the data folder.",
+        "failed": "Something went wrong while starting."
+    },
     "common": {
         "add": "Add",
         "backToStart": "Back to the start page",
@@ -26,7 +33,8 @@
         "save": "Save",
         "saveOrCancelFirst": "Save or cancel the changes first",
         "stop": "Stop",
-        "suggest": "Suggest"
+        "suggest": "Suggest",
+        "unsupportedImage": "Only PNG, JPEG and WebP images are supported."
     },
     "nav": {
         "characters": "Characters",
@@ -188,7 +196,6 @@
             "changePlaceholder": "Describe a change to this character",
             "dropHint": "Drop an image to build the character from",
             "useOrCancelFirst": "Use a suggestion or cancel first",
-            "unsupportedImage": "Only PNG, JPEG and WebP images are supported.",
             "randomize": "Random starting points",
             "randomizeHelp": "Gives each character a random genre and relationship to you, so repeated suggestions differ. Turn off to go by the image or your description alone."
         },
@@ -500,7 +507,7 @@
             "databaseTitle": "Database",
             "databaseHint": "The app saves all data, including characters, conversations and images, as one SQLite database file. API keys for hosted models are encrypted for this computer's user account and do not travel with the file.",
             "openFolder": "Open data folder",
-            "backupHint": "You can save a copy of this file to back up all your data. To restore a backup, close the app and replace db.sqlite in its data folder with the copy.",
+            "backupHint": "You can save a copy of this file to back up all your data. The app also saves one in the backups folder before an update changes your data. To restore a backup, close the app, delete db.sqlite-wal and db.sqlite-shm in the data folder if they are there, and replace db.sqlite with the copy.",
             "backup": "Back up data",
             "backupDialogTitle": "Save backup",
             "fileFilter": "Database backup",
@@ -511,7 +518,7 @@
             "logLevelOff": "Off",
             "logLevelWarning": "Warnings and errors (no personal data)",
             "logLevelInfo": "Info",
-            "logLevelDebug": "Debug (database queries)",
+            "logLevelDebug": "Debug (includes some personal data)",
             "logLevelTrace": "Trace (full prompt contents and database queries)",
             "privacyTitle": "Privacy",
             "privacyHint": "The app does not collect any product analytics of any kind. When using a local model no data leaves your computer. When using a hosted model, the app only communicates with that provider."

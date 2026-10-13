@@ -2,7 +2,7 @@ import {Alert, Button, Divider, MenuItem, Stack, Typography} from "@mui/material
 import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 
-import {configureLogging, getLogger} from "../../app/logging.ts";
+import {applyLogLevel, getLogger} from "../../app/logging.ts";
 import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/useDb.ts";
 import {PageHeader} from "../../ui/PageHeader.tsx";
@@ -33,25 +33,17 @@ export const DataSection: React.FunctionComponent = () => {
     const backUp = async () => {
         setError(undefined);
         setBackedUp(false);
+        setBackingUp(true);
         try {
-            const filePath = await window.files.pickSavePath({
+            const saved = await window.files.backUpDatabase({
                 title: t("settings.data.backupDialogTitle"),
                 filters: [{name: t("settings.data.fileFilter"), extensions: ["sqlite"]}],
                 defaultName: `thousandfaces-${new Date().toISOString().slice(0, 10)}.sqlite`
             });
-            if (!filePath) {
-                return;
+            if (saved) {
+                log.info("Backed up the database");
+                setBackedUp(true);
             }
-            setBackingUp(true);
-            // The copy blocks the renderer, so the button gets a frame to show it is busy first.
-            await new Promise(resolve => setTimeout(resolve));
-            const started = performance.now();
-            // A consistent, compacted copy that includes what is still in the WAL, unlike a copy of the file itself.
-            db.sqlite.execute("VACUUM INTO ?", [filePath]);
-            log.info("Backed up the database in {durationMs} ms", {
-                durationMs: Math.round(performance.now() - started)
-            });
-            setBackedUp(true);
         } catch (failure) {
             setError(errorMessage(failure));
         } finally {
@@ -106,7 +98,7 @@ export const DataSection: React.FunctionComponent = () => {
                         value={logLevel}
                         onChange={level => {
                             db.run(db.query.updateTable("setting").set({logLevel: level}).where("id", "=", 1));
-                            configureLogging(level);
+                            applyLogLevel(level);
                         }}
                         sx={{minWidth: 320, alignSelf: "flex-start"}}
                         testId="log-level"

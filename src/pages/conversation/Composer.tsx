@@ -1,7 +1,8 @@
-import {Box, IconButton, Stack, Tooltip} from "@mui/material";
+import {Alert, Box, IconButton, Stack, Tooltip} from "@mui/material";
 import React, {type DragEvent, type ReactNode, Suspense, useEffect, useMemo, useState} from "react";
 import {useTranslation} from "react-i18next";
 
+import {readImageInfo} from "../../images/imageInfo.ts";
 import {shrinkImage} from "../../images/shrinkImage.ts";
 import {imageFileFilters} from "../../images/storeImageFile.ts";
 import {useActiveModel} from "../../llm/useActiveModel.ts";
@@ -26,6 +27,7 @@ export const Composer: React.FunctionComponent<{
     const {t} = useTranslation();
     const [draft, setDraft] = useState("");
     const [attachment, setAttachment] = useState<Attachment | undefined>(undefined);
+    const [unsupportedFile, setUnsupportedFile] = useState(false);
     const [dropping, setDropping] = useState(false);
 
     // The preview is an object URL of the bytes, released when the attachment changes or goes.
@@ -52,10 +54,22 @@ export const Composer: React.FunctionComponent<{
     };
 
     /** Large images are scaled down before anything else sees them, so the preview shows what the model gets. */
-    const attach = async (name: string, data: Uint8Array) => setAttachment(await shrinkImage(name, data));
+    const attach = async (name: string, data: Uint8Array) => {
+        // A file with a valid header can still fail to decode when it is scaled down.
+        const shrunk = readImageInfo(data) && (await shrinkImage(name, data).catch(() => undefined));
+        setUnsupportedFile(!shrunk);
+        if (shrunk) {
+            setAttachment(shrunk);
+        }
+    };
 
     return (
         <Stack spacing={1} sx={{py: 2}}>
+            {unsupportedFile && (
+                <Alert severity="error" onClose={() => setUnsupportedFile(false)} data-testid="attachment-error">
+                    {t("common.unsupportedImage")}
+                </Alert>
+            )}
             {attachment && (
                 <Stack direction="row" spacing={1} sx={{alignItems: "center"}} data-testid="attachment-preview">
                     <Box

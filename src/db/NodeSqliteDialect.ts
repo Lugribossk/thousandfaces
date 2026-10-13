@@ -87,6 +87,16 @@ class NodeSqliteDriver implements Driver {
     async destroy() {}
 }
 
+/**
+ * SQLite does roll back schema changes, while Kysely's adapter says it does not. The migrator only runs in a transaction
+ * it is handed when the adapter says so, see migrateDatabase.
+ */
+class TransactionalSqliteAdapter extends SqliteAdapter {
+    override get supportsTransactionalDdl(): boolean {
+        return true;
+    }
+}
+
 export class NodeSqliteDialect implements Dialect {
     private readonly sqlite: SqliteHandle;
 
@@ -95,7 +105,7 @@ export class NodeSqliteDialect implements Dialect {
     }
 
     createAdapter() {
-        return new SqliteAdapter();
+        return new TransactionalSqliteAdapter();
     }
 
     createDriver() {

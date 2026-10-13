@@ -225,7 +225,9 @@ export class Llm {
             );
         } catch (error) {
             const message = abort.signal.aborted ? "Stopped." : errorMessage(error);
-            log.warn("Generating reply {messageId} failed: {message}", {messageId, message, error});
+            log.warn("Generating reply {messageId} failed", {messageId});
+            // The provider's error text can repeat parts of the request.
+            log.debug("Generating reply {messageId} failed: {message}", {messageId, message});
             // Later failures are the prompt's or the request's own; the stream forgets the model itself when it fails.
             if (!modelResolved) {
                 this.activeModel.forget();
@@ -533,12 +535,13 @@ export class Llm {
                             event.error.stopReason === "aborted"
                                 ? "Stopped."
                                 : (event.error.errorMessage ?? "Unknown error.");
-                        log.warn("Reply {messageId} with {model} failed after {seconds}s: {error}", {
+                        log.warn("Reply {messageId} with {model} failed after {seconds}s", {
                             messageId,
                             model: responseModel,
-                            seconds: elapsedSeconds(startedAt),
-                            error
+                            seconds: elapsedSeconds(startedAt)
                         });
+                        // The provider's error text can repeat parts of the request.
+                        log.debug("Reply {messageId} failed: {error}", {messageId, error});
                         this.activeModel.forget();
                         this.finish(messageId, {...text(), model: responseModel, usage: toUsage(event.error), error});
                         break;

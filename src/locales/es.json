@@ -3,6 +3,13 @@
         "name": "Thousand Faces",
         "windowTitle": "{{title}} - {{appName}}"
     },
+    "startup": {
+        "title": "La aplicación no pudo iniciarse",
+        "openFailed": "No se pudo abrir el archivo de datos db.sqlite de la carpeta de datos. Si otro programa lo está usando, cierra ese programa y vuelve a iniciar la aplicación. Si el archivo está dañado, reemplázalo por una copia de seguridad.",
+        "tooNew": "Tus datos se guardaron con una versión más reciente de la aplicación. Usa esa versión o una más nueva.",
+        "updateFailed": "No se pudieron actualizar tus datos para esta versión de la aplicación. No se modificaron, y hay una copia de antes de la actualización en la carpeta backups dentro de la carpeta de datos.",
+        "failed": "Algo salió mal al iniciar."
+    },
     "common": {
         "add": "Añadir",
         "backToStart": "Volver a la página de inicio",
@@ -26,7 +33,8 @@
         "save": "Guardar",
         "saveOrCancelFirst": "Guarda o cancela primero los cambios",
         "stop": "Detener",
-        "suggest": "Sugerir"
+        "suggest": "Sugerir",
+        "unsupportedImage": "Solo se admiten imágenes PNG, JPEG y WebP."
     },
     "nav": {
         "characters": "Personajes",
@@ -194,7 +202,6 @@
             "changePlaceholder": "Describe un cambio en este personaje",
             "dropHint": "Suelta una imagen para crear el personaje a partir de ella",
             "useOrCancelFirst": "Usa una sugerencia o cancela primero",
-            "unsupportedImage": "Solo se admiten imágenes PNG, JPEG y WebP.",
             "randomize": "Puntos de partida aleatorios",
             "randomizeHelp": "Da a cada personaje un género y una relación contigo aleatorios, para que las sugerencias repetidas sean distintas. Desactívalo para guiarte solo por la imagen o tu descripción."
         },
@@ -512,7 +519,7 @@
             "databaseTitle": "Base de datos",
             "databaseHint": "La aplicación guarda todos los datos, incluidos personajes, conversaciones e imágenes, en un único archivo de base de datos SQLite. Las claves de API de los modelos alojados se cifran para la cuenta de usuario de este equipo y no se transfieren con el archivo.",
             "openFolder": "Abrir carpeta de datos",
-            "backupHint": "Puedes guardar una copia de este archivo para hacer una copia de seguridad de todos tus datos. Para restaurar una copia, cierra la aplicación y reemplaza db.sqlite en su carpeta de datos por la copia.",
+            "backupHint": "Puedes guardar una copia de este archivo para hacer una copia de seguridad de todos tus datos. La aplicación también guarda una en la carpeta backups antes de que una actualización modifique tus datos. Para restaurar una copia, cierra la aplicación, borra db.sqlite-wal y db.sqlite-shm de la carpeta de datos si están ahí, y reemplaza db.sqlite por la copia.",
             "backup": "Hacer copia de seguridad de los datos",
             "backupDialogTitle": "Guardar copia de seguridad",
             "fileFilter": "Copia de seguridad de la base de datos",
@@ -523,7 +530,7 @@
             "logLevelOff": "Desactivado",
             "logLevelWarning": "Advertencias y errores (sin datos personales)",
             "logLevelInfo": "Info",
-            "logLevelDebug": "Debug (consultas a la base de datos)",
+            "logLevelDebug": "Debug (incluye algunos datos personales)",
             "logLevelTrace": "Traza (contenido completo de los prompts y consultas a la base de datos)",
             "privacyTitle": "Privacidad",
             "privacyHint": "La aplicación no recopila ningún tipo de analítica de producto. Al usar un modelo local, ningún dato sale de tu ordenador. Al usar un modelo alojado, la aplicación solo se comunica con ese proveedor."

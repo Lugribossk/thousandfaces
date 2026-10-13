@@ -5,7 +5,7 @@ import {useLocation, useParams} from "wouter";
 
 import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/useDb.ts";
-import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
+import {imageFileFilters, storeImageFile, UnsupportedImageError} from "../../images/storeImageFile.ts";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {FileDropArea} from "../../ui/FileDropArea.tsx";
 import {PageHeader} from "../../ui/PageHeader.tsx";
@@ -80,7 +80,7 @@ export const PersonaEditPage: React.FunctionComponent = () => {
             discardPickedImage();
             form.setValues({avatarImageId: imageId});
         } catch (error) {
-            setImageError(errorMessage(error));
+            setImageError(error instanceof UnsupportedImageError ? t("common.unsupportedImage") : errorMessage(error));
         }
     };
 
@@ -94,6 +94,8 @@ export const PersonaEditPage: React.FunctionComponent = () => {
             if (file) {
                 takeImage(file.name, file.data);
             }
+        } catch (error) {
+            setImageError(errorMessage(error));
         } finally {
             setPickingImage(false);
         }

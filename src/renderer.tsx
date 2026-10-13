@@ -1,15 +1,16 @@
 // The fonts of the built-in serif themes.
 import "@fontsource-variable/literata";
 import "@fontsource-variable/lora";
-import {Alert, AlertTitle} from "@mui/material";
+import i18next from "i18next";
 import {StrictMode} from "react";
 import {createRoot} from "react-dom/client";
 
 import {Application} from "./Application.tsx";
 import {LanguageFromDb} from "./app/LanguageFromDb.tsx";
+import {StartupError} from "./app/StartupError.tsx";
 import {ThemeFromDbProvider} from "./app/ThemeFromDbProvider.tsx";
 import {configureI18n, systemLanguage} from "./app/i18n.ts";
-import {configureLogging, getLogger} from "./app/logging.ts";
+import {applyLogLevel, configureLogging, getLogger} from "./app/logging.ts";
 import {createDatabase, migrateDatabase} from "./db/Database.ts";
 import {DatabaseProvider} from "./db/useDb.ts";
 import "./electron/api.ts";
@@ -35,11 +36,13 @@ configureLogging("warning");
 const log = getLogger("ui");
 
 const root = createRoot(document.getElementById("root")!);
+let logLevelApplied = false;
 
 try {
     const db = createDatabase(unwrapSqlite(window.sqlite)).withProfiling();
-    await migrateDatabase(db);
-    configureLogging(db.findUnique(db.query.selectFrom("setting").select("logLevel")).logLevel);
+    await migrateDatabase(db, () => window.files.backUpDatabaseBeforeUpdate());
+    applyLogLevel(db.findUnique(db.query.selectFrom("setting").select("logLevel")).logLevel);
+    logLevelApplied = true;
 
     const activeModel = new ActiveModelStore(db);
     const managedServer = new ManagedServerStore(db, activeModel, window.servers);
@@ -92,12 +95,17 @@ try {
     );
 } catch (error) {
     log.error("Startup failed: {error}", {error});
+    // Main holds its lines until it knows the level, and without the setting this error should still reach the file.
+    if (!logLevelApplied && "logFile" in window) {
+        window.logFile.setLevel("warning");
+    }
+    // The language setting is in the database, which may be what failed.
+    if (!i18next.isInitialized) {
+        configureI18n(systemLanguage());
+    }
     root.render(
         <ThemeProvider definition={builtinThemes[0]!}>
-            <Alert severity="error" sx={{m: 2}} data-testid="startup-error">
-                <AlertTitle>The app could not start</AlertTitle>
-                {error instanceof Error ? error.message : String(error)}
-            </Alert>
+            <StartupError error={error} />
         </ThemeProvider>
     );
 }

@@ -70,8 +70,9 @@ jobs:
           retention-days: 2
 
       # Artifact storage is limited, so only keep packages for releases and manual runs, and only briefly.
+      # Only the Windows version is released for now.
       - uses: actions/upload-artifact@v7
-        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        if: runner.os == 'Windows' && (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
         with:
           name: package-${{ matrix.os }}
           path: target/dist/*.zip

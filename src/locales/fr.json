@@ -3,6 +3,13 @@
         "name": "Thousand Faces",
         "windowTitle": "{{title}} - {{appName}}"
     },
+    "startup": {
+        "title": "L'application n'a pas pu démarrer",
+        "openFailed": "Le fichier de données db.sqlite du dossier de données n'a pas pu être ouvert. Si un autre programme l'utilise, ferme ce programme et relance l'application. Si le fichier est endommagé, remplace-le par une sauvegarde.",
+        "tooNew": "Tes données ont été enregistrées par une version plus récente de l'application. Utilise cette version ou une plus récente.",
+        "updateFailed": "Tes données n'ont pas pu être mises à jour pour cette version de l'application. Elles n'ont pas été modifiées, et une copie d'avant la mise à jour se trouve dans le dossier backups du dossier de données.",
+        "failed": "Une erreur s'est produite au démarrage."
+    },
     "common": {
         "add": "Ajouter",
         "backToStart": "Retour à la page de démarrage",
@@ -26,7 +33,8 @@
         "save": "Enregistrer",
         "saveOrCancelFirst": "Enregistre ou annule d'abord les modifications",
         "stop": "Arrêter",
-        "suggest": "Suggérer"
+        "suggest": "Suggérer",
+        "unsupportedImage": "Seules les images PNG, JPEG et WebP sont prises en charge."
     },
     "nav": {
         "characters": "Personnages",
@@ -51,8 +59,8 @@
         "delete": {
             "title": "Supprimer le message",
             "body_one": "Le message qui suit sera aussi supprimé.",
-            "body_many": "Les {{count}} messages qui suivent seront aussi supprimés, y compris les autres versions que vous pouvez faire défiler.",
-            "body_other": "Les {{count}} messages qui suivent seront aussi supprimés, y compris les autres versions que vous pouvez faire défiler."
+            "body_many": "Les {{count}} messages qui suivent seront aussi supprimés, y compris les autres versions que tu peux faire défiler.",
+            "body_other": "Les {{count}} messages qui suivent seront aussi supprimés, y compris les autres versions que tu peux faire défiler."
         }
     },
     "suggestion": {
@@ -123,7 +131,7 @@
             "help": "Le modèle peut en montrer une avec une réponse quand cela convient, choisie par mot-clé.",
             "add": "Ajouter une image",
             "addDialogTitle": "Ajouter une image",
-            "dropHint": "Déposez une image pour l'ajouter"
+            "dropHint": "Dépose une image pour l'ajouter"
         },
         "exportCard": "Exporter la carte de personnage",
         "exportCardNeedsPng": "Exporter la carte de personnage (nécessite un avatar PNG)",
@@ -154,7 +162,7 @@
             "modeNone": "Désactivée",
             "modeDescription": "Une voix décrite par des attributs",
             "modeSample": "Une voix clonée depuis un extrait",
-            "modeSampleNeedsSave": "Une voix clonée depuis un extrait (enregistrez d'abord le personnage)",
+            "modeSampleNeedsSave": "Une voix clonée depuis un extrait (enregistre d'abord le personnage)",
             "unset": "Indifférent",
             "attributes": {
                 "gender": "Genre",
@@ -175,8 +183,8 @@
             "noTranscription": "Le modèle vocal n'a pas de modèle de transcription, la transcription doit donc être saisie.",
             "preview": "Écouter la voix",
             "previewText": "Bonjour, ça fait plaisir de te voir. On reprend là où on s'était arrêtés ?",
-            "noConnection": "Ajoutez un modèle vocal dans les réglages pour entendre la voix.",
-            "dropHint": "Déposez un extrait dont cloner la voix",
+            "noConnection": "Ajoute un modèle vocal dans les réglages pour entendre la voix.",
+            "dropHint": "Dépose un extrait dont cloner la voix",
             "descriptionHelp": "Comment sonne le personnage quand les réponses sont lues à voix haute. Les attributs fonctionnent avec OmniVoice. Les autres modèles vocaux les prennent comme indication ou les ignorent.",
             "sampleHelp": "La voix et la manière de parler de l'extrait se retrouvent dans chaque réponse. Demande un modèle vocal qui clone les voix, comme OmniVoice."
         }
@@ -194,9 +202,8 @@
             "changePlaceholder": "Décris une modification de ce personnage",
             "dropHint": "Dépose une image pour créer le personnage à partir d'elle",
             "useOrCancelFirst": "Utilise une suggestion ou annule d'abord",
-            "unsupportedImage": "Seules les images PNG, JPEG et WebP sont prises en charge.",
             "randomize": "Points de départ aléatoires",
-            "randomizeHelp": "Donne à chaque personnage un genre et une relation avec vous tirés au hasard, pour que les suggestions répétées diffèrent. Désactivez pour ne suivre que l'image ou votre description."
+            "randomizeHelp": "Donne à chaque personnage un genre et une relation avec toi tirés au hasard, pour que les suggestions répétées diffèrent. Désactive pour ne suivre que l'image ou ta description."
         },
         "scenario": {
             "title": "Créer un scénario",
@@ -450,7 +457,7 @@
             "addVoice": "Ajouter un modèle vocal",
             "textModels": "Modèles de texte",
             "voiceModels": "Modèles vocaux",
-            "noVoiceModels": "Pas encore de modèle vocal. Ajoutez-en un pour que les réponses soient lues à voix haute.",
+            "noVoiceModels": "Pas encore de modèle vocal. Ajoutes-en un pour que les réponses soient lues à voix haute.",
             "runByApp": "{{provider}}, lancé par l'app",
             "runByUser": "{{provider}}, lancé par toi",
             "serverPath": "Programme llama.cpp",
@@ -512,7 +519,7 @@
             "databaseTitle": "Base de données",
             "databaseHint": "L'application enregistre toutes les données, y compris les personnages, les conversations et les images, dans un seul fichier de base de données SQLite. Les clés d'API des modèles hébergés sont chiffrées pour le compte utilisateur de cet ordinateur et ne suivent pas le fichier.",
             "openFolder": "Ouvrir le dossier de données",
-            "backupHint": "Tu peux enregistrer une copie de ce fichier pour sauvegarder toutes tes données. Pour restaurer une sauvegarde, ferme l'application et remplace db.sqlite dans son dossier de données par la copie.",
+            "backupHint": "Tu peux enregistrer une copie de ce fichier pour sauvegarder toutes tes données. L'application en enregistre aussi une dans le dossier backups avant qu'une mise à jour ne modifie tes données. Pour restaurer une sauvegarde, ferme l'application, supprime db.sqlite-wal et db.sqlite-shm du dossier de données s'ils existent, et remplace db.sqlite par la copie.",
             "backup": "Sauvegarder les données",
             "backupDialogTitle": "Enregistrer la sauvegarde",
             "fileFilter": "Sauvegarde de la base de données",
@@ -523,7 +530,7 @@
             "logLevelOff": "Désactivé",
             "logLevelWarning": "Avertissements et erreurs (aucune donnée personnelle)",
             "logLevelInfo": "Info",
-            "logLevelDebug": "Debug (requêtes à la base de données)",
+            "logLevelDebug": "Debug (inclut certaines données personnelles)",
             "logLevelTrace": "Trace (contenu complet des prompts et requêtes à la base de données)",
             "privacyTitle": "Confidentialité",
             "privacyHint": "L'application ne collecte aucune analyse produit. Avec un modèle local, aucune donnée ne quitte ton ordinateur. Avec un modèle hébergé, l'application ne communique qu'avec ce fournisseur."
@@ -561,7 +568,7 @@
             "faux": "Essaie l'application sans modèle. Les personnages répondent avec un texte fixe.",
             "audiocpp": "Un serveur audio.cpp déjà lancé avec un modèle de synthèse vocale comme OmniVoice.",
             "compatibleTts": "Tout autre service ou serveur avec une API de synthèse vocale compatible OpenAI.",
-            "fauxTts": "Essayez la lecture à voix haute sans modèle vocal. Chaque phrase est jouée comme une tonalité."
+            "fauxTts": "Essaie la lecture à voix haute sans modèle vocal. Chaque phrase est jouée comme une tonalité."
         },
         "runningAt": "{{label}} à {{url}}",
         "runningNow": "En cours : {{models}}",

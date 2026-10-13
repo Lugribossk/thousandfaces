@@ -10,7 +10,7 @@ The renderer does almost everything, including database access. The preload open
 - The renderer has no Node. Anything needing it goes through the preload or main. Use `src/data/bytes.ts` instead of Buffer.
 - Never render untrusted text as HTML, only as React elements.
 - Main takes `--db=<file>`, `--path=<route>` and `--headless` arguments for scripts that drive the app, see `test/e2e/launchApp.ts`.
-- Main can also install llama.cpp into the data folder, or find one the user installed, and run it as a child process, in `src/electron/servers`. It only starts an executable it installed, found or had picked in its own dialog. The renderer's `ManagedServerStore` decides when it runs: while the active connection is one with `managed` set. Versions and hashes are pinned in `llamacppBuilds.ts`, see [local-server-install-notes.md](./docs/local-server-install-notes.md).
+- Main can also install llama.cpp into the data folder, or find one the user installed, and run it as a child process, in `src/electron/servers`. It only starts an executable it installed, found or had picked in its own dialog, with arguments it makes itself from the model tier the renderer asks for. The renderer's `ManagedServerStore` decides when it runs: while the active connection is one with `managed` set. Versions and hashes are pinned in `llamacppBuilds.ts`, see [local-server-install-notes.md](./docs/local-server-install-notes.md).
 
 
 ## Database
@@ -18,7 +18,7 @@ The renderer does almost everything, including database access. The preload open
 - Use the `useDb(...tables)` hook to access the database, which also takes care of re-rendering when tables are updated. Writing queries inline in components and handlers is fine.
 - Files are in `src/db`.
 - Run `npm run generate:database-schema` after updating migrations. Document tables and columns in the `comments` map in `src/db/schemaComments.ts`, keep migration comments to the DDL itself.
-- There are no users or data yet, so edit the initial migration instead of adding new ones.
+- Users keep their data across versions, so a migration that has been in a release is never edited, the initial one included. Schema changes go in a new migration file listed in `src/migrations/migrations.ts`. The migrator runs all pending migrations in one transaction with foreign keys off and checks them before it commits. So a migration must not start its own transaction or change pragmas, can drop a table to rebuild it, and has to delete or update the rows that point at rows it deletes itself, as `ON DELETE` does not fire. Before migrating an existing database the app copies it to `data/backups`.
 
 
 ## LLM interaction
@@ -31,7 +31,7 @@ The renderer does almost everything, including database access. The preload open
 - Every text the app itself says to the model (instructions, section headers, tool descriptions and results) is a constant or function in `src/prompt/promptTexts.ts`. The defaults of texts stored in the database (profile prompts, prompt snippets) are in `src/prompt/promptTextDefaults.ts`, which the initial migration seeds from.
 - Everything that steers a conversation (system prompt, sampling parameters, persona description) is copied into the `conversation` row when it starts and frozen from then on. Defaults come from the `model_profile` matching the model id.
 - TypeBox is the schema library throughout, also for the tools handed to the model.
-- Logging goes through logtape via `getLogger(...)` in `src/app/logging.ts`. Queries and complete prompts are logged at trace level, which nothing shows by default. Production logs at info level and must never contain user data (message text, memories, prompts, query parameters, file names): log those at debug or not at all. Ids, counts, model ids, durations and error messages are fine.
+- Logging goes through logtape via `getLogger(...)` in `src/app/logging.ts`. Queries and complete prompts are logged at trace level, which nothing shows by default. The settings promise that warnings and errors hold no personal data, so info level and up must never contain user data (message text, memories, prompts, query parameters, file names): log those at debug or not at all. Ids, counts, model ids and durations are fine. So are error messages, as long as the app never puts user data into the ones it writes. Error texts from servers can repeat the request, so they go at debug. Main applies the level setting to everything it writes to `app.log` and writes the home folder as `~`, see `src/electron/mainLogging.ts`.
 
 
 ## UI
@@ -67,7 +67,7 @@ The renderer does almost everything, including database access. The preload open
 
 ## Other
 - `npm run build` bundles with Vite, packages with @electron/packager into `target/package` and zips to `target/dist`. The zip is portable, data lands in `data/` next to the exe.
-- `.github/workflows/build.yml` runs the checks, tests and a build on Windows, Linux and macOS for every push. To release, bump the version in `package.json`, push a `v<version>` tag, and the workflow attaches the zips to a draft release to publish by hand.
+- `.github/workflows/build.yml` runs the checks, tests and a build on Windows, Linux and macOS for every push. To release, bump the version in `package.json`, push a `v<version>` tag, and the workflow attaches the Windows zip to a draft release to publish by hand.
 - Npm scripts produce compact output when run by an agent, so run them without tail, head, -Last or similar.
 - Put temporary files in a subfolder in the `target` folder.
 - Save findings about library usage, bugs and similar in files in the project `.claude/docs` folder rather than memory.

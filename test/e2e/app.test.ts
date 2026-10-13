@@ -1,9 +1,15 @@
+import fs from "node:fs";
 import http from "node:http";
 import type {AddressInfo} from "node:net";
+import path from "node:path";
+import {DatabaseSync} from "node:sqlite";
 
 import {afterAll, afterEach, beforeAll, describe, expect, it} from "vitest";
 
-import {launchApp, type LaunchedApp} from "./launchApp.ts";
+import type {Database} from "../../src/db/Database.ts";
+import {testData} from "../support/testData.ts";
+
+import {launchApp, type LaunchedApp, packagedLogFile} from "./launchApp.ts";
 
 /**
  * A provider that knows nothing about CORS: no Access-Control headers, and a preflight gets a 404 like any other. Except
@@ -135,6 +141,89 @@ describe("app", () => {
                 list: document.querySelectorAll('[data-testid="character-list"]').length
             }))
         ).toEqual({href: "app://renderer/#/", list: 1});
+    });
+
+    it("closes the database when it quits, so the data folder holds only the database file", async () => {
+        launched = await launchApp({packaged: true});
+        const {page, dbFile} = launched;
+        await page.getByTestId("character-list").getByText("Perseus").waitFor();
+        expect(fs.existsSync(`${dbFile}-wal`)).toBe(true);
+
+        await launched.close();
+        launched = undefined;
+
+        expect(fs.existsSync(`${dbFile}-wal`)).toBe(false);
+        expect(fs.existsSync(`${dbFile}-shm`)).toBe(false);
+    });
+
+    it("backs up the database through main, where the user picks and before an update", async () => {
+        launched = await launchApp({packaged: true, route: "/settings/data"});
+        const {app, page, dbFile} = launched;
+        const started = Date.now();
+        const picked = path.join(path.dirname(dbFile), `picked-${started}.sqlite`);
+        await app.evaluate(({dialog}, filePath) => {
+            dialog.showSaveDialog = () => Promise.resolve({canceled: false, filePath});
+        }, picked);
+
+        await page.getByTestId("backup").click();
+        await page.getByTestId("backup-done").waitFor();
+        await page.evaluate(() => window.files.backUpDatabaseBeforeUpdate());
+
+        const characters = (file: string) => {
+            const copy = new DatabaseSync(file, {readOnly: true});
+            try {
+                return copy.prepare("SELECT count(*) AS count FROM character").get()!.count as number;
+            } finally {
+                copy.close();
+            }
+        };
+        expect(characters(picked)).toBeGreaterThan(0);
+        // Other runs leave theirs in the same folder too.
+        const backupsDir = path.join(path.dirname(dbFile), "backups");
+        const newest = fs
+            .readdirSync(backupsDir)
+            .map(name => path.join(backupsDir, name))
+            .filter(file => fs.statSync(file).mtimeMs >= started);
+        expect(newest).toHaveLength(1);
+        expect(characters(newest[0]!)).toBeGreaterThan(0);
+    });
+
+    it("follows the log level setting for everything it writes to the log file", async () => {
+        const printMarker = async (seed: (db: Database) => void): Promise<string> => {
+            launched = await launchApp({packaged: true, seed});
+            const marker = `Printed outside of logtape ${Math.random()}`;
+            await launched.page.getByTestId("character-list").waitFor();
+            await launched.page.evaluate(text => console.error(text), marker);
+            await launched.close();
+            launched = undefined;
+            return marker;
+        };
+
+        const whenOff = await printMarker(db => {
+            testData(db);
+            db.run(db.query.updateTable("setting").set({logLevel: "off"}));
+        });
+        // Printed as an error, which every level but off writes.
+        const whenOn = await printMarker(testData);
+
+        expect(fs.readFileSync(packagedLogFile, "utf8")).not.toContain(whenOff);
+        expect(fs.readFileSync(packagedLogFile, "utf8")).toContain(whenOn);
+    });
+
+    it("explains that a database from a newer version needs that version", async () => {
+        launched = await launchApp({
+            packaged: true,
+            seed: db =>
+                db.sqlite.execute("INSERT INTO kysely_migration (name, timestamp) VALUES (?, ?)", [
+                    "29990101-future",
+                    new Date().toISOString()
+                ])
+        });
+        const {page} = launched;
+
+        await page.getByTestId("startup-error").getByText("saved by a newer version").waitFor();
+        expect(await page.getByTestId("startup-error-detail").count()).toBe(0);
+        expect(await page.getByTestId("open-data-folder").count()).toBe(1);
     });
 
     it("shows a stale route as an error with a way back to the start page", async () => {

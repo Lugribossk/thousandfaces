@@ -33,12 +33,20 @@ A desktop app for roleplaying and storytelling with characters played by an AI l
 
 ## Installation
 
-[Download](https://github.com/Lugribossk/thousandfaces/releases) the zip for your system, unzip it and run the executable.
+[Download](https://github.com/Lugribossk/thousandfaces/releases) the zip, unzip it and run `thousandfaces.exe`.
 
-The builds are not code signed, so the first start may need an extra step:
+The app is not code signed, so Windows SmartScreen may warn about an unrecognized app on the first start. Choose "More info" and then "Run anyway".
 
-- Windows: SmartScreen may warn about an unrecognized app. Choose "More info" and then "Run anyway".
-- Mac: Gatekeeper reports the app as damaged and refuses to open it. Run `xattr -cr thousandfaces.app` in a terminal in the unzipped folder once, then open it normally.
+On macOS and Linux the app can be run from the source code, see [Development](#development).
+
+
+## Updating
+
+1. Close the app.
+2. Unzip the new version into a new folder.
+3. Move the `data` folder from the old version's folder into the new one.
+
+Move the whole `data` folder, not just the database file in it. It also holds the key that unlocks your saved API keys.
 
 
 ## FAQ

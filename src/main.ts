@@ -1,12 +1,13 @@
 import {createHash} from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
 import {format, parseArgs} from "node:util";
 
-import {app, BrowserWindow, dialog, Menu, net, protocol, session, shell} from "electron";
+import {app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, session, shell} from "electron";
 
-import {titleBarHeight} from "./electron/api.ts";
+import {LOG_FILE_CHANNELS, type LogLevelSetting, titleBarHeight} from "./electron/api.ts";
 import {registerFileHandlers} from "./electron/fileHandlers.ts";
 import {type Logging, openLogging} from "./electron/mainLogging.ts";
 import {registerSecretHandlers} from "./electron/secretHandlers.ts";
@@ -36,12 +37,13 @@ const {values: args} = parseArgs({
 const stringArg = (value: string | boolean | undefined): string | undefined =>
     typeof value === "string" ? value : undefined;
 
-// Everything the app writes lives next to the exe when packaged, so an extracted zip is self-containede.
+// Everything the app writes lives next to the exe when packaged, so an extracted zip is self-contained.
 // Chromium's profile, caches and local storage are also saved there instead of the user's AppData.
 const dataDir = app.isPackaged
     ? path.join(path.dirname(app.getPath("exe")), "data")
     : path.join(process.cwd(), "target/data");
 app.setPath("userData", path.join(dataDir, "chromium"));
+const dbPath = stringArg(args.db) ?? path.join(dataDir, "db.sqlite");
 
 // Only the packaged app is locked to a single instance, dev runs and test scripts start several instances on purpose.
 const singleInstance = !app.isPackaged || app.requestSingleInstanceLock();
@@ -52,7 +54,7 @@ if (!singleInstance) {
 // Opening the log file also checks that the data folder is writable, e.g. not under Program Files.
 let logging: Logging;
 try {
-    logging = openLogging(path.join(dataDir, "app.log"));
+    logging = openLogging(path.join(dataDir, "app.log"), os.homedir());
 } catch (error) {
     dialog.showErrorBox(
         "Thousand Faces cannot start",
@@ -117,7 +119,8 @@ const startDevServer = async (): Promise<DevServer> => {
     return {url, inlineScriptHashes};
 };
 
-registerFileHandlers(dataDir);
+ipcMain.on(LOG_FILE_CHANNELS.setLevel, (_event, setting: LogLevelSetting) => logging.setLevel(setting));
+registerFileHandlers(dataDir, dbPath);
 registerWindowHandlers();
 registerSecretHandlers();
 const stopServers = registerServerHandlers(dataDir, logging);
@@ -200,7 +203,6 @@ void app.whenReady().then(async () => {
     });
     session.defaultSession.setPermissionCheckHandler((_webContents, permission) => allowedPermissions.has(permission));
 
-    const dbPath = stringArg(args.db) ?? path.join(dataDir, "db.sqlite");
     logging.log("info", "Database:", dbPath);
 
     const headless = !!args.headless;
@@ -286,4 +288,5 @@ app.on("window-all-closed", () => app.quit());
 app.on("will-quit", () => {
     logging.log("info", "Quitting");
     stopServers();
+    logging.writePending();
 });

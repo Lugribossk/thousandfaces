@@ -1,4 +1,8 @@
-import type {SqliteApi} from "./sqliteWrapper.ts";
+import type {Selectable} from "kysely";
+
+import type {DB} from "../db/schema.ts";
+
+import type {SqliteBridge} from "./sqliteWrapper.ts";
 
 // The types and channel names shared by the renderer, the preload and main for each API. Nothing here can import
 // Electron or Node since the renderer imports this too.
@@ -7,13 +11,25 @@ import type {SqliteApi} from "./sqliteWrapper.ts";
 declare global {
     // oxlint-disable-next-line typescript/consistent-type-definitions
     interface Window {
-        sqlite: SqliteApi;
+        sqlite: SqliteBridge;
         files: FileApi;
         appWindow: WindowApi;
         secrets: SecretApi;
         servers: ServerApi;
+        logFile: LogFileApi;
     }
 }
+
+export type LogLevelSetting = Selectable<DB["setting"]>["logLevel"];
+
+/** Main writes the log file, and only the renderer can read the level setting from the database. */
+export type LogFileApi = {
+    setLevel: (setting: LogLevelSetting) => void;
+};
+
+export const LOG_FILE_CHANNELS = {
+    setLevel: "logFile:setLevel"
+};
 
 type FileFilter = {
     name: string;
@@ -47,8 +63,10 @@ export type FileApi = {
     openFiles: (options: OpenFileOptions) => Promise<PickedFile[]>;
     /** Asks where to save and writes the data there. Resolves with whether it was saved rather than cancelled. */
     saveFile: (options: SaveFileOptions) => Promise<boolean>;
-    /** Asks where to save and resolves with the path, or undefined when cancelled. A file already there is removed, as the dialog has asked about overwriting it. */
-    pickSavePath: (options: PickSavePathOptions) => Promise<string | undefined>;
+    /** Asks where to save a copy of the database and writes it there. Resolves with false when cancelled. */
+    backUpDatabase: (options: PickSavePathOptions) => Promise<boolean>;
+    /** Writes a copy of the database to the backups folder next to it, for before migrations change it. */
+    backUpDatabaseBeforeUpdate: () => Promise<void>;
     /** Opens the app's data folder in the system's file manager. */
     openDataFolder: () => Promise<void>;
 };
@@ -57,7 +75,8 @@ export const FILE_CHANNELS = {
     open: "files:open",
     openMany: "files:openMany",
     save: "files:save",
-    pickSavePath: "files:pickSavePath",
+    backUpDatabase: "files:backUpDatabase",
+    backUpDatabaseBeforeUpdate: "files:backUpDatabaseBeforeUpdate",
     openDataFolder: "files:openDataFolder"
 };
 
@@ -106,8 +125,11 @@ export type ExternalServer = {
     modelCacheDir: string | undefined;
 };
 
-/** What a server runs: `serverPath` is an external server's, undefined for the one the app installed. */
-export type ServerRun = {serverPath: string | undefined; args: string[]};
+/**
+ * What a server runs: `serverPath` is an external server's, undefined for the one the app installed. Main makes the
+ * arguments for the model tier itself, so the renderer cannot pass any it likes.
+ */
+export type ServerRun = {serverPath: string | undefined; tierId: string};
 
 export type ServerState = {
     /** What is in the data folder, undefined when nothing is. */

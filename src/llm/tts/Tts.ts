@@ -314,7 +314,9 @@ export class Tts {
             return;
         }
         const message = errorMessage(error);
-        log.warn("Reading message {messageId} failed: {message}", {messageId: reading.messageId, message});
+        log.warn("Reading message {messageId} failed", {messageId: reading.messageId});
+        // The voice server's error text can be a whole page or repeat what it was asked to read.
+        log.debug("Reading message {messageId} failed: {message}", {messageId: reading.messageId, message});
         this.activeTts.forget();
         this.endReading();
         this.player.stop();

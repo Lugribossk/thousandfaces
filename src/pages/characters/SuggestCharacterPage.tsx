@@ -149,10 +149,11 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
             return;
         }
         const info = readImageInfo(data);
-        const shrunk = await shrinkImage(name, data);
-        const shrunkInfo = readImageInfo(shrunk.data);
-        if (!info || !shrunkInfo) {
-            setImageError(t("creator.character.unsupportedImage"));
+        // A file with a valid header can still fail to decode when it is scaled down.
+        const shrunk = info && (await shrinkImage(name, data).catch(() => undefined));
+        const shrunkInfo = shrunk && readImageInfo(shrunk.data);
+        if (!info || !shrunk || !shrunkInfo) {
+            setImageError(t("common.unsupportedImage"));
             return;
         }
         setImageError(undefined);

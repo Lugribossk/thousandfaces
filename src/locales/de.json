@@ -3,6 +3,13 @@
         "name": "Thousand Faces",
         "windowTitle": "{{title}} - {{appName}}"
     },
+    "startup": {
+        "title": "Die App konnte nicht starten",
+        "openFailed": "Die Datendatei db.sqlite im Datenordner konnte nicht geöffnet werden. Wenn ein anderes Programm sie verwendet, schließe dieses Programm und starte die App erneut. Wenn die Datei beschädigt ist, ersetze sie durch eine Sicherung.",
+        "tooNew": "Deine Daten wurden von einer neueren Version der App gespeichert. Verwende diese Version oder eine neuere.",
+        "updateFailed": "Deine Daten konnten nicht für diese Version der App aktualisiert werden. Sie wurden nicht verändert, und eine Kopie von vor dem Update liegt im Ordner backups im Datenordner.",
+        "failed": "Beim Starten ist ein Fehler aufgetreten."
+    },
     "common": {
         "add": "Hinzufügen",
         "backToStart": "Zurück zur Startseite",
@@ -26,7 +33,8 @@
         "save": "Speichern",
         "saveOrCancelFirst": "Speichere oder verwerfe zuerst die Änderungen",
         "stop": "Stoppen",
-        "suggest": "Vorschlagen"
+        "suggest": "Vorschlagen",
+        "unsupportedImage": "Nur PNG-, JPEG- und WebP-Bilder werden unterstützt."
     },
     "nav": {
         "characters": "Figuren",
@@ -188,7 +196,6 @@
             "changePlaceholder": "Beschreibe eine Änderung an dieser Figur",
             "dropHint": "Bild ablegen, um die Figur daraus zu erstellen",
             "useOrCancelFirst": "Verwende zuerst einen Vorschlag oder brich ab",
-            "unsupportedImage": "Nur PNG-, JPEG- und WebP-Bilder werden unterstützt.",
             "randomize": "Zufällige Ausgangspunkte",
             "randomizeHelp": "Gibt jedem Charakter ein zufälliges Genre und eine zufällige Beziehung zu dir, damit wiederholte Vorschläge sich unterscheiden. Ausschalten, um nur nach dem Bild oder deiner Beschreibung zu gehen."
         },
@@ -500,7 +507,7 @@
             "databaseTitle": "Datenbank",
             "databaseHint": "Die App speichert alle Daten, einschließlich Figuren, Gesprächen und Bildern, als eine SQLite-Datenbankdatei. API-Schlüssel für gehostete Modelle sind für das Benutzerkonto dieses Computers verschlüsselt und werden nicht mit der Datei übertragen.",
             "openFolder": "Datenordner öffnen",
-            "backupHint": "Du kannst eine Kopie dieser Datei speichern, um alle deine Daten zu sichern. Um eine Sicherung wiederherzustellen, schließe die App und ersetze db.sqlite in ihrem Datenordner durch die Kopie.",
+            "backupHint": "Du kannst eine Kopie dieser Datei speichern, um alle deine Daten zu sichern. Die App speichert außerdem eine im Ordner backups, bevor ein Update deine Daten ändert. Um eine Sicherung wiederherzustellen, schließe die App, lösche db.sqlite-wal und db.sqlite-shm im Datenordner, falls vorhanden, und ersetze db.sqlite durch die Kopie.",
             "backup": "Daten sichern",
             "backupDialogTitle": "Sicherung speichern",
             "fileFilter": "Datenbanksicherung",
@@ -511,7 +518,7 @@
             "logLevelOff": "Aus",
             "logLevelWarning": "Warnungen und Fehler (keine persönlichen Daten)",
             "logLevelInfo": "Info",
-            "logLevelDebug": "Debug (Datenbankabfragen)",
+            "logLevelDebug": "Debug (enthält einige persönliche Daten)",
             "logLevelTrace": "Trace (vollständige Prompt-Inhalte und Datenbankabfragen)",
             "privacyTitle": "Datenschutz",
             "privacyHint": "Die App erhebt keinerlei Produktanalysen. Bei einem lokalen Modell verlassen keine Daten deinen Computer. Bei einem gehosteten Modell kommuniziert die App nur mit diesem Anbieter."

@@ -18,11 +18,15 @@ const packagedExe =
     process.platform === "darwin"
         ? path.join(packageDir, `${name}.app/Contents/MacOS/${name}`)
         : path.join(packageDir, process.platform === "win32" ? `${name}.exe` : name);
+/** Where the packaged app logs, also when given a database elsewhere. */
+export const packagedLogFile = path.join(path.dirname(packagedExe), "data", "app.log");
 
 export type LaunchedApp = {
     app: ElectronApplication;
     /** The app's window. */
     page: Page;
+    /** The database the app was started with. */
+    dbFile: string;
     close: () => Promise<void>;
 };
 
@@ -85,7 +89,7 @@ export const launchApp = async ({
         // Offscreen there is no window to size the page, and this also keeps screenshots the same on any monitor.
         await page.setViewportSize({width: 1280, height: 800});
         await page.locator("#root > *").first().waitFor({timeout: startupTimeoutMs});
-        return {app, page, close: () => app.close()};
+        return {app, page, dbFile, close: () => app.close()};
     } catch (error) {
         await app.close();
         throw error;

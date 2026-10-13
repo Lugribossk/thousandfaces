@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import {DatabaseSync, type SQLInputValue} from "node:sqlite";
+import {constants, DatabaseSync, type SQLInputValue} from "node:sqlite";
 
 type ExecuteResult = {
     rows: Record<string, unknown>[];
@@ -28,10 +28,20 @@ export const openSqlite = (filename: string): SqliteHandle => {
         fs.mkdirSync(path.dirname(filename), {recursive: true});
     }
     const sqlite = new DatabaseSync(filename);
+    // The renderer runs any SQL it likes, and ATTACH or VACUUM INTO would let it write a file anywhere. Backups are
+    // made by main instead, see fileHandlers.ts.
+    sqlite.setAuthorizer(action => (action === constants.SQLITE_ATTACH ? constants.SQLITE_DENY : constants.SQLITE_OK));
 
     // https://sqlite.org/pragma.html
     // First, so the other pragmas wait for another connection's lock rather than fail.
     sqlite.exec("PRAGMA busy_timeout = 5000");
+
+    // SQLite saves these three in the database file and they need to be set before the first migration.
+    // They are here rather than in the migrations because those run in a transaction, and the journal mode cannot be changed inside one.
+    sqlite.exec("PRAGMA page_size = 8192");
+    sqlite.exec("PRAGMA auto_vacuum = INCREMENTAL");
+    sqlite.exec("PRAGMA journal_mode = WAL");
+
     sqlite.exec("PRAGMA synchronous = NORMAL");
     sqlite.exec("PRAGMA foreign_keys = ON");
     sqlite.exec("PRAGMA secure_delete = FAST");

@@ -9,9 +9,15 @@ import type {SqliteHandle} from "../db/SqliteHandle.ts";
 type Result<T> = {ok: true; value: T} | {ok: false; message: string};
 
 /** The handle as exposed on window.sqlite, the same methods with errors returned rather than thrown. */
-export type SqliteApi = {
+type SqliteApi = {
     [K in keyof SqliteHandle]: (...args: Parameters<SqliteHandle[K]>) => Result<ReturnType<SqliteHandle[K]>>;
 };
+
+/** What window.sqlite is: the handle, or why the preload could not open the file. */
+export type SqliteBridge = SqliteApi | {openError: string};
+
+/** The preload could not open the database file, e.g. since it is damaged or another program has it locked. */
+export class DatabaseOpenError extends Error {}
 
 const wrap =
     <A extends unknown[], R>(fn: (...args: A) => R) =>
@@ -39,9 +45,14 @@ const unwrap = <T>(result: Result<T>): T => {
 };
 
 /** The renderer's side, a handle over the database the preload opened. Each call is one crossing of the bridge. */
-export const unwrapSqlite = (bridge: SqliteApi): SqliteHandle => ({
-    execute: (sql, parameters) => unwrap(bridge.execute(sql, parameters)),
-    exec: sql => unwrap(bridge.exec(sql)),
-    isTransaction: () => unwrap(bridge.isTransaction()),
-    close: () => unwrap(bridge.close())
-});
+export const unwrapSqlite = (bridge: SqliteBridge): SqliteHandle => {
+    if ("openError" in bridge) {
+        throw new DatabaseOpenError(bridge.openError);
+    }
+    return {
+        execute: (sql, parameters) => unwrap(bridge.execute(sql, parameters)),
+        exec: sql => unwrap(bridge.exec(sql)),
+        isTransaction: () => unwrap(bridge.isTransaction()),
+        close: () => unwrap(bridge.close())
+    };
+};

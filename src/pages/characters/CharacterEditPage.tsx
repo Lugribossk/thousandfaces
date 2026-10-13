@@ -20,7 +20,7 @@ import {errorMessage} from "../../data/errors.ts";
 import {useDb} from "../../db/useDb.ts";
 import type {PickedFile} from "../../electron/api.ts";
 import {StoredImage} from "../../images/StoredImage.tsx";
-import {imageFileFilters, storeImageFile} from "../../images/storeImageFile.ts";
+import {imageFileFilters, storeImageFile, UnsupportedImageError} from "../../images/storeImageFile.ts";
 import {estimateTextTokens, formatTokens} from "../../llm/textTokens.ts";
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {FileDropArea} from "../../ui/FileDropArea.tsx";
@@ -112,6 +112,7 @@ const KeywordField: React.FunctionComponent<{id: string; keyword: string}> = ({i
 const CharacterImages: React.FunctionComponent<{characterId: string}> = ({characterId}) => {
     const db = useDb("characterImage", "image");
     const [adding, setAdding] = useState(false);
+    const [error, setError] = useState<string>();
     const {t} = useTranslation();
 
     const images = db.findAll(
@@ -119,10 +120,17 @@ const CharacterImages: React.FunctionComponent<{characterId: string}> = ({charac
     );
 
     const addImageFile = (file: PickedFile) => {
-        const imageId = storeImageFile(db, file.name, file.data);
-        // The file name is a usable keyword until the user writes a better one.
-        const keyword = file.name.replace(/\.[^.]+$/, "").trim();
-        db.run(db.query.insertInto("characterImage").values({characterId, imageId, keyword}));
+        setError(undefined);
+        try {
+            using tx = db.transaction();
+            const imageId = storeImageFile(db, file.name, file.data);
+            // The file name is a usable keyword until the user writes a better one.
+            const keyword = file.name.replace(/\.[^.]+$/, "").trim();
+            db.run(db.query.insertInto("characterImage").values({characterId, imageId, keyword}));
+            tx.commit();
+        } catch (failure) {
+            setError(failure instanceof UnsupportedImageError ? t("common.unsupportedImage") : errorMessage(failure));
+        }
     };
     const addImage = async () => {
         setAdding(true);
@@ -134,6 +142,8 @@ const CharacterImages: React.FunctionComponent<{characterId: string}> = ({charac
             if (file) {
                 addImageFile(file);
             }
+        } catch (failure) {
+            setError(errorMessage(failure));
         } finally {
             setAdding(false);
         }
@@ -160,6 +170,11 @@ const CharacterImages: React.FunctionComponent<{characterId: string}> = ({charac
                 </Stack>
             ))}
             <Typography variant="caption">{t("character.images.help")}</Typography>
+            {error && (
+                <Alert severity="error" onClose={() => setError(undefined)} data-testid="character-images-error">
+                    {error}
+                </Alert>
+            )}
             <Button
                 variant="text"
                 startIcon={<ImagePlusIcon />}
@@ -293,7 +308,7 @@ export const CharacterEditPage: React.FunctionComponent = () => {
             discardPickedImage();
             form.setValues({avatarImageId: imageId});
         } catch (error) {
-            setImageError(errorMessage(error));
+            setImageError(error instanceof UnsupportedImageError ? t("common.unsupportedImage") : errorMessage(error));
         }
     };
 
@@ -307,6 +322,8 @@ export const CharacterEditPage: React.FunctionComponent = () => {
             if (file) {
                 takeImage(file.name, file.data);
             }
+        } catch (error) {
+            setImageError(errorMessage(error));
         } finally {
             setPickingImage(false);
         }

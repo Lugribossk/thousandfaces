@@ -5,7 +5,7 @@ import type {ExternalServer, InstallPlan, ServerApi, ServerRun, ServerState} fro
 
 import type {ActiveModelStore} from "./ActiveModelStore.ts";
 import {llamacppServer} from "./llamacpp.ts";
-import {managedBaseUrl, modelTiers, serveArgs} from "./llamacppSetup.ts";
+import {managedBaseUrl, modelTiers} from "./llamacppSetup.ts";
 
 const log = getLogger("llm");
 
@@ -29,7 +29,7 @@ export class ManagedServerStore {
     private readonly api: ServerApi;
     private readonly listeners = new Set<() => void>();
     private current: ManagedServer = {state: undefined, ready: false};
-    /** The arguments last started with, so a server that exits on its own is not started again and again. */
+    /** The run last started, so a server that exits on its own is not started again and again. */
     private startedKey: string | undefined;
     private readyTimer: ReturnType<typeof setInterval> | undefined;
 
@@ -83,10 +83,10 @@ export class ManagedServerStore {
             return undefined;
         }
         if (connection?.managed === "installed") {
-            return {serverPath: undefined, args: serveArgs(tier)};
+            return {serverPath: undefined, tierId: tier.id};
         }
         if (connection?.managed === "external" && connection.serverPath) {
-            return {serverPath: connection.serverPath, args: serveArgs(tier)};
+            return {serverPath: connection.serverPath, tierId: tier.id};
         }
         return undefined;
     }

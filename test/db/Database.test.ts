@@ -1,8 +1,15 @@
-import {InsertResult} from "kysely";
+import {InsertResult, sql} from "kysely";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
-import {createDatabase, type Database} from "../../src/db/Database.ts";
+import {
+    createDatabase,
+    type Database,
+    DatabaseTooNewError,
+    migrateDatabase,
+    MigrationError
+} from "../../src/db/Database.ts";
 import {openSqlite} from "../../src/db/SqliteHandle.ts";
+import {migrations} from "../../src/migrations/migrations.ts";
 import {createTestDatabase} from "../support/utils.tsx";
 
 describe("Database", () => {
@@ -265,6 +272,122 @@ describe("Database", () => {
                 outer.commit();
             }
             expect(count()).toBe(1);
+        });
+    });
+
+    describe("migrateDatabase()", () => {
+        const backUp = vi.fn(() => Promise.resolve());
+        const characterNames = () => db.findAll(db.query.selectFrom("character").select("name")).map(row => row.name);
+
+        afterEach(() => {
+            backUp.mockClear();
+        });
+
+        it("does not back up a new database or one that is up to date", async () => {
+            await migrateDatabase(createDatabase(openSqlite(":memory:")), backUp);
+            await migrateDatabase(db, backUp);
+
+            expect(backUp).not.toHaveBeenCalled();
+        });
+
+        it("refuses a database from a newer version and leaves it alone", async () => {
+            insertCharacter("Perseus");
+            db.sqlite.execute("INSERT INTO kysely_migration (name, timestamp) VALUES (?, ?)", [
+                "29990101-future",
+                new Date().toISOString()
+            ]);
+
+            await expect(migrateDatabase(db, backUp)).rejects.toBeInstanceOf(DatabaseTooNewError);
+            expect(backUp).not.toHaveBeenCalled();
+            expect(characterNames()).toEqual(["Perseus"]);
+        });
+
+        describe("with a pending migration", () => {
+            const pending = "29990101-pending";
+            const steps: string[] = [];
+            const tables = () => db.sqlite.execute("SELECT name FROM sqlite_master ORDER BY name", []).rows;
+            const foreignKeys = () => db.sqlite.execute("PRAGMA foreign_keys", []).rows[0]!.foreign_keys;
+
+            beforeEach(() => {
+                insertCharacter("Perseus");
+                backUp.mockImplementation(async () => {
+                    steps.push("backup");
+                });
+            });
+
+            afterEach(() => {
+                Reflect.deleteProperty(migrations, pending);
+                steps.length = 0;
+            });
+
+            it("backs up the database first", async () => {
+                migrations[pending] = {
+                    up: async kysely => {
+                        steps.push("migrate");
+                        await kysely.schema.createTable("extra").addColumn("id", "integer").execute();
+                    }
+                };
+
+                await migrateDatabase(db, backUp);
+
+                expect(steps).toEqual(["backup", "migrate"]);
+                expect(tables()).toContainEqual({name: "extra"});
+            });
+
+            it("leaves the database as it was when a migration fails", async () => {
+                const before = tables();
+                migrations[pending] = {
+                    up: async kysely => {
+                        await kysely.schema.createTable("extra").addColumn("id", "integer").execute();
+                        await kysely.deleteFrom("character").execute();
+                        throw new Error("Migration failed");
+                    }
+                };
+
+                await expect(migrateDatabase(db, backUp)).rejects.toThrow(MigrationError);
+                expect(db.sqlite.isTransaction()).toBe(false);
+                expect(tables()).toEqual(before);
+                expect(characterNames()).toEqual(["Perseus"]);
+            });
+
+            it("rebuilds a table without deleting the rows that point at it", async () => {
+                db.sqlite.exec("CREATE TABLE parent (id INTEGER PRIMARY KEY, name TEXT NOT NULL)");
+                db.sqlite.exec(
+                    "CREATE TABLE child (id INTEGER PRIMARY KEY, parent_id REFERENCES parent ON DELETE CASCADE)"
+                );
+                db.sqlite.exec("INSERT INTO parent (id, name) VALUES (1, 'Perseus')");
+                db.sqlite.exec("INSERT INTO child (parent_id) VALUES (1), (1)");
+                migrations[pending] = {
+                    // How SQLite makes changes ALTER TABLE cannot: copy the rows to a new table and drop the old one.
+                    up: async kysely => {
+                        await sql`CREATE TABLE parent_new (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT)`.execute(
+                            kysely
+                        );
+                        await sql`INSERT INTO parent_new (id, name) SELECT id, name FROM parent`.execute(kysely);
+                        await kysely.schema.dropTable("parent").execute();
+                        await kysely.schema.alterTable("parent_new").renameTo("parent").execute();
+                    }
+                };
+
+                await migrateDatabase(db, backUp);
+
+                expect(db.sqlite.execute("SELECT count(*) AS count FROM child", []).rows).toEqual([{count: 2}]);
+                expect(foreignKeys()).toBe(1);
+            });
+
+            it("leaves the database as it was when a migration leaves rows pointing at rows that are gone", async () => {
+                const images = () => db.findAll(db.query.selectFrom("image").select("id"));
+                migrations[pending] = {
+                    // The character's avatar points at its image.
+                    up: async kysely => {
+                        await kysely.deleteFrom("image").execute();
+                    }
+                };
+
+                await expect(migrateDatabase(db, backUp)).rejects.toThrow(/left rows in character/);
+                expect(images()).toHaveLength(1);
+                expect(foreignKeys()).toBe(1);
+            });
         });
     });
 });

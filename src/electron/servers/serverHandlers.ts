@@ -6,6 +6,7 @@ import {promisify} from "node:util";
 
 import {BrowserWindow, ipcMain} from "electron";
 
+import {modelTiers, serveArgs} from "../../llm/llamacppSetup.ts";
 import {type InstallPlan, SERVER_CHANNELS, type ServerProgram, type ServerRun, type ServerState} from "../api.ts";
 import type {Logging} from "../mainLogging.ts";
 
@@ -24,7 +25,7 @@ import {
 } from "./llamacppBuilds.ts";
 
 // Main installs llama.cpp into the data folder and runs it as a child process, since the renderer has no Node. The
-// renderer decides when it runs and with which arguments, see ManagedServerStore.ts. Main starts the executable it
+// renderer decides when it runs and with which model tier, see ManagedServerStore.ts. Main starts the executable it
 // installed itself or one the user installed, see externalServers.ts. Layout, all under the data folder:
 //   programs/llamacpp/   the unpacked release, with install.json saying which build it is
 //   programs/picked.json the user's installs picked in the dialog
@@ -391,7 +392,13 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
     };
 
     /** Why the run cannot start, undefined when it can. */
-    const startProblem = async (program: ServerProgram, {serverPath}: ServerRun): Promise<string | undefined> => {
+    const startProblem = async (
+        program: ServerProgram,
+        {serverPath, tierId}: ServerRun
+    ): Promise<string | undefined> => {
+        if (!modelTiers.some(tier => tier.id === tierId)) {
+            return "There is no such model size.";
+        }
         if (!serverPath) {
             return readInstalled(program) ? undefined : "llama.cpp is not installed.";
         }
@@ -406,13 +413,14 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
 
     const start = async (program: ServerProgram, serverRun: ServerRun): Promise<void> => {
         const server = servers[program];
-        const {serverPath, args} = serverRun;
+        const {serverPath, tierId} = serverRun;
         const problem = await startProblem(program, serverRun);
         if (problem) {
             await stop(program);
             update(program, {startError: problem});
             throw new Error(problem);
         }
+        const args = serveArgs(modelTiers.find(tier => tier.id === tierId)!);
         if (server.child && JSON.stringify(server.state.running) === JSON.stringify(serverRun)) {
             return;
         }

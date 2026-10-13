@@ -2,11 +2,14 @@ import {parseArgs} from "node:util";
 
 import {contextBridge, ipcRenderer} from "electron";
 
-import {openSqlite} from "../db/SqliteHandle.ts";
+import {errorMessage} from "../data/errors.ts";
+import {openSqlite, type SqliteHandle} from "../db/SqliteHandle.ts";
 
 import {
     type FileApi,
     FILE_CHANNELS,
+    LOG_FILE_CHANNELS,
+    type LogFileApi,
     type SecretApi,
     SECRET_CHANNELS,
     type ServerApi,
@@ -31,15 +34,37 @@ const {values: args} = parseArgs({
     allowPositionals: true
 });
 
+// Main's messages are written for the user, without the channel Electron puts in front of them.
+const invoke = (channel: string, ...invokeArgs: unknown[]) =>
+    ipcRenderer.invoke(channel, ...invokeArgs).catch((error: unknown) => {
+        throw new Error(errorMessage(error).replace(/^Error invoking remote method '[^']+': (Error: )?/, ""));
+    });
+
+/** The database, or why it could not be opened, which the renderer shows when it starts. */
+const exposeSqlite = (dbPath: string) => {
+    let sqlite: SqliteHandle;
+    try {
+        sqlite = openSqlite(dbPath);
+    } catch (error) {
+        contextBridge.exposeInMainWorld("sqlite", {openError: errorMessage(error)});
+        return;
+    }
+    contextBridge.exposeInMainWorld("sqlite", wrapSqlite(sqlite));
+    // Closing the last connection moves the WAL into the database file and deletes it, so the data folder holds only
+    // db.sqlite while the app is not running and can be copied or restored as that one file.
+    window.addEventListener("pagehide", () => sqlite.close());
+};
+
 const exposeApis = (dbPath: string) => {
-    contextBridge.exposeInMainWorld("sqlite", wrapSqlite(openSqlite(dbPath)));
+    exposeSqlite(dbPath);
 
     const files: FileApi = {
-        openFile: options => ipcRenderer.invoke(FILE_CHANNELS.open, options),
-        openFiles: options => ipcRenderer.invoke(FILE_CHANNELS.openMany, options),
-        saveFile: options => ipcRenderer.invoke(FILE_CHANNELS.save, options),
-        pickSavePath: options => ipcRenderer.invoke(FILE_CHANNELS.pickSavePath, options),
-        openDataFolder: () => ipcRenderer.invoke(FILE_CHANNELS.openDataFolder)
+        openFile: options => invoke(FILE_CHANNELS.open, options),
+        openFiles: options => invoke(FILE_CHANNELS.openMany, options),
+        saveFile: options => invoke(FILE_CHANNELS.save, options),
+        backUpDatabase: options => invoke(FILE_CHANNELS.backUpDatabase, options),
+        backUpDatabaseBeforeUpdate: () => invoke(FILE_CHANNELS.backUpDatabaseBeforeUpdate),
+        openDataFolder: () => invoke(FILE_CHANNELS.openDataFolder)
     };
     contextBridge.exposeInMainWorld("files", files);
 
@@ -49,12 +74,6 @@ const exposeApis = (dbPath: string) => {
     };
     contextBridge.exposeInMainWorld("secrets", secrets);
 
-    // Main's messages are written for the user, without the channel Electron puts in front of them.
-    const invoke = (channel: string, ...invokeArgs: unknown[]) =>
-        ipcRenderer.invoke(channel, ...invokeArgs).catch((error: unknown) => {
-            const message = error instanceof Error ? error.message : String(error);
-            throw new Error(message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ""));
-        });
     const servers: ServerApi = {
         plan: program => invoke(SERVER_CHANNELS.plan, program),
         install: program => invoke(SERVER_CHANNELS.install, program),
@@ -70,6 +89,11 @@ const exposeApis = (dbPath: string) => {
         }
     };
     contextBridge.exposeInMainWorld("servers", servers);
+
+    const logFile: LogFileApi = {
+        setLevel: setting => ipcRenderer.send(LOG_FILE_CHANNELS.setLevel, setting)
+    };
+    contextBridge.exposeInMainWorld("logFile", logFile);
 
     const appWindow: WindowApi = {
         version: typeof args.version === "string" ? args.version : undefined,
