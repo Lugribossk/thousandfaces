@@ -30,6 +30,48 @@ describe("SuggestionCard", () => {
         expect(onUse).toHaveBeenCalledTimes(1);
     });
 
+    it("offers to take the suggestion and stay when given a handler for it", async () => {
+        const onUse = vi.fn();
+        const onUseAndStay = vi.fn();
+        const view = render(
+            <SuggestionCard
+                title="A scene"
+                changePlaceholder="Describe a change"
+                onRevise={async () => {}}
+                onUse={onUse}
+                onUseAndStay={onUseAndStay}
+                testId="suggestion"
+            >
+                <p>The content</p>
+            </SuggestionCard>
+        );
+
+        await view.user.click(view.getByTestId("use-suggestion-menu"));
+        await view.user.click(view.getByTestId("use-suggestion-and-stay"));
+
+        expect(onUseAndStay).toHaveBeenCalledTimes(1);
+        expect(onUse).not.toHaveBeenCalled();
+    });
+
+    it("shows the used action in place of the use button", () => {
+        const view = render(
+            <SuggestionCard
+                title="A scene"
+                changePlaceholder="Describe a change"
+                onRevise={async () => {}}
+                onUse={() => {}}
+                onUseAndStay={() => {}}
+                usedAction={<a href="#/somewhere">Open it</a>}
+                testId="suggestion"
+            >
+                <p>The content</p>
+            </SuggestionCard>
+        );
+
+        expect(view.getByText("Open it")).toBeDefined();
+        expect(view.queryByTestId("use-suggestion")).toBeNull();
+    });
+
     it("sends the instruction to revise and clears it afterwards", async () => {
         const onRevise = vi.fn(async () => {});
         const view = renderCard(onRevise);

@@ -1,9 +1,10 @@
-import {Alert, Button, Card, CardActions, CardContent, Divider} from "@mui/material";
+import {Alert, Button, Card, CardActions, CardContent, Divider, MenuItem} from "@mui/material";
 import React, {type ReactNode, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {errorMessage} from "../data/errors.ts";
 import {CardHeader} from "../ui/CardHeader.tsx";
+import {SplitButton} from "../ui/button/SplitButton.tsx";
 import {TextField} from "../ui/form/TextField.tsx";
 
 import {useRequestSignal} from "./useRequestSignal.ts";
@@ -23,8 +24,12 @@ export const SuggestionCard: React.FunctionComponent<{
      */
     onRevise: (instruction: string, signal: AbortSignal) => Promise<void>;
     onUse: () => void;
+    /** Takes the suggestion without leaving the page. Turns the use button into a split button that offers it. */
+    onUseAndStay?: () => void;
+    /** Shown in place of the use button once the suggestion was taken, e.g. a link to what it became. */
+    usedAction?: ReactNode;
     testId: string;
-}> = ({title, children, changePlaceholder, onRevise, onUse, testId}) => {
+}> = ({title, children, changePlaceholder, onRevise, onUse, onUseAndStay, usedAction, testId}) => {
     const [instruction, setInstruction] = useState("");
     const [revising, setRevising] = useState(false);
     const [reviseError, setReviseError] = useState<string | undefined>(undefined);
@@ -55,9 +60,31 @@ export const SuggestionCard: React.FunctionComponent<{
             <CardHeader
                 title={title}
                 action={
-                    <Button variant="contained" onClick={onUse} disabled={revising} data-testid="use-suggestion">
-                        {t("suggestion.useThis")}
-                    </Button>
+                    <>
+                        {usedAction}
+                        {!usedAction && onUseAndStay && (
+                            <SplitButton
+                                label={t("suggestion.useThis")}
+                                onClick={onUse}
+                                disabled={revising}
+                                testId="use-suggestion"
+                            >
+                                <MenuItem onClick={onUseAndStay} data-testid="use-suggestion-and-stay">
+                                    {t("suggestion.useAndStay")}
+                                </MenuItem>
+                            </SplitButton>
+                        )}
+                        {!usedAction && !onUseAndStay && (
+                            <Button
+                                variant="contained"
+                                onClick={onUse}
+                                disabled={revising}
+                                data-testid="use-suggestion"
+                            >
+                                {t("suggestion.useThis")}
+                            </Button>
+                        )}
+                    </>
                 }
             />
             {children}

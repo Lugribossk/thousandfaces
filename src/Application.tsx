@@ -4,6 +4,7 @@ import {Redirect, Route, Router, Switch} from "wouter";
 import {useHashLocation} from "wouter/use-hash-location";
 
 import {useDb} from "./db/useDb.ts";
+import {ServerStartingIndicator} from "./pages/ServerStartingIndicator.tsx";
 import {CharacterEditPage} from "./pages/characters/CharacterEditPage.tsx";
 import {CharacterLorePage} from "./pages/characters/CharacterLorePage.tsx";
 import {CharacterPage} from "./pages/characters/CharacterPage.tsx";
@@ -38,7 +39,9 @@ const HomePage: React.FunctionComponent = () => {
 
 export const Application: React.FunctionComponent = () => (
     <>
-        <TitleBar />
+        <TitleBar>
+            <ServerStartingIndicator />
+        </TitleBar>
         <ErrorBoundary>
             <Suspense fallback={<CircularProgress sx={{m: "auto"}} />}>
                 <Router hook={useHashLocation}>

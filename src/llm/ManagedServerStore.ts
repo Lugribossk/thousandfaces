@@ -19,6 +19,9 @@ export type ManagedServer = {
     ready: boolean;
 };
 
+/** Whether the server is running but has no model loaded yet, which takes a while and is not a problem. */
+export const isStarting = ({state, ready}: ManagedServer): boolean => !!state?.running && !ready;
+
 /**
  * Runs llama.cpp, the app's install or the user's own, while the active text connection is one the app manages, and
  * stops it when another connection becomes active so it does not hold on to the graphics memory. Main does the actual
@@ -133,8 +136,7 @@ export class ManagedServerStore {
     }
 
     private watchReady(): void {
-        const starting = !!this.current.state?.running && !this.current.ready;
-        if (!starting) {
+        if (!isStarting(this.current)) {
             clearInterval(this.readyTimer);
             this.readyTimer = undefined;
             return;

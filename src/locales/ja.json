@@ -26,6 +26,7 @@
         "empty": "未設定",
         "export": "エクスポート",
         "import": "インポート",
+        "moreOptions": "その他のオプション",
         "name": "名前",
         "nameRequired": "名前を入力してください。",
         "none": "なし",
@@ -61,7 +62,8 @@
     },
     "suggestion": {
         "change": "変更",
-        "useThis": "これを選ぶ"
+        "useThis": "これを選ぶ",
+        "useAndStay": "選んでこのページに残る"
     },
     "memories": {
         "title": "{{name}} が覚えていること",
@@ -190,6 +192,7 @@
             "changePlaceholder": "このキャラクターへの変更を説明",
             "dropHint": "画像をドロップしてキャラクターを作成",
             "useOrCancelFirst": "先に提案を使うか、キャンセルしてください",
+            "open": "キャラクターを開く",
             "randomize": "ランダムな出発点",
             "randomizeHelp": "各キャラクターにランダムなジャンルとあなたとの関係を与え、繰り返し提案しても違うものになるようにします。オフにすると画像や説明だけを基にします。"
         },
@@ -444,6 +447,7 @@
                 "notInstalled": "llama.cpp がアプリのデータフォルダーにインストールされていません。",
                 "install": "インストール",
                 "starting": "llama.cpp を起動しています。初回はモデルをダウンロードするため、時間がかかることがあります。",
+                "startingShort": "llama.cpp を起動しています",
                 "modelDownload": "モデルをダウンロード中: これまでに {{size}}",
                 "running": "llama.cpp {{version}}（{{backend}}）が実行中です。",
                 "runningExternal": "llama.cpp が実行中です。",

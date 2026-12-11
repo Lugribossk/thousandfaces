@@ -6,8 +6,10 @@ import {useLocation, useParams} from "wouter";
 import {dbNow} from "../../data/timestamps.ts";
 import {useDb} from "../../db/useDb.ts";
 import {StoredImage} from "../../images/StoredImage.tsx";
+import {isStarting} from "../../llm/ManagedServerStore.ts";
 import {useActiveModel} from "../../llm/useActiveModel.ts";
 import {useLlm} from "../../llm/useLlm.ts";
+import {useManagedServer} from "../../llm/useManagedServer.ts";
 import {fallbackUserName} from "../../prompt/macros.ts";
 import {startingMemories} from "../../prompt/memories.ts";
 import {matchModelProfile} from "../../prompt/modelProfiles.ts";
@@ -55,7 +57,7 @@ export const NewConversationPage: React.FunctionComponent = () => {
         >
             {/* The form brings its own header, since the Start button in it needs the form. Errors go to the app's boundary. */}
             <Suspense fallback={<CircularProgress sx={{m: "auto"}} />}>
-                <NewConversationForm
+                <NewConversationContent
                     characterId={characterId}
                     personaId={persona?.id}
                     onPickPersona={setPickedPersonaId}
@@ -63,6 +65,61 @@ export const NewConversationPage: React.FunctionComponent = () => {
             </Suspense>
         </CharacterLayout>
     );
+};
+
+type FormProps = {
+    characterId: string;
+    /** Undefined only when every persona has been deleted while this page is open. */
+    personaId: string | undefined;
+    onPickPersona: (id: string) => void;
+};
+
+/** As tall as the header's buttons whatever the font, so the divider lines up with the sidebar's. */
+const HeaderTitle: React.FunctionComponent = () => {
+    const {t} = useTranslation();
+    return (
+        <Box
+            sx={{
+                flexGrow: 1,
+                minWidth: 0,
+                height: 40,
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center"
+            }}
+        >
+            <Typography variant="h3" sx={{lineHeight: 1.2}}>
+                {t("conversation.new")}
+            </Typography>
+            <Typography variant="caption" sx={{display: "block", lineHeight: 1.2}}>
+                {t("conversation.start.subtitle")}
+            </Typography>
+        </Box>
+    );
+};
+
+/**
+ * Shows the form once the model is known. While the llama.cpp the app runs is still starting there is none, and a
+ * conversation started then would get no profile, so the page says to wait instead.
+ */
+const NewConversationContent: React.FunctionComponent<FormProps> = props => {
+    const active = useActiveModel();
+    const managedServer = useManagedServer();
+    const {t} = useTranslation();
+
+    if (active.error && active.connection?.managed && isStarting(managedServer)) {
+        return (
+            <>
+                <PageHeader title={<HeaderTitle />} />
+                <ScrollArea padding={2} maxWidth="md">
+                    <Alert severity="info" icon={<CircularProgress size={20} />} data-testid="active-model-starting">
+                        {t("conversation.activeModel.starting")}
+                    </Alert>
+                </ScrollArea>
+            </>
+        );
+    }
+    return <NewConversationForm {...props} />;
 };
 
 /** Which connection, model and profile the conversation will be started with; nothing on failure, the form reports that. */
@@ -99,12 +156,7 @@ type StartValues = {
     language: string;
 };
 
-const NewConversationForm: React.FunctionComponent<{
-    characterId: string;
-    /** Undefined only when every persona has been deleted while this page is open. */
-    personaId: string | undefined;
-    onPickPersona: (id: string) => void;
-}> = ({characterId, personaId, onPickPersona}) => {
+const NewConversationForm: React.FunctionComponent<FormProps> = ({characterId, personaId, onPickPersona}) => {
     const db = useDb(
         "character",
         "conversation",
@@ -128,6 +180,11 @@ const NewConversationForm: React.FunctionComponent<{
     const character = db.findUnique(db.query.selectFrom("character").selectAll().where("id", "=", characterId));
     const profiles = db.findAll(db.query.selectFrom("modelProfile").selectAll());
     const profile = active.modelNames ? matchModelProfile(profiles, active.modelNames) : undefined;
+    const profilePrompts = {
+        systemPrompt: profile?.roleplayPrompt ?? "",
+        immersionPrompt: profile?.immersionPrompt ?? "",
+        thinkingPrefill: profile?.thinkingPrefill ?? ""
+    };
 
     // The app's language, by its English name since that is what the prompt says; English itself is the empty default.
     const {language: appLanguage} = db.findUnique(db.query.selectFrom("setting").select("language"));
@@ -155,9 +212,7 @@ const NewConversationForm: React.FunctionComponent<{
     const form = useForm<StartValues>({
         initialValues: {
             name: t("conversation.start.defaultName", {number: existing + 1}),
-            systemPrompt: profile?.roleplayPrompt ?? "",
-            immersionPrompt: profile?.immersionPrompt ?? "",
-            thinkingPrefill: profile?.thinkingPrefill ?? "",
+            ...profilePrompts,
             snippetIds: defaultSnippetIds(snippets),
             characterPrompt: character.prompt,
             persona: personas.find(persona => persona.id === personaId)?.description ?? "",
@@ -169,6 +224,13 @@ const NewConversationForm: React.FunctionComponent<{
         validate: {name: value => value.trim() === "" && t("conversation.nameEmpty")},
         onSubmit: values => start(values)
     });
+    // The form can be up before the model is known, e.g. until a Retry works, and then gets that model's prompts. A
+    // model that is lost again keeps the ones it has.
+    const [promptsProfileId, setPromptsProfileId] = useState(profile?.id);
+    if (profile && profile.id !== promptsProfileId) {
+        setPromptsProfileId(profile.id);
+        form.setValues(profilePrompts);
+    }
     const personaName = personas.find(persona => persona.id === personaId)?.name ?? fallbackUserName;
 
     /** Switching persona replaces the description, discarding edits made for the previous one. */
@@ -258,28 +320,7 @@ const NewConversationForm: React.FunctionComponent<{
 
     return (
         <>
-            <PageHeader
-                title={
-                    // As tall as the header's buttons whatever the font, so the divider lines up with the sidebar's.
-                    <Box
-                        sx={{
-                            flexGrow: 1,
-                            minWidth: 0,
-                            height: 40,
-                            display: "flex",
-                            flexDirection: "column",
-                            justifyContent: "center"
-                        }}
-                    >
-                        <Typography variant="h3" sx={{lineHeight: 1.2}}>
-                            {t("conversation.new")}
-                        </Typography>
-                        <Typography variant="caption" sx={{display: "block", lineHeight: 1.2}}>
-                            {t("conversation.start.subtitle")}
-                        </Typography>
-                    </Box>
-                }
-            >
+            <PageHeader title={<HeaderTitle />}>
                 <ActiveModelCaption />
                 <Button variant="contained" data-testid="start-conversation" {...form.submitButton}>
                     {t("conversation.start.start")}

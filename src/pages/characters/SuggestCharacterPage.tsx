@@ -90,6 +90,8 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
     const [suggestError, setSuggestError] = useState<string | undefined>(undefined);
     const [imageError, setImageError] = useState<string | undefined>(undefined);
     const [suggestions, setSuggestions] = useState<CharacterSuggestion[]>([]);
+    // The characters made from suggestions without leaving the page, by the suggestion's index.
+    const [createdIds, setCreatedIds] = useState<Record<number, string>>({});
     // Names from earlier batches this visit, which the next request rules out. Never shown.
     const [earlierNames, setEarlierNames] = useState<string[]>([]);
     const {t} = useTranslation();
@@ -101,13 +103,18 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
     );
     useDocumentTitle(t("creator.character.title"));
 
+    const clearSuggestions = () => {
+        setSuggestions([]);
+        setCreatedIds({});
+    };
+
     const suggest = async () => {
         const signal = request.start();
         setSuggesting(true);
         setSuggestError(undefined);
         const ruledOut = [...earlierNames, ...suggestions.map(s => s.name)].slice(-maxEarlierNames);
         setEarlierNames(ruledOut);
-        setSuggestions([]);
+        clearSuggestions();
         try {
             setSuggestions(
                 await suggestCharacters(
@@ -157,7 +164,7 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
             return;
         }
         setImageError(undefined);
-        setSuggestions([]);
+        clearSuggestions();
         setImage({
             file: {name, data, mimeType: info.mimeType, width: info.width, height: info.height},
             forModel: {name: shrunk.name, data: shrunk.data, mimeType: shrunkInfo.mimeType}
@@ -175,14 +182,17 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
     };
 
     const removeImage = () => {
-        setSuggestions([]);
+        clearSuggestions();
         setImage(undefined);
     };
 
-    const replaceSuggestion = (index: number, revised: CharacterSuggestion) =>
+    // A changed suggestion can be taken again, as another character.
+    const replaceSuggestion = (index: number, revised: CharacterSuggestion) => {
         setSuggestions(current => current.map((s, i) => (i === index ? revised : s)));
+        setCreatedIds(({[index]: _, ...others}) => others);
+    };
 
-    const handleUse = ({greetings, ...values}: CharacterSuggestion) => {
+    const createCharacter = ({greetings, ...values}: CharacterSuggestion): string => {
         using tx = db.transaction();
         const avatarImageId = image ? storeImageFile(db, image.file.name, image.file.data) : null;
         const {id} = db.run(
@@ -193,16 +203,25 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
         );
         replaceGreetings(db, id, plainGreetings(greetings));
         tx.commit();
-        navigate(`/characters/${id}`, {replace: true});
+        return id;
     };
 
-    const hasSuggestions = suggesting || suggestions.length > 0;
+    const handleUse = (suggestion: CharacterSuggestion) =>
+        navigate(`/characters/${createCharacter(suggestion)}`, {replace: true});
+
+    const handleUseAndStay = (index: number, suggestion: CharacterSuggestion) => {
+        const id = createCharacter(suggestion);
+        setCreatedIds(current => ({...current, [index]: id}));
+    };
+
+    const hasCreated = Object.keys(createdIds).length > 0;
+    const hasUnusedSuggestions = suggesting || suggestions.some((_, index) => !createdIds[index]);
 
     return (
         <SidebarLayout
             title=""
             backTo="/"
-            backDisabledReason={hasSuggestions ? t("creator.character.useOrCancelFirst") : undefined}
+            backDisabledReason={hasUnusedSuggestions ? t("creator.character.useOrCancelFirst") : undefined}
             sidebarTestId="suggest-character-sidebar"
             sidebar={
                 <ScrollArea padding={1}>
@@ -233,7 +252,7 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
             >
                 <PageHeader title={t("creator.character.title")}>
                     <Button variant="text" href="/" data-testid="cancel-suggesting">
-                        {t("common.cancel")}
+                        {hasCreated ? t("common.close") : t("common.cancel")}
                     </Button>
                     <Button
                         variant="contained"
@@ -329,8 +348,10 @@ export const SuggestCharacterPage: React.FunctionComponent = () => {
                                 suggestion={suggestion}
                                 userName={persona?.name ?? fallbackUserName}
                                 language={language}
+                                createdId={createdIds[index]}
                                 onRevised={revised => replaceSuggestion(index, revised)}
                                 onUse={() => handleUse(suggestion)}
+                                onUseAndStay={() => handleUseAndStay(index, suggestion)}
                             />
                         </Box>
                     ))}
@@ -360,9 +381,12 @@ const CharacterSuggestionCard: React.FunctionComponent<{
     /** The picked persona's name, which the preview shows for {{user}}. */
     userName: string;
     language: string;
+    /** The character this suggestion was made into while staying on the page. */
+    createdId: string | undefined;
     onRevised: (suggestion: CharacterSuggestion) => void;
     onUse: () => void;
-}> = ({suggestion, userName, language, onRevised, onUse}) => {
+    onUseAndStay: () => void;
+}> = ({suggestion, userName, language, createdId, onRevised, onUse, onUseAndStay}) => {
     const llm = useLlm();
     const {t} = useTranslation();
     const names = {char: suggestion.name, user: userName};
@@ -375,6 +399,14 @@ const CharacterSuggestionCard: React.FunctionComponent<{
                 onRevised(await reviseCharacter(llm, suggestion, instruction, language, signal))
             }
             onUse={onUse}
+            onUseAndStay={onUseAndStay}
+            usedAction={
+                createdId && (
+                    <Button variant="outlined" href={`/characters/${createdId}`} data-testid="open-created-character">
+                        {t("creator.character.open")}
+                    </Button>
+                )
+            }
             testId="character-suggestion"
         >
             <CardSection label={t("character.fields.prompt")}>

@@ -26,6 +26,7 @@
         "empty": "空",
         "export": "导出",
         "import": "导入",
+        "moreOptions": "更多选项",
         "name": "名称",
         "nameRequired": "名称不能为空。",
         "none": "无",
@@ -61,7 +62,8 @@
     },
     "suggestion": {
         "change": "修改",
-        "useThis": "选择这个"
+        "useThis": "选择这个",
+        "useAndStay": "选择并留在此页"
     },
     "memories": {
         "title": "{{name}} 记得的事",
@@ -190,6 +192,7 @@
             "changePlaceholder": "描述要对该角色做的修改",
             "dropHint": "拖入图片以据此创建角色",
             "useOrCancelFirst": "请先使用一条建议或取消",
+            "open": "打开角色",
             "randomize": "随机起点",
             "randomizeHelp": "为每个角色随机指定类型和与你的关系，使多次建议各不相同。关闭后仅依据图片或你的描述。"
         },
@@ -444,6 +447,7 @@
                 "notInstalled": "llama.cpp 没有安装在应用的数据文件夹中。",
                 "install": "安装",
                 "starting": "正在启动 llama.cpp。首次启动时会下载模型，可能需要很长时间。",
+                "startingShort": "正在启动 llama.cpp",
                 "modelDownload": "正在下载模型：已下载 {{size}}",
                 "running": "llama.cpp {{version}}（{{backend}}）正在运行。",
                 "runningExternal": "llama.cpp 正在运行。",

@@ -1,5 +1,5 @@
 import {Box, Stack, Typography, useTheme} from "@mui/material";
-import React, {useEffect} from "react";
+import React, {type ReactNode, useEffect} from "react";
 import {useTranslation} from "react-i18next";
 
 import {titleBarHeight} from "../electron/api.ts";
@@ -9,7 +9,10 @@ import {titleBarHeight} from "../electron/api.ts";
  * and recolors the system's minimize, maximize and close buttons that sit over its trailing end. Anything clickable put
  * in here needs `WebkitAppRegion: "no-drag"`, or the click starts a drag instead.
  */
-export const TitleBar: React.FunctionComponent = () => {
+export const TitleBar: React.FunctionComponent<{
+    /** Shown after the app name, e.g. a status that matters on every page. */
+    children?: ReactNode;
+}> = ({children}) => {
     const {palette} = useTheme();
     const {t} = useTranslation();
     const version = window.appWindow.version;
@@ -37,7 +40,7 @@ export const TitleBar: React.FunctionComponent = () => {
                 browser, so the fallbacks span the whole width. */}
             <Stack
                 direction="row"
-                spacing={1}
+                spacing={2}
                 sx={{
                     height: `env(titlebar-area-height, ${titleBarHeight}px)`,
                     width: "env(titlebar-area-width, 100%)",
@@ -46,9 +49,10 @@ export const TitleBar: React.FunctionComponent = () => {
                     px: 2
                 }}
             >
-                <Typography variant="caption" noWrap>
+                <Typography variant="caption" noWrap sx={{flexShrink: 0}}>
                     {version ? `${appName} v${version}` : appName}
                 </Typography>
+                {children}
             </Stack>
         </Box>
     );

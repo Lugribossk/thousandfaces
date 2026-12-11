@@ -2,6 +2,7 @@ import {Alert, Button, Stack} from "@mui/material";
 import React from "react";
 import {useTranslation} from "react-i18next";
 
+import {isStarting} from "../../llm/ManagedServerStore.ts";
 import {useActiveModel, useActiveModelStore} from "../../llm/useActiveModel.ts";
 import {useManagedServer} from "../../llm/useManagedServer.ts";
 
@@ -15,7 +16,7 @@ export const ActiveModelBanner: React.FunctionComponent = () => {
         return null;
     }
     // The server the app runs is not up yet, which is expected for a while rather than a problem.
-    if (active.connection?.managed && managedServer.state?.running && !managedServer.ready) {
+    if (active.connection?.managed && isStarting(managedServer)) {
         return (
             <Alert severity="info" square data-testid="active-model-starting">
                 {t("conversation.activeModel.starting")}

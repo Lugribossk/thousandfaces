@@ -26,6 +26,7 @@
         "empty": "Vacío",
         "export": "Exportar",
         "import": "Importar",
+        "moreOptions": "Más opciones",
         "name": "Nombre",
         "nameRequired": "Se requiere un nombre.",
         "none": "Ninguno",
@@ -65,7 +66,8 @@
     },
     "suggestion": {
         "change": "Cambiar",
-        "useThis": "Elegir esta"
+        "useThis": "Elegir esta",
+        "useAndStay": "Elegir y seguir en esta página"
     },
     "memories": {
         "title": "Lo que {{name}} recuerda",
@@ -202,6 +204,7 @@
             "changePlaceholder": "Describe un cambio en este personaje",
             "dropHint": "Suelta una imagen para crear el personaje a partir de ella",
             "useOrCancelFirst": "Usa una sugerencia o cancela primero",
+            "open": "Abrir personaje",
             "randomize": "Puntos de partida aleatorios",
             "randomizeHelp": "Da a cada personaje un género y una relación contigo aleatorios, para que las sugerencias repetidas sean distintas. Desactívalo para guiarte solo por la imagen o tu descripción."
         },
@@ -468,6 +471,7 @@
                 "notInstalled": "llama.cpp no está instalado en la carpeta de datos de la app.",
                 "install": "Instalar",
                 "starting": "Iniciando llama.cpp. La primera vez descarga el modelo, lo que puede tardar bastante.",
+                "startingShort": "Iniciando llama.cpp",
                 "modelDownload": "Descargando el modelo: {{size}} hasta ahora",
                 "running": "llama.cpp {{version}} para {{backend}} está en marcha.",
                 "runningExternal": "llama.cpp está en marcha.",

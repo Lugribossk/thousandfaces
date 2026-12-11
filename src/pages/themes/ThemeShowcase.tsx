@@ -26,6 +26,7 @@ import React, {type ReactNode, useState} from "react";
 import {CardHeader} from "../../ui/CardHeader.tsx";
 import {DialogWithClose} from "../../ui/DialogWithClose.tsx";
 import {DropdownButton} from "../../ui/button/DropdownButton.tsx";
+import {SplitButton} from "../../ui/button/SplitButton.tsx";
 import {Checkbox} from "../../ui/form/Checkbox.tsx";
 import {FieldRow} from "../../ui/form/FieldRow.tsx";
 import {Select} from "../../ui/form/Select.tsx";
@@ -321,6 +322,9 @@ export const ThemeShowcase: React.FunctionComponent = () => (
                     <MenuItem>Right-aligned</MenuItem>
                     <MenuItem>Delete</MenuItem>
                 </DropdownButton>
+                <SplitButton label="Split" onClick={() => {}} testId="showcase-split">
+                    <MenuItem>Another way</MenuItem>
+                </SplitButton>
             </Stack>
         </Section>
 

@@ -17,8 +17,9 @@ export type Generated<T> =
 export type Character = {
     avatarImageId: string | null;
     /**
-     * The character card this was imported from, verbatim, so fields the app does not use survive a later export. Null
-     * for characters made in the app.
+     * The character card this was imported from, verbatim, so fields the app does not use survive a later export. A
+     * character made from a suggestion has a card holding only the request it was asked for with, under
+     * extensions.thousandfaces.suggestion. Null for other characters made in the app.
      */
     card: ColumnType<Record<string, unknown> | null, string | null, string | null>;
     createdAt: Generated<string>;

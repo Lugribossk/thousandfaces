@@ -26,6 +26,7 @@
         "empty": "Leer",
         "export": "Exportieren",
         "import": "Importieren",
+        "moreOptions": "Weitere Optionen",
         "name": "Name",
         "nameRequired": "Ein Name ist erforderlich.",
         "none": "Keine",
@@ -63,7 +64,8 @@
     },
     "suggestion": {
         "change": "Ändern",
-        "useThis": "Auswählen"
+        "useThis": "Auswählen",
+        "useAndStay": "Auswählen und auf dieser Seite bleiben"
     },
     "memories": {
         "title": "Woran sich {{name}} erinnert",
@@ -196,6 +198,7 @@
             "changePlaceholder": "Beschreibe eine Änderung an dieser Figur",
             "dropHint": "Bild ablegen, um die Figur daraus zu erstellen",
             "useOrCancelFirst": "Verwende zuerst einen Vorschlag oder brich ab",
+            "open": "Figur öffnen",
             "randomize": "Zufällige Ausgangspunkte",
             "randomizeHelp": "Gibt jedem Charakter ein zufälliges Genre und eine zufällige Beziehung zu dir, damit wiederholte Vorschläge sich unterscheiden. Ausschalten, um nur nach dem Bild oder deiner Beschreibung zu gehen."
         },
@@ -456,6 +459,7 @@
                 "notInstalled": "llama.cpp ist nicht im Datenordner der App installiert.",
                 "install": "Installieren",
                 "starting": "llama.cpp startet. Beim ersten Start wird das Modell heruntergeladen, was lange dauern kann.",
+                "startingShort": "llama.cpp startet",
                 "modelDownload": "Das Modell wird heruntergeladen: bisher {{size}}",
                 "running": "llama.cpp {{version}} für {{backend}} läuft.",
                 "runningExternal": "llama.cpp läuft.",

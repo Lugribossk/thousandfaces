@@ -26,6 +26,7 @@
         "empty": "설정 안 됨",
         "export": "내보내기",
         "import": "가져오기",
+        "moreOptions": "추가 옵션",
         "name": "이름",
         "nameRequired": "이름을 입력하세요.",
         "none": "없음",
@@ -61,7 +62,8 @@
     },
     "suggestion": {
         "change": "변경",
-        "useThis": "이걸 선택"
+        "useThis": "이걸 선택",
+        "useAndStay": "선택하고 이 페이지에 머물기"
     },
     "memories": {
         "title": "{{name}}의 기억",
@@ -190,6 +192,7 @@
             "changePlaceholder": "이 캐릭터에 바꿀 점을 설명하세요",
             "dropHint": "이미지를 끌어다 놓아 캐릭터 만들기",
             "useOrCancelFirst": "먼저 제안을 사용하거나 취소하세요",
+            "open": "캐릭터 열기",
             "randomize": "무작위 출발점",
             "randomizeHelp": "각 캐릭터에 무작위 장르와 나와의 관계를 부여해 반복 제안이 서로 다르게 나오게 합니다. 끄면 이미지나 설명만 따릅니다."
         },
@@ -444,6 +447,7 @@
                 "notInstalled": "llama.cpp가 앱의 데이터 폴더에 설치되어 있지 않습니다.",
                 "install": "설치",
                 "starting": "llama.cpp를 시작하는 중입니다. 처음 시작할 때 모델을 다운로드하므로 오래 걸릴 수 있습니다.",
+                "startingShort": "llama.cpp를 시작하는 중",
                 "modelDownload": "모델 다운로드 중: 지금까지 {{size}}",
                 "running": "llama.cpp {{version}}({{backend}})가 실행 중입니다.",
                 "runningExternal": "llama.cpp가 실행 중입니다.",

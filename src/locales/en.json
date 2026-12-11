@@ -26,6 +26,7 @@
         "empty": "Empty",
         "export": "Export",
         "import": "Import",
+        "moreOptions": "More options",
         "name": "Name",
         "nameRequired": "A name is required.",
         "none": "None",
@@ -63,7 +64,8 @@
     },
     "suggestion": {
         "change": "Change",
-        "useThis": "Choose this"
+        "useThis": "Choose this",
+        "useAndStay": "Choose and stay on this page"
     },
     "memories": {
         "title": "What {{name}} remembers",
@@ -196,6 +198,7 @@
             "changePlaceholder": "Describe a change to this character",
             "dropHint": "Drop an image to build the character from",
             "useOrCancelFirst": "Use a suggestion or cancel first",
+            "open": "Open character",
             "randomize": "Random starting points",
             "randomizeHelp": "Gives each character a random genre and relationship to you, so repeated suggestions differ. Turn off to go by the image or your description alone."
         },
@@ -456,6 +459,7 @@
                 "notInstalled": "llama.cpp is not installed in the app's data folder.",
                 "install": "Install",
                 "starting": "Starting llama.cpp. The first start downloads the model, which can take a long time.",
+                "startingShort": "Starting llama.cpp",
                 "modelDownload": "Downloading the model: {{size}} so far",
                 "running": "llama.cpp {{version}} for {{backend}} is running.",
                 "runningExternal": "llama.cpp is running.",

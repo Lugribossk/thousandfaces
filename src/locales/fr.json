@@ -26,6 +26,7 @@
         "empty": "Vide",
         "export": "Exporter",
         "import": "Importer",
+        "moreOptions": "Plus d'options",
         "name": "Nom",
         "nameRequired": "Un nom est requis.",
         "none": "Aucun",
@@ -65,7 +66,8 @@
     },
     "suggestion": {
         "change": "Changer",
-        "useThis": "Choisir"
+        "useThis": "Choisir",
+        "useAndStay": "Choisir et rester sur cette page"
     },
     "memories": {
         "title": "Ce dont {{name}} se souvient",
@@ -202,6 +204,7 @@
             "changePlaceholder": "Décris une modification de ce personnage",
             "dropHint": "Dépose une image pour créer le personnage à partir d'elle",
             "useOrCancelFirst": "Utilise une suggestion ou annule d'abord",
+            "open": "Ouvrir le personnage",
             "randomize": "Points de départ aléatoires",
             "randomizeHelp": "Donne à chaque personnage un genre et une relation avec toi tirés au hasard, pour que les suggestions répétées diffèrent. Désactive pour ne suivre que l'image ou ta description."
         },
@@ -468,6 +471,7 @@
                 "notInstalled": "llama.cpp n'est pas installé dans le dossier de données de l'app.",
                 "install": "Installer",
                 "starting": "Démarrage de llama.cpp. Au premier démarrage, le modèle est téléchargé, ce qui peut prendre longtemps.",
+                "startingShort": "Démarrage de llama.cpp",
                 "modelDownload": "Téléchargement du modèle : {{size}} pour l'instant",
                 "running": "llama.cpp {{version}} pour {{backend}} est lancé.",
                 "runningExternal": "llama.cpp est lancé.",
