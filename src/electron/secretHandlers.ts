@@ -7,17 +7,22 @@ import {SECRET_CHANNELS} from "./api.ts";
  * protects nothing, so secrets are left as they are rather than given the look of being encrypted. Only callable once
  * the app is ready, which every handler here is.
  */
-const keyStoreAvailable = (): boolean =>
-    safeStorage.isEncryptionAvailable() &&
+const keyStoreAvailable = async (): Promise<boolean> =>
+    (await safeStorage.isAsyncEncryptionAvailable()) &&
     (process.platform !== "linux" || safeStorage.getSelectedStorageBackend() !== "basic_text");
 
 export const registerSecretHandlers = () => {
-    ipcMain.handle(SECRET_CHANNELS.encrypt, (_event, plaintext: string): string | undefined =>
-        keyStoreAvailable() ? safeStorage.encryptString(plaintext).toString("base64") : undefined
-    );
-    ipcMain.handle(SECRET_CHANNELS.decrypt, (_event, base64: string): string | undefined => {
+    ipcMain.handle(SECRET_CHANNELS.encrypt, async (_event, plaintext: string): Promise<string | undefined> => {
+        if (!(await keyStoreAvailable())) {
+            return undefined;
+        }
+        const encrypted = await safeStorage.encryptStringAsync(plaintext);
+        return encrypted.toString("base64");
+    });
+    ipcMain.handle(SECRET_CHANNELS.decrypt, async (_event, base64: string): Promise<string | undefined> => {
         try {
-            return safeStorage.decryptString(Buffer.from(base64, "base64"));
+            const decrypted = await safeStorage.decryptStringAsync(Buffer.from(base64, "base64"));
+            return decrypted.result;
         } catch {
             // Written by another user or on another machine, whose key this one does not have.
             return undefined;

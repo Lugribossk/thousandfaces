@@ -1,5 +1,6 @@
-import {type Tool, Type} from "@earendil-works/pi-ai";
+import type {Tool} from "@earendil-works/pi-ai";
 import type {Selectable} from "kysely";
+import Type from "typebox";
 
 import {getLogger} from "../app/logging.ts";
 import type {Database} from "../db/Database.ts";

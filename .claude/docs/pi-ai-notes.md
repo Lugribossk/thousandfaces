@@ -1,6 +1,6 @@
 # pi-ai notes
 
-Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, last checked against 1.1.0.
+Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, last checked against 1.10.0.
 
 - The `openai-completions` API throws `No API key for provider` when the resolved key is empty, even for keyless local servers. `src/llm/llamacpp.ts` resolves a placeholder key for llama.cpp, which ignores it.
 - Streams end with a `done` event or an `error` event; both carry the final `AssistantMessage`. A user abort arrives as an `error` event with `stopReason: "aborted"`, not as a thrown exception. Aborting before the stream starts (e.g. during a model list fetch) throws instead, so check `signal.aborted` in the catch.
@@ -23,7 +23,7 @@ Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, la
   `jinja: true` and the chat template kwarg, unlike the 2026-09-10 run; the server setting behind that is not known.
 - pi-ai passes a trailing assistant message with text through as is, so text prefill works from the `Context`. Thinking
   only reaches the payload when the message's `provider`, `api` and `model` equal the target model's and the block's
-  `thinkingSignature` is `reasoning_content`; otherwise `transformMessages` turns it into content text. And an
+  `thinkingSignature` is `reasoning_content`; otherwise `transformMessages` drops the block (since 1.3). And an
   assistant message with thinking but no text is dropped as empty, so a thinking-only prefill needs the `onPayload`
   stream option, which gets the finished request body and can append `{role: "assistant", content: "",
   reasoning_content}` or a `system` message anywhere in `messages`. Gemma 4's template renders a system message in the
@@ -56,3 +56,9 @@ Non-obvious @earendil-works/pi-ai behaviors found while wiring up generation, la
 - Since 0.86 `Message` includes a `system` role, which can also appear mid-conversation. The `openai-completions` API
   collapses later ones into the leading message unless the model's `compat.supportsMidConvoSystemMessages` is set,
   which is off for unknown servers, so the reminder still goes in through the payload hook.
+- Since 1.5 the main entry no longer exports TypeBox's `Type`, so tools import it from `typebox`. `Tool.parameters` is
+  any JSON Schema object, and `validateToolCall()` checks arguments with pi-schema rather than TypeBox.
+- Since 1.5.1 the `openai-completions` API leaves `tools` out instead of sending `[]` when a request has no tools but
+  the history has tool calls. `compat.requiresToolsWithToolHistory` brings the empty array back for servers that want it.
+- The built-in catalogs lose models as providers retire them, `claude-sonnet-4-5` went between 1.1 and 1.10. A saved
+  connection with such an id still resolves through `catalogLookalike`.

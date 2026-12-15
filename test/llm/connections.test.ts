@@ -26,18 +26,18 @@ const signal = new AbortController().signal;
 
 describe("resolveModel", () => {
     it("takes a catalog model by id", async () => {
-        const {provider, model} = await resolveModel(connection({model: "claude-sonnet-4-5"}), signal);
+        const {provider, model} = await resolveModel(connection({model: "claude-sonnet-5-5"}), signal);
 
         expect(provider.id).toBe("anthropic");
-        expect(model.id).toBe("claude-sonnet-4-5");
-        expect(model.name).not.toBe("claude-sonnet-4-5");
+        expect(model.id).toBe("claude-sonnet-5-5");
+        expect(model.name).not.toBe("claude-sonnet-5-5");
     });
 
     it("shapes a model the catalog lacks like the one whose id it shares the most of", async () => {
-        const {model} = await resolveModel(connection({model: "claude-sonnet-4-5-99999999"}), signal);
-        const {model: template} = await resolveModel(connection({model: "claude-sonnet-4-5"}), signal);
+        const {model} = await resolveModel(connection({model: "claude-sonnet-5-5-99999999"}), signal);
+        const {model: template} = await resolveModel(connection({model: "claude-sonnet-5-5"}), signal);
 
-        expect(model).toEqual({...template, id: "claude-sonnet-4-5-99999999", name: "claude-sonnet-4-5-99999999"});
+        expect(model).toEqual({...template, id: "claude-sonnet-5-5-99999999", name: "claude-sonnet-5-5-99999999"});
     });
 
     it("resolves a Gemini model through the Google provider", async () => {
