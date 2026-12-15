@@ -97,16 +97,26 @@ const port = 9931;
 export const managedBaseUrl = `http://localhost:${port}`;
 
 /**
+ * The origin of one of the app's pages, like "app://renderer". Not `URL.origin`, which is "null" for the app scheme in
+ * Node.
+ */
+export const pageOrigin = (pageUrl: string): string => {
+    const {protocol, host} = new URL(pageUrl);
+    return `${protocol}//${host}`;
+};
+
+/**
  * The arguments that download the model on first run and serve it. Sampling is left to the app, which sends the model
  * profile's parameters with every request, and thinking is toggled per request too.
  */
-export const serveArgs = (tier: ModelTier): string[] =>
+export const serveArgs = (tier: ModelTier, appOrigin: string): string[] =>
     [
         ["-hf", tier.model],
         ["--alias", tier.alias],
         ["--port", String(port)],
-        // The app answers CORS itself, but without this the server warns at startup, which looks like a problem.
-        ["--cors-origins", "localhost"],
+        // Only the app's pages may ask. Without it the server warns at startup that it is open to every web page. The
+        // value "localhost" means the server's own UI only from b12977, which answers the app with 403.
+        ["--cors-origins", appOrigin],
         // Every layer on the GPU: the automatic choice sometimes leaves some on the CPU, which is quietly slow.
         ["-ngl", "999"],
         ["-c", String(tier.contextTokens)],
@@ -120,7 +130,8 @@ export const serveArgs = (tier: ModelTier): string[] =>
     ].flat();
 
 /** The command for the user to run with the llama that llama.app installs. */
-export const serveCommand = (tier: ModelTier): string => ["llama", "serve", ...serveArgs(tier)].join(" ");
+export const serveCommand = (tier: ModelTier): string =>
+    ["llama", "serve", ...serveArgs(tier, pageOrigin(window.location.href))].join(" ");
 
 /**
  * The largest tier that fits the memory, or undefined when not even the smallest does. Rounded since cards report a

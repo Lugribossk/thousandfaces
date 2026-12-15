@@ -6,7 +6,7 @@ import {promisify} from "node:util";
 
 import {BrowserWindow, ipcMain} from "electron";
 
-import {modelTiers, serveArgs} from "../../llm/llamacppSetup.ts";
+import {modelTiers, pageOrigin, serveArgs} from "../../llm/llamacppSetup.ts";
 import {type InstallPlan, SERVER_CHANNELS, type ServerProgram, type ServerRun, type ServerState} from "../api.ts";
 import type {Logging} from "../mainLogging.ts";
 
@@ -411,7 +411,7 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
         return undefined;
     };
 
-    const start = async (program: ServerProgram, serverRun: ServerRun): Promise<void> => {
+    const start = async (program: ServerProgram, serverRun: ServerRun, appOrigin: string): Promise<void> => {
         const server = servers[program];
         const {serverPath, tierId} = serverRun;
         const problem = await startProblem(program, serverRun);
@@ -420,7 +420,10 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
             update(program, {startError: problem});
             throw new Error(problem);
         }
-        const args = serveArgs(modelTiers.find(tier => tier.id === tierId)!);
+        const args = serveArgs(
+            modelTiers.find(tier => tier.id === tierId)!,
+            appOrigin
+        );
         if (server.child && JSON.stringify(server.state.running) === JSON.stringify(serverRun)) {
             return;
         }
@@ -502,8 +505,9 @@ export const registerServerHandlers = (dataDir: string, logging: Logging): (() =
     );
     ipcMain.handle(SERVER_CHANNELS.findExternal, () => external.find());
     ipcMain.handle(SERVER_CHANNELS.pickExternal, event => external.pick(BrowserWindow.fromWebContents(event.sender)));
-    ipcMain.handle(SERVER_CHANNELS.start, (_event, program: ServerProgram, serverRun: ServerRun) =>
-        serially(program, () => start(program, serverRun))
+    ipcMain.handle(SERVER_CHANNELS.start, (event, program: ServerProgram, serverRun: ServerRun) =>
+        // The server only answers the page that asked for it.
+        serially(program, () => start(program, serverRun, pageOrigin(event.sender.getURL())))
     );
     ipcMain.handle(SERVER_CHANNELS.stop, (_event, program: ServerProgram) => serially(program, () => stop(program)));
     ipcMain.handle(SERVER_CHANNELS.state, (_event, program: ServerProgram) => servers[program].state);

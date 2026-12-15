@@ -73,6 +73,19 @@ What the downloads look like, checked September 2026. Sizes are for the download
   `--version` prints `version: 0.6.0-dev (build 11429, commit d81235049)`. The 24 GB tier's serve arguments run the 31B
   at 62 tokens per second on an RTX 4090 with one slot, same as b11203.
 
+### v1.1.1 (checked December 2026)
+
+- `v1.1.1` is a normal release, not a prerelease, still with only `nightly-tag.txt`, which names `b12977`. Both tags
+  point at the same commit. `--version` prints `version: 1.1.1-dev (build 12977, commit 1579b0254)`.
+- The CUDA 13 builds moved from 13.4 to 13.5, in the asset names of both the build and its cudart archive. CUDA 12 is
+  still 12.4 on Windows and 12.8 on Linux, and the Windows 12.4 cudart archive is the same file as before.
+- The archives grew: Windows CUDA 13 from 153 to 235 MB, Windows CUDA 12 from 264 to 376 MB, Vulkan from 33 to 39 MB.
+  The layout inside is unchanged.
+- The 24 GB tier's serve arguments run the 31B at 63 tokens per second on an RTX 4090 with driver 621, same as b11429.
+  Not tried on a 580 driver, the oldest the app gives CUDA 13.
+- The server listens on `127.0.0.1` only. PowerShell's `Invoke-RestMethod` to `localhost` tries IPv6 first and takes
+  over 2 seconds per request, so test scripts should use `127.0.0.1`.
+
 ## audio.cpp
 
 - GitHub releases on `0xShug0/audio.cpp`, tagged like `v0.8.2`, occasionally with hotfix tags like

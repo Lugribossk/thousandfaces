@@ -6,7 +6,7 @@ export type ReleaseFile = {name: string; url: string; bytes: number; sha256: str
 
 /** One build of the server for one kind of machine, as the archives that make it up. */
 export type ServerBuild = {
-    /** Recorded with the install, e.g. "win-cuda-13.4-x64". */
+    /** Recorded with the install, e.g. "win-cuda-13.5-x64". */
     id: string;
     /** For the user, e.g. "CUDA 13". */
     backend: string;
@@ -15,9 +15,9 @@ export type ServerBuild = {
 
 /**
  * Pinned since the serve arguments in llamacppSetup.ts are checked against it. Update the hashes along with it. The
- * build that the v0.6.0 release tags, which itself has no downloads.
+ * build that the v1.1.1 release tags, which itself has no downloads.
  */
-export const llamacppVersion = "b11429";
+export const llamacppVersion = "b12977";
 
 const releaseFile = (name: string, bytes: number, sha256: string): ReleaseFile => ({
     name,
@@ -28,19 +28,19 @@ const releaseFile = (name: string, bytes: number, sha256: string): ReleaseFile =
 
 const builds = {
     windowsCuda13: {
-        id: "win-cuda-13.4-x64",
+        id: "win-cuda-13.5-x64",
         backend: "CUDA 13",
         files: [
             releaseFile(
-                `llama-${llamacppVersion}-bin-win-cuda-13.4-x64.zip`,
-                153089864,
-                "76ddc6eff2389570789ed608881efc6977751a722015d8e8c94f302224ff1a3a"
+                `llama-${llamacppVersion}-bin-win-cuda-13.5-x64.zip`,
+                234761095,
+                "9498ee96fc0f1864422d0d9cc82edb0d5e604e3dc1b4dc80560d356a5d623a6e"
             ),
             // The CUDA libraries, so only the driver has to be installed.
             releaseFile(
-                "cudart-llama-bin-win-cuda-13.4-x64.zip",
-                423535356,
-                "738f8c251ac22b70c3ae6f83a10cf222725df0395246a2cf58f32bdb85fbe668"
+                "cudart-llama-bin-win-cuda-13.5-x64.zip",
+                426314199,
+                "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba"
             )
         ]
     },
@@ -50,8 +50,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-win-cuda-12.4-x64.zip`,
-                264478423,
-                "dd6df685c1024e6aa55ca55ad35038692d5e284d4dc895e7a646c3245d3d14ff"
+                375547503,
+                "0a95aeee1a1289fb88b982f40885d9a404a5d924d127c8f8b75e6242a24a9591"
             ),
             releaseFile(
                 "cudart-llama-bin-win-cuda-12.4-x64.zip",
@@ -66,8 +66,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-win-vulkan-x64.zip`,
-                33337769,
-                "1bfe78ad9168b79fa02bf67f6af9f5e17a966d824d77238517f7bef12ac73b36"
+                38599391,
+                "7eb25d19b6279242eadcd6bca45a1ffb2660b7de7fe074014ae6e2dc739c511f"
             )
         ]
     },
@@ -77,24 +77,24 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-win-cpu-arm64.zip`,
-                12229035,
-                "ee0f631a9e58b146ff50714099d9cb498906af3143a773b580093a9214a8d1e5"
+                13533655,
+                "623c2062368a14660c16d837c6b9c71e36981f21ed0bb80e226ac631552f0782"
             )
         ]
     },
     linuxCuda13: {
-        id: "ubuntu-cuda-13.4-x64",
+        id: "ubuntu-cuda-13.5-x64",
         backend: "CUDA 13",
         files: [
             releaseFile(
-                `llama-${llamacppVersion}-bin-ubuntu-cuda-13.4-x64.tar.gz`,
-                152519318,
-                "8082b7eaa74a714c9fecca19128f751c8e32da763ee8096b8ad1e824da7621d3"
+                `llama-${llamacppVersion}-bin-ubuntu-cuda-13.5-x64.tar.gz`,
+                233670050,
+                "2681e4e0c6ce86cd6ff90130b830a8afbeeb8da66ecb31003c22fd9b3e12b043"
             ),
             releaseFile(
-                `cudart-llama-${llamacppVersion}-bin-ubuntu-cuda-13.4-x64.tar.gz`,
-                440236630,
-                "93d18648d815b2bd624d83d82f653e1db97afb478f02064305fe3cf570040a6d"
+                `cudart-llama-${llamacppVersion}-bin-ubuntu-cuda-13.5-x64.tar.gz`,
+                444080262,
+                "3be25df1d65371c4d7bba014ed12b8c4f2fcc557c3df2202b781503b6b876ba2"
             )
         ]
     },
@@ -104,13 +104,13 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-ubuntu-cuda-12.8-x64.tar.gz`,
-                171651873,
-                "b13c64b9224d3c89d9993945d70cc21177ad00178c21b8d34237e3bc139834f1"
+                229754183,
+                "894a5a682bf6dd95782b2f3225da8eb042ec99dc1d934b0d6d8ac1088a2b9ef9"
             ),
             releaseFile(
                 `cudart-llama-${llamacppVersion}-bin-ubuntu-cuda-12.8-x64.tar.gz`,
-                594377569,
-                "f4ab593e31507320b121f2cb21791f4c72420a2483d3df8bf2ca1a97d04e6845"
+                594373580,
+                "55bdcd57443b431f9397a7256dc9d292ceb9b001e452405be0d72662bc948964"
             )
         ]
     },
@@ -120,8 +120,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-ubuntu-vulkan-x64.tar.gz`,
-                31636673,
-                "632c4e98feba2b94407a2130e3133e0c3aefb0ea1ab41337e926d8bfafdd0b74"
+                36505403,
+                "0c594d3959fc30b3bec61f7a6a488552bc78d97f3793ebd9e96400a4c168381a"
             )
         ]
     },
@@ -131,8 +131,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-ubuntu-vulkan-arm64.tar.gz`,
-                24845090,
-                "702d99c4219b4314cc6d3b10fb41ae96cbfc68226305c2681269dfb51487af34"
+                29302450,
+                "de471cf4f19b56cf41e08ea224ab821977a5d04073e493719e1b37fea0148611"
             )
         ]
     },
@@ -142,8 +142,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-macos-arm64.tar.gz`,
-                11971406,
-                "740288ec6887be94280a5dfa25b5e23a78285cab104519e6c7e218904ee82459"
+                17066377,
+                "3eca6041c3a4e1a42c56136c34b88c55f5dc52028b8947f3e688548de1d7b1c9"
             )
         ]
     },
@@ -153,8 +153,8 @@ const builds = {
         files: [
             releaseFile(
                 `llama-${llamacppVersion}-bin-macos-x64.tar.gz`,
-                11487431,
-                "29ac3ea02be6bd143e824973f2cc5fa74bc4094393a9eaab0ff6814f19dd8522"
+                12780508,
+                "3c8fd1a9910907f13bb47481499222bad2ad47d23772347cb1c16663ace83a0f"
             )
         ]
     }

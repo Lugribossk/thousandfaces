@@ -16,8 +16,15 @@ What the setup guide in `src/pages/settings/LlamacppGuide.tsx` relies on, checke
 - `-ngl` defaults to auto, which sometimes leaves layers on the CPU, so the commands force `-ngl 999`. The tiers set the
   context explicitly anyway, so nothing is left for `--fit` to decide.
 - The commands use port 9931, which llama.cpp warns will become its default, rather than the crowded 8080.
-- `--cors-origins localhost` is in the commands only because the server warns at startup without it. Main rewrites the
-  CORS headers anyway. `--jinja` is left out since it is the default.
+- `--cors-origins` is in the commands with the app's own origin, `app://renderer` when packaged and Vite's
+  `http://localhost:5173` from sources. From b12977 (v1.1.1) the server checks the `Origin` header itself and answers
+  403 "Cross-origin request not allowed" before main gets to rewrite any CORS headers:
+  - `localhost` used to allow any localhost origin and now means the server's own UI only, so the app gets 403.
+  - A list of origins allows exactly those, compared as whole strings.
+  - Without the flag the default `*` allows everything and the server warns at startup that "no API key is set and
+    CORS allows all origins".
+  - Requests without an `Origin` header, like curl's, always pass.
+- `--jinja` is left out since it is the default.
 - Sampling flags are pointless in the serve command: the app sends the model profile's temperature and sampling
   parameters with every request, and toggles thinking through `chat_template_kwargs`.
 

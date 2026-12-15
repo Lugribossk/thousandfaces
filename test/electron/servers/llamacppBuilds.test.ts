@@ -22,10 +22,10 @@ const gpu = (overrides: Partial<NvidiaGpu>): NvidiaGpu => ({
 describe("pickLlamacppBuild", () => {
     it("takes CUDA 13 with its runtime for a recent card and driver", () => {
         const build = pickLlamacppBuild("win32", "x64", [gpu({})]);
-        expect(build?.id).toBe("win-cuda-13.4-x64");
+        expect(build?.id).toBe("win-cuda-13.5-x64");
         expect(build?.files.map(file => file.name)).toEqual([
-            expect.stringMatching(/^llama-b\d+-bin-win-cuda-13\.4-x64\.zip$/),
-            "cudart-llama-bin-win-cuda-13.4-x64.zip"
+            expect.stringMatching(/^llama-b\d+-bin-win-cuda-13\.5-x64\.zip$/),
+            "cudart-llama-bin-win-cuda-13.5-x64.zip"
         ]);
     });
 
@@ -42,7 +42,7 @@ describe("pickLlamacppBuild", () => {
 
     it("goes by the card with the most memory", () => {
         const old = gpu({name: "GTX 1050", memoryMiB: 2048, computeCapability: 6.1});
-        expect(pickLlamacppBuild("win32", "x64", [old, gpu({})])?.id).toBe("win-cuda-13.4-x64");
+        expect(pickLlamacppBuild("win32", "x64", [old, gpu({})])?.id).toBe("win-cuda-13.5-x64");
     });
 
     it("takes Metal on a Mac and nothing where there is no build", () => {
