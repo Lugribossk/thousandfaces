@@ -49,8 +49,8 @@ export const audiocppServer: LocalServer = {
     label: "audio.cpp",
     defaultUrls: ["http://localhost:9940", "http://localhost:8080"],
     hint:
-        "Start audiocpp_server with a config that has a tts model, e.g. OmniVoice, and it shows up here. A transcription " +
-        "model like Parakeet lets the app write down what a voice sample says.",
+        "Start audiocpp_server with a config that has a tts model, e.g. OmniVoice, and it is listed here. With a " +
+        "transcription model like Parakeet the app can transcribe voice clips.",
     probe
 };
 

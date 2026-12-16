@@ -7,7 +7,7 @@
         "title": "The app could not start",
         "openFailed": "The data file db.sqlite in the data folder could not be opened. If another program is using it, close that program and start the app again. If the file is damaged, replace it with a backup.",
         "tooNew": "Your data was saved by a newer version of the app. Use that version or a newer one.",
-        "updateFailed": "Your data could not be updated for this version of the app. It was left as it was, and there is a copy from before the update in the backups folder in the data folder.",
+        "updateFailed": "Your data could not be updated for this version of the app. It has not been changed. A copy from before the update is in the backups folder in the data folder.",
         "failed": "Something went wrong while starting."
     },
     "common": {
@@ -30,7 +30,7 @@
         "name": "Name",
         "nameRequired": "A name is required.",
         "none": "None",
-        "noUndo": "There is no undo.",
+        "noUndo": "This cannot be undone.",
         "save": "Save",
         "saveOrCancelFirst": "Save or cancel the changes first",
         "stop": "Stop",
@@ -72,8 +72,8 @@
         "addedByHand": "Added by hand",
         "thisConversation": "This conversation",
         "deletedConversation": "A deleted conversation",
-        "empty": "Nothing yet. The character saves memories during conversations, or add one below.",
-        "notApplying": "On a branch that was swiped away, so it does not apply.",
+        "empty": "No memories yet. The character saves memories during conversations. You can also add one below.",
+        "notApplying": "Does not apply since it is on a branch that was swiped away.",
         "forget": "Forget",
         "placeholder": "Something the character should remember"
     },
@@ -102,15 +102,15 @@
             "subtitle": "Subtitle",
             "subtitleHelp": "A tagline or scenario name shown under the name. Not sent to the model.",
             "prompt": "Prompt",
-            "promptHelp": "Describes the character. {{char}} and {{user}} stand for the names.",
+            "promptHelp": "A description of the character. {{char}} and {{user}} are replaced with the names.",
             "scenario": "Scenario",
-            "scenarioHelp": "The situation a conversation starts in. Can be changed per conversation.",
+            "scenarioHelp": "The starting situation for a conversation. Can be changed per conversation.",
             "examples": "Example dialogue",
             "examplesHelp": "Shows the model how the character speaks.",
             "greetings": "Greetings",
             "greeting_one": "Greeting",
             "greeting_other": "Greetings",
-            "greetingsHelp": "One is picked to open each conversation. Without any, the user speaks first. A picture that came with an imported greeting is shown along with it.",
+            "greetingsHelp": "A conversation starts with one of these. If there are none, you write the first message. An imported greeting can have a picture, which is shown with it in the conversation.",
             "images": "Additional images",
             "creatorNotes": "Creator's notes",
             "creatorNotesHelp": "Not sent to the model.",
@@ -125,9 +125,9 @@
         "dropHint": "Drop an image to use for the character",
         "images": {
             "keyword": "Keyword",
-            "keywordHelp": "What the model picks the image by, e.g. an expression or a place.",
+            "keywordHelp": "The model uses this to pick the image, e.g. an expression or a place.",
             "remove": "Remove image",
-            "help": "The model can show one of these with a reply when it fits, picked by keyword.",
+            "help": "The model can show one of these with a reply. It picks the image by keyword.",
             "add": "Add image",
             "addDialogTitle": "Add an image",
             "dropHint": "Drop an image to add it"
@@ -146,12 +146,12 @@
             "memories_other": "{{count}} memories",
             "images_one": "{{count}} image, including the avatar and attachments",
             "images_other": "{{count}} images, including the avatar and attachments",
-            "lorebooksKept": "Lorebooks are kept, since other characters can use them. There is no undo; export the character card first if you may want it back.",
+            "lorebooksKept": "Lorebooks are not deleted since other characters can use them. This cannot be undone. Export the character card first if you might want the character back.",
             "confirm": "Delete everything"
         },
         "lore": {
             "title": "Lore",
-            "empty": "No lore yet. Entries are sent to the model when their keywords come up in the conversation.",
+            "empty": "No lore yet. Entries are sent to the model when their keywords appear in the conversation.",
             "newBookName": "{{name}}'s lore"
         },
         "voice": {
@@ -171,18 +171,18 @@
             "replaceClip": "Replace clip",
             "chooseClipDialogTitle": "Choose a voice clip",
             "clip": "{{name}}, {{seconds}} s",
-            "clipHelp": "5 to 15 seconds of clear speech with no music or effects works best, up to {{seconds}} seconds. The delivery in the clip carries over to every reply.",
+            "clipHelp": "5 to 15 seconds of clear speech without music or effects works best. The clip can be up to {{seconds}} seconds. The delivery in the clip is carried over to every reply.",
             "removeClip": "Remove clip",
             "transcript": "Transcript",
-            "transcriptHelp": "Exactly what is said in the clip, word for word. The clone degrades when it is off.",
+            "transcriptHelp": "What is said in the clip, word for word. The cloned voice gets worse if the transcript is not exact.",
             "transcribe": "Transcribe again",
-            "noTranscription": "The voice model has no transcription model, so the transcript has to be typed.",
+            "noTranscription": "The transcript has to be typed since the voice model has no transcription model.",
             "preview": "Preview voice",
             "previewText": "Hello, it's good to see you. Shall we pick up where we left off?",
             "noConnection": "Add a voice model in the settings to hear the voice.",
-            "dropHint": "Drop a clip to clone the voice from",
-            "descriptionHelp": "How the character sounds when replies are read aloud. Attributes work with OmniVoice. Other voice models read them as a hint or ignore them.",
-            "sampleHelp": "The clip's voice and delivery are copied into every reply. Needs a voice model that clones voices, like OmniVoice."
+            "dropHint": "Drop a clip to clone its voice",
+            "descriptionHelp": "How the character sounds when replies are read aloud. Attributes work with OmniVoice. Other voice models use them as a hint or ignore them.",
+            "sampleHelp": "The voice and delivery in the clip are used for every reply. Requires a voice model that can clone voices, like OmniVoice."
         }
     },
     "creator": {
@@ -191,16 +191,16 @@
         "suggestAgain": "Suggest again",
         "character": {
             "title": "Suggest a character",
-            "intro": "Generates complete characters to pick from, with a name, prompt, scenario, example dialogue and greetings. If you add an image it will be used to base the characters on, and will be saved with them. The characters are made to fit the chosen persona.",
+            "intro": "Generates complete characters to pick from, each with a name, prompt, scenario, example dialogue and greetings. If you add an image, the characters are based on it and it is saved with them. The characters are made to fit the chosen persona.",
             "wish": "What kind of character?",
             "suggest": "Suggest",
             "progress": "Writing character {{current}} of {{total}}",
             "changePlaceholder": "Describe a change to this character",
-            "dropHint": "Drop an image to build the character from",
-            "useOrCancelFirst": "Use a suggestion or cancel first",
+            "dropHint": "Drop an image to base the character on",
+            "useOrCancelFirst": "Choose a suggestion or cancel first",
             "open": "Open character",
             "randomize": "Random starting points",
-            "randomizeHelp": "Gives each character a random genre and relationship to you, so repeated suggestions differ. Turn off to go by the image or your description alone."
+            "randomizeHelp": "Each character gets a random genre and relationship to you, which makes repeated suggestions more varied. Turn off to only use the image and your description."
         },
         "scenario": {
             "title": "Create a scenario",
@@ -215,28 +215,28 @@
     "persona": {
         "fallbackName": "User",
         "add": "Add persona",
-        "intro": "A persona is who you play in a conversation. It has a name and description that is sent to the model.",
+        "intro": "A persona is who you play in a conversation. It has a name and a description that are sent to the model.",
         "noDescription": "No description",
         "newTitle": "New persona",
         "editTitle": "Edit persona",
         "deletePersona": "Delete persona",
         "deleteLast": "Delete persona (the last one cannot be deleted)",
         "dropHint": "Drop an image to use for the persona",
-        "nameHelp": "What {{user}} stands for in the character's text and in your messages.",
+        "nameHelp": "{{user}} is replaced with this name in the character's text and in your messages.",
         "description": "Description",
-        "descriptionHelp": "Who you are to the model: looks, background, how you relate to the characters. Copied into each new conversation, where it can be adjusted.",
+        "descriptionHelp": "A description of you for the model, such as looks, background and relationship to the characters. It is copied into each new conversation and can be changed there.",
         "delete": {
             "title": "Delete {{name}}",
             "body": "This permanently deletes the persona and its image.",
-            "conversations_one": "The {{count}} conversation played as {{name}} keeps going, with {{name}} shown as {{fallback}}.",
-            "conversations_other": "The {{count}} conversations played as {{name}} keep going, with {{name}} shown as {{fallback}}."
+            "conversations_one": "The {{count}} conversation played as {{name}} is kept, with {{name}} shown as {{fallback}}.",
+            "conversations_other": "The {{count}} conversations played as {{name}} are kept, with {{name}} shown as {{fallback}}."
         }
     },
     "conversations": {
         "title": "Conversations",
         "search": "Search messages",
         "empty": "No conversations yet.",
-        "noMatch": "No conversations mention that.",
+        "noMatch": "No conversations match.",
         "messageCount_one": "{{count}} message",
         "messageCount_other": "{{count}} messages"
     },
@@ -251,12 +251,12 @@
         "activeModel": {
             "retry": "Retry",
             "connections": "Connections",
-            "starting": "llama.cpp is starting. The first start downloads the model, which can take a long time."
+            "starting": "llama.cpp is starting. The model is downloaded on the first start, which can take a long time."
         },
         "context": {
             "summarize": "Summarize",
-            "over": "The conversation no longer fits the model's context, about {{used}} of {{total}} tokens. Summarize older messages to go on.",
-            "near": "The conversation is close to filling the model's context, about {{used}} of {{total}} tokens. Summarize older messages before it stops fitting."
+            "over": "The conversation is too long for the model's context, about {{used}} of {{total}} tokens. Summarize older messages to continue.",
+            "near": "The conversation has almost filled the model's context, about {{used}} of {{total}} tokens. Summarize older messages before it gets too long."
         },
         "usage": {
             "title": "Context usage",
@@ -277,7 +277,7 @@
         },
         "delete": {
             "title": "Delete conversation",
-            "body": "Delete \"{{name}}\" with all of its messages? Memories the character saved during it are removed too."
+            "body": "Delete \"{{name}}\" with all of its messages? Memories the character saved in this conversation are also deleted."
         },
         "composer": {
             "placeholder": "Write a message",
@@ -290,8 +290,8 @@
             "cannotSeeImages": "The current model cannot see images"
         },
         "rewrite": {
-            "placeholder": "e.g. \"more terse\", \"he refuses first\" - empty for a different approach",
-            "banner": "Rewriting {{name}}'s reply. Describe the change and send, or send empty for a different approach. Esc cancels."
+            "placeholder": "e.g. \"more terse\" or \"he refuses first\". Leave empty for a different approach.",
+            "banner": "Rewriting {{name}}'s reply. Describe the change and send, or send it empty for a different approach. Press Esc to cancel."
         },
         "snippets": {
             "asWritten": "As written"
@@ -314,35 +314,35 @@
             "promptHelp": "The system prompt as it was put together when the conversation started.",
             "immersionHelp": "Keeps the model in the fiction. Sent last.",
             "reminder": "Reminder",
-            "reminderHelp": "Sent after the newest message of every reply, the last thing the model reads. Leave empty for none.",
-            "thinkingPrefillHelp": "How the model's thinking begins, which it then continues. Only with llama.cpp and thinking on. Leave empty for none.",
+            "reminderHelp": "Sent as the last thing the model reads before every reply. Leave empty for none.",
+            "thinkingPrefillHelp": "The start of the model's thinking, which the model then continues. Only supported with llama.cpp and thinking on. Leave empty for none.",
             "sampling": "Temperature: {{temperature}} · Sampling parameters: {{params}}",
             "providerDefault": "provider default",
             "none": "none",
             "rebuild": "Rebuild",
-            "rebuildHint": "Put the prompts and sampling settings together again from the character, the persona and the {{source}} as they are now. Changes made when the conversation started are lost.",
+            "rebuildHint": "Build the prompts and sampling settings again from the current character, persona and {{source}}. Changes made when the conversation started are lost.",
             "profileSource": "{{name}} profile",
             "activeModelSource": "active model"
         },
         "remember": {
             "title": "Remember this conversation",
-            "intro": "{{name}} will remember this account of the conversation in other conversations. It is saved as a memory on the newest message, so it is forgotten again if that message is swiped away.",
+            "intro": "{{name}} will remember this account of the conversation in other conversations. It is saved as a memory on the newest message and is forgotten if that message is swiped away.",
             "draftPlaceholder": "The account appears here as it is written",
             "again": "Again"
         },
         "summarize": {
             "title": "Summarize older messages",
-            "divider": "Summarized up to here, the model reads the messages below in full",
-            "nothingNew": "Nothing new to summarize: the newest messages stay as they are, and the current summary covers the rest.",
-            "nothingYet": "Nothing to summarize yet: the conversation is short enough to send in full.",
-            "plan": "Folds {{older}}{{andCurrent}} into a new summary, and keeps the newest {{kept}} as they are. The messages stay here; only the model reads the summary instead.",
+            "divider": "Summarized up to here. The messages below are sent in full.",
+            "nothingNew": "Nothing new to summarize. The newest messages are always sent in full and the current summary has the rest.",
+            "nothingYet": "Nothing to summarize yet. The conversation is short enough to send in full.",
+            "plan": "Makes a new summary of {{older}}{{andCurrent}}, not including the newest {{kept}}. The summarized messages stay in the conversation but are not sent to the model.",
             "olderMessages_one": "{{count}} older message",
             "olderMessages_other": "{{count}} older messages",
             "andCurrent": " and the current summary",
             "current": "Current summary",
-            "removeCurrent": "Remove, and send the messages in full again",
+            "removeCurrent": "Remove and send the messages in full again",
             "draftPlaceholder": "The summary appears here as it is written",
-            "reviewHint": "Read it over and fix what the model got wrong before saving.",
+            "reviewHint": "Check the summary and correct any mistakes before saving.",
             "again": "Again"
         },
         "start": {
@@ -354,16 +354,16 @@
             "fromProfile": "From the {{name}} profile.",
             "noProfileMatched": "No model profile matched.",
             "immersionHelp": "Keeps the model in the fiction.",
-            "thinkingPrefillHelp": "How the model's thinking begins, which it then continues. Only with llama.cpp and thinking on.",
+            "thinkingPrefillHelp": "The start of the model's thinking, which the model then continues. Only supported with llama.cpp and thinking on.",
             "writingRules": "Writing rules",
             "language": "Language",
             "languageEnglish": "English",
-            "languageHelp": "What language the replies are written in.",
+            "languageHelp": "The language of the replies.",
             "character": "Character",
             "characterPrompt": "Character prompt",
             "suggestScenario": "Suggest scenario",
             "greeting": "Greeting",
-            "greetingHelp": "Opens the conversation as the character. Leave empty to speak first.",
+            "greetingHelp": "The character's first message. Leave empty to write the first message yourself.",
             "withoutPicture": "Start without the picture",
             "persona": "Persona",
             "personaDescription": "Persona description"
@@ -377,7 +377,7 @@
         "importDialogTitle": "Import a lorebook",
         "fileFilter": "Lorebooks",
         "dropHint": "Drop lorebooks to import",
-        "intro": "A lorebook is a set of facts about the world, each with keywords. When a keyword comes up in a conversation, the fact is sent to the model along with the messages. A lorebook can be used by multiple characters.",
+        "intro": "A lorebook is a set of facts about the world, each with keywords. When a keyword appears in a conversation, the fact is sent to the model along with the messages. A lorebook can be used by multiple characters.",
         "empty": "No lorebooks yet.",
         "entryCount_one": "{{count}} entry",
         "entryCount_other": "{{count}} entries",
@@ -392,7 +392,7 @@
             "title": "Delete {{name}}",
             "body_one": "This permanently deletes the lorebook and its {{count}} entry.",
             "body_other": "This permanently deletes the lorebook and its {{count}} entries.",
-            "usedBy": "It is used by {{names}}, whose conversations will no longer get its facts."
+            "usedBy": "It is used by {{names}}. Their conversations will no longer include its facts."
         },
         "entry": {
             "title": "Title",
@@ -410,7 +410,7 @@
                 "not_all": "and not all of"
             },
             "content": "Content",
-            "contentHelp": "Sent when a keyword appears in the recent messages, or always when so marked. {{char}} and {{user}} stand for the names.",
+            "contentHelp": "Sent when a keyword appears in the recent messages. Entries set to Always are sent every time. {{char}} and {{user}} are replaced with the names.",
             "search": "Search entries",
             "noMatch": "No entries match.",
             "untitled": "Untitled entry",
@@ -434,7 +434,7 @@
             "serverUrl": "Server URL",
             "model": "Model",
             "modelPickerPlaceholder": "Pick a model or type its id",
-            "serverModel": "Whatever the server has loaded",
+            "serverModel": "The model the server has loaded",
             "apiKey": "API key",
             "apiKeyNone": "No key is saved.",
             "apiKeySaved": "A key is saved. Type a new one to replace it.",
@@ -458,7 +458,7 @@
                 "unpacking": "Unpacking llama.cpp",
                 "notInstalled": "llama.cpp is not installed in the app's data folder.",
                 "install": "Install",
-                "starting": "Starting llama.cpp. The first start downloads the model, which can take a long time.",
+                "starting": "Starting llama.cpp. The model is downloaded on the first start, which can take a long time.",
                 "startingShort": "Starting llama.cpp",
                 "modelDownload": "Downloading the model: {{size}} so far",
                 "running": "llama.cpp {{version}} for {{backend}} is running.",
@@ -466,23 +466,23 @@
                 "exited": "llama.cpp stopped with code {{code}}.",
                 "stopped": "llama.cpp is not running.",
                 "start": "Start",
-                "idle": "The app starts llama.cpp while this connection is in use."
+                "idle": "The app starts llama.cpp when this connection is in use."
             }
         },
         "profiles": {
             "title": "Model profiles",
-            "intro": "Default prompts and sampling for a model family, matched on the model id when a conversation starts.",
+            "intro": "Default prompts and sampling for a model family. A profile is matched on the model id when a conversation starts.",
             "newName": "New profile",
             "delete": "Delete profile",
             "active": "In use",
             "activeNote": "New conversations with {{model}} from {{connection}} use the {{profile}} profile.",
-            "noneActiveNote": "No profile matches {{model}} from {{connection}}, so new conversations start without a roleplay prompt.",
+            "noneActiveNote": "New conversations start without a roleplay prompt since no profile matches {{model}} from {{connection}}.",
             "pattern": "Model id pattern",
-            "patternHelp": "Case-insensitive, * matches anything. The longest matching pattern wins.",
+            "patternHelp": "Not case sensitive. * matches anything. The longest matching pattern is used.",
             "roleplayPrompt": "Roleplay prompt",
-            "roleplayPromptHelp": "The roleplay framing that starts the system prompt of each new conversation.",
-            "immersionPromptHelp": "Keeps the model in the fiction, sent last to each conversation and to the character and scenario creators.",
-            "thinkingPrefillHelp": "How the model's thinking begins in each new conversation, which it then continues. Only supported with llama.cpp and thinking on.",
+            "roleplayPromptHelp": "The roleplay instructions at the start of the system prompt of each new conversation.",
+            "immersionPromptHelp": "Keeps the model in the fiction. Sent last in each conversation and in the character and scenario creators.",
+            "thinkingPrefillHelp": "The start of the model's thinking in each new conversation, which the model then continues. Only supported with llama.cpp and thinking on.",
             "temperature": "Temperature",
             "temperatureHelp": "Leave empty for the provider's default.",
             "samplingParams": "Sampling parameters",
@@ -495,8 +495,8 @@
             "exportDialogTitle": "Export the theme",
             "fileFilter": "Theme files",
             "builtinConflict": "\"{{name}}\" is a built-in theme. Give the file another name.",
-            "importHint": "Import a theme from a JSON file, replacing one of the same name",
-            "exportHint": "Save the theme as a JSON file, to change and import under another name",
+            "importHint": "Import a theme from a JSON file. A theme with the same name is replaced.",
+            "exportHint": "Save the theme as a JSON file. It can be changed and imported under another name.",
             "builtinNoDelete": "Built-in themes cannot be deleted",
             "delete": "Delete the theme",
             "intro": "A theme is a JSON file that describes the colors and font to use. In the themes folder next to the app there is a theme.schema.json file, which an editor can use to ensure the structure is correct. See sepia.json in the same folder for an example."
@@ -509,7 +509,7 @@
         "data": {
             "title": "Data",
             "databaseTitle": "Database",
-            "databaseHint": "The app saves all data, including characters, conversations and images, as one SQLite database file. API keys for hosted models are encrypted for this computer's user account and do not travel with the file.",
+            "databaseHint": "The app saves all data, including characters, conversations and images, as one SQLite database file. API keys for hosted models are encrypted for your user account on this computer and cannot be read anywhere else.",
             "openFolder": "Open data folder",
             "backupHint": "You can save a copy of this file to back up all your data. The app also saves one in the backups folder before an update changes your data. To restore a backup, close the app, delete db.sqlite-wal and db.sqlite-shm in the data folder if they are there, and replace db.sqlite with the copy.",
             "backup": "Back up data",
@@ -525,7 +525,7 @@
             "logLevelDebug": "Debug (includes some personal data)",
             "logLevelTrace": "Trace (full prompt contents and database queries)",
             "privacyTitle": "Privacy",
-            "privacyHint": "The app does not collect any product analytics of any kind. When using a local model no data leaves your computer. When using a hosted model, the app only communicates with that provider."
+            "privacyHint": "The app does not collect analytics of any kind. When using a local model no data leaves your computer. When using a hosted model, the app only communicates with that provider."
         },
         "about": {
             "title": "About",
@@ -574,11 +574,11 @@
             "installed": "llama.cpp {{version}} for {{backend}}, installed by the app",
             "appFolder": "Kept in the app's data folder together with the model",
             "external": "llama.cpp b{{build}} for {{backend}}",
-            "externalCpu": "llama.cpp b{{build}}, which found no graphics card",
+            "externalCpu": "llama.cpp b{{build}}, no graphics card found",
             "searching": "Looking for llama.cpp on this computer",
             "pick": "Pick another llama.cpp",
             "externalCache": "This llama.cpp keeps its models in {{folder}} and uses the ones already there.",
-            "externalOld": "This llama.cpp is older than b{{build}}, the oldest the app was tried with, so it may not start.",
+            "externalOld": "This llama.cpp might not start. It is older than b{{build}}, the oldest version the app has been tested with.",
             "modelBody": "Bigger models are better at writing dialogue but need more graphics memory. The model is downloaded the first time llama.cpp starts, which takes a while.",
             "installAndStart": "Install and start",
             "start": "Start",
@@ -593,15 +593,15 @@
         "urlRequired": "Enter the server URL.",
         "modelRequired": "Pick a model.",
         "apiKeyRequired": "Enter the API key.",
-        "compatibleUrlHint": "The URL the service documents for OpenAI clients, usually ending in /v1, like https://api.example.com/v1 or http://localhost:11434/v1 for Ollama.",
-        "modelPlaceholder": "The model name the service expects",
+        "compatibleUrlHint": "The service's URL for OpenAI clients. It usually ends in /v1, like https://api.example.com/v1 or http://localhost:11434/v1 for Ollama.",
+        "modelPlaceholder": "The model name used by the service",
         "pickModel": "Pick a model",
-        "apiKeyNote": "A {{subscription}} subscription does not include API access and cannot be used here. The key comes from a developer account at <0>{{console}}</0>, where usage is billed separately.",
-        "apiKeyOptional": "API key, if the server wants one",
+        "apiKeyNote": "A {{subscription}} subscription does not include API access and cannot be used here. You need a key from a developer account at <0>{{console}}</0>, where usage is billed separately.",
+        "apiKeyOptional": "API key, if the server requires one",
         "addAnyway": "Add anyway",
         "testAndAdd": "Test and add",
         "check": "Check",
-        "probing": "Looking…",
+        "probing": "Checking…",
         "notReachable": "Not reachable",
         "contextSize": "{{kiloTokens}}k tokens of context",
         "modelList_one": "{{count}} model: {{names}}",
@@ -614,21 +614,21 @@
             "openTerminal": "Open a terminal and paste this command.",
             "installBody": "It installs the version that matches your graphics card. Read more about llama.cpp at <0>llama.app</0>.",
             "serve": "Start it with a model",
-            "serveBody": "Bigger models are better at writing dialogue but need more graphics memory. Pick how much your card has to get a command that downloads a model that fits it, and starts the server. On a Mac, use the amount of unified memory. If you don't have a graphics card then a hosted model is the better choice.",
+            "serveBody": "Bigger models are better at writing dialogue but need more graphics memory. Pick how much memory your card has. You then get a command that downloads a model that fits and starts the server. On a Mac, use the amount of unified memory. If you don't have a graphics card then a hosted model is the better choice.",
             "graphicsMemory": "Graphics memory",
             "pickSize": "Pick a size",
             "connect": "Connect",
-            "waiting": "Waiting for the server to start. Keep the terminal open, a button appears here when the server is ready.",
+            "waiting": "Waiting for the server to start. Keep the terminal open. A button is shown here when the server is ready.",
             "running": "{{models}} is running at {{url}}.",
             "copyCommand": "Copy command"
         },
-        "compatibleTtsUrlHint": "The URL the service documents for OpenAI clients, usually ending in /v1, like https://api.openai.com/v1.",
-        "voiceHint": "The name of a voice the service offers. Characters cannot have voices of their own with this provider."
+        "compatibleTtsUrlHint": "The service's URL for OpenAI clients. It usually ends in /v1, like https://api.openai.com/v1.",
+        "voiceHint": "The name of a voice from the service. Characters cannot have their own voices with this provider."
     },
     "speech": {
         "title": "Read aloud",
         "readAloud": "Read new replies aloud",
         "volume": "Volume",
-        "test": "Speak a test phrase"
+        "test": "Play a test phrase"
     }
 }

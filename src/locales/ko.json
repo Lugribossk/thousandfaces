@@ -7,7 +7,7 @@
         "title": "앱을 시작할 수 없습니다",
         "openFailed": "데이터 폴더의 데이터 파일 db.sqlite를 열 수 없습니다. 다른 프로그램이 사용 중이면 그 프로그램을 종료한 뒤 앱을 다시 시작하세요. 파일이 손상되었다면 백업으로 바꾸세요.",
         "tooNew": "데이터가 더 새로운 버전의 앱으로 저장되었습니다. 그 버전이나 더 새로운 버전을 사용하세요.",
-        "updateFailed": "이 버전의 앱에 맞게 데이터를 업데이트할 수 없습니다. 데이터는 변경되지 않았으며, 업데이트 전의 복사본이 데이터 폴더 안의 backups 폴더에 있습니다.",
+        "updateFailed": "이 버전의 앱에 맞게 데이터를 업데이트할 수 없습니다. 데이터는 변경되지 않았습니다. 업데이트 전의 복사본이 데이터 폴더 안의 backups 폴더에 있습니다.",
         "failed": "시작하는 중에 문제가 발생했습니다."
     },
     "common": {
@@ -52,7 +52,7 @@
         "generateReply": "답변 생성",
         "regenerate": "다시 생성",
         "regenerateHint": "{{action}} (오른쪽 클릭 또는 수정 키를 누른 채로 있으면 이 메시지를 유지합니다)",
-        "continue": "답장 이어서 생성",
+        "continue": "답변 이어서 생성",
         "speak": "읽어 주기",
         "stopSpeaking": "읽기 중지",
         "delete": {
@@ -70,7 +70,7 @@
         "addedByHand": "직접 추가함",
         "thisConversation": "이 대화",
         "deletedConversation": "삭제된 대화",
-        "empty": "아직 없습니다. 캐릭터는 대화 중에 기억을 저장하며, 아래에서 직접 추가할 수도 있습니다.",
+        "empty": "아직 기억이 없습니다. 캐릭터는 대화 중에 기억을 저장합니다. 아래에서 직접 추가할 수도 있습니다.",
         "notApplying": "스와이프로 넘긴 다른 갈래에 속해 있어 적용되지 않습니다.",
         "forget": "잊기",
         "placeholder": "캐릭터가 기억해야 할 것"
@@ -100,14 +100,14 @@
             "subtitle": "부제",
             "subtitleHelp": "이름 아래에 표시되는 한 줄 소개나 시나리오 이름. 모델에는 전달되지 않습니다.",
             "prompt": "프롬프트",
-            "promptHelp": "캐릭터를 설명합니다. {{char}}와 {{user}}는 이름을 나타냅니다.",
+            "promptHelp": "캐릭터에 대한 설명입니다. {{char}}와 {{user}}는 이름으로 대체됩니다.",
             "scenario": "시나리오",
             "scenarioHelp": "대화가 시작되는 상황. 대화마다 변경할 수 있습니다.",
             "examples": "예시 대화",
             "examplesHelp": "캐릭터가 어떻게 말하는지 모델에게 보여줍니다.",
             "greetings": "인사말",
             "greeting_other": "인사말",
-            "greetingsHelp": "대화를 시작할 때 하나가 선택됩니다. 없으면 사용자가 먼저 말합니다. 가져온 인사말에 그림이 있으면 함께 표시됩니다.",
+            "greetingsHelp": "대화는 이 중 하나로 시작됩니다. 인사말이 없으면 첫 메시지를 직접 씁니다. 가져온 인사말에 그림이 있으면 대화에서 인사말과 함께 표시됩니다.",
             "images": "추가 이미지",
             "creatorNotes": "제작자 메모",
             "creatorNotesHelp": "모델에는 전달되지 않습니다.",
@@ -124,7 +124,7 @@
             "keyword": "키워드",
             "keywordHelp": "모델이 이미지를 고르는 기준. 예: 표정이나 장소.",
             "remove": "이미지 삭제",
-            "help": "어울릴 때 모델이 답변과 함께 한 장을 보여줄 수 있습니다. 키워드로 고릅니다.",
+            "help": "모델이 답변과 함께 이 중 한 장을 보여줄 수 있습니다. 이미지는 키워드로 고릅니다.",
             "add": "이미지 추가",
             "addDialogTitle": "이미지 추가",
             "dropHint": "이미지를 놓아 추가"
@@ -140,7 +140,7 @@
             "conversations_other": "모든 메시지를 포함한 대화 {{count}}개",
             "memories_other": "기억 {{count}}건",
             "images_other": "아바타와 첨부를 포함한 이미지 {{count}}장",
-            "lorebooksKept": "로어북은 다른 캐릭터도 사용할 수 있어 유지됩니다. 되돌릴 수 없으니 나중에 필요할 수 있다면 먼저 캐릭터 카드를 내보내세요.",
+            "lorebooksKept": "로어북은 다른 캐릭터도 사용할 수 있어 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다. 캐릭터가 다시 필요할 수 있다면 먼저 캐릭터 카드를 내보내세요.",
             "confirm": "모두 삭제"
         },
         "lore": {
@@ -165,18 +165,18 @@
             "replaceClip": "클립 교체",
             "chooseClipDialogTitle": "목소리 클립 선택",
             "clip": "{{name}}, {{seconds}}초",
-            "clipHelp": "음악이나 효과음 없는 또렷한 말소리 5~15초가 가장 좋고, 최대 {{seconds}}초까지입니다. 클립의 말투가 모든 답장에 이어집니다.",
+            "clipHelp": "음악이나 효과음 없는 또렷한 말소리 5~15초가 가장 좋습니다. 클립은 최대 {{seconds}}초까지 사용할 수 있습니다. 클립의 말투는 모든 답변에 반영됩니다.",
             "removeClip": "클립 제거",
             "transcript": "전사",
-            "transcriptHelp": "클립에서 말한 내용을 한 단어도 다르지 않게 적습니다. 다르면 복제 품질이 떨어집니다.",
+            "transcriptHelp": "클립에서 말한 내용을 한 단어도 다르지 않게 적습니다. 전사가 정확하지 않으면 복제한 목소리의 품질이 떨어집니다.",
             "transcribe": "다시 전사",
             "noTranscription": "음성 모델에 전사 모델이 없어 전사를 직접 입력해야 합니다.",
             "preview": "목소리 듣기",
             "previewText": "안녕, 만나서 반가워. 지난번 이야기 이어서 할까?",
             "noConnection": "목소리를 들으려면 설정에서 음성 모델을 추가하세요.",
-            "dropHint": "목소리를 복제할 클립을 놓기",
-            "descriptionHelp": "답장을 읽어 줄 때 캐릭터가 어떤 목소리로 들리는지 정합니다. 속성은 OmniVoice에서 동작하고, 다른 음성 모델은 참고만 하거나 무시합니다.",
-            "sampleHelp": "클립의 목소리와 말투가 모든 답장에 이어집니다. OmniVoice처럼 목소리를 복제하는 음성 모델이 필요합니다."
+            "dropHint": "클립을 끌어다 놓아 목소리 복제",
+            "descriptionHelp": "답변을 읽어 줄 때 캐릭터가 어떤 목소리로 들리는지 정합니다. 속성은 OmniVoice에서 동작합니다. 다른 음성 모델에서는 참고용으로 사용되거나 무시됩니다.",
+            "sampleHelp": "클립의 목소리와 말투가 모든 답변에 사용됩니다. OmniVoice처럼 목소리를 복제할 수 있는 음성 모델이 필요합니다."
         }
     },
     "creator": {
@@ -185,16 +185,16 @@
         "suggestAgain": "다시 제안",
         "character": {
             "title": "캐릭터 제안",
-            "intro": "이름, 프롬프트, 시나리오, 예시 대화, 인사말을 갖춘 완성된 캐릭터를 생성합니다. 추가한 이미지는 캐릭터의 바탕으로 사용되며, 선택한 캐릭터의 이미지로 저장됩니다. 캐릭터는 선택한 페르소나에 맞게 만들어집니다.",
+            "intro": "고를 수 있는 완성된 캐릭터를 생성합니다. 캐릭터마다 이름, 프롬프트, 시나리오, 예시 대화, 인사말이 있습니다. 이미지를 추가하면 캐릭터가 그 이미지를 바탕으로 만들어지고, 이미지는 캐릭터와 함께 저장됩니다. 캐릭터는 선택한 페르소나에 맞게 만들어집니다.",
             "wish": "어떤 캐릭터를 원하시나요?",
             "suggest": "제안",
             "progress": "{{total}}개 중 {{current}}번째 캐릭터 작성 중",
             "changePlaceholder": "이 캐릭터에 바꿀 점을 설명하세요",
-            "dropHint": "이미지를 끌어다 놓아 캐릭터 만들기",
-            "useOrCancelFirst": "먼저 제안을 사용하거나 취소하세요",
+            "dropHint": "이미지를 끌어다 놓아 캐릭터의 바탕으로 사용",
+            "useOrCancelFirst": "먼저 제안을 선택하거나 취소하세요",
             "open": "캐릭터 열기",
             "randomize": "무작위 출발점",
-            "randomizeHelp": "각 캐릭터에 무작위 장르와 나와의 관계를 부여해 반복 제안이 서로 다르게 나오게 합니다. 끄면 이미지나 설명만 따릅니다."
+            "randomizeHelp": "캐릭터마다 장르와 나와의 관계가 무작위로 정해지므로 다시 제안할 때 더 다양한 캐릭터가 나옵니다. 끄면 이미지와 설명만 사용됩니다."
         },
         "scenario": {
             "title": "시나리오 만들기",
@@ -209,27 +209,27 @@
     "persona": {
         "fallbackName": "사용자",
         "add": "페르소나 추가",
-        "intro": "페르소나는 대화에서 당신이 연기하는 인물입니다. 모델에게 전송되는 이름과 설명을 가집니다.",
+        "intro": "페르소나는 대화에서 당신이 연기하는 인물입니다. 페르소나의 이름과 설명은 모델에게 전송됩니다.",
         "noDescription": "설명 없음",
         "newTitle": "새 페르소나",
         "editTitle": "페르소나 편집",
         "deletePersona": "페르소나 삭제",
         "deleteLast": "페르소나 삭제 (마지막 하나는 삭제할 수 없습니다)",
         "dropHint": "이미지를 끌어다 놓아 페르소나에 사용",
-        "nameHelp": "캐릭터의 글과 당신의 메시지에서 {{user}}가 나타내는 이름.",
+        "nameHelp": "캐릭터의 글과 당신의 메시지에서 {{user}}는 이 이름으로 대체됩니다.",
         "description": "설명",
-        "descriptionHelp": "모델이 보는 당신: 외모, 배경, 캐릭터와의 관계. 새 대화마다 복사되며 거기서 조정할 수 있습니다.",
+        "descriptionHelp": "모델에게 전송되는 당신에 대한 설명입니다. 예: 외모, 배경, 캐릭터와의 관계. 새 대화마다 복사되며 그 대화에서 변경할 수 있습니다.",
         "delete": {
             "title": "{{name}} 삭제",
             "body": "페르소나와 그 이미지를 영구히 삭제합니다.",
-            "conversations_other": "{{name}}(으)로 진행한 대화 {{count}}개는 계속되며, {{name}}은(는) {{fallback}}(으)로 표시됩니다."
+            "conversations_other": "{{name}}(으)로 진행한 대화 {{count}}개는 유지되며, {{name}}은(는) {{fallback}}(으)로 표시됩니다."
         }
     },
     "conversations": {
         "title": "대화",
         "search": "메시지 검색",
         "empty": "아직 대화가 없습니다.",
-        "noMatch": "그 내용을 언급한 대화가 없습니다.",
+        "noMatch": "일치하는 대화가 없습니다.",
         "messageCount_other": "메시지 {{count}}건"
     },
     "conversation": {
@@ -247,8 +247,8 @@
         },
         "context": {
             "summarize": "요약",
-            "over": "대화가 모델의 컨텍스트에 더 이상 들어가지 않습니다. 약 {{used}}/{{total}} 토큰입니다. 오래된 메시지를 요약해 계속하세요.",
-            "near": "대화가 모델의 컨텍스트를 거의 채웠습니다. 약 {{used}}/{{total}} 토큰입니다. 들어가지 않게 되기 전에 오래된 메시지를 요약하세요."
+            "over": "대화가 모델의 컨텍스트에 비해 너무 깁니다. 약 {{used}}/{{total}} 토큰입니다. 계속하려면 오래된 메시지를 요약하세요.",
+            "near": "대화가 모델의 컨텍스트를 거의 채웠습니다. 약 {{used}}/{{total}} 토큰입니다. 대화가 너무 길어지기 전에 오래된 메시지를 요약하세요."
         },
         "usage": {
             "title": "컨텍스트 사용량",
@@ -269,7 +269,7 @@
         },
         "delete": {
             "title": "대화 삭제",
-            "body": "\"{{name}}\" 및 모든 메시지를 삭제할까요? 캐릭터가 대화 중 저장한 기억도 함께 삭제됩니다."
+            "body": "\"{{name}}\" 및 모든 메시지를 삭제할까요? 캐릭터가 이 대화에서 저장한 기억도 함께 삭제됩니다."
         },
         "composer": {
             "placeholder": "메시지 입력",
@@ -282,8 +282,8 @@
             "cannotSeeImages": "현재 모델은 이미지를 볼 수 없습니다"
         },
         "rewrite": {
-            "placeholder": "예: \"더 간결하게\", \"먼저 거절한다\" - 비워 두면 다른 방식으로",
-            "banner": "{{name}}의 답변을 다시 쓰는 중입니다. 바꿀 점을 설명하고 전송하거나, 비워서 전송하면 다른 방식으로 다시 씁니다. Esc로 취소."
+            "placeholder": "예: \"더 간결하게\" 또는 \"먼저 거절한다\". 비워 두면 다른 방식으로 다시 씁니다.",
+            "banner": "{{name}}의 답변을 다시 쓰는 중입니다. 바꿀 점을 설명하고 전송하세요. 비워 둔 채 전송하면 다른 방식으로 다시 씁니다. 취소하려면 Esc를 누르세요."
         },
         "snippets": {
             "asWritten": "원문 그대로"
@@ -303,10 +303,10 @@
             "title": "프롬프트 편집",
             "prompt": "프롬프트",
             "promptHelp": "대화가 시작될 때 조합된 시스템 프롬프트.",
-            "immersionHelp": "모델을 이야기 속에 붙잡아 둡니다. 마지막에 전송됩니다.",
+            "immersionHelp": "모델이 이야기에서 벗어나지 않게 합니다. 마지막에 전송됩니다.",
             "reminder": "알림",
-            "reminderHelp": "매 답변의 최신 메시지 뒤에 전송되며, 모델이 마지막으로 읽는 내용입니다. 비워 두면 보내지 않습니다.",
-            "thinkingPrefillHelp": "모델의 생각이 시작되는 문구로, 모델이 이어서 씁니다. llama.cpp에서 생각을 켠 경우에만 적용됩니다. 비워 두면 보내지 않습니다.",
+            "reminderHelp": "답변마다 모델이 마지막으로 읽는 내용으로 전송됩니다. 비워 두면 보내지 않습니다.",
+            "thinkingPrefillHelp": "모델의 생각이 시작되는 문구로, 모델이 이어서 씁니다. llama.cpp에서 생각을 켠 경우에만 지원됩니다. 비워 두면 보내지 않습니다.",
             "sampling": "온도: {{temperature}} · 샘플링 매개변수: {{params}}",
             "providerDefault": "제공자 기본값",
             "none": "없음",
@@ -317,22 +317,22 @@
         },
         "remember": {
             "title": "이 대화 기억하기",
-            "intro": "{{name}}은(는) 다른 대화에서도 이 대화의 기록을 기억합니다. 최신 메시지에 기억으로 저장되므로 그 메시지를 스와이프로 넘기면 다시 잊습니다.",
+            "intro": "{{name}}은(는) 다른 대화에서도 이 대화의 기록을 기억합니다. 기록은 최신 메시지에 기억으로 저장되며, 그 메시지를 스와이프로 넘기면 잊힙니다.",
             "draftPlaceholder": "기록이 작성되는 대로 여기에 표시됩니다",
             "again": "다시"
         },
         "summarize": {
             "title": "오래된 메시지 요약",
-            "divider": "여기까지 요약됨. 아래 메시지는 모델이 전문을 읽습니다",
-            "nothingNew": "새로 요약할 내용이 없습니다. 최신 메시지는 그대로이고 나머지는 현재 요약이 다룹니다.",
+            "divider": "여기까지 요약되었습니다. 아래 메시지는 전문으로 전송됩니다.",
+            "nothingNew": "새로 요약할 내용이 없습니다. 최신 메시지는 항상 전문으로 전송되며 나머지는 현재 요약에 들어 있습니다.",
             "nothingYet": "아직 요약할 내용이 없습니다. 대화가 전문을 보낼 만큼 짧습니다.",
-            "plan": "{{older}}{{andCurrent}}을 새 요약으로 합치고, 최신 {{kept}}은 그대로 둡니다. 메시지는 여기 남아 있고 모델은 요약을 대신 읽습니다.",
+            "plan": "{{older}}{{andCurrent}}으로 새 요약을 만듭니다. 최신 {{kept}}은 포함되지 않습니다. 요약된 메시지는 대화에 남지만 모델에게 전송되지 않습니다.",
             "olderMessages_other": "오래된 메시지 {{count}}건",
             "andCurrent": "과 현재 요약",
             "current": "현재 요약",
             "removeCurrent": "삭제하고 메시지를 다시 전문으로 보내기",
             "draftPlaceholder": "요약이 작성되는 대로 여기에 표시됩니다",
-            "reviewHint": "저장하기 전에 읽어 보고 모델이 잘못 쓴 부분을 고치세요.",
+            "reviewHint": "저장하기 전에 요약을 확인하고 잘못된 부분을 고치세요.",
             "again": "다시"
         },
         "start": {
@@ -343,8 +343,8 @@
             "model": "모델",
             "fromProfile": "{{name}} 프로필에서.",
             "noProfileMatched": "일치하는 모델 프로필이 없습니다.",
-            "immersionHelp": "모델을 이야기 속에 붙잡아 둡니다.",
-            "thinkingPrefillHelp": "모델의 생각이 시작되는 문구로, 모델이 이어서 씁니다. llama.cpp에서 생각을 켠 경우에만 적용됩니다.",
+            "immersionHelp": "모델이 이야기에서 벗어나지 않게 합니다.",
+            "thinkingPrefillHelp": "모델의 생각이 시작되는 문구로, 모델이 이어서 씁니다. llama.cpp에서 생각을 켠 경우에만 지원됩니다.",
             "writingRules": "작성 규칙",
             "language": "언어",
             "languageEnglish": "영어",
@@ -353,7 +353,7 @@
             "characterPrompt": "캐릭터 프롬프트",
             "suggestScenario": "시나리오 제안",
             "greeting": "인사말",
-            "greetingHelp": "캐릭터로서 대화를 시작합니다. 비워 두면 당신이 먼저 말합니다.",
+            "greetingHelp": "캐릭터의 첫 메시지. 비워 두면 첫 메시지를 직접 씁니다.",
             "withoutPicture": "그림 없이 시작",
             "persona": "페르소나",
             "personaDescription": "페르소나 설명"
@@ -380,7 +380,7 @@
         "delete": {
             "title": "{{name}} 삭제",
             "body_other": "로어북과 항목 {{count}}개를 영구히 삭제합니다.",
-            "usedBy": "사용 중인 캐릭터({{names}})의 대화에서는 이 내용이 더 이상 전송되지 않습니다."
+            "usedBy": "{{names}}이(가) 사용 중입니다. 해당 캐릭터의 대화에는 이 로어북의 사실이 더 이상 포함되지 않습니다."
         },
         "entry": {
             "title": "제목",
@@ -398,7 +398,7 @@
                 "not_all": "그리고 모두 포함하지는 않음"
             },
             "content": "내용",
-            "contentHelp": "최근 메시지에 키워드가 나타나면 전송되고, \"항상\"을 선택하면 항상 전송됩니다. {{char}}와 {{user}}는 이름을 나타냅니다.",
+            "contentHelp": "최근 메시지에 키워드가 나타나면 전송됩니다. \"항상\"으로 설정한 항목은 매번 전송됩니다. {{char}}와 {{user}}는 이름으로 대체됩니다.",
             "search": "항목 검색",
             "noMatch": "일치하는 항목이 없습니다.",
             "untitled": "제목 없는 항목",
@@ -416,7 +416,7 @@
         },
         "connections": {
             "title": "연결",
-            "intro": "캐릭터의 답장을 쓰는 텍스트 모델과 그것을 읽어 주는 음성 모델에 대한 연결입니다. 둘 다 로컬에서 실행하거나 상용 서비스를 이용할 수 있습니다.",
+            "intro": "캐릭터의 답변을 쓰는 텍스트 모델과 그것을 읽어 주는 음성 모델에 대한 연결입니다. 둘 다 로컬에서 실행하거나 상용 서비스를 이용할 수 있습니다.",
             "activate": "이 연결을 대화에 사용",
             "delete": "연결 삭제",
             "serverUrl": "서버 URL",
@@ -436,7 +436,7 @@
             "addVoice": "음성 모델 추가",
             "textModels": "텍스트 모델",
             "voiceModels": "음성 모델",
-            "noVoiceModels": "아직 음성 모델이 없습니다. 추가하면 답장을 읽어 줍니다.",
+            "noVoiceModels": "아직 음성 모델이 없습니다. 추가하면 답변을 읽어 줍니다.",
             "runByApp": "{{provider}}, 앱이 실행",
             "runByUser": "{{provider}}, 직접 실행",
             "serverPath": "llama.cpp 프로그램",
@@ -454,23 +454,23 @@
                 "exited": "llama.cpp가 코드 {{code}}로 종료되었습니다.",
                 "stopped": "llama.cpp가 실행되고 있지 않습니다.",
                 "start": "시작",
-                "idle": "이 연결을 사용하는 동안 앱이 llama.cpp를 시작합니다."
+                "idle": "이 연결을 사용할 때 앱이 llama.cpp를 시작합니다."
             }
         },
         "profiles": {
             "title": "모델 프로필",
-            "intro": "모델 계열별 기본 프롬프트와 샘플링 설정. 대화가 시작될 때 모델 ID로 찾습니다.",
+            "intro": "모델 계열별 기본 프롬프트와 샘플링 설정. 대화가 시작될 때 모델 ID로 프로필을 찾습니다.",
             "newName": "새 프로필",
             "delete": "프로필 삭제",
             "active": "사용 중",
             "activeNote": "{{connection}}의 {{model}}(으)로 시작하는 새 대화는 {{profile}} 프로필을 사용합니다.",
             "noneActiveNote": "{{connection}}의 {{model}}에 맞는 프로필이 없어서 새 대화는 롤플레이 프롬프트 없이 시작됩니다.",
             "pattern": "모델 ID 패턴",
-            "patternHelp": "대소문자를 구분하지 않으며 *는 아무 글자나 매칭합니다. 가장 길게 일치한 패턴이 우선합니다.",
+            "patternHelp": "대소문자를 구분하지 않습니다. *는 모든 문자열과 일치합니다. 일치하는 패턴 중 가장 긴 패턴이 사용됩니다.",
             "roleplayPrompt": "롤플레이 프롬프트",
-            "roleplayPromptHelp": "새 대화의 시스템 프롬프트 맨 앞에 오는 롤플레이 틀.",
-            "immersionPromptHelp": "모델을 이야기 속에 붙잡아 두며, 각 대화와 캐릭터·시나리오 생성기의 마지막에 전송됩니다.",
-            "thinkingPrefillHelp": "새 대화마다 모델의 생각이 시작되는 문구로, 모델이 이어서 씁니다. 예를 들어 짧게 유지하거나 캐릭터에 머물게 할 때 씁니다. llama.cpp에서 생각을 켠 경우에만 적용됩니다.",
+            "roleplayPromptHelp": "새 대화마다 시스템 프롬프트 맨 앞에 들어가는 롤플레이 지시.",
+            "immersionPromptHelp": "모델이 이야기에서 벗어나지 않게 합니다. 각 대화와 캐릭터·시나리오 생성기에서 마지막에 전송됩니다.",
+            "thinkingPrefillHelp": "새 대화마다 모델의 생각이 시작되는 문구로, 모델이 이어서 씁니다. llama.cpp에서 생각을 켠 경우에만 지원됩니다.",
             "temperature": "온도",
             "temperatureHelp": "비워 두면 제공자 기본값을 사용합니다.",
             "samplingParams": "샘플링 매개변수",
@@ -483,8 +483,8 @@
             "exportDialogTitle": "테마 내보내기",
             "fileFilter": "테마 파일",
             "builtinConflict": "\"{{name}}\"은(는) 내장 테마입니다. 파일에 다른 이름을 붙이세요.",
-            "importHint": "JSON 파일에서 테마를 가져오며 같은 이름의 테마를 교체합니다",
-            "exportHint": "테마를 JSON 파일로 저장해 수정한 뒤 다른 이름으로 가져올 수 있습니다",
+            "importHint": "JSON 파일에서 테마를 가져옵니다. 같은 이름의 테마는 교체됩니다.",
+            "exportHint": "테마를 JSON 파일로 저장합니다. 수정한 뒤 다른 이름으로 가져올 수 있습니다.",
             "builtinNoDelete": "내장 테마는 삭제할 수 없습니다",
             "delete": "테마 삭제",
             "intro": "테마는 사용할 색과 글꼴을 설명하는 JSON 파일입니다. 앱 옆 themes 폴더에 있는 theme.schema.json으로 편집기에서 구조를 검사할 수 있습니다. 같은 폴더의 sepia.json이 예시입니다."
@@ -497,7 +497,7 @@
         "data": {
             "title": "데이터",
             "databaseTitle": "데이터베이스",
-            "databaseHint": "앱은 캐릭터, 대화, 이미지를 포함한 모든 데이터를 하나의 SQLite 데이터베이스 파일로 저장합니다. 호스팅된 모델의 API 키는 이 컴퓨터의 사용자 계정용으로 암호화되므로 파일과 함께 이동하지 않습니다.",
+            "databaseHint": "앱은 캐릭터, 대화, 이미지를 포함한 모든 데이터를 하나의 SQLite 데이터베이스 파일로 저장합니다. 호스팅된 모델의 API 키는 이 컴퓨터의 사용자 계정용으로 암호화되어 다른 곳에서는 읽을 수 없습니다.",
             "openFolder": "데이터 폴더 열기",
             "backupHint": "이 파일의 복사본을 저장하면 모든 데이터를 백업할 수 있습니다. 앱도 업데이트로 데이터가 바뀌기 전에 backups 폴더에 복사본을 저장합니다. 복원하려면 앱을 종료하고, 데이터 폴더에 db.sqlite-wal과 db.sqlite-shm이 있으면 삭제한 뒤 db.sqlite를 이 복사본으로 바꾸세요.",
             "backup": "데이터 백업",
@@ -513,7 +513,7 @@
             "logLevelDebug": "디버그 (일부 개인 데이터 포함)",
             "logLevelTrace": "추적 (전체 프롬프트 내용 및 데이터베이스 쿼리)",
             "privacyTitle": "개인정보",
-            "privacyHint": "앱은 어떤 제품 분석 데이터도 수집하지 않습니다. 로컬 모델을 사용하면 어떤 데이터도 컴퓨터를 떠나지 않습니다. 호스팅 모델을 사용하면 앱은 해당 제공자와만 통신합니다."
+            "privacyHint": "앱은 어떤 분석 데이터도 수집하지 않습니다. 로컬 모델을 사용하면 어떤 데이터도 컴퓨터 밖으로 전송되지 않습니다. 호스팅 모델을 사용하면 앱은 해당 제공자와만 통신합니다."
         },
         "about": {
             "title": "정보",
@@ -555,7 +555,7 @@
         "install": {
             "title": "llama.cpp를 대신 실행해 주세요",
             "subtitle": "앱이 그래픽 카드에 맞는 모델로 llama.cpp를 실행합니다. 이미 있는 llama.cpp를 쓰거나 다운로드합니다.",
-            "intro": "llama.cpp는 내 컴퓨터에서 모델을 실행합니다. 무료이고, 작성한 내용이 이 컴퓨터를 벗어나지 않습니다. 앱은 이 연결을 사용할 때마다 llama.cpp를 시작합니다. 최소 6 GB 메모리의 그래픽 카드가 필요합니다.",
+            "intro": "llama.cpp는 내 컴퓨터에서 모델을 실행합니다. 무료이고, 작성한 내용은 이 컴퓨터 밖으로 전송되지 않습니다. 앱은 이 연결을 사용할 때마다 llama.cpp를 시작합니다. 최소 6 GB 메모리의 그래픽 카드가 필요합니다.",
             "which": "사용할 llama.cpp",
             "download": "llama.cpp {{version}}({{backend}}용, {{size}}) 다운로드",
             "downloadForGpu": "{{gpu}}용 llama.cpp {{version}}({{backend}}, {{size}}) 다운로드",
@@ -566,7 +566,7 @@
             "searching": "이 컴퓨터에서 llama.cpp를 찾는 중",
             "pick": "다른 llama.cpp 선택",
             "externalCache": "이 llama.cpp는 모델을 {{folder}}에 보관하고 이미 있는 모델을 사용합니다.",
-            "externalOld": "이 llama.cpp는 앱에서 시험한 가장 오래된 버전인 b{{build}}보다 오래되어 시작되지 않을 수 있습니다.",
+            "externalOld": "이 llama.cpp는 시작되지 않을 수 있습니다. 앱에서 시험한 가장 오래된 버전인 b{{build}}보다 오래되었습니다.",
             "modelBody": "큰 모델일수록 대화를 더 잘 쓰지만 그래픽 메모리가 더 필요합니다. 모델은 llama.cpp를 처음 시작할 때 다운로드되며 시간이 좀 걸립니다.",
             "installAndStart": "설치하고 시작",
             "start": "시작",
@@ -581,27 +581,27 @@
         "urlRequired": "서버 URL을 입력하세요.",
         "modelRequired": "모델을 고르세요.",
         "apiKeyRequired": "API 키를 입력하세요.",
-        "compatibleUrlHint": "서비스가 OpenAI 클라이언트용으로 안내하는 URL이며 보통 /v1로 끝납니다. 예: https://api.example.com/v1, Ollama는 http://localhost:11434/v1.",
-        "modelPlaceholder": "서비스가 요구하는 모델 이름",
+        "compatibleUrlHint": "서비스의 OpenAI 클라이언트용 URL입니다. 보통 /v1로 끝납니다. 예: https://api.example.com/v1, Ollama는 http://localhost:11434/v1.",
+        "modelPlaceholder": "서비스에서 사용하는 모델 이름",
         "pickModel": "모델 고르기",
-        "apiKeyNote": "{{subscription}} 구독에는 API 접근이 포함되지 않아 여기서 사용할 수 없습니다. 키는 <0>{{console}}</0>의 개발자 계정에서 발급하며 사용량은 별도로 청구됩니다.",
+        "apiKeyNote": "{{subscription}} 구독에는 API 접근이 포함되지 않아 여기서 사용할 수 없습니다. <0>{{console}}</0>의 개발자 계정에서 발급받은 키가 필요합니다. 사용량은 별도로 청구됩니다.",
         "apiKeyOptional": "API 키 (서버가 필요로 하는 경우)",
         "addAnyway": "그래도 추가",
         "testAndAdd": "테스트 후 추가",
         "check": "확인",
-        "probing": "찾는 중…",
+        "probing": "확인 중…",
         "notReachable": "연결할 수 없음",
         "contextSize": "{{kiloTokens}}k 토큰의 컨텍스트",
         "modelList_other": "모델 {{count}}개: {{names}}",
         "llamacpp": {
             "title": "llama.cpp 설정",
-            "intro": "llama.cpp는 내 컴퓨터에서 모델을 실행합니다. 무료이고, 작성한 내용이 이 컴퓨터를 벗어나지 않습니다. 최소 6 GB 메모리의 그래픽 카드가 필요하고 모델 다운로드도 몇 GB입니다.",
+            "intro": "llama.cpp는 내 컴퓨터에서 모델을 실행합니다. 무료이고, 작성한 내용은 이 컴퓨터 밖으로 전송되지 않습니다. 최소 6 GB 메모리의 그래픽 카드가 필요하고 모델 다운로드도 몇 GB입니다.",
             "install": "llama.cpp 설치",
             "openPowershell": "PowerShell을 열고 이 명령을 붙여 넣으세요.",
             "openTerminal": "터미널을 열고 이 명령을 붙여 넣으세요.",
             "installBody": "그래픽 카드에 맞는 버전이 설치됩니다. llama.cpp에 대한 자세한 내용은 <0>llama.app</0>에서 확인하세요.",
             "serve": "모델을 지정해 시작",
-            "serveBody": "큰 모델일수록 대화를 잘 쓰지만 더 많은 그래픽 메모리가 필요합니다. 그래픽 카드의 메모리 크기를 고르면 맞는 모델을 내려받아 서버를 시작하는 명령이 나옵니다. Mac에서는 통합 메모리 크기를 사용하세요. 그래픽 카드가 없다면 호스팅 모델이 더 나은 선택입니다.",
+            "serveBody": "큰 모델일수록 대화를 잘 쓰지만 더 많은 그래픽 메모리가 필요합니다. 그래픽 카드의 메모리 크기를 고르세요. 그러면 맞는 모델을 다운로드하고 서버를 시작하는 명령이 표시됩니다. Mac에서는 통합 메모리 크기를 사용하세요. 그래픽 카드가 없다면 호스팅 모델이 더 나은 선택입니다.",
             "graphicsMemory": "그래픽 메모리",
             "pickSize": "크기 고르기",
             "connect": "연결",
@@ -609,13 +609,13 @@
             "running": "{{url}}에서 {{models}} 실행 중.",
             "copyCommand": "명령 복사"
         },
-        "compatibleTtsUrlHint": "서비스가 OpenAI 클라이언트용으로 안내하는 URL로, 보통 https://api.openai.com/v1 처럼 /v1 로 끝납니다.",
+        "compatibleTtsUrlHint": "서비스의 OpenAI 클라이언트용 URL입니다. 보통 /v1로 끝납니다. 예: https://api.openai.com/v1.",
         "voiceHint": "서비스가 제공하는 목소리 이름입니다. 이 제공자에서는 캐릭터별 목소리를 쓸 수 없습니다."
     },
     "speech": {
         "title": "읽어 주기",
-        "readAloud": "새 답장 읽어 주기",
+        "readAloud": "새 답변 읽어 주기",
         "volume": "음량",
-        "test": "테스트 문장 말하기"
+        "test": "테스트 문장 재생"
     }
 }

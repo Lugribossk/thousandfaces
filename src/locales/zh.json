@@ -7,7 +7,7 @@
         "title": "应用无法启动",
         "openFailed": "无法打开数据文件夹中的数据文件 db.sqlite。如果其他程序正在使用它，请关闭该程序后重新启动应用。如果文件已损坏，请用备份替换它。",
         "tooNew": "你的数据是由较新版本的应用保存的。请使用该版本或更新的版本。",
-        "updateFailed": "无法为此版本的应用更新你的数据。数据未被更改，更新前的副本保存在数据文件夹中的 backups 文件夹里。",
+        "updateFailed": "无法为此版本的应用更新你的数据。数据没有被更改。更新前的副本在数据文件夹中的 backups 文件夹里。",
         "failed": "启动时出现了问题。"
     },
     "common": {
@@ -70,8 +70,8 @@
         "addedByHand": "手动添加",
         "thisConversation": "本次对话",
         "deletedConversation": "已删除的对话",
-        "empty": "还没有任何记忆。角色会在对话中保存记忆，也可以在下方添加一条。",
-        "notApplying": "属于已被划走的分支，因此不会生效。",
+        "empty": "还没有记忆。角色会在对话中保存记忆。你也可以在下方添加一条。",
+        "notApplying": "不会生效，因为它所在的分支已被划走。",
         "forget": "忘记",
         "placeholder": "角色应该记住的事"
     },
@@ -100,14 +100,14 @@
             "subtitle": "副标题",
             "subtitleHelp": "显示在名称下方的一句标语或场景名。不会发送给模型。",
             "prompt": "提示词",
-            "promptHelp": "描述这个角色。{{char}} 和 {{user}} 代表名字。",
+            "promptHelp": "角色的描述。{{char}} 和 {{user}} 会被替换为对应的名字。",
             "scenario": "场景",
             "scenarioHelp": "对话开始时的情境。可以在每段对话中单独修改。",
             "examples": "示例对话",
             "examplesHelp": "向模型展示这个角色如何说话。",
             "greetings": "开场白",
             "greeting_other": "开场白",
-            "greetingsHelp": "每段对话开始时，会从中挑选一条作为开场白。如果没有，则由用户先说话。导入的开场白如果带有图片，会随之一同显示。",
+            "greetingsHelp": "每段对话以其中一条开始。如果没有开场白，由你写第一条消息。导入的开场白可以带图片。图片会在对话中和开场白一起显示。",
             "images": "附加图片",
             "creatorNotes": "创作者备注",
             "creatorNotesHelp": "不会发送给模型。",
@@ -124,7 +124,7 @@
             "keyword": "关键词",
             "keywordHelp": "模型据此挑选图片，例如某种表情或地点。",
             "remove": "移除图片",
-            "help": "合适时，模型可以随回复展示其中一张，由关键词决定展示哪张。",
+            "help": "模型可以随回复展示其中一张。模型按关键词挑选图片。",
             "add": "添加图片",
             "addDialogTitle": "添加图片",
             "dropHint": "拖放图片以添加"
@@ -140,7 +140,7 @@
             "conversations_other": "{{count}} 段对话及其全部消息",
             "memories_other": "{{count}} 条记忆",
             "images_other": "{{count}} 张图片，包括头像和附件",
-            "lorebooksKept": "世界书会保留，因为其他角色也可以使用。此操作无法撤销；如果你之后可能想找回该角色，请先导出角色卡。",
+            "lorebooksKept": "世界书不会被删除，因为其他角色也可以使用。此操作无法撤销。如果你之后可能想找回该角色，请先导出角色卡。",
             "confirm": "全部删除"
         },
         "lore": {
@@ -165,18 +165,18 @@
             "replaceClip": "替换片段",
             "chooseClipDialogTitle": "选择声音片段",
             "clip": "{{name}}，{{seconds}} 秒",
-            "clipHelp": "5 到 15 秒不带音乐或音效的清晰语音效果最好，最长 {{seconds}} 秒。片段中的语气会带到每一条回复中。",
+            "clipHelp": "5 到 15 秒不带音乐或音效的清晰语音效果最好。片段最长 {{seconds}} 秒。片段中的语气会用在每一条回复中。",
             "removeClip": "移除片段",
             "transcript": "文字稿",
-            "transcriptHelp": "片段中所说内容的逐字记录。不准确会降低克隆效果。",
+            "transcriptHelp": "片段中所说内容的逐字记录。如果文字稿不准确，克隆的声音会变差。",
             "transcribe": "重新转写",
-            "noTranscription": "语音模型没有转写模型，需要手动输入文字稿。",
+            "noTranscription": "需要手动输入文字稿，因为语音模型没有转写模型。",
             "preview": "试听声音",
             "previewText": "你好，很高兴见到你。我们接着上次的话题继续吧？",
             "noConnection": "在设置中添加语音模型后即可试听声音。",
-            "dropHint": "拖放用于克隆声音的片段",
-            "descriptionHelp": "朗读回复时角色的声音。属性适用于 OmniVoice；其他语音模型会将其作为提示或忽略。",
-            "sampleHelp": "片段中的声音和语气会带到每一条回复中。需要能克隆声音的语音模型，例如 OmniVoice。"
+            "dropHint": "拖入片段以克隆其中的声音",
+            "descriptionHelp": "朗读回复时角色的声音。属性适用于 OmniVoice。其他语音模型会将属性作为提示或忽略。",
+            "sampleHelp": "片段中的声音和语气会用在每一条回复中。需要能克隆声音的语音模型，例如 OmniVoice。"
         }
     },
     "creator": {
@@ -185,16 +185,16 @@
         "suggestAgain": "重新生成建议",
         "character": {
             "title": "生成角色",
-            "intro": "生成完整的角色供你挑选，包含名称、提示词、场景、示例对话和开场白。添加的图片会作为角色的基础，并保存为你所选角色的图片。角色会根据所选人设量身打造。",
+            "intro": "生成完整的角色供你挑选，每个角色都有名称、提示词、场景、示例对话和开场白。如果添加图片，角色会根据图片生成，图片也会和角色一起保存。生成的角色会与所选人设相配。",
             "wish": "想要什么样的角色？",
             "suggest": "生成",
             "progress": "正在编写第 {{current}} 个角色，共 {{total}} 个",
             "changePlaceholder": "描述要对该角色做的修改",
             "dropHint": "拖入图片以据此创建角色",
-            "useOrCancelFirst": "请先使用一条建议或取消",
+            "useOrCancelFirst": "请先选择一条建议或取消",
             "open": "打开角色",
             "randomize": "随机起点",
-            "randomizeHelp": "为每个角色随机指定类型和与你的关系，使多次建议各不相同。关闭后仅依据图片或你的描述。"
+            "randomizeHelp": "每个角色会有随机的类型和与你的关系，多次生成的建议因此更多样。关闭后只使用图片和你的描述。"
         },
         "scenario": {
             "title": "创建场景",
@@ -209,27 +209,27 @@
     "persona": {
         "fallbackName": "用户",
         "add": "添加人设",
-        "intro": "人设是你在对话中扮演的身份，包含会发送给模型的名字和描述。",
+        "intro": "人设是你在对话中扮演的身份。人设的名字和描述会发送给模型。",
         "noDescription": "无描述",
         "newTitle": "新建人设",
         "editTitle": "编辑人设",
         "deletePersona": "删除人设",
         "deleteLast": "删除人设（最后一个无法删除）",
         "dropHint": "拖入图片以用于该人设",
-        "nameHelp": "在角色的文本和你的消息中，{{user}} 所代表的名字。",
+        "nameHelp": "在角色的文本和你的消息中，{{user}} 会被替换为这个名字。",
         "description": "描述",
-        "descriptionHelp": "在模型眼中你是谁：外貌、背景、与角色的关系。会复制到每段新对话中，并可在那里调整。",
+        "descriptionHelp": "发送给模型的关于你的描述，例如外貌、背景以及与角色的关系。描述会复制到每段新对话中，可以在对话中修改。",
         "delete": {
             "title": "删除 {{name}}",
             "body": "这将永久删除该人设及其图片。",
-            "conversations_other": "以 {{name}} 身份进行的 {{count}} 段对话会继续，其中 {{name}} 显示为 {{fallback}}。"
+            "conversations_other": "以 {{name}} 身份进行的 {{count}} 段对话会保留，其中 {{name}} 显示为 {{fallback}}。"
         }
     },
     "conversations": {
         "title": "对话",
         "search": "搜索消息",
         "empty": "还没有对话。",
-        "noMatch": "没有对话提到这个。",
+        "noMatch": "没有匹配的对话。",
         "messageCount_other": "{{count}} 条消息"
     },
     "conversation": {
@@ -247,8 +247,8 @@
         },
         "context": {
             "summarize": "总结",
-            "over": "对话已放不进模型的上下文，约 {{used}}/{{total}} 个 Token。请总结较早的消息以继续。",
-            "near": "对话即将占满模型的上下文，约 {{used}}/{{total}} 个 Token。请在放不下之前总结较早的消息。"
+            "over": "对话太长，超出了模型的上下文，约 {{used}}/{{total}} 个 Token。请总结较早的消息以继续。",
+            "near": "对话即将占满模型的上下文，约 {{used}}/{{total}} 个 Token。请在对话过长之前总结较早的消息。"
         },
         "usage": {
             "title": "上下文占用",
@@ -269,7 +269,7 @@
         },
         "delete": {
             "title": "删除对话",
-            "body": "删除“{{name}}”及其全部消息？角色在其中保存的记忆也会一并删除。"
+            "body": "删除“{{name}}”及其全部消息？角色在这段对话中保存的记忆也会被删除。"
         },
         "composer": {
             "placeholder": "输入消息",
@@ -282,7 +282,7 @@
             "cannotSeeImages": "当前模型无法看到图片"
         },
         "rewrite": {
-            "placeholder": "例如“更简短”“他先拒绝”——留空则换一种写法",
+            "placeholder": "例如“更简短”或“他先拒绝”。留空则换一种写法。",
             "banner": "正在重写 {{name}} 的回复。描述修改后发送，或留空发送以换一种写法。按 Esc 取消。"
         },
         "snippets": {
@@ -305,34 +305,34 @@
             "promptHelp": "对话开始时组合出的系统提示词。",
             "immersionHelp": "让模型保持在情境中。最后发送。",
             "reminder": "提醒",
-            "reminderHelp": "在每次回复的最新消息之后发送，是模型最后读到的内容。留空则不发送。",
+            "reminderHelp": "在每次回复前作为模型最后读到的内容发送。留空则不发送。",
             "thinkingPrefillHelp": "模型思考的开头，模型会接着写下去。仅在使用 llama.cpp 且开启思考时生效。留空则不发送。",
             "sampling": "温度：{{temperature}} · 采样参数：{{params}}",
             "providerDefault": "提供商默认值",
             "none": "无",
             "rebuild": "重建",
             "rebuildHint": "根据当前的角色、人设和{{source}}重新组合提示词与采样设置。对话开始时所做的更改将会丢失。",
-            "profileSource": "{{name}} 配置",
+            "profileSource": "“{{name}}”配置",
             "activeModelSource": "当前模型"
         },
         "remember": {
             "title": "记住这次对话",
-            "intro": "{{name}} 会在其他对话中记得这段对话经过。它作为记忆保存在最新的消息上，因此如果那条消息被划走，就会再次忘记。",
+            "intro": "{{name}} 会在其他对话中记得这段对话经过。它作为记忆保存在最新的消息上。如果那条消息被划走，这条记忆也会被忘记。",
             "draftPlaceholder": "对话经过会随着生成显示在这里",
             "again": "再来一次"
         },
         "summarize": {
             "title": "总结较早的消息",
-            "divider": "已总结到这里，以下消息模型会完整读取",
-            "nothingNew": "没有需要总结的新内容：最新消息保持不变，其余部分由当前总结覆盖。",
-            "nothingYet": "暂无可总结的内容：对话还足够短，可以完整发送。",
-            "plan": "将{{older}}{{andCurrent}}合并为新的总结，并保留最新的 {{kept}}不变。消息仍留在这里，只是模型改为读取总结。",
+            "divider": "已总结到这里。以下消息会完整发送。",
+            "nothingNew": "没有需要总结的新内容。最新的消息总是完整发送，其余内容已在当前总结中。",
+            "nothingYet": "暂无可总结的内容。对话还足够短，可以完整发送。",
+            "plan": "为{{older}}{{andCurrent}}生成新的总结，不包括最新的 {{kept}}。已总结的消息仍留在对话中，但不会发送给模型。",
             "olderMessages_other": "较早的 {{count}} 条消息",
             "andCurrent": "和当前总结",
             "current": "当前总结",
-            "removeCurrent": "移除，并重新完整发送这些消息",
+            "removeCurrent": "移除并重新完整发送这些消息",
             "draftPlaceholder": "总结会随着生成显示在这里",
-            "reviewHint": "保存前请通读一遍，修正模型写错的地方。",
+            "reviewHint": "保存前请检查总结并修正错误。",
             "again": "再来一次"
         },
         "start": {
@@ -353,7 +353,7 @@
             "characterPrompt": "角色提示词",
             "suggestScenario": "生成场景",
             "greeting": "开场白",
-            "greetingHelp": "以角色身份开启对话。留空则由你先说话。",
+            "greetingHelp": "角色的第一条消息。留空则由你写第一条消息。",
             "withoutPicture": "不带图片开始",
             "persona": "人设",
             "personaDescription": "人设描述"
@@ -380,7 +380,7 @@
         "delete": {
             "title": "删除 {{name}}",
             "body_other": "这将永久删除该世界书及其 {{count}} 个条目。",
-            "usedBy": "它正被 {{names}} 使用，这些角色的对话将不再获得其中的事实。"
+            "usedBy": "它正被 {{names}} 使用。这些角色的对话将不再包含其中的事实。"
         },
         "entry": {
             "title": "标题",
@@ -398,7 +398,7 @@
                 "not_all": "且不全部包含"
             },
             "content": "内容",
-            "contentHelp": "当关键词出现在最近的消息中时发送；勾选“始终”则总是发送。{{char}} 和 {{user}} 代表名字。",
+            "contentHelp": "当关键词出现在最近的消息中时发送。设为“始终”的条目每次都会发送。{{char}} 和 {{user}} 会被替换为对应的名字。",
             "search": "搜索条目",
             "noMatch": "没有匹配的条目。",
             "untitled": "无标题条目",
@@ -459,18 +459,18 @@
         },
         "profiles": {
             "title": "模型配置",
-            "intro": "某个模型系列的默认提示词和采样设置，在对话开始时按模型 ID 匹配。",
+            "intro": "某个模型系列的默认提示词和采样设置。对话开始时按模型 ID 匹配配置。",
             "newName": "新建配置",
             "delete": "删除配置",
             "active": "使用中",
             "activeNote": "使用 {{connection}} 的 {{model}} 开始的新对话会使用 {{profile}} 配置。",
-            "noneActiveNote": "没有与 {{connection}} 的 {{model}} 匹配的配置，因此新对话将不带角色扮演提示词开始。",
+            "noneActiveNote": "新对话将不带角色扮演提示词开始，因为没有与 {{connection}} 的 {{model}} 匹配的配置。",
             "pattern": "模型 ID 匹配模式",
-            "patternHelp": "不区分大小写，* 匹配任意内容。匹配最长的模式优先。",
+            "patternHelp": "不区分大小写。* 匹配任意内容。会使用匹配的模式中最长的一个。",
             "roleplayPrompt": "角色扮演提示词",
-            "roleplayPromptHelp": "每段新对话系统提示词开头的角色扮演框架。",
-            "immersionPromptHelp": "让模型保持在情境中，最后发送给每段对话以及角色和场景生成器。",
-            "thinkingPrefillHelp": "每段新对话中模型思考的开头，模型会接着写下去，例如用来让思考保持简短或不出戏。仅在使用 llama.cpp 且开启思考时生效。",
+            "roleplayPromptHelp": "每段新对话系统提示词开头的角色扮演指示。",
+            "immersionPromptHelp": "让模型保持在情境中。在每段对话以及角色和场景生成器中最后发送。",
+            "thinkingPrefillHelp": "每段新对话中模型思考的开头，模型会接着写下去。仅在使用 llama.cpp 且开启思考时生效。",
             "temperature": "温度",
             "temperatureHelp": "留空则使用提供商的默认值。",
             "samplingParams": "采样参数",
@@ -483,8 +483,8 @@
             "exportDialogTitle": "导出主题",
             "fileFilter": "主题文件",
             "builtinConflict": "“{{name}}”是内置主题。请为该文件换一个名称。",
-            "importHint": "从 JSON 文件导入主题，会替换同名的主题",
-            "exportHint": "将主题保存为 JSON 文件，以便修改后以其他名称导入",
+            "importHint": "从 JSON 文件导入主题。同名的主题会被替换。",
+            "exportHint": "将主题保存为 JSON 文件。文件可以在修改后以其他名称导入。",
             "builtinNoDelete": "内置主题无法删除",
             "delete": "删除主题",
             "intro": "主题是一个描述所用颜色和字体的 JSON 文件。应用旁的 themes 文件夹中有 theme.schema.json，编辑器可以用它检查结构是否正确。同文件夹中的 sepia.json 是一个示例。"
@@ -497,7 +497,7 @@
         "data": {
             "title": "数据",
             "databaseTitle": "数据库",
-            "databaseHint": "应用将所有数据（包括角色、对话和图片）保存为一个 SQLite 数据库文件。托管模型的 API 密钥会针对本机的用户账户加密，不会随文件一起转移。",
+            "databaseHint": "应用将所有数据（包括角色、对话和图片）保存为一个 SQLite 数据库文件。托管模型的 API 密钥会针对你在本机的用户账户加密，在其他地方无法读取。",
             "openFolder": "打开数据文件夹",
             "backupHint": "你可以保存此文件的副本以备份所有数据。在更新更改你的数据之前，应用也会在 backups 文件夹中保存一份副本。要恢复备份，请关闭应用，如果数据文件夹中有 db.sqlite-wal 和 db.sqlite-shm，请将其删除，然后用该副本替换 db.sqlite。",
             "backup": "备份数据",
@@ -513,7 +513,7 @@
             "logLevelDebug": "调试（包含部分个人数据）",
             "logLevelTrace": "追踪（完整提示内容和数据库查询）",
             "privacyTitle": "隐私",
-            "privacyHint": "应用不收集任何产品分析数据。使用本地模型时，任何数据都不会离开你的电脑。使用托管模型时，应用只与该提供商通信。"
+            "privacyHint": "应用不收集任何分析数据。使用本地模型时，任何数据都不会离开你的电脑。使用托管模型时，应用只与该提供商通信。"
         },
         "about": {
             "title": "关于",
@@ -566,7 +566,7 @@
             "searching": "正在这台电脑上查找 llama.cpp",
             "pick": "选择其他 llama.cpp",
             "externalCache": "这个 llama.cpp 把模型保存在 {{folder}}，并使用那里已有的模型。",
-            "externalOld": "这个 llama.cpp 比应用试过的最旧版本 b{{build}} 还旧，可能无法启动。",
+            "externalOld": "这个 llama.cpp 可能无法启动。它比应用测试过的最旧版本 b{{build}} 还旧。",
             "modelBody": "模型越大，对话写得越好，但需要更多显存。模型会在 llama.cpp 首次启动时下载，需要一段时间。",
             "installAndStart": "安装并启动",
             "start": "启动",
@@ -581,15 +581,15 @@
         "urlRequired": "请输入服务器 URL。",
         "modelRequired": "请选择一个模型。",
         "apiKeyRequired": "请输入 API 密钥。",
-        "compatibleUrlHint": "该服务为 OpenAI 客户端提供的 URL，通常以 /v1 结尾，例如 https://api.example.com/v1，Ollama 则是 http://localhost:11434/v1。",
-        "modelPlaceholder": "该服务期望的模型名称",
+        "compatibleUrlHint": "该服务供 OpenAI 客户端使用的 URL。通常以 /v1 结尾，例如 https://api.example.com/v1，Ollama 则是 http://localhost:11434/v1。",
+        "modelPlaceholder": "该服务使用的模型名称",
         "pickModel": "选择模型",
-        "apiKeyNote": "{{subscription}} 订阅不包含 API 访问权限，无法在此使用。密钥来自 <0>{{console}}</0> 的开发者账号，此处用量单独计费。",
+        "apiKeyNote": "{{subscription}} 订阅不包含 API 访问权限，无法在此使用。你需要 <0>{{console}}</0> 开发者账号的密钥。该账号的用量单独计费。",
         "apiKeyOptional": "API 密钥（如果服务器需要）",
         "addAnyway": "仍然添加",
         "testAndAdd": "测试并添加",
         "check": "检查",
-        "probing": "查找中…",
+        "probing": "检查中…",
         "notReachable": "无法连接",
         "contextSize": "{{kiloTokens}}k Token 的上下文",
         "modelList_other": "{{count}} 个模型：{{names}}",
@@ -601,21 +601,21 @@
             "openTerminal": "打开终端并粘贴以下命令。",
             "installBody": "它会安装与你显卡匹配的版本。在 <0>llama.app</0> 了解更多关于 llama.cpp 的信息。",
             "serve": "用模型启动",
-            "serveBody": "更大的模型更擅长写对话，但需要更多显存。选择你显卡的显存大小，即可获得一条命令，它会下载合适的模型并启动服务器。在 Mac 上，请使用统一内存的大小。如果没有显卡，托管模型是更好的选择。",
+            "serveBody": "模型越大，对话写得越好，但需要更多显存。选择你显卡的显存大小。之后会显示一条命令，用于下载合适的模型并启动服务器。在 Mac 上，请使用统一内存的大小。如果没有显卡，托管模型是更好的选择。",
             "graphicsMemory": "显存",
             "pickSize": "选择大小",
             "connect": "连接",
-            "waiting": "正在等待服务器启动。请保持终端窗口打开，服务器就绪后这里会出现一个按钮。",
+            "waiting": "正在等待服务器启动。请保持终端窗口打开。服务器就绪后这里会显示一个按钮。",
             "running": "{{models}} 正在 {{url}} 运行。",
             "copyCommand": "复制命令"
         },
-        "compatibleTtsUrlHint": "服务为 OpenAI 客户端提供的 URL，通常以 /v1 结尾，例如 https://api.openai.com/v1。",
-        "voiceHint": "服务提供的声音名称。使用此提供方时角色不能有各自的声音。"
+        "compatibleTtsUrlHint": "该服务供 OpenAI 客户端使用的 URL。通常以 /v1 结尾，例如 https://api.openai.com/v1。",
+        "voiceHint": "该服务中某个声音的名称。使用此提供商时，角色不能有自己的声音。"
     },
     "speech": {
         "title": "朗读",
         "readAloud": "朗读新的回复",
         "volume": "音量",
-        "test": "朗读测试句"
+        "test": "播放测试句"
     }
 }

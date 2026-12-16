@@ -7,7 +7,7 @@
         "title": "L'application n'a pas pu démarrer",
         "openFailed": "Le fichier de données db.sqlite du dossier de données n'a pas pu être ouvert. Si un autre programme l'utilise, ferme ce programme et relance l'application. Si le fichier est endommagé, remplace-le par une sauvegarde.",
         "tooNew": "Tes données ont été enregistrées par une version plus récente de l'application. Utilise cette version ou une plus récente.",
-        "updateFailed": "Tes données n'ont pas pu être mises à jour pour cette version de l'application. Elles n'ont pas été modifiées, et une copie d'avant la mise à jour se trouve dans le dossier backups du dossier de données.",
+        "updateFailed": "Tes données n'ont pas pu être mises à jour pour cette version de l'application. Elles n'ont pas été modifiées. Une copie d'avant la mise à jour se trouve dans le dossier backups du dossier de données.",
         "failed": "Une erreur s'est produite au démarrage."
     },
     "common": {
@@ -30,7 +30,7 @@
         "name": "Nom",
         "nameRequired": "Un nom est requis.",
         "none": "Aucun",
-        "noUndo": "Aucune annulation possible.",
+        "noUndo": "Cette action est irréversible.",
         "save": "Enregistrer",
         "saveOrCancelFirst": "Enregistre ou annule d'abord les modifications",
         "stop": "Arrêter",
@@ -74,8 +74,8 @@
         "addedByHand": "Ajouté manuellement",
         "thisConversation": "Cette conversation",
         "deletedConversation": "Une conversation supprimée",
-        "empty": "Rien pour l'instant. Le personnage enregistre des souvenirs pendant les conversations, ou ajoutes-en un ci-dessous.",
-        "notApplying": "Provient d'une variante écartée, donc sans effet.",
+        "empty": "Aucun souvenir pour l'instant. Le personnage enregistre des souvenirs pendant les conversations. Tu peux aussi en ajouter un ci-dessous.",
+        "notApplying": "Ne s'applique pas, car il provient d'une variante écartée.",
         "forget": "Oublier",
         "placeholder": "Quelque chose que le personnage devrait retenir"
     },
@@ -104,7 +104,7 @@
             "subtitle": "Sous-titre",
             "subtitleHelp": "Un slogan ou un nom de scénario affiché sous le nom. N'est pas envoyé au modèle.",
             "prompt": "Prompt",
-            "promptHelp": "Décrit le personnage. {{char}} et {{user}} représentent les noms.",
+            "promptHelp": "Une description du personnage. {{char}} et {{user}} sont remplacés par les noms.",
             "scenario": "Scénario",
             "scenarioHelp": "La situation au début d'une conversation. Modifiable pour chaque conversation.",
             "examples": "Exemples de dialogue",
@@ -113,7 +113,7 @@
             "greeting_one": "Salutation",
             "greeting_many": "Salutations",
             "greeting_other": "Salutations",
-            "greetingsHelp": "Une est choisie pour ouvrir chaque conversation. Sans aucune, c'est toi qui parles en premier. Une image fournie avec une salutation importée est affichée avec elle.",
+            "greetingsHelp": "Une conversation commence par l'une d'elles. S'il n'y en a aucune, tu écris le premier message. Une salutation importée peut avoir une image, qui est affichée avec elle dans la conversation.",
             "images": "Images supplémentaires",
             "creatorNotes": "Notes du créateur",
             "creatorNotesHelp": "N'est pas envoyé au modèle.",
@@ -128,9 +128,9 @@
         "dropHint": "Dépose une image à utiliser pour le personnage",
         "images": {
             "keyword": "Mot-clé",
-            "keywordHelp": "Ce par quoi le modèle choisit l'image, par ex. une expression ou un lieu.",
+            "keywordHelp": "Le modèle utilise ce mot-clé pour choisir l'image, par ex. une expression ou un lieu.",
             "remove": "Supprimer l'image",
-            "help": "Le modèle peut en montrer une avec une réponse quand cela convient, choisie par mot-clé.",
+            "help": "Le modèle peut en montrer une avec une réponse. Il choisit l'image d'après son mot-clé.",
             "add": "Ajouter une image",
             "addDialogTitle": "Ajouter une image",
             "dropHint": "Dépose une image pour l'ajouter"
@@ -152,7 +152,7 @@
             "images_one": "{{count}} image, y compris l'avatar et les pièces jointes",
             "images_many": "{{count}} images, y compris l'avatar et les pièces jointes",
             "images_other": "{{count}} images, y compris l'avatar et les pièces jointes",
-            "lorebooksKept": "Les recueils de lore sont conservés, car d'autres personnages peuvent les utiliser. Aucune annulation possible ; exporte d'abord la carte de personnage si tu risques d'en avoir besoin.",
+            "lorebooksKept": "Les recueils de lore ne sont pas supprimés, car d'autres personnages peuvent les utiliser. Cette action est irréversible. Exporte d'abord la carte de personnage au cas où tu voudrais récupérer le personnage.",
             "confirm": "Tout supprimer"
         },
         "lore": {
@@ -177,18 +177,18 @@
             "replaceClip": "Remplacer l'extrait",
             "chooseClipDialogTitle": "Choisir un extrait de voix",
             "clip": "{{name}}, {{seconds}} s",
-            "clipHelp": "5 à 15 secondes de parole claire sans musique ni effets donnent le meilleur résultat, jusqu'à {{seconds}} secondes. La manière de parler de l'extrait se retrouve dans chaque réponse.",
+            "clipHelp": "5 à 15 secondes de parole claire sans musique ni effets donnent le meilleur résultat. L'extrait peut durer jusqu'à {{seconds}} secondes. La manière de parler de l'extrait est reprise dans chaque réponse.",
             "removeClip": "Retirer l'extrait",
             "transcript": "Transcription",
-            "transcriptHelp": "Exactement ce qui est dit dans l'extrait, mot pour mot. Le clone se dégrade si elle est inexacte.",
+            "transcriptHelp": "Ce qui est dit dans l'extrait, mot pour mot. La voix clonée est moins bonne si la transcription n'est pas exacte.",
             "transcribe": "Transcrire à nouveau",
-            "noTranscription": "Le modèle vocal n'a pas de modèle de transcription, la transcription doit donc être saisie.",
+            "noTranscription": "La transcription doit être saisie, car le modèle vocal n'a pas de modèle de transcription.",
             "preview": "Écouter la voix",
             "previewText": "Bonjour, ça fait plaisir de te voir. On reprend là où on s'était arrêtés ?",
             "noConnection": "Ajoute un modèle vocal dans les réglages pour entendre la voix.",
-            "dropHint": "Dépose un extrait dont cloner la voix",
-            "descriptionHelp": "Comment sonne le personnage quand les réponses sont lues à voix haute. Les attributs fonctionnent avec OmniVoice. Les autres modèles vocaux les prennent comme indication ou les ignorent.",
-            "sampleHelp": "La voix et la manière de parler de l'extrait se retrouvent dans chaque réponse. Demande un modèle vocal qui clone les voix, comme OmniVoice."
+            "dropHint": "Dépose un extrait pour cloner sa voix",
+            "descriptionHelp": "Comment sonne le personnage quand les réponses sont lues à voix haute. Les attributs fonctionnent avec OmniVoice. Les autres modèles vocaux les utilisent comme indication ou les ignorent.",
+            "sampleHelp": "La voix et la manière de parler de l'extrait sont utilisées pour chaque réponse. Nécessite un modèle vocal capable de cloner des voix, comme OmniVoice."
         }
     },
     "creator": {
@@ -197,16 +197,16 @@
         "suggestAgain": "Suggérer à nouveau",
         "character": {
             "title": "Suggérer un personnage",
-            "intro": "Génère des personnages complets à choisir, avec un nom, un prompt, un scénario, des exemples de dialogue et des salutations. L'image ajoutée sert de base aux personnages et sera enregistrée comme image de celui que tu choisis. Les personnages sont conçus pour correspondre au persona choisi.",
+            "intro": "Génère des personnages complets au choix, chacun avec un nom, un prompt, un scénario, des exemples de dialogue et des salutations. Si tu ajoutes une image, elle sert de base aux personnages et est enregistrée avec eux. Les personnages sont conçus pour correspondre au persona choisi.",
             "wish": "Quel genre de personnage ?",
             "suggest": "Suggérer",
             "progress": "Rédaction du personnage {{current}} sur {{total}}",
             "changePlaceholder": "Décris une modification de ce personnage",
-            "dropHint": "Dépose une image pour créer le personnage à partir d'elle",
-            "useOrCancelFirst": "Utilise une suggestion ou annule d'abord",
+            "dropHint": "Dépose une image à utiliser comme base du personnage",
+            "useOrCancelFirst": "Choisis une suggestion ou annule d'abord",
             "open": "Ouvrir le personnage",
             "randomize": "Points de départ aléatoires",
-            "randomizeHelp": "Donne à chaque personnage un genre et une relation avec toi tirés au hasard, pour que les suggestions répétées diffèrent. Désactive pour ne suivre que l'image ou ta description."
+            "randomizeHelp": "Un genre et une relation avec toi sont tirés au hasard pour chaque personnage, ce qui rend les suggestions répétées plus variées. Désactive pour n'utiliser que l'image et ta description."
         },
         "scenario": {
             "title": "Créer un scénario",
@@ -228,22 +228,22 @@
         "deletePersona": "Supprimer le persona",
         "deleteLast": "Supprimer le persona (le dernier ne peut pas être supprimé)",
         "dropHint": "Dépose une image à utiliser pour le persona",
-        "nameHelp": "Ce que {{user}} représente dans le texte du personnage et dans tes messages.",
+        "nameHelp": "{{user}} est remplacé par ce nom dans le texte du personnage et dans tes messages.",
         "description": "Description",
-        "descriptionHelp": "Qui tu es pour le modèle : apparence, passé, relation avec les personnages. Copié dans chaque nouvelle conversation, où il peut être ajusté.",
+        "descriptionHelp": "Une description de toi pour le modèle, par exemple ton apparence, ton passé et ta relation avec les personnages. Elle est copiée dans chaque nouvelle conversation et peut y être modifiée.",
         "delete": {
             "title": "Supprimer {{name}}",
             "body": "Cela supprime définitivement le persona et son image.",
-            "conversations_one": "La {{count}} conversation jouée en tant que {{name}} continue, avec {{name}} affiché comme {{fallback}}.",
-            "conversations_many": "Les {{count}} conversations jouées en tant que {{name}} continuent, avec {{name}} affiché comme {{fallback}}.",
-            "conversations_other": "Les {{count}} conversations jouées en tant que {{name}} continuent, avec {{name}} affiché comme {{fallback}}."
+            "conversations_one": "La conversation jouée en tant que {{name}} est conservée, avec {{name}} affiché comme {{fallback}}.",
+            "conversations_many": "Les {{count}} conversations jouées en tant que {{name}} sont conservées, avec {{name}} affiché comme {{fallback}}.",
+            "conversations_other": "Les {{count}} conversations jouées en tant que {{name}} sont conservées, avec {{name}} affiché comme {{fallback}}."
         }
     },
     "conversations": {
         "title": "Conversations",
         "search": "Rechercher dans les messages",
         "empty": "Aucune conversation pour l'instant.",
-        "noMatch": "Aucune conversation ne mentionne cela.",
+        "noMatch": "Aucune conversation ne correspond.",
         "messageCount_one": "{{count}} message",
         "messageCount_many": "{{count}} messages",
         "messageCount_other": "{{count}} messages"
@@ -259,12 +259,12 @@
         "activeModel": {
             "retry": "Réessayer",
             "connections": "Connexions",
-            "starting": "llama.cpp démarre. Au premier démarrage, le modèle est téléchargé, ce qui peut prendre longtemps."
+            "starting": "llama.cpp démarre. Le modèle est téléchargé au premier démarrage, ce qui peut prendre longtemps."
         },
         "context": {
             "summarize": "Résumer",
-            "over": "La conversation ne tient plus dans le contexte du modèle, environ {{used}} sur {{total}} tokens. Résume les anciens messages pour continuer.",
-            "near": "La conversation est près de remplir le contexte du modèle, environ {{used}} sur {{total}} tokens. Résume les anciens messages avant qu'elle ne tienne plus."
+            "over": "La conversation est trop longue pour le contexte du modèle, environ {{used}} sur {{total}} tokens. Résume les anciens messages pour continuer.",
+            "near": "Le contexte du modèle est presque plein, environ {{used}} sur {{total}} tokens. Résume les anciens messages avant que la conversation ne devienne trop longue."
         },
         "usage": {
             "title": "Utilisation du contexte",
@@ -285,7 +285,7 @@
         },
         "delete": {
             "title": "Supprimer la conversation",
-            "body": "Supprimer « {{name}} » et tous ses messages ? Les souvenirs enregistrés par le personnage pendant celle-ci sont aussi supprimés."
+            "body": "Supprimer « {{name}} » et tous ses messages ? Les souvenirs enregistrés par le personnage dans cette conversation sont aussi supprimés."
         },
         "composer": {
             "placeholder": "Écris un message",
@@ -298,8 +298,8 @@
             "cannotSeeImages": "Le modèle actuel ne peut pas voir les images"
         },
         "rewrite": {
-            "placeholder": "p. ex. « plus concis », « il refuse d'abord » - vide pour une autre approche",
-            "banner": "Réécriture de la réponse de {{name}}. Décris le changement et envoie, ou envoie vide pour une autre approche. Échap annule."
+            "placeholder": "p. ex. « plus concis » ou « il refuse d'abord ». Laisse vide pour une autre approche.",
+            "banner": "Réécriture de la réponse de {{name}}. Décris le changement et envoie, ou envoie un message vide pour une autre approche. Appuie sur Échap pour annuler."
         },
         "snippets": {
             "asWritten": "Tel quel"
@@ -323,36 +323,36 @@
             "promptHelp": "Le prompt système tel qu'il a été assemblé au début de la conversation.",
             "immersionHelp": "Garde le modèle dans la fiction. Envoyé en dernier.",
             "reminder": "Rappel",
-            "reminderHelp": "Envoyé après le message le plus récent de chaque réponse, la dernière chose que le modèle lit. Vide pour aucun.",
-            "thinkingPrefillHelp": "Comment commence la réflexion du modèle, qu'il poursuit ensuite. Seulement avec llama.cpp et la réflexion activée. Vide pour aucun.",
+            "reminderHelp": "La dernière chose que le modèle lit avant chaque réponse. Laisse vide pour aucun.",
+            "thinkingPrefillHelp": "Le début de la réflexion du modèle, que le modèle poursuit ensuite. Pris en charge uniquement avec llama.cpp et la réflexion activée. Laisse vide pour aucun.",
             "sampling": "Température : {{temperature}} · Paramètres d'échantillonnage : {{params}}",
             "providerDefault": "valeur par défaut du fournisseur",
             "none": "aucun",
             "rebuild": "Reconstruire",
-            "rebuildHint": "Recompose les prompts et les paramètres d'échantillonnage à partir du personnage, du persona et de la {{source}} tels qu'ils sont maintenant. Les modifications faites au début de la conversation sont perdues.",
+            "rebuildHint": "Reconstruit les prompts et les paramètres d'échantillonnage à partir de l'état actuel du personnage, du persona et du {{source}}. Les modifications faites au début de la conversation sont perdues.",
             "profileSource": "profil {{name}}",
             "activeModelSource": "modèle actif"
         },
         "remember": {
             "title": "Retenir cette conversation",
-            "intro": "{{name}} se souviendra de ce récit de la conversation dans les autres conversations. Il est enregistré comme souvenir sur le message le plus récent, et il est donc oublié si ce message est écarté.",
+            "intro": "{{name}} se souviendra de ce récit de la conversation dans les autres conversations. Il est enregistré comme souvenir sur le message le plus récent et est oublié si ce message est écarté.",
             "draftPlaceholder": "Le récit apparaît ici au fur et à mesure",
             "again": "Encore"
         },
         "summarize": {
             "title": "Résumer les anciens messages",
-            "divider": "Résumé jusqu'ici, le modèle lit les messages ci-dessous en entier",
-            "nothingNew": "Rien de nouveau à résumer : les messages les plus récents restent tels quels, et le résumé actuel couvre le reste.",
-            "nothingYet": "Rien à résumer pour l'instant : la conversation est assez courte pour être envoyée en entier.",
-            "plan": "Regroupe {{older}}{{andCurrent}} dans un nouveau résumé, et garde les {{kept}} plus récents tels quels. Les messages restent ici ; seul le modèle lit le résumé à la place.",
+            "divider": "Résumé jusqu'ici. Les messages ci-dessous sont envoyés en entier.",
+            "nothingNew": "Rien de nouveau à résumer. Les messages les plus récents sont toujours envoyés en entier et le reste est dans le résumé actuel.",
+            "nothingYet": "Rien à résumer pour l'instant. La conversation est assez courte pour être envoyée en entier.",
+            "plan": "Un nouveau résumé est créé avec {{older}}{{andCurrent}}, sans les {{kept}} les plus récents. Les messages résumés restent dans la conversation mais ne sont pas envoyés au modèle.",
             "olderMessages_one": "{{count}} ancien message",
             "olderMessages_many": "{{count}} anciens messages",
             "olderMessages_other": "{{count}} anciens messages",
             "andCurrent": " et le résumé actuel",
             "current": "Résumé actuel",
-            "removeCurrent": "Supprimer, et renvoyer les messages en entier",
+            "removeCurrent": "Supprimer et envoyer à nouveau les messages en entier",
             "draftPlaceholder": "Le résumé apparaît ici au fur et à mesure",
-            "reviewHint": "Relis-le et corrige ce que le modèle a mal compris avant d'enregistrer.",
+            "reviewHint": "Vérifie le résumé et corrige les erreurs avant d'enregistrer.",
             "again": "Encore"
         },
         "start": {
@@ -364,16 +364,16 @@
             "fromProfile": "D'après le profil {{name}}.",
             "noProfileMatched": "Aucun profil de modèle ne correspond.",
             "immersionHelp": "Garde le modèle dans la fiction.",
-            "thinkingPrefillHelp": "Comment commence la réflexion du modèle, qu'il poursuit ensuite. Seulement avec llama.cpp et la réflexion activée.",
+            "thinkingPrefillHelp": "Le début de la réflexion du modèle, que le modèle poursuit ensuite. Pris en charge uniquement avec llama.cpp et la réflexion activée.",
             "writingRules": "Règles d'écriture",
             "language": "Langue",
             "languageEnglish": "Anglais",
-            "languageHelp": "La langue dans laquelle les réponses sont écrites.",
+            "languageHelp": "La langue des réponses.",
             "character": "Personnage",
             "characterPrompt": "Prompt du personnage",
             "suggestScenario": "Suggérer un scénario",
             "greeting": "Salutation",
-            "greetingHelp": "Ouvre la conversation en tant que personnage. Laisse vide pour parler en premier.",
+            "greetingHelp": "Le premier message du personnage. Laisse vide pour écrire toi-même le premier message.",
             "withoutPicture": "Démarrer sans l'image",
             "persona": "Persona",
             "personaDescription": "Description du persona"
@@ -404,7 +404,7 @@
             "body_one": "Cela supprime définitivement le recueil de lore et son {{count}} entrée.",
             "body_many": "Cela supprime définitivement le recueil de lore et ses {{count}} entrées.",
             "body_other": "Cela supprime définitivement le recueil de lore et ses {{count}} entrées.",
-            "usedBy": "Il est utilisé par {{names}}, dont les conversations ne recevront plus ses faits."
+            "usedBy": "Il est utilisé par {{names}}. Ses faits ne seront plus inclus dans les conversations."
         },
         "entry": {
             "title": "Titre",
@@ -422,7 +422,7 @@
                 "not_all": "et pas tous les"
             },
             "content": "Contenu",
-            "contentHelp": "Envoyé quand un mot-clé apparaît dans les messages récents, ou toujours si marqué ainsi. {{char}} et {{user}} représentent les noms.",
+            "contentHelp": "Envoyé quand un mot-clé apparaît dans les messages récents. Les entrées réglées sur Toujours sont envoyées à chaque fois. {{char}} et {{user}} sont remplacés par les noms.",
             "search": "Rechercher des entrées",
             "noMatch": "Aucune entrée ne correspond.",
             "untitled": "Entrée sans titre",
@@ -446,7 +446,7 @@
             "serverUrl": "URL du serveur",
             "model": "Modèle",
             "modelPickerPlaceholder": "Choisis un modèle ou saisis son id",
-            "serverModel": "Ce que le serveur a chargé",
+            "serverModel": "Le modèle chargé par le serveur",
             "apiKey": "Clé d'API",
             "apiKeyNone": "Aucune clé enregistrée.",
             "apiKeySaved": "Une clé est enregistrée. Saisis-en une nouvelle pour la remplacer.",
@@ -470,7 +470,7 @@
                 "unpacking": "Décompression de llama.cpp",
                 "notInstalled": "llama.cpp n'est pas installé dans le dossier de données de l'app.",
                 "install": "Installer",
-                "starting": "Démarrage de llama.cpp. Au premier démarrage, le modèle est téléchargé, ce qui peut prendre longtemps.",
+                "starting": "Démarrage de llama.cpp. Le modèle est téléchargé au premier démarrage, ce qui peut prendre longtemps.",
                 "startingShort": "Démarrage de llama.cpp",
                 "modelDownload": "Téléchargement du modèle : {{size}} pour l'instant",
                 "running": "llama.cpp {{version}} pour {{backend}} est lancé.",
@@ -478,23 +478,23 @@
                 "exited": "llama.cpp s'est arrêté avec le code {{code}}.",
                 "stopped": "llama.cpp n'est pas lancé.",
                 "start": "Démarrer",
-                "idle": "L'app démarre llama.cpp tant que cette connexion est utilisée."
+                "idle": "L'app démarre llama.cpp quand cette connexion est utilisée."
             }
         },
         "profiles": {
             "title": "Profils de modèle",
-            "intro": "Prompts et échantillonnage par défaut pour une famille de modèles, mis en correspondance avec l'id du modèle au début d'une conversation.",
+            "intro": "Prompts et échantillonnage par défaut pour une famille de modèles. Un profil est choisi d'après l'id du modèle au début d'une conversation.",
             "newName": "Nouveau profil",
             "delete": "Supprimer le profil",
             "active": "Utilisé",
             "activeNote": "Les nouvelles conversations avec {{model}} via {{connection}} utilisent le profil {{profile}}.",
-            "noneActiveNote": "Aucun profil ne correspond à {{model}} via {{connection}}, les nouvelles conversations commencent donc sans prompt de jeu de rôle.",
+            "noneActiveNote": "Les nouvelles conversations commencent sans prompt de jeu de rôle, car aucun profil ne correspond à {{model}} via {{connection}}.",
             "pattern": "Motif de l'id du modèle",
-            "patternHelp": "Insensible à la casse, * correspond à tout. Le motif correspondant le plus long l'emporte.",
+            "patternHelp": "Insensible à la casse. * correspond à tout. Le motif correspondant le plus long est utilisé.",
             "roleplayPrompt": "Prompt de jeu de rôle",
-            "roleplayPromptHelp": "Le cadre de jeu de rôle qui commence le prompt système de chaque nouvelle conversation.",
-            "immersionPromptHelp": "Garde le modèle dans la fiction, envoyé en dernier à chaque conversation et aux créateurs de personnage et de scénario.",
-            "thinkingPrefillHelp": "Comment commence la réflexion du modèle dans chaque nouvelle conversation, qu'il poursuit ensuite, p. ex. pour la garder courte ou dans le personnage. Seulement avec llama.cpp et la réflexion activée.",
+            "roleplayPromptHelp": "Les instructions de jeu de rôle au début du prompt système de chaque nouvelle conversation.",
+            "immersionPromptHelp": "Garde le modèle dans la fiction. Envoyé en dernier dans chaque conversation et dans les créateurs de personnage et de scénario.",
+            "thinkingPrefillHelp": "Le début de la réflexion du modèle dans chaque nouvelle conversation, que le modèle poursuit ensuite. Pris en charge uniquement avec llama.cpp et la réflexion activée.",
             "temperature": "Température",
             "temperatureHelp": "Laisse vide pour la valeur par défaut du fournisseur.",
             "samplingParams": "Paramètres d'échantillonnage",
@@ -507,8 +507,8 @@
             "exportDialogTitle": "Exporter le thème",
             "fileFilter": "Fichiers de thème",
             "builtinConflict": "« {{name}} » est un thème intégré. Donne un autre nom au fichier.",
-            "importHint": "Importer un thème depuis un fichier JSON, en remplaçant celui du même nom",
-            "exportHint": "Enregistrer le thème dans un fichier JSON, pour le modifier et l'importer sous un autre nom",
+            "importHint": "Importer un thème depuis un fichier JSON. Un thème du même nom est remplacé.",
+            "exportHint": "Enregistrer le thème dans un fichier JSON. Il peut être modifié et importé sous un autre nom.",
             "builtinNoDelete": "Les thèmes intégrés ne peuvent pas être supprimés",
             "delete": "Supprimer le thème",
             "intro": "Un thème est un fichier JSON qui décrit les couleurs et la police à utiliser. Dans le dossier themes à côté de l'application se trouve un fichier theme.schema.json, qu'un éditeur peut utiliser pour vérifier la structure. Vois sepia.json dans le même dossier pour un exemple."
@@ -521,7 +521,7 @@
         "data": {
             "title": "Données",
             "databaseTitle": "Base de données",
-            "databaseHint": "L'application enregistre toutes les données, y compris les personnages, les conversations et les images, dans un seul fichier de base de données SQLite. Les clés d'API des modèles hébergés sont chiffrées pour le compte utilisateur de cet ordinateur et ne suivent pas le fichier.",
+            "databaseHint": "L'application enregistre toutes les données, y compris les personnages, les conversations et les images, dans un seul fichier de base de données SQLite. Les clés d'API des modèles hébergés sont chiffrées pour ton compte utilisateur sur cet ordinateur et ne peuvent pas être lues ailleurs.",
             "openFolder": "Ouvrir le dossier de données",
             "backupHint": "Tu peux enregistrer une copie de ce fichier pour sauvegarder toutes tes données. L'application en enregistre aussi une dans le dossier backups avant qu'une mise à jour ne modifie tes données. Pour restaurer une sauvegarde, ferme l'application, supprime db.sqlite-wal et db.sqlite-shm du dossier de données s'ils existent, et remplace db.sqlite par la copie.",
             "backup": "Sauvegarder les données",
@@ -537,7 +537,7 @@
             "logLevelDebug": "Debug (inclut certaines données personnelles)",
             "logLevelTrace": "Trace (contenu complet des prompts et requêtes à la base de données)",
             "privacyTitle": "Confidentialité",
-            "privacyHint": "L'application ne collecte aucune analyse produit. Avec un modèle local, aucune donnée ne quitte ton ordinateur. Avec un modèle hébergé, l'application ne communique qu'avec ce fournisseur."
+            "privacyHint": "L'application ne collecte aucune statistique d'utilisation. Avec un modèle local, aucune donnée ne quitte ton ordinateur. Avec un modèle hébergé, l'application ne communique qu'avec ce fournisseur."
         },
         "about": {
             "title": "À propos",
@@ -586,11 +586,11 @@
             "installed": "llama.cpp {{version}} pour {{backend}}, installé par l'app",
             "appFolder": "Rangé avec le modèle dans le dossier de données de l'app",
             "external": "llama.cpp b{{build}} pour {{backend}}",
-            "externalCpu": "llama.cpp b{{build}}, qui n'a trouvé aucune carte graphique",
+            "externalCpu": "llama.cpp b{{build}}, aucune carte graphique trouvée",
             "searching": "Recherche de llama.cpp sur cet ordinateur",
             "pick": "Choisir un autre llama.cpp",
             "externalCache": "Ce llama.cpp range ses modèles dans {{folder}} et utilise ceux qui y sont déjà.",
-            "externalOld": "Ce llama.cpp est plus ancien que b{{build}}, la plus ancienne version essayée avec l'app, il risque de ne pas démarrer.",
+            "externalOld": "Ce llama.cpp risque de ne pas démarrer. Il est plus ancien que b{{build}}, la plus ancienne version avec laquelle l'app a été testée.",
             "modelBody": "Les modèles plus grands écrivent de meilleurs dialogues mais demandent plus de mémoire graphique. Le modèle est téléchargé au premier démarrage de llama.cpp, ce qui prend un moment.",
             "installAndStart": "Installer et démarrer",
             "start": "Démarrer",
@@ -605,15 +605,15 @@
         "urlRequired": "Saisis l'URL du serveur.",
         "modelRequired": "Choisis un modèle.",
         "apiKeyRequired": "Saisis la clé d'API.",
-        "compatibleUrlHint": "L'URL que le service indique pour les clients OpenAI, se terminant généralement par /v1, comme https://api.example.com/v1 ou http://localhost:11434/v1 pour Ollama.",
-        "modelPlaceholder": "Le nom du modèle attendu par le service",
+        "compatibleUrlHint": "L'URL du service pour les clients OpenAI. Elle se termine généralement par /v1, comme https://api.example.com/v1 ou http://localhost:11434/v1 pour Ollama.",
+        "modelPlaceholder": "Le nom de modèle utilisé par le service",
         "pickModel": "Choisir un modèle",
-        "apiKeyNote": "Un abonnement {{subscription}} n'inclut pas l'accès à l'API et ne peut pas être utilisé ici. La clé provient d'un compte développeur sur <0>{{console}}</0>, où l'utilisation est facturée séparément.",
-        "apiKeyOptional": "Clé d'API, si le serveur en veut une",
+        "apiKeyNote": "Un abonnement {{subscription}} n'inclut pas l'accès à l'API et ne peut pas être utilisé ici. Il te faut une clé d'un compte développeur sur <0>{{console}}</0>, où l'utilisation est facturée séparément.",
+        "apiKeyOptional": "Clé d'API, si le serveur en exige une",
         "addAnyway": "Ajouter quand même",
         "testAndAdd": "Tester et ajouter",
         "check": "Vérifier",
-        "probing": "Recherche…",
+        "probing": "Vérification…",
         "notReachable": "Injoignable",
         "contextSize": "{{kiloTokens}}k tokens de contexte",
         "modelList_one": "{{count}} modèle : {{names}}",
@@ -627,21 +627,21 @@
             "openTerminal": "Ouvre un terminal et colle cette commande.",
             "installBody": "Cela installe la version adaptée à ta carte graphique. En savoir plus sur llama.cpp sur <0>llama.app</0>.",
             "serve": "Le démarrer avec un modèle",
-            "serveBody": "Les modèles plus grands écrivent mieux les dialogues mais demandent plus de mémoire graphique. Choisis la quantité de mémoire de ta carte pour obtenir une commande qui télécharge un modèle adapté et démarre le serveur. Sur un Mac, utilise la quantité de mémoire unifiée. Si tu n'as pas de carte graphique, un modèle hébergé est le meilleur choix.",
+            "serveBody": "Les modèles plus grands écrivent mieux les dialogues mais demandent plus de mémoire graphique. Choisis la quantité de mémoire de ta carte. Tu obtiens alors une commande qui télécharge un modèle adapté et démarre le serveur. Sur un Mac, utilise la quantité de mémoire unifiée. Si tu n'as pas de carte graphique, un modèle hébergé est le meilleur choix.",
             "graphicsMemory": "Mémoire graphique",
             "pickSize": "Choisir une taille",
             "connect": "Connecter",
-            "waiting": "En attente du démarrage du serveur. Garde le terminal ouvert ; un bouton apparaîtra ici quand le serveur sera prêt.",
+            "waiting": "En attente du démarrage du serveur. Garde le terminal ouvert. Un bouton est affiché ici quand le serveur est prêt.",
             "running": "{{models}} est en cours d'exécution à {{url}}.",
             "copyCommand": "Copier la commande"
         },
-        "compatibleTtsUrlHint": "L'URL que le service documente pour les clients OpenAI, se terminant généralement par /v1, comme https://api.openai.com/v1.",
-        "voiceHint": "Le nom d'une voix proposée par le service. Avec ce fournisseur, les personnages ne peuvent pas avoir leur propre voix."
+        "compatibleTtsUrlHint": "L'URL du service pour les clients OpenAI. Elle se termine généralement par /v1, comme https://api.openai.com/v1.",
+        "voiceHint": "Le nom d'une voix du service. Les personnages ne peuvent pas avoir leur propre voix avec ce fournisseur."
     },
     "speech": {
         "title": "Lecture à voix haute",
         "readAloud": "Lire les nouvelles réponses à voix haute",
         "volume": "Volume",
-        "test": "Dire une phrase de test"
+        "test": "Lire une phrase de test"
     }
 }

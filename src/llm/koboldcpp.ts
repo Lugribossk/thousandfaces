@@ -50,8 +50,8 @@ export const koboldcppServer: LocalServer = {
     label: "KoboldCpp",
     defaultUrls: ["http://localhost:5001"],
     hint:
-        "Start koboldcpp with a model and it shows up here. It serves one model at a time, and only keeps thinking out " +
-        "of the reply when it templates with jinja.",
+        "Start koboldcpp with a model and it is listed here. It serves one model at a time. Thinking is only kept out " +
+        "of the reply when it uses jinja templates.",
     probe,
     // A trailing reasoning_content is rendered as a closed thought block, so the model starts a new one instead of
     // continuing it, see pi-ai-notes.md.

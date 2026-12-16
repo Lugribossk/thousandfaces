@@ -43,7 +43,30 @@ The renderer does almost everything, including database access. The preload open
 - Navigation is by `href` on Mui's buttons, menu items and links, routed through Wouter. Routes live in the URL hash.
 - UI text is translated with react-i18next: `const {t} = useTranslation()` and `t("section.key")`, with the `Trans` component for text around elements. Only the elements go in its children, and the locale file refers to them by index, like `<0>element child</0>`. Keys are nested by feature in `src/locales/en.json`. The `{{char}}` and `{{user}}` macros can be written into a locale file as they are: a placeholder without a value is left alone, so never pass `char` or `user` as an interpolation value.
 - Layout goes through `sx`, Mui 9 has no system props on components.
-- Use plain language and not metaphors, em dashes or semicolons in user-facing text. Clarity is more important than pedantic correctness.
+
+### UI text
+- Keep user-facing UI text short and straightforward.
+- Reuse existing terminology and vocabulary. Do not invent new active voice versions of these.
+- Don't use animate verbs for inanimate objects, anthropomorphism or invent metaphors.
+- Passive voice is fine and usually the right choice for what happens to a thing. Use plain verbs: "is", "has", "is used", "is sent", "is replaced", "is deleted".
+- Start a sentence with its main point. A reason or condition goes after it with "since", "if" or "when", not in front of it.
+- Describe a thing with a noun phrase, not with a clause that ends in a preposition.
+- Keep the subject short. When a long clause would come before the verb, turn the sentence around or split it.
+- No semicolons or dashes. Don't join two clauses with a colon or comma where a semicolon or dash was wanted. Write two sentences.
+- Not all details have to be explained in depth. No long pedantic notes.
+- Small font text such as `helperText` or `variant="caption"` should be used sparingly.
+
+| Bad | Good |
+| --- | --- |
+| A character holds its conversations. | A character has conversations. |
+| A new character holds no conversations. | A new character does not have any conversations. |
+| The delivery in the clip carries over to every reply. | The delivery in the clip is carried over to every reply. |
+| The longest matching pattern wins. | The longest matching pattern is used. |
+| On a branch that was swiped away, so it does not apply. | Does not apply since it is on a branch that was swiped away. |
+| The situation a conversation starts in. | The starting situation for a conversation. |
+| What the model picks the image by. | The model uses this to pick the image. |
+| A picture that came with an imported greeting is shown along with it. | An imported greeting can have a picture, which is shown with it. |
+| Nothing to summarize yet: the conversation is short enough. | Nothing to summarize yet. The conversation is short enough. |
 
 
 ## Code style
