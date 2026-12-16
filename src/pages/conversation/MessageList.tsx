@@ -1,6 +1,6 @@
 import {Button, Chip, Container, DialogActions, DialogContent, Divider, Stack, Typography} from "@mui/material";
 import type {Selectable} from "kysely";
-import React, {Fragment, useRef, useState} from "react";
+import React, {Fragment, useLayoutEffect, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
 
 import {dbNow} from "../../data/timestamps.ts";
@@ -136,18 +136,7 @@ export const MessageList: React.FunctionComponent<{
         }
     };
 
-    // Refreshed every render so the memoized bubbles always reach the handlers closing over the current tree.
-    const actions = useRef<MessageActions>({
-        swipe: swipeTo,
-        regenerate: () => {},
-        delete: requestDelete,
-        edit: editMessage,
-        rewrite: () => {},
-        continue: () => {},
-        speak: () => {},
-        stopSpeaking: () => {}
-    });
-    actions.current = {
+    const currentActions: MessageActions = {
         swipe: swipeTo,
         // A user turn is answered directly; an assistant turn's alternative hangs off the user turn before it.
         regenerate: (message, activate) =>
@@ -159,6 +148,11 @@ export const MessageList: React.FunctionComponent<{
         speak: message => tts.speak(message.id),
         stopSpeaking: () => tts.stop()
     };
+    const actions = useRef(currentActions);
+    // Refreshed after every render so the memoized bubbles always reach the handlers closing over the current tree.
+    useLayoutEffect(() => {
+        actions.current = currentActions;
+    });
 
     return (
         <>

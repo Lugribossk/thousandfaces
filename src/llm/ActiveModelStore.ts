@@ -138,16 +138,11 @@ export class ActiveModelStore {
             const context: Context = {
                 messages: [{role: "user", content: "Reply with the word OK.", timestamp: Date.now()}]
             };
-            const events = this.models.streamSimple(resolved.model, context, {
+            const message = await this.models.completeSimple(resolved.model, context, {
                 signal,
                 apiKey: await readApiKey(connection.apiKey),
                 maxTokens: 8
             });
-            // The stream has to be read to the end for the result to be there; what it says does not matter.
-            for await (const event of events) {
-                void event;
-            }
-            const message = await events.result();
             if (message.stopReason === "error" || message.stopReason === "aborted") {
                 throw new Error(message.errorMessage ?? "The request failed.");
             }
